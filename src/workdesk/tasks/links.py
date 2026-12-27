@@ -119,6 +119,7 @@ def _visible_links(model, condition, user):
                 contains_eager(model.tarea).options(
                     contains_eager(Tarea.proyecto).selectinload(Proyecto.miembros_vigentes),
                     *ROW_OPTIONS,
+                    joinedload(Tarea.version_proyecto),
                 )
             )
             .order_by(model.id)

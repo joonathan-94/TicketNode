@@ -11,13 +11,14 @@ from ..projects.access import return_url, staff_only, visible_project
 from ..projects.base import ProjectRuleError
 from ..projects.labels import active_labels
 from ..projects.queries import latest_event_id
+from ..projects.releases import planned_releases
 from ..projects.sprints import open_sprints
 from ..projects.states import active_states
 from ..security import current_actor
 from .access import READ_ONLY_MESSAGE, visible_task
 from .bulk import ADD, BULK_FIELDS, REMOVE, REPLACE, BulkResult, change_tasks
 from .changes import FIELDS, fields_of
-from .field_routes import sprint_number
+from .field_routes import chosen_number
 from .forms import BulkForm
 from .link_routes import bp
 from .queries import list_priorities
@@ -61,6 +62,7 @@ def change_many(public_id: int, field: str):
             people=assignable_people(project) if field == "assignees" else (),
             labels=active_labels(project) if field == "labels" else (),
             sprints=open_sprints(project) if field == "sprint" else (),
+            releases=planned_releases(project) if field == "release" else (),
         )
 
     # El token CSRF ya se comprobó; los valores los valida el servicio.
@@ -70,7 +72,8 @@ def change_many(public_id: int, field: str):
         "priority": form.prioridad_id.data,
         "assignees": form.responsables.data,
         "labels": form.etiquetas.data,
-        "sprint": sprint_number(request.form.get("valor")),
+        "sprint": chosen_number(request.form.get("valor")),
+        "release": chosen_number(request.form.get("valor")),
     }[field]
     mode = form.modo.data if form.modo.data in (ADD, REMOVE) else REPLACE
 

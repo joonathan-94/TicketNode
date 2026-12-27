@@ -307,6 +307,14 @@
                             <dt class="col-sm-5 text-secondary fw-normal">Sprint</dt>
                             <dd class="col-sm-7 text-break">{% if can_plan %}{% call field_link(task, 'sprint', 'Cambiar el sprint', none) %}{{ sprint_name }}{% endcall %}{% else %}{{ sprint_name }}{% endif %}</dd>
                         {% endif %}
+                        {% if project.usa_versiones and (task.version_proyecto or can_release) %}
+                            {% set release_name = task.version_proyecto.nombre if task.version_proyecto else 'Sin versión' %}
+                            <dt class="col-sm-5 text-secondary fw-normal">Versión</dt>
+                            <dd class="col-sm-7 text-break">
+                                {%- if can_release %}{% call field_link(task, 'release', 'Cambiar la versión', none) %}{{ release_name }}{% endcall %}
+                                {%- else %}<a href="{{ url_for('projects.release_page', public_id=project.public_id, number=task.version_proyecto.numero) }}">{{ release_name }}</a>{% endif -%}
+                            </dd>
+                        {% endif %}
                         {% if estimate %}
                             <dt class="col-sm-5 text-secondary fw-normal">Estimación</dt>
                             <dd class="col-sm-7">{{ estimate }} {{ project.unidad_estimacion }}</dd>

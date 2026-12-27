@@ -140,6 +140,19 @@
                                 </a>
                             </li>
                         {% endif %}
+
+                        {% if can_report_error %}
+                            <li>
+                                <a
+                                    class="action-menu__item"
+                                    href="{{ url_for('tickets.report_ticket_error', public_id=ticket.public_id) }}"
+                                    data-confirm-modal
+                                >
+                                    <i class="bi bi-bug" aria-hidden="true"></i>
+                                    Escalar a desarrollo
+                                </a>
+                            </li>
+                        {% endif %}
                     </ul>
                 </details>
             {% endif %}
@@ -170,6 +183,14 @@
         {% if can_revoke_lock %}
             <a class="alert-link ms-2" data-confirm-modal href="{{ url_for('tickets.revoke_ticket_lock', public_id=ticket.public_id) }}">Liberar bloqueo</a>
         {% endif %}
+    </div>
+{% endif %}
+
+{# RN-218: lo que se hizo en un proyecto ya se publicó. Se sugiere; nunca se resuelve solo. #}
+{% if released_fix %}
+    <div class="alert alert-success" role="status">
+        <i class="bi bi-box-seam me-1" aria-hidden="true"></i>
+        Lo que se hizo en {{ released_fix }} ya se publicó. Si corrige el problema, puedes resolver el ticket.
     </div>
 {% endif %}
 

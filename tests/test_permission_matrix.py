@@ -112,6 +112,9 @@ OBJECT_ROWS = {
     "Mover o alargar una tarea": "tests/test_task_scheduling.py",
     "Ordenar el backlog": "tests/test_backlog_screens.py",
     "Ver las métricas de un proyecto": "tests/test_metrics_screens.py",
+    "Crear, editar, publicar y descartar versiones": "tests/test_release_screens.py",
+    "Escalar un error a un proyecto": "tests/test_release_screens.py",
+    "Aceptar o rechazar los errores": "tests/test_release_screens.py",
 }
 
 

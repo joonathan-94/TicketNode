@@ -51,6 +51,9 @@ class NotificationEvent(StrEnum):
     TAREA_ESTADO_CAMBIADO = "TAREA_ESTADO_CAMBIADO"
     TAREA_POR_VENCER = "TAREA_POR_VENCER"
     TAREA_VENCIDA = "TAREA_VENCIDA"
+    ERROR_RECIBIDO = "ERROR_RECIBIDO"
+    ERROR_REVISADO = "ERROR_REVISADO"
+    VERSION_PUBLICADA = "VERSION_PUBLICADA"
 
 
 NOTIFICATION_EVENT_LABELS = {
@@ -76,6 +79,9 @@ NOTIFICATION_EVENT_LABELS = {
     NotificationEvent.TAREA_ESTADO_CAMBIADO: "Cambio de estado de una tarea",
     NotificationEvent.TAREA_POR_VENCER: "Tarea por vencer",
     NotificationEvent.TAREA_VENCIDA: "Tarea vencida",
+    NotificationEvent.ERROR_RECIBIDO: "Error por revisar",
+    NotificationEvent.ERROR_REVISADO: "Error revisado",
+    NotificationEvent.VERSION_PUBLICADA: "Versión publicada",
 }
 
 # Icono de Bootstrap Icons de cada evento (docs/11, sección 12).
@@ -102,6 +108,9 @@ NOTIFICATION_EVENT_ICONS = {
     NotificationEvent.TAREA_ESTADO_CAMBIADO: "arrow-repeat",
     NotificationEvent.TAREA_POR_VENCER: "calendar-event",
     NotificationEvent.TAREA_VENCIDA: "calendar-x",
+    NotificationEvent.ERROR_RECIBIDO: "bug",
+    NotificationEvent.ERROR_REVISADO: "bug",
+    NotificationEvent.VERSION_PUBLICADA: "box-seam",
 }
 
 # Los avisos de activos: sin un activo concreto, son de varios a la vez.
@@ -129,6 +138,7 @@ _CONTENT_COLUMNS = (
     "ticket_id",
     "activo_id",
     "tarea_id",
+    "proyecto_id",
     "tipo_evento",
     "titulo",
     "mensaje",
@@ -200,6 +210,13 @@ class Notificacion(db.Model):
         nullable=True,
     )
 
+    # El proyecto que tiene algo por revisar (RN-219).
+    proyecto_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("proyectos.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+
     tipo_evento: Mapped[str] = mapped_column(
         String,
         nullable=False,
@@ -237,14 +254,17 @@ class Notificacion(db.Model):
     ticket = relationship("Ticket")
     activo = relationship("Activo")
     tarea = relationship("Tarea")
+    proyecto = relationship("Proyecto")
 
     @property
     def se_abre(self) -> bool:
-        """Si lleva a alguna pantalla: su ticket, su activo, su tarea o un listado."""
+        """Si lleva a alguna pantalla: su ticket, su activo, su tarea, su proyecto o
+        un listado."""
         return (
             self.ticket_id is not None
             or self.activo_id is not None
             or self.tarea_id is not None
+            or self.proyecto_id is not None
             or self.tipo_evento in ASSET_NOTIFICATION_EVENTS | TASK_NOTIFICATION_EVENTS
         )
 

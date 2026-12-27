@@ -1,0 +1,31 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import text_field %}
+
+{# Unir un error escalado a la tarea que ya lo trata. #}
+{% set heading = "Ya hay una tarea" %}
+{% block title %}{{ heading }}: {{ report.titulo }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ("Errores por revisar", back),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading, project.codigo ~ " · " ~ project.nombre) }}
+
+    <form data-confirm class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            <p class="text-break">«{{ report.titulo }}» es el mismo error que trata otra tarea del proyecto. El ticket #{{ report.ticket.public_id }} queda vinculado a ella y no se crea ninguna.</p>
+            {{ text_field(form.tarea, required=True, maxlength=20, autofocus=True, hint="Su número, por ejemplo T-55.") }}
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary" type="submit">Vincular</button>
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

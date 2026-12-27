@@ -1216,6 +1216,24 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 - **Las métricas no tienen tabla** (entrega 2). Se calculan con `tareas_sprints` y `historial_proyecto`, por el índice que este ya tenía sobre la tarea y la fecha.
 - **`historial_proyecto.contexto` guarda la categoría** (`{"categoria": "HECHA"}`) en `TAREA_CREADA` y en `TAREA_ESTADO_CAMBIADO`. El nombre del estado puede cambiar; la categoría, no. Los eventos anteriores no se tocan: en ellos la categoría se busca por el nombre.
 
+## 13 ter.13 Versiones y errores escalados (`v2.2.0`)
+
+> Migración `create_releases_and_reported_errors` (entrega 3). Reglas en `06`, RN-216 a RN-220.
+
+| Tabla o columna | Contenido |
+| --- | --- |
+| `versiones` | Proyecto, `numero` correlativo, `nombre` (hasta 40), `descripcion` (hasta 500), `fecha_prevista`, `estado` (`PLANIFICADA`, `PUBLICADA` o `DESCARTADA`), `notas`, cuándo y quién la terminó, y su creación, modificación y `version`. |
+| `errores_escalados` | Proyecto, ticket, `titulo` y `descripcion` propios, `estado` (`PENDIENTE`, `ACEPTADO` o `RECHAZADO`), quién y cuándo lo escaló y lo revisó, `tarea_id` si se aceptó y `motivo_rechazo` si se rechazó. |
+| `tareas.version_proyecto_id` | En qué versión sale. No se llama `version_id` para no confundirla con `version`, la del control de ediciones. |
+| `proyectos.recibe_errores` | Si el personal puede escalarle errores. Falso por defecto. |
+| `notificaciones.proyecto_id` | A dónde lleva el aviso de un error por revisar, que todavía no tiene tarea. |
+
+- **Una columna y no una relación temporal,** a diferencia del sprint: ninguna métrica pregunta en qué versión estuvo antes una tarea. El historial lo cuenta igual.
+- **Mismo proyecto:** dos claves foráneas compuestas impiden poner una tarea en la versión de otro proyecto o aceptar un error con una tarea ajena.
+- **`notas` vacío significa «generadas».** Una publicada siempre las tiene escritas (CHECK).
+- **Un error por revisar no es una fila de `tareas`.** Con un estado «por revisar» en `tareas`, cada consulta del módulo (vistas, avance, sprints, métricas, búsqueda, avisos) habría tenido que excluirlo.
+- **Un ticket espera una vez por proyecto:** índice único parcial sobre los pendientes. Uno aceptado tiene tarea y uno rechazado tiene motivo (CHECK).
+
 ---
 
 # 14. Solicitantes

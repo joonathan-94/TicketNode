@@ -67,6 +67,7 @@ def return_url(project: Proyecto | None) -> str | None:
                 "projects.board_page",
                 "projects.table_page",
                 "projects.gantt_page",
+                "projects.releases_page",
             )
         }
 

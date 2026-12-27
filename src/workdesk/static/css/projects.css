@@ -190,6 +190,20 @@
     color: var(--wd-text-primary);
 }
 
+/* Un proyecto Scrum tiene once: sin iconos caben junto a la barra lateral. */
+@media (max-width: 1399.98px) {
+    .page-tabs__tab .bi {
+        display: none;
+    }
+}
+
+/* Si aun así no caben, en una pantalla mediana pasan a otra fila. En el celular se deslizan. */
+@media (min-width: 768px) {
+    .page-tabs {
+        flex-wrap: wrap;
+    }
+}
+
 .page-tabs__tab:focus-visible {
     outline: 2px solid var(--wd-focus-ring);
     outline-offset: -2px;

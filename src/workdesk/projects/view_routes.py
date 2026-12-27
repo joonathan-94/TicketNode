@@ -39,6 +39,7 @@ from .base import full_name
 from .fields import active_fields
 from .labels import active_labels
 from .queries import latest_event_id
+from .releases import list_releases
 from .routes import page_context
 from .saved_views import BASELINE, CURRENT, load_menu, saved_view_url, view_params
 from .sprints import list_sprints
@@ -183,6 +184,7 @@ def _view_context(project, filters, kind: ViewKind) -> dict:
         + [(state.id, state.nombre) for state in active_states(project)],
         "labels": label_options(labels),
         "sprints": sprint_options(project),
+        "releases": release_options(project),
         "due_labels": DUE_LABELS,
         "max_title": MAX_TASK_TITLE_LENGTH,
     }
@@ -218,3 +220,13 @@ def sprint_options(project) -> list[tuple]:
         (WITHOUT, "Sin sprint"),
         *((sprint.id, sprint.nombre) for sprint in sprints),
     ]
+
+
+def release_options(project) -> list[tuple]:
+    """Las versiones del filtro. Sin ninguna, no hay filtro."""
+    releases = list_releases(project) if project.usa_versiones else []
+
+    if not releases:
+        return []
+
+    return [(WITHOUT, "Sin versión"), *((release.id, release.nombre) for release in releases)]

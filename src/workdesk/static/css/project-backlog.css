@@ -321,3 +321,39 @@
         height: 36px;
     }
 }
+
+/* --- Las notas de una versión y los errores escalados ---------------------- */
+
+.release-notes {
+    padding: 16px;
+
+    border-top: 1px solid var(--wd-border);
+
+    font-size: 0.9375rem;
+
+    overflow-wrap: anywhere;
+}
+
+.release-notes > :last-child {
+    margin-bottom: 0;
+}
+
+.release-notes__title {
+    margin: 0 0 8px;
+
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.release-notes__list {
+    margin: 0 0 16px;
+    padding-left: 20px;
+}
+
+.triage-text {
+    max-height: 240px;
+
+    overflow-y: auto;
+
+    white-space: pre-line;
+}

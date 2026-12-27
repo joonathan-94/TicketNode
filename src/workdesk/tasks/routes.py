@@ -99,6 +99,7 @@ from .queries import (
     list_task_types,
     ticket_number_of,
 )
+from .releases import release_blocker
 from .scheduling import ShiftsToConfirm, load_schedule, with_shifts
 from .shift_page import REVISE, confirmed, moved_text, remember_undo, shifts_page
 from .sprints import sprint_blocker
@@ -181,6 +182,7 @@ def _task_context(task) -> dict:
         "progress_blocker": service.progress_blocker(task, with_subtasks=bool(subtasks)),
         "custom_fields": active_fields(project),
         "can_plan": can_edit and sprint_blocker(task, with_subtasks=bool(subtasks)) is None,
+        "can_release": can_edit and release_blocker(task) is None,
         "estimate": None if task.estimacion is None else format_number(task.estimacion),
         "subtasks": subtasks,
         "ticket_links": ticket_links,

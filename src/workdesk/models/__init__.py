@@ -25,6 +25,8 @@ from .configuracion import Configuracion as Configuracion
 from .dependencia import DependencyType as DependencyType
 from .dependencia import TareaDependencia as TareaDependencia
 from .edit_lock import TicketEditLock as TicketEditLock
+from .error_escalado import ErrorEscalado as ErrorEscalado
+from .error_escalado import ReportState as ReportState
 from .estado import Estado as Estado
 from .etiqueta import Etiqueta as Etiqueta
 from .etiqueta import TareaEtiqueta as TareaEtiqueta
@@ -81,5 +83,7 @@ from .user import ThemePreference as ThemePreference
 from .user import User as User
 from .validation import Validation as Validation
 from .validation import ValidationType as ValidationType
+from .version_proyecto import ReleaseState as ReleaseState
+from .version_proyecto import VersionProyecto as VersionProyecto
 from .vista_guardada import ViewKind as ViewKind
 from .vista_guardada import VistaGuardada as VistaGuardada

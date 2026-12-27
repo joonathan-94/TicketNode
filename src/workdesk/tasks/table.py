@@ -33,6 +33,7 @@ from ..models import (
     TipoTarea,
     User,
     ValorCampo,
+    VersionProyecto,
 )
 from ..models.campo import MAX_FIELD_NUMBER, VALUE_COLUMNS
 from ..projects.fields import active_fields
@@ -43,6 +44,7 @@ from .custom import CHECKED, CUSTOM_OPTIONS
 from .dates import with_calculated_dates
 from .progress import project_progress
 from .queries import ROW_OPTIONS
+from .releases import is_published
 from .views import (
     WITHOUT,
     TaskFilters,
@@ -93,6 +95,8 @@ BASE_COLUMNS = (
 )
 # Solo en un proyecto Scrum.
 SPRINT_COLUMN = Column("sprint", "Sprint", "sprint")
+# Solo en uno que publica versiones.
+RELEASE_COLUMN = Column("version", "Versión", "release")
 # Con los campos del proyecto, lo que se ve si no se eligen columnas.
 DEFAULT_COLUMNS = {"estado", "responsable", "termino", "etiquetas", "sprint"}
 GROUPS = {
@@ -106,6 +110,7 @@ EMPTY_GROUPS = {
     "prioridad": "Sin prioridad",
     "tipo": "Sin tipo",
     "sprint": "Sin sprint",
+    "version": "Sin versión",
 }
 
 
@@ -113,6 +118,7 @@ def all_columns(project: Proyecto) -> list[Column]:
     return [
         *BASE_COLUMNS,
         *([SPRINT_COLUMN] if project.usa_sprints else []),
+        *([RELEASE_COLUMN] if project.usa_versiones else []),
         *(Column(f.clave, f.nombre, f.clave, custom=f) for f in active_fields(project)),
     ]
 
@@ -156,9 +162,11 @@ def read_options(project: Proyecto, filters: TaskFilters) -> TableOptions:
 
 def group_labels(project: Proyecto) -> dict[str, str]:
     """Por qué se puede agrupar."""
-    sprint = {"sprint": "Sprint"} if project.usa_sprints else {}
+    own = ({"sprint": "Sprint"} if project.usa_sprints else {}) | (
+        {"version": "Versión"} if project.usa_versiones else {}
+    )
 
-    return GROUPS | sprint | {field.clave: field.nombre for field in active_fields(project)}
+    return GROUPS | own | {field.clave: field.nombre for field in active_fields(project)}
 
 
 def custom_filters(project: Proyecto) -> dict:
@@ -234,6 +242,8 @@ class TableRow:
     can_date: bool = False
     # Si se le puede cambiar el sprint.
     can_plan: bool = False
+    # Si se le puede cambiar la versión: no, si ya se publicó con ella.
+    can_release: bool = False
 
 
 @dataclass
@@ -359,6 +369,15 @@ def _lens(statement, project: Proyecto, key: str) -> tuple:
             sprint.numero,
         )
 
+    if key == "version":
+        release = aliased(VersionProyecto)
+
+        return (
+            statement.outerjoin(release, release.id == Tarea.version_proyecto_id),
+            release.id,
+            release.numero,
+        )
+
     if key == "responsable":
         # Con varios responsables, la tarea va con el primero: no se repite, como en el Tablero.
         first = (
@@ -427,6 +446,15 @@ def _group_names(project: Proyecto, group: str, values: set):
         sprints = db.session.scalars(db.select(Sprint).where(Sprint.id.in_(values - {None})))
 
         return {sprint.id: (sprint.nombre, sprint.tono) for sprint in sprints} | {
+            None: (EMPTY_GROUPS[group], None)
+        }
+
+    if group == "version":
+        releases = db.session.scalars(
+            db.select(VersionProyecto).where(VersionProyecto.id.in_(values - {None}))
+        )
+
+        return {release.id: (release.nombre, release.tono) for release in releases} | {
             None: (EMPTY_GROUPS[group], None)
         }
 
@@ -500,11 +528,15 @@ def _rows(
     project: Proyecto, ids: list[int], options: TableOptions, *, user: User, editable: bool
 ) -> dict[int, TableRow]:
     shown = {column.key for column in options.columns}
-    sprint = [selectinload(Tarea.sprint)] if "sprint" in shown else []
+    extra = [selectinload(Tarea.sprint)] if "sprint" in shown else []
+
+    if "version" in shown:
+        extra.append(selectinload(Tarea.version_proyecto))
+
     tasks = db.session.scalars(
         db.select(Tarea)
         .where(Tarea.id.in_(ids))
-        .options(*ROW_OPTIONS, *CUSTOM_OPTIONS, joinedload(Tarea.prioridad), *sprint)
+        .options(*ROW_OPTIONS, *CUSTOM_OPTIONS, joinedload(Tarea.prioridad), *extra)
     ).all()
     progress = project_progress(project) if "avance" in shown else None
     parents = set()
@@ -532,6 +564,7 @@ def _rows(
             own,
             can_edit and task.id not in calculated,
             own,
+            can_edit and "version" in shown and not is_published(task),
         )
 
     return found

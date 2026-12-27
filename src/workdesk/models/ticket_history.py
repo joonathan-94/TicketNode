@@ -69,6 +69,8 @@ class TicketEvent(StrEnum):
     TAREA_QUITADA = "TAREA_QUITADA"
     TAREA_PROYECTO_VINCULADA = "TAREA_PROYECTO_VINCULADA"
     TAREA_PROYECTO_DESVINCULADA = "TAREA_PROYECTO_DESVINCULADA"
+    ERROR_ESCALADO = "ERROR_ESCALADO"
+    ERROR_RECHAZADO = "ERROR_RECHAZADO"
 
 
 class HistoryVisibility(StrEnum):
@@ -146,6 +148,8 @@ DEFAULT_EVENT_VISIBILITY = {
     TicketEvent.TAREA_QUITADA: HistoryVisibility.INTERNO,
     TicketEvent.TAREA_PROYECTO_VINCULADA: HistoryVisibility.INTERNO,
     TicketEvent.TAREA_PROYECTO_DESVINCULADA: HistoryVisibility.INTERNO,
+    TicketEvent.ERROR_ESCALADO: HistoryVisibility.INTERNO,
+    TicketEvent.ERROR_RECHAZADO: HistoryVisibility.INTERNO,
     # El SLA es solo del personal (docs/06, RN-169): el Solicitante no ve que un
     # ticket venció ni cuándo. Lo registra el planificador (RN-91 y RN-170).
     TicketEvent.SLA_VENCIDO: HistoryVisibility.INTERNO,
@@ -187,6 +191,8 @@ TICKET_EVENT_LABELS = {
     TicketEvent.TAREA_QUITADA: "Tarea quitada",
     TicketEvent.TAREA_PROYECTO_VINCULADA: "Vinculado a una tarea de proyecto",
     TicketEvent.TAREA_PROYECTO_DESVINCULADA: "Desvinculado de una tarea de proyecto",
+    TicketEvent.ERROR_ESCALADO: "Error escalado a desarrollo",
+    TicketEvent.ERROR_RECHAZADO: "Error rechazado por desarrollo",
     TicketEvent.SLA_VENCIDO: "SLA vencido",
 }
 

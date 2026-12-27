@@ -7,7 +7,8 @@ las suyas). Como los servicios anotan la hora actual, cada hecho se fecha en cua
 
 Un proyecto se reconoce por su nombre: volver a ejecutarla no duplica ni toca lo que ya existe. Solo
 completa lo que se pudo cargar después: los vínculos con los tickets y los equipos de demostración,
-las dependencias entre las tareas, la línea base, los sprints y las plantillas.
+las dependencias entre las tareas, la línea base, los sprints, las versiones, los errores que
+escalaron los tickets y las plantillas.
 """
 
 from collections import defaultdict
@@ -25,10 +26,12 @@ from ..formatting import local_day, start_of_local_day
 from ..models import (
     Activo,
     Comment,
+    ErrorEscalado,
     Grupo,
     LineaBase,
     LineaBaseTarea,
     Notificacion,
+    NotificationEvent,
     Prioridad,
     ProjectHistory,
     ProjectRole,
@@ -47,6 +50,7 @@ from ..models import (
     TipoProyecto,
     TipoTarea,
     User,
+    VersionProyecto,
     ViewKind,
     VistaGuardada,
 )
@@ -55,8 +59,14 @@ from ..projects.baselines import list_baselines, save_baseline
 from ..projects.fields import active_fields, add_field
 from ..projects.labels import active_labels, add_label
 from ..projects.members import add_member
+from ..projects.releases import create_release, publish_release
 from ..projects.saved_views import save_view, view_params
-from ..projects.service import ACTIONS, create_project, set_favorite
+from ..projects.service import (
+    ACTIONS,
+    create_project,
+    set_favorite,
+    set_receives_errors,
+)
 from ..projects.service import change_state as change_project_state
 from ..projects.sprints import (
     close_sprint,
@@ -73,7 +83,9 @@ from ..tasks import service
 from ..tasks.comments import add_comment
 from ..tasks.dependency_changes import add_dependency
 from ..tasks.links import link_asset, link_ticket
+from ..tasks.releases import put_in_release
 from ..tasks.sprints import put_in_sprint
+from ..tasks.triage import reject_report, report_error
 from ..tickets.service import TicketRuleError
 from ..tickets.tasks import add_task, set_done
 from .demo_projects_data import (
@@ -110,6 +122,10 @@ _STAMPED = (
     Sprint.fecha_terminado,
     TareaSprint.fecha_inicio,
     TareaSprint.fecha_fin,
+    VersionProyecto.fecha_creacion,
+    VersionProyecto.fecha_terminada,
+    ErrorEscalado.fecha_creacion,
+    ErrorEscalado.fecha_revision,
     TicketHistory.fecha_hora,
 )
 
@@ -128,6 +144,8 @@ class DemoProjectsResult:
     dependencies: int = 0
     baselines: int = 0
     sprints: int = 0
+    releases: int = 0
+    reports: int = 0
     templates: int = 0
     warnings: list[str] = field(default_factory=list)
 
@@ -155,6 +173,8 @@ def seed_demo_projects(now: datetime | None = None) -> DemoProjectsResult:
         result.dependencies = _add_dependencies(base.users, stored)
         result.baselines = _add_baselines(base.users, stored)
         result.sprints += _add_sprints(base.users, stored)
+        result.releases = _add_releases(base.users, stored)
+        result.reports = _add_reports(base.users, stored, now)
         result.ticket_tasks = _add_ticket_tasks(base, now)
         result.templates = seed_demo_templates(base.users[MARCELA])
         db.session.commit()
@@ -707,6 +727,135 @@ class _Sprints:
         start_sprint(sprint, actor=self.lead, today=self.day(self.item.sprints[number].start))
 
         return [sprint]
+
+
+def _add_releases(users: dict[str, User], stored: dict[tuple[str, str], Tarea]) -> int:
+    """Crea las versiones de los proyectos que no tienen ninguna; devuelve cuántas."""
+    added = 0
+
+    for item in DEMO_PROJECTS:
+        project = next((t.proyecto for (name, _title), t in stored.items() if name == item.name), None)
+
+        if not item.releases or project is None or project.solo_lectura or not project.usa_versiones:
+            continue
+
+        if project.fecha_inicio is None or db.session.scalar(
+            db.select(db.exists().where(VersionProyecto.proyecto_id == project.id))
+        ):
+            continue
+
+        tasks = {title: task for (name, title), task in stored.items() if name == item.name}
+
+        try:
+            with db.session.begin_nested():
+                _tell_releases(item, project, tasks, users[item.lead])
+        except ProjectRuleError:
+            # Alguien reabrió o quitó lo que salía en ellas.
+            continue
+
+        added += len(item.releases)
+
+    return added
+
+
+def _tell_releases(
+    item: DemoProject, project: Proyecto, tasks: dict[str, Tarea], lead: User
+) -> None:
+    """Crea, llena y publica las versiones, cada cosa en su día."""
+    days = _Days(project.fecha_inicio)
+    modified = {task.id: task.fecha_modificacion for task in tasks.values()}
+
+    def moment(day: int, hour: int) -> datetime:
+        return start_of_local_day(days[day - item.start]) + timedelta(hours=hour)
+
+    for demo in item.releases:
+        release = create_release(
+            project,
+            {
+                "nombre": demo.name,
+                "descripcion": demo.about,
+                "fecha_prevista": days.text(demo.planned - item.start),
+            },
+            actor=lead,
+        )
+        _stamp(moment(demo.created, 10))
+        put_in_release([tasks[t] for t in demo.tasks if t in tasks], release, actor=lead)
+
+        if demo.published is None:
+            _stamp(moment(demo.created, 11))
+            continue
+
+        # Lo que ya salió se fue agregando al terminarlo: basta con el día en que se publicó.
+        _stamp(moment(demo.published, 16))
+        publish_release(release, 0, actor=lead)
+        _stamp(moment(demo.published, 17))
+        _stamp_modified([release], moment(demo.published, 17))
+
+    # Agruparlas en versiones no cuenta como un cambio reciente de sus tareas.
+    for task_id, before in modified.items():
+        _write(Tarea, Tarea.id == task_id, {"fecha_modificacion": before})
+
+    if item.reports:
+        set_receives_errors(project, True, actor=lead)
+
+    _forget_notices(NotificationEvent.VERSION_PUBLICADA)
+    db.session.expire_all()
+
+
+def _add_reports(
+    users: dict[str, User], stored: dict[tuple[str, str], Tarea], now: datetime
+) -> int:
+    """Los errores que los tickets escalaron, con los ya revisados primero; devuelve cuántos. Solo
+    queda el aviso de los que esperan."""
+    existing = _pairs(ErrorEscalado.proyecto_id, ErrorEscalado.ticket_id)
+    added = 0
+
+    for item in DEMO_PROJECTS:
+        project = next((t.proyecto for (name, _title), t in stored.items() if name == item.name), None)
+
+        if project is None or project.solo_lectura or not project.recibe_errores:
+            continue
+
+        tickets = find_demo_tickets([report.ticket for report in item.reports])
+
+        for demo in item.reports:
+            ticket = tickets.get(demo.ticket)
+
+            if (
+                ticket is None
+                or (project.id, ticket.id) in existing
+                or ticket.estado.codigo == CLOSED_STATE
+            ):
+                continue
+
+            reported = min(ticket.fecha_creacion + timedelta(hours=2), now)
+            report = report_error(
+                ticket,
+                project.id,
+                {"titulo": demo.title, "descripcion": demo.description},
+                actor=users[demo.who],
+            )
+            _stamp(reported)
+
+            if demo.rejected:
+                reject_report(report, demo.rejected, actor=users[item.lead])
+                _stamp(min(reported + timedelta(days=1), now))
+                _forget_notices(NotificationEvent.ERROR_RECIBIDO, NotificationEvent.ERROR_REVISADO)
+
+            added += 1
+
+    return added
+
+
+def _forget_notices(*events: NotificationEvent) -> None:
+    """Borra los avisos que esta transacción acaba de crear: son de una historia que ya pasó."""
+    db.session.flush()
+    db.session.execute(
+        delete(Notificacion).where(
+            Notificacion.tipo_evento.in_([event.value for event in events]),
+            Notificacion.fecha_creacion == func.now(),
+        )
+    )
 
 
 def _tell_sprints(

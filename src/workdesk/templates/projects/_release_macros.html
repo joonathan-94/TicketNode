@@ -1,0 +1,36 @@
+{# Lo que comparten la lista de versiones y la página de una. #}
+{% from "projects/_macros.html" import day, progress as progress_bar %}
+
+{% macro release_badge(release) %}<span class="badge badge-soft badge-dot badge-tone-{{ release.tono }}">{{ release.estado_nombre }}</span>{% endmacro %}
+
+{# Cuándo salió o cuándo se espera. #}
+{% macro release_date(release, today) %}
+    {%- if release.publicada %}Publicada el {{ release.fecha_terminada|local_datetime }}
+    {%- elif not release.planificada %}Descartada el {{ release.fecha_terminada|local_datetime }}
+    {%- elif not release.fecha_prevista %}Sin fecha prevista
+    {%- else %}Prevista para el {{ day(release.fecha_prevista) }}
+        {%- if release.fecha_prevista < today %} · <span class="project-late">Su fecha ya pasó</span>
+        {%- elif release.fecha_prevista == today %} · <span class="task-today">Es hoy</span>{% endif -%}
+    {%- endif -%}
+{% endmacro %}
+
+{% macro release_load(release, load) %}
+    <div class="sprint-load">
+        {% if load.tasks and release.planificada %}{{ progress_bar(load.percent, "Avance de la versión " ~ release.nombre) }}{% endif %}
+        <span>
+            {%- if not load.tasks %}Sin tareas todavía
+            {%- else %}{{ load.done }}{% if release.planificada %} de {{ load.tasks }}{% endif %} {{ 'tarea' if (load.tasks if release.planificada else load.done) == 1 else 'tareas' }} {{ 'terminada' if (load.tasks if release.planificada else load.done) == 1 else 'terminadas' }}{% endif -%}
+        </span>
+    </div>
+{% endmacro %}
+
+{# Las notas ya separadas en partes (`projects/releases.py`, `note_blocks`). #}
+{% macro release_notes(blocks) %}
+    <div class="release-notes">
+        {% for kind, lines in blocks %}
+            {% if kind == 'titulo' %}<h3 class="release-notes__title">{{ lines[0] }}</h3>
+            {% elif kind == 'lista' %}<ul class="release-notes__list">{% for line in lines %}<li>{{ line }}</li>{% endfor %}</ul>
+            {% else %}<p>{% for line in lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>{% endif %}
+        {% endfor %}
+    </div>
+{% endmacro %}

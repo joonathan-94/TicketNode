@@ -19,14 +19,35 @@
                             <span class="task-row__meta">
                                 <span class="project-code">{{ task.codigo }}</span>
                                 {{ tone_badge(task.estado) }}
+                                {% if task.version_proyecto and task.version_proyecto.publicada %}<span class="text-break">Publicada en {{ task.version_proyecto.nombre }}</span>{% endif %}
                             </span>
                         </span>
                         {% if not task.es_hito %}{{ progress_bar(project_progress[task.proyecto_id].percent_of(task.id), "Avance de " ~ task.codigo) }}{% endif %}
                     </li>
                 {% endfor %}
             </ul>
-        {% else %}
+        {% elif not error_reports %}
             <p class="small text-secondary mb-0">Si resolverlo es parte de un trabajo mayor, vincúlalo a una tarea de proyecto.</p>
+        {% endif %}
+
+        {# Lo que se escaló y todavía espera, o se rechazó: aceptado, ya es una tarea de las de
+           arriba. #}
+        {% if error_reports %}
+            <h3 class="small fw-semibold mb-1{% if project_links %} mt-3{% endif %}">Errores escalados</h3>
+            <ul class="row-list">
+                {% for report in error_reports %}
+                    <li>
+                        <span class="row-list__main">
+                            <span class="d-block text-break">{{ report.titulo }}</span>
+                            <span class="task-row__meta">
+                                <span class="badge badge-soft badge-dot badge-tone-{{ report.tono }}">{{ report.estado_nombre }}</span>
+                                <span class="text-break">{{ report.proyecto.nombre }}</span>
+                            </span>
+                            {% if report.motivo_rechazo %}<span class="d-block small text-break">Motivo: {{ report.motivo_rechazo }}</span>{% endif %}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
         {% endif %}
     </div>
 </section>

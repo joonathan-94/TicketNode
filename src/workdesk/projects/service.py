@@ -37,9 +37,12 @@ from .base import (
 )
 from .history import has_content
 from .members import TEAM_LEAD_MESSAGE, check_team_leads, open_membership
+from .queries import waiting_errors
 from .sprints import active_sprint
 from .states import add_states
 from .validation import clean_project_data, shown_value
+
+ERRORS_WAITING_MESSAGE = "Primero hay que revisar los errores escalados que esperan respuesta."
 
 
 class ProjectConflictError(ProjectRuleError):
@@ -206,6 +209,9 @@ def update_project(
             {"metodologia": f"Primero hay que cerrar {sprint.nombre}, que está activo."}
         )
 
+    if "metodologia" in changed and waiting_errors(project):
+        raise ProjectDataError({"metodologia": ERRORS_WAITING_MESSAGE})
+
     old = {field: shown_value(field, getattr(project, field)) for field in changed}
 
     for field, value in changed.items():
@@ -218,6 +224,31 @@ def update_project(
         actor,
         old=old,
         new={field: shown_value(field, value) for field, value in changed.items()},
+    )
+
+    return True
+
+
+def set_receives_errors(project: Proyecto, receives: bool, *, actor: User) -> bool:
+    """Si el personal puede escalarle errores desde los tickets (RN-219). Dejar de recibirlos no
+    toca los que ya esperan. `False` si ya estaba así."""
+    lock_project(project)
+    require_editable(project)
+
+    if not project.usa_versiones:
+        raise ProjectRuleError("Solo los proyectos Scrum y Kanban reciben errores de los tickets.")
+
+    if project.recibe_errores == receives:
+        return False
+
+    project.recibe_errores = receives
+    _touch(project, actor)
+    audit_project(
+        AuditAction.PROYECTO_MODIFICADO,
+        project,
+        actor,
+        old={"recibe_errores": "No" if receives else "Sí"},
+        new={"recibe_errores": "Sí" if receives else "No"},
     )
 
     return True
@@ -240,6 +271,10 @@ def change_state(project: Proyecto, action: ProjectAction, *, actor: User, reaso
 
     if action.target == ProjectState.COMPLETADO and (sprint := active_sprint(project)):
         raise ProjectRuleError(f"Primero hay que cerrar {sprint.nombre}, que está activo.")
+
+    # Uno terminado no admite cambios: quien escaló el error se quedaría sin respuesta.
+    if action.target in FINISHED_PROJECT_STATES and waiting_errors(project):
+        raise ProjectRuleError(ERRORS_WAITING_MESSAGE)
 
     today = local_day(current_time())
     old = project.estado_nombre
@@ -270,6 +305,9 @@ def set_archived(project: Proyecto, archived: bool, *, actor: User, reason=None)
         raise ProjectRuleError(
             "El proyecto ya está archivado." if archived else "El proyecto no está archivado."
         )
+
+    if archived and waiting_errors(project):
+        raise ProjectRuleError(ERRORS_WAITING_MESSAGE)
 
     # Los dos valores antes de tocar el proyecto: leer uno podría escribir el otro a medias.
     moment, actor_id = (current_time(), actor.id) if archived else (None, None)

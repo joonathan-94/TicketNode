@@ -43,7 +43,7 @@ AUDIENCE_LABELS = {
     Audience.TECNICOS: "Técnicos asignados",
     Audience.SUPERVISORES: "Supervisores",
     Audience.ADMINISTRADORES: "Administradores",
-    Audience.PROYECTO: "Personas de la tarea",
+    Audience.PROYECTO: "Personas del proyecto",
 }
 
 S, T, V = Audience.SOLICITANTES, Audience.TECNICOS, Audience.SUPERVISORES
@@ -125,6 +125,11 @@ RULES: tuple[NotificationRule, ...] = (
     NotificationRule(E.TAREA_ESTADO_CAMBIADO, P, "Cambia el estado de una tarea que sigue."),
     NotificationRule(E.TAREA_POR_VENCER, P, "Una tarea suya vence el próximo día laboral."),
     NotificationRule(E.TAREA_VENCIDA, P, "Una tarea suya vence sin terminar."),
+    NotificationRule(E.ERROR_RECIBIDO, P, "Un ticket le escala un error a un proyecto que gestiona."),
+    NotificationRule(E.ERROR_REVISADO, P, "Se acepta o se rechaza un error que escaló."),
+    NotificationRule(
+        E.VERSION_PUBLICADA, T, "Se publica la versión que corrige algo de un ticket suyo."
+    ),
 )
 
 RULES_BY_KEY = {rule.key: rule for rule in RULES}

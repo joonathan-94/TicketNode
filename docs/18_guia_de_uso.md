@@ -313,6 +313,23 @@ Son para los proyectos **Scrum**, en la pestaña **Backlog**. Un sprint reúne l
 - **La pestaña Métricas** muestra la velocidad: cuántos puntos termina el equipo por sprint, según los últimos tres. Sirve para no comprometer de más; **Nuevo sprint** la recuerda junto a la capacidad.
 - **Para que haya puntos,** estima las tareas. Si ninguna está estimada, el avance se cuenta en tareas y no hay velocidad.
 
+### Versiones
+
+Son para los proyectos **Scrum** y **Kanban**, en la pestaña **Versiones**. Una versión reúne lo que sale junto y escribe sus notas.
+
+- **Crear una:** **Nueva versión** pide un nombre, por ejemplo `1.3`. La fecha y la descripción son opcionales.
+- **Elegir qué sale en ella:** en la **Lista**, marca las tareas y pulsa **Versión**. También se cambia desde cada tarea. El filtro **Versión** muestra las que no tienen ninguna.
+- **Las notas se escriben solas** con lo que se termina. **Corregir** permite cambiarlas a mano, y **Volver a generar** deshace esos cambios.
+- **Publicar:** si algo quedó sin terminar, pregunta a qué versión pasa. Las notas ya no cambian y se avisa a quienes atienden los tickets vinculados.
+- **Descargar** guarda las notas en un archivo de texto.
+
+### Un ticket que revela un error
+
+- **Permitirlo:** quien gestiona el proyecto pulsa **Recibir errores** en **Configuración**. Desde entonces todo el personal ve el nombre del proyecto al escalar.
+- **Escalar:** en el ticket, **Escalar a desarrollo** propone el título y la descripción. No necesitas participar en el proyecto.
+- **Revisar:** el proyecto muestra un aviso con los que esperan. **Aceptar** crea la tarea, vinculada al ticket; **Ya hay una tarea** la vincula a una que existe; **Rechazar** pide el motivo, que se lee en el ticket.
+- **Cuando se publica la corrección,** quien atiende el ticket recibe un aviso y el ticket sugiere resolverlo. Lo decide una persona.
+
 ### El Gantt
 
 Cada tarea con fechas es una barra, y las flechas dicen qué depende de qué.
@@ -507,8 +524,8 @@ Carga cinco proyectos con 71 tareas, de todas las formas de trabajar. Las fechas
 | --- | --- | --- |
 | Renovación de equipos de la sucursal | Clásico, de equipo | Fases con subtareas, costos y proveedores en la **Tabla**, dos vistas compartidas y una compra bloqueada |
 | Mejoras de la red y el wifi | Kanban, de equipo | Un **Tablero** con límite en curso y tareas nacidas de tickets |
-| Sistema de inventario de la bodega | Scrum, privado | Un **Backlog** con tres sprints, épicas, historias y errores, y la columna «En pruebas» |
-| Portal de trámites internos | Scrum, privado | Cinco sprints cerrados, uno en curso y uno planificado, para ver las **Métricas** |
+| Sistema de inventario de la bodega | Scrum, privado | Un **Backlog** con tres sprints, épicas, historias y errores, la columna «En pruebas», tres versiones y un error escalado por revisar |
+| Portal de trámites internos | Scrum, privado | Cinco sprints cerrados, uno en curso y uno planificado, para ver las **Métricas**, y cuatro versiones con sus notas |
 | Certificación de redes | Personal, privado | El plan de una sola persona, `valentina.pizarro` |
 
 Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las dependencias y los sprints a los proyectos que cargaste con una versión anterior. Carga además seis plantillas, para tener la galería con contenido. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
@@ -786,6 +803,17 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 6. Vuelve al **Backlog**, abre el Sprint 6 y estima o termina una tarea: los gráficos cambian al recargar.
 7. Pulsa **Nuevo sprint**: junto a la capacidad dice cuánto termina el equipo.
 8. Abre un sprint cerrado desde **Sprints cerrados**: su avance llega hasta el día del cierre.
+
+**Las versiones y los errores escalados** (con los [tickets](#tener-tickets-con-los-que-probar) y los [proyectos de demostración](#proyectos-de-demostración) cargados):
+
+1. Como `diego.soto`, abre un ticket que no esté cerrado y elige **Escalar a desarrollo**. El proyecto ya viene elegido: es el único que recibe errores. Escribe un título y envíalo.
+2. El ticket muestra el error **Por revisar** en la tarjeta **Proyecto**. Diego no participa en ese proyecto y no puede abrirlo.
+3. Como `francisca.munoz`, abre «Sistema de inventario de la bodega»: un aviso dice que hay errores por revisar. Pulsa **Revisar**.
+4. **Acepta** el que escaló Diego. Se crea la tarea, vinculada al ticket. **Rechaza** el otro: sin motivo no se puede.
+5. Abre **Versiones** y la versión `0.2`: falta una parte y las notas ya tienen lo terminado.
+6. Agrega la tarea nueva a la `0.2`, márcala como hecha y recarga: las notas la incluyen.
+7. **Publica** la versión: pregunta a dónde va lo que falta. Las notas ya no se pueden corregir.
+8. Como `diego.soto`, abre el ticket: sugiere resolverlo. Si lo tienes asignado, también recibiste el aviso.
 
 **La Lista y el Tablero:**
 

@@ -2388,6 +2388,48 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * Al crear un sprint se muestra la velocidad junto a la capacidad. No cambia la capacidad por sí sola.
 * **Son datos del equipo, nunca de una persona.** Los ve quien ve el proyecto. No existe una pantalla, un orden ni una exportación que los separe por persona.
 
+## RN-216 — Versiones (`v2.2.0`)
+
+* Las tienen los proyectos **Scrum y Kanban**. En los demás, la página no existe y las tareas no muestran nada de versiones.
+* Una versión tiene nombre (por ejemplo, `1.3`), descripción y fecha prevista. Solo el nombre es obligatorio, y no se repite en el proyecto, salvo con una descartada.
+* **Estados:** planificada, publicada o descartada. Hasta veinte planificadas a la vez.
+* Crear, editar, publicar y descartar es de quien gestiona el proyecto. Publicada o descartada, ya no se edita.
+* Si el proyecto cambia a una forma de trabajo sin versiones, no se pierden: dejan de verse hasta que vuelva.
+
+## RN-217 — En qué versión sale una tarea (`v2.2.0`)
+
+* Una tarea sale en una sola versión o en ninguna. La elige quien puede editarla, en una planificada.
+* También vale para una **terminada** o **con subtareas**, a diferencia de un sprint: una versión cuenta lo que se hizo, no lo que se planifica.
+* Una tarea que ya salió publicada no cambia de versión. Si se reabre, queda sin versión: lo que se corrija saldrá en otra.
+* Una cancelada no cuenta en lo que falta ni aparece en las notas.
+
+## RN-218 — Notas y publicación (`v2.2.0`)
+
+* **Las notas se escriben solas** con las tareas hechas, agrupadas en Novedades, Mejoras, Errores corregidos y Otros cambios. Un hito no aparece. Cambian con las tareas hasta que alguien las corrige a mano; se puede volver a las generadas.
+* **Publicar** exige al menos una tarea hecha. Las que falten pasan a otra versión planificada o quedan sin versión, según se elija. Las notas quedan guardadas y ya no cambian, aunque después se renombre una tarea.
+* Las notas se descargan como texto (Markdown).
+* **Al publicar,** cada técnico de un ticket abierto vinculado a una tarea hecha de esa versión recibe un aviso. El aviso no nombra el proyecto, que tal vez no pueda ver.
+* **El ticket sugiere resolverlo** cuando lo suyo ya se publicó y no queda otra tarea vinculada por terminar o publicar. Nunca se resuelve solo, y el Solicitante no ve nada de esto.
+* **Descartar** es solo para una planificada. Sus tareas quedan sin versión.
+
+## RN-219 — Escalar un error desde un ticket (`v2.2.0`)
+
+* Cualquier persona del personal puede hacerlo, aunque no participe en el proyecto, si el ticket no está cerrado.
+* **Solo a un proyecto que lo permita.** Lo decide quien lo gestiona, y viene apagado. Desde entonces todo el personal ve el nombre del proyecto al escalar, y nada más.
+* Se propone el título y la descripción del ticket, y se pueden cambiar. Lo enviado es una copia: el ticket no cambia.
+* Un ticket espera una sola respuesta a la vez por proyecto. Después de un rechazo se puede volver a escalar.
+* Se avisa a los Responsables del proyecto. En el ticket queda en el historial interno.
+
+## RN-220 — Revisar un error escalado (`v2.2.0`)
+
+* **Mientras espera no es una tarea:** no está en el backlog ni en ninguna vista, y no cuenta en el avance ni en las métricas.
+* Lo revisa quien puede crear tareas en el proyecto, de una de tres maneras:
+  * **aceptarlo** crea una tarea de tipo Error, con la prioridad del ticket y vinculada a él, en el backlog o en el sprint que se elija;
+  * **unirlo a una tarea que ya existía** vincula esa tarea con el ticket;
+  * **rechazarlo** exige un motivo, que se lee en el ticket.
+* Quien lo escaló recibe el resultado.
+* Con errores por revisar no se puede completar, cancelar ni archivar el proyecto, ni cambiar a una forma de trabajo sin versiones: nadie debe quedarse sin respuesta. Dejar de recibir errores no toca los que ya esperan.
+
 ---
 
 # 24. Auditoría administrativa

@@ -26,8 +26,24 @@ trabaja sobre lo que recibe.
 from datetime import date
 
 from ..extensions import db
-from ..models import Activo, NotificationEvent, Role, StateAction, Tarea, Ticket, User
-from ..security import STAFF_ROLES, RoleCode, can_manage_ticket_tasks, can_view_project
+from ..models import (
+    Activo,
+    ErrorEscalado,
+    NotificationEvent,
+    Role,
+    StateAction,
+    Tarea,
+    Ticket,
+    User,
+)
+from ..security import (
+    CLOSED_STATE,
+    RESOLVED_STATE,
+    STAFF_ROLES,
+    RoleCode,
+    can_manage_ticket_tasks,
+    can_view_project,
+)
 from .preferences import Audience, is_enabled
 from .service import notify_many
 
@@ -554,6 +570,59 @@ def _task_label(task: Tarea) -> str:
     where = "" if task.ticket is None else f" del ticket #{task.ticket.public_id}"
 
     return f"{task.codigo} «{_short(task.titulo)}»{where}"
+
+
+# --- Errores escalados y versiones (RN-218 a RN-220) --------------------------
+
+
+def notify_error_reported(report: ErrorEscalado, actor: User) -> None:
+    """A quienes gestionan el proyecto: alguien tiene que revisarlo."""
+    project = report.proyecto
+    _send(
+        Audience.PROYECTO,
+        E.ERROR_RECIBIDO,
+        _others([m.usuario for m in project.miembros_vigentes if m.es_responsable], actor),
+        title="Error por revisar",
+        message=(
+            f"{_name(actor)} escaló a «{_short(project.nombre)}» un error desde el ticket "
+            f"#{report.ticket.public_id}: «{_short(report.titulo)}»."
+        ),
+        project=project,
+    )
+
+
+def notify_error_reviewed(report: ErrorEscalado, actor: User) -> None:
+    """A quien lo escaló. El motivo de un rechazo se lee en el ticket."""
+    result = (
+        f"aceptó: es la tarea {report.tarea.codigo}" if report.tarea is not None else "rechazó"
+    )
+    _send(
+        Audience.PROYECTO,
+        E.ERROR_REVISADO,
+        _others([report.escalado_por], actor),
+        title="Error aceptado" if report.tarea is not None else "Error rechazado",
+        message=(
+            f"El error que escalaste desde el ticket {_label(report.ticket)} se {result}."
+        ),
+        ticket=report.ticket,
+    )
+
+
+def notify_fix_released(tickets: list[Ticket], actor: User) -> None:
+    """A los técnicos de cada ticket que sigue abierto. No nombra el proyecto: pueden no verlo."""
+    for ticket in tickets:
+        if ticket.estado.codigo not in (RESOLVED_STATE, CLOSED_STATE):
+            _send(
+                Audience.TECNICOS,
+                E.VERSION_PUBLICADA,
+                _others(_technicians(ticket), actor),
+                title="Corrección publicada",
+                message=(
+                    f"Ya se publicó lo que se hizo por el ticket {_label(ticket)}: revisa si se "
+                    "puede resolver."
+                ),
+                ticket=ticket,
+            )
 
 
 # --- Piezas comunes -----------------------------------------------------------

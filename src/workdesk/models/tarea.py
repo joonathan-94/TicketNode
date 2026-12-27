@@ -73,6 +73,12 @@ class Tarea(ModificationMixin, db.Model):
             name="fk_tareas_padre_del_proyecto",
             ondelete="RESTRICT",
         ),
+        ForeignKeyConstraint(
+            ["proyecto_id", "version_proyecto_id"],
+            ["versiones.proyecto_id", "versiones.id"],
+            name="fk_tareas_version_del_proyecto",
+            ondelete="RESTRICT",
+        ),
         CheckConstraint("titulo ~ '\\S'", name="ck_tareas_titulo_no_vacio"),
         CheckConstraint(
             f"nivel BETWEEN 1 AND {MAX_TASK_LEVEL} AND (nivel = 1) = (tarea_padre_id IS NULL)",
@@ -104,11 +110,20 @@ class Tarea(ModificationMixin, db.Model):
         CheckConstraint(
             "ticket_id IS NULL OR NOT fecha_fija", name="ck_tareas_fecha_fija_de_proyecto"
         ),
+        CheckConstraint(
+            "ticket_id IS NULL OR version_proyecto_id IS NULL",
+            name="ck_tareas_version_de_proyecto",
+        ),
         # El tablero (por estado) y la lista (por tarea superior).
         Index("ix_tareas_estado", "proyecto_id", "estado_id", "posicion"),
         Index("ix_tareas_padre", "proyecto_id", "tarea_padre_id", "posicion"),
         Index("ix_tareas_backlog", "proyecto_id", "orden_backlog"),
         Index("ix_tareas_tipo_id", "tipo_id"),
+        Index(
+            "ix_tareas_version_proyecto_id",
+            "version_proyecto_id",
+            postgresql_where=text("version_proyecto_id IS NOT NULL"),
+        ),
         Index(
             "ix_tareas_ticket",
             "ticket_id",
@@ -170,6 +185,8 @@ class Tarea(ModificationMixin, db.Model):
     avance: Mapped[int] = mapped_column(
         SmallInteger, nullable=False, default=0, server_default="0"
     )
+    # En qué versión sale (RN-217). `version`, más abajo, es otra cosa: cuenta los cambios.
+    version_proyecto_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     # Con texto, la tarea está bloqueada.
     motivo_bloqueo: Mapped[str | None] = mapped_column(
         String(MAX_BLOCK_REASON_LENGTH), nullable=True
@@ -225,6 +242,11 @@ class Tarea(ModificationMixin, db.Model):
         primaryjoin="and_(Tarea.id == TareaResponsable.tarea_id, "
         "TareaResponsable.fecha_desasignacion.is_(None))",
         order_by="TareaResponsable.id",
+        viewonly=True,
+    )
+    version_proyecto = relationship(
+        "VersionProyecto",
+        primaryjoin="foreign(Tarea.version_proyecto_id) == VersionProyecto.id",
         viewonly=True,
     )
     # El sprint en el que está o, si se terminó, aquel en que se hizo.

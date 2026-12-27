@@ -1,0 +1,76 @@
+{% extends "layouts/app.html" %}
+{% from "projects/_macros.html" import task_row %}
+{% from "projects/_release_macros.html" import release_badge, release_date, release_load, release_notes %}
+
+{# Una versión: qué sale en ella, cuánto falta y sus notas. #}
+{% block title %}Versión {{ release.nombre }} · {{ project.codigo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-backlog.css') }}">
+{% endblock %}
+
+{% macro action(endpoint, text, kind='outline-secondary', modal=True) %}
+    <a class="btn btn-{{ kind }} btn-sm" href="{{ url_for(endpoint, public_id=project.public_id, number=release.numero) }}" {% if modal %}data-confirm-modal{% endif %}>{{ text }}</a>
+{% endmacro %}
+
+{% block content %}
+    {% set tab = 'versiones' %}
+    {% include "projects/_header.html" %}
+    {% set editable = can_plan and release.planificada %}
+
+    <div class="backlog">
+        <section class="card backlog-section" aria-labelledby="release-title">
+            <header class="backlog-section__header">
+                <div class="backlog-section__heading">
+                    <h2 class="backlog-section__title" id="release-title">Versión {{ release.nombre }}</h2>
+                    {{ release_badge(release) }}
+                    <span class="backlog-section__dates">{{ release_date(release, today) }}</span>
+                </div>
+                <div class="backlog-section__actions">
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.releases_page', public_id=project.public_id) }}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Todas</a>
+                    {% if editable %}
+                        {{ action('projects.release_edit', 'Editar') }}
+                        {{ action('projects.release_discard', 'Descartar') }}
+                        {% if load.done %}{{ action('projects.release_publish', 'Publicar', 'primary') }}{% endif %}
+                    {% endif %}
+                </div>
+                {% if release.descripcion %}<p class="backlog-section__goal">{{ release.descripcion }}</p>{% endif %}
+                {{ release_load(release, load) }}
+            </header>
+        </section>
+
+        <div class="row g-3">
+            <div class="col-lg-7">
+                <section class="card backlog-section" aria-labelledby="release-tasks">
+                    <header class="backlog-section__header">
+                        <h3 class="backlog-section__title" id="release-tasks">Tareas ({{ tasks|length }})</h3>
+                        {% if editable %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.list_page', public_id=project.public_id, version='sin') }}">Elegir tareas</a>{% endif %}
+                    </header>
+                    {% if tasks %}<ul class="row-list backlog-section__tasks">{% for task in tasks %}{{ task_row(task, none, today) }}{% endfor %}</ul>
+                    {% else %}<p class="backlog-section__empty">{{ 'Todavía no tiene tareas. En la Lista, marca las que saldrán en ella y elige «Versión».' if release.planificada else 'No tiene tareas.' }}</p>{% endif %}
+                </section>
+            </div>
+
+            <div class="col-lg-5">
+                <section class="card backlog-section" aria-labelledby="release-notes">
+                    <header class="backlog-section__header">
+                        <h3 class="backlog-section__title" id="release-notes">Notas de la versión</h3>
+                        <div class="backlog-section__actions">
+                            {% if editable and notes %}
+                                {{ action('projects.release_notes_edit', 'Corregir', modal=False) }}
+                                {% if release.notas %}{{ action('projects.release_notes_reset', 'Volver a generar') }}{% endif %}
+                            {% endif %}
+                            {% if notes %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.release_notes_download', public_id=project.public_id, number=release.numero) }}" download><i class="bi bi-download me-1" aria-hidden="true"></i>Descargar</a>{% endif %}
+                        </div>
+                        {% if release.planificada and notes %}
+                            <p class="backlog-section__goal text-secondary">{{ 'Corregidas a mano: ya no cambian con las tareas.' if release.notas else 'Se generan con las tareas terminadas.' }}</p>
+                        {% endif %}
+                    </header>
+                    {% if notes %}{{ release_notes(notes) }}
+                    {% else %}<p class="backlog-section__empty">{{ 'Se escriben solas con las tareas que se terminen.' if release.planificada else 'No tiene notas.' }}</p>{% endif %}
+                </section>
+            </div>
+        </div>
+    </div>
+{% endblock %}

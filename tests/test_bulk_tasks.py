@@ -315,8 +315,11 @@ def test_the_boxes_are_only_on_what_each_person_can_change(client, app, team, da
     assert 'name="tarea"' not in page and 'id="bulk-form"' not in page
 
 
-# El sprint, en un proyecto que los usa: `test_backlog_screens.py`.
-@pytest.mark.parametrize("field", [field for field in bulk.BULK_FIELDS if field != "sprint"])
+# El sprint y la versión, en un proyecto que los usa: `test_backlog_screens.py` y
+# `test_release_screens.py`.
+@pytest.mark.parametrize(
+    "field", [field for field in bulk.BULK_FIELDS if field not in ("sprint", "release")]
+)
 def test_the_page_carries_the_selection(client, team, data, field):
     login(client, team["tec"])
     values = marked(client, data)

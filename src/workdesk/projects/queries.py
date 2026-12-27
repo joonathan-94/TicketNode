@@ -8,16 +8,19 @@ from sqlalchemy.orm import joinedload, selectinload
 
 from ..extensions import db
 from ..models import (
+    ErrorEscalado,
     Grupo,
     GrupoSupervisor,
     Prioridad,
     ProjectHistory,
+    ProjectMethod,
     ProjectRole,
     ProjectState,
     ProjectVisibility,
     Proyecto,
     ProyectoFavorito,
     ProyectoMiembro,
+    ReportState,
     Role,
     TipoProyecto,
     User,
@@ -106,6 +109,27 @@ def _supervises(user):
 def editable_project_condition():
     """Los que admiten cambios: ni terminados ni archivados."""
     return and_(Proyecto.fecha_archivado.is_(None), _open())
+
+
+def receives_errors_condition():
+    """Los que aceptan errores escalados desde un ticket (RN-219)."""
+    return and_(
+        Proyecto.recibe_errores.is_(True),
+        Proyecto.metodologia.in_([ProjectMethod.SCRUM.value, ProjectMethod.KANBAN.value]),
+    )
+
+
+def waiting_errors(project: Proyecto) -> int:
+    """Cuántos errores escalados esperan que alguien del proyecto los revise."""
+    if not project.usa_versiones:
+        return 0
+
+    return db.session.scalar(
+        db.select(func.count(ErrorEscalado.id)).where(
+            ErrorEscalado.proyecto_id == project.id,
+            ErrorEscalado.estado == ReportState.PENDIENTE,
+        )
+    )
 
 
 def projects_for_new_tasks(user) -> list[Proyecto]:

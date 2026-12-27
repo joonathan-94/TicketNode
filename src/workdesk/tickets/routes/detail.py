@@ -44,6 +44,7 @@ from ...sla.evaluation import evaluate_ticket_sla
 from ...sla.periods import list_periods
 from ...tasks.links import tasks_of_ticket
 from ...tasks.progress import progress_of
+from ...tasks.triage import receiving_projects, released_fix, reports_of_ticket
 from .. import bp
 from ..asset_links import list_asset_links, suggested_assets
 from ..attachments import list_attachments
@@ -102,6 +103,7 @@ def render_detail(ticket, comment_form):
     # Apagado el módulo, las tareas desaparecen también de los tickets (RN-190).
     show_tasks = can_manage_ticket_tasks(current_user) and value_of(settings.PROJECTS_ENABLED)
     project_links = tasks_of_ticket(ticket, current_user) if show_tasks else []
+    can_resolve = ticket.estado.codigo not in (RESOLVED_STATE, CLOSED_STATE)
 
     return render_template(
         "tickets/detail.html",
@@ -158,8 +160,12 @@ def render_detail(ticket, comment_form):
         # Sus tareas y las de proyectos vinculadas: solo el personal.
         show_tasks=show_tasks,
         tasks=list_ticket_tasks(ticket) if show_tasks else [],
-        can_change_tasks=ticket.estado.codigo not in (RESOLVED_STATE, CLOSED_STATE),
+        can_change_tasks=can_resolve,
         project_links=project_links,
+        # Lo que se escaló a un proyecto y, si ya se publicó, la sugerencia de resolver.
+        error_reports=reports_of_ticket(ticket) if show_tasks else [],
+        can_report_error=show_tasks and not is_closed and bool(receiving_projects()),
+        released_fix=released_fix(ticket) if show_tasks and can_resolve else None,
         project_progress=progress_of({link.tarea.proyecto for link in project_links}),
         today=local_day(now),
         sla_period_rows=_sla_period_rows(ticket) if is_staff else [],
