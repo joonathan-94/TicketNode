@@ -31,6 +31,7 @@ from ..models.tarea import (
 )
 from ..projects.access import require_module_on, return_url, staff_only, visible_project
 from ..projects.base import ProjectDataError, ProjectRuleError, full_name
+from ..projects.baselines import latest_for
 from ..projects.content_routes import file_rows, save_files, upload_context
 from ..projects.fields import active_fields
 from ..projects.forms import ActionForm, RowForm
@@ -169,6 +170,7 @@ def _task_context(task) -> dict:
         and can_create_task(current_user, project)
         and service.subtask_blocker(task, linked=bool(before or after)) is None,
         "progress": progress,
+        "workdays": workdays,
         "duration": _duration(task, workdays),
         "slack": slack,
         "dates_calculated": progress.dates_calculated(task.id),
@@ -206,6 +208,7 @@ def _render_detail(task, comment_form):
         **context,
         can_add_dependency=can_add,
         dependency_choices=CHOICES,
+        baseline=latest_for(task, context["workdays"]),
         dependency_suggestions=suggestions(task) if can_add else (),
         dependency_max=MAX_TEXT,
         min_days=MIN_WAIT_DAYS,

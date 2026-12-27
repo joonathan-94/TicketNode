@@ -39,6 +39,11 @@ class TaskNode:
         return self.category != TaskCategory.CANCELADA and not self.milestone
 
     @property
+    def moves_alone(self) -> bool:
+        """Si la programación puede moverla: ni fijada ni en curso."""
+        return not self.fixed and self.category != TaskCategory.EN_CURSO
+
+    @property
     def dates_calculated(self) -> bool:
         """Si toma sus fechas de sus subtareas (`dates.py`)."""
         return any(

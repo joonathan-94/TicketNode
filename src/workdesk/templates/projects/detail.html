@@ -16,6 +16,9 @@
     {% set tab = 'resumen' %}
     {% include "projects/_header.html" %}
 
+    {% set may_move = can_manage %}
+    {% include "projects/_days_off.html" %}
+
     <section class="kpi-grid" aria-label="Situación del proyecto">
         {{ kpi_card("Avance", progress.percent ~ " %", "Según la duración de cada tarea", icon="graph-up") }}
         {{ kpi_card("Tareas hechas", progress.done ~ " de " ~ progress.total, "Sin contar las canceladas", icon="check2-square", tone="success") }}

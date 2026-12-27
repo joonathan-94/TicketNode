@@ -241,8 +241,4 @@ def undo(public_id: int):
     ):
         abort(403)
 
-    return run_operation(
-        task,
-        lambda: undo_change(task, last, actor=current_actor())
-        or f"Se deshizo el cambio de {task.codigo}.",
-    )
+    return run_operation(task, lambda: undo_change(task, last, actor=current_actor()))

@@ -41,11 +41,13 @@ ENDPOINTS = {
     ViewKind.GANTT: "projects.gantt_page",
 }
 _COMMON = {"q", "responsable", "fecha", "etiqueta"}
+# La línea base con la que se compara el Gantt, por su número.
+BASELINE = "linea"
 _PARAMETERS = {
     ViewKind.LISTA: _COMMON | {"estado"},
     ViewKind.TABLERO: _COMMON | {"carriles"},
     ViewKind.TABLA: _COMMON | {"estado", "agrupar", "orden", "col"},
-    ViewKind.GANTT: _COMMON | {"estado"},
+    ViewKind.GANTT: _COMMON | {"estado", BASELINE},
 }
 
 

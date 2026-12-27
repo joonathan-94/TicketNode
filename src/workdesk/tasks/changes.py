@@ -34,6 +34,8 @@ FIELDS = {
 
 # Lo que se deshace cuando lo que se agregó, se cambió o se quitó fue una dependencia.
 DEPENDENCY = "dependencia"
+# El de `reschedule.py`: solo hay tareas que volver a su lugar.
+CALENDAR = "calendario"
 
 
 @dataclass(frozen=True)
@@ -87,9 +89,9 @@ def change_field(
     )
 
 
-def undo_change(task: Tarea, undo: dict, *, actor: User) -> None:
+def undo_change(task: Tarea, undo: dict, *, actor: User) -> str:
     """Vuelve a poner lo que había antes de `undo`, también en las tareas que se movieron con
-    ella."""
+    ella. Devuelve lo que se le dice a la persona."""
     service.open_task(task)
 
     if task.version != undo["version"]:
@@ -99,6 +101,9 @@ def undo_change(task: Tarea, undo: dict, *, actor: User) -> None:
 
     if undo.get("movidas"):
         undo_shifts(task.proyecto, undo["movidas"], actor=actor)
+
+    if field == CALENDAR:
+        return "Las tareas volvieron a sus fechas."
 
     if field == DEPENDENCY:
         _undo_dependency(task, before, actor)
@@ -115,6 +120,8 @@ def undo_change(task: Tarea, undo: dict, *, actor: User) -> None:
         service.set_progress(task, before["valor"], actor=actor)
     else:
         _update(task, before, actor, task.version)
+
+    return f"Se deshizo el cambio de {task.codigo}."
 
 
 def _undo_dependency(task: Tarea, before: dict, actor: User) -> None:

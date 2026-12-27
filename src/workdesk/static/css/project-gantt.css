@@ -32,7 +32,7 @@
     color: var(--wd-tone-orange-text);
 }
 
-.gantt-critical-note {
+.gantt-note {
     display: flex;
     gap: 8px;
 
@@ -43,7 +43,7 @@
     font-size: 0.875rem;
 }
 
-.gantt-critical-note[hidden] {
+.gantt-note[hidden] {
     display: none;
 }
 
@@ -145,6 +145,22 @@
     width: 150px;
 }
 
+.gantt__drift {
+    white-space: nowrap;
+}
+
+.gantt__drift.is-late {
+    color: var(--wd-tone-amber-text);
+}
+
+.gantt__drift.is-early {
+    color: var(--wd-tone-green-text);
+}
+
+.gantt__drift > [data-drift] {
+    display: block;
+}
+
 .gantt__waits {
     min-width: 180px;
     margin: 0;
@@ -190,6 +206,11 @@
     /* Lo que recibe el foco no queda bajo el encabezado. */
     scroll-padding-top: 60px;
     scrollbar-width: thin;
+}
+
+/* Al comparar, la desviación ocupa el lugar de los días. */
+.gantt.is-ready[data-baseline] > .gantt__scroll {
+    --gantt-columns: minmax(0, 1fr) 100px 44px;
 }
 
 .gantt.is-ready .gantt__body {
@@ -261,7 +282,8 @@
 }
 
 /* Lo demás se sigue leyendo con un lector de pantalla; a la vista lo dice el dibujo. */
-.gantt.is-ready .gantt__table > * > tr > :is(:nth-child(2), :nth-child(3), :nth-child(n + 6)),
+.gantt.is-ready .gantt__table > * > tr > :is(:nth-child(2), :nth-child(3), :nth-child(n + 6)):not(.gantt__drift),
+.gantt.is-ready[data-baseline] .gantt__table > * > tr > .gantt__days,
 .gantt.is-ready .task-table__title > :is(.badge, .project-code) {
     position: absolute;
 
@@ -319,6 +341,22 @@
 }
 
 .gantt.is-ready .gantt__table > tbody > tr > .gantt__dates {
+    font-weight: 400;
+}
+
+.gantt.is-ready .gantt__table .gantt__drift {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.gantt.is-ready .gantt__table > tbody > tr > .gantt__drift {
+    font-weight: 600;
+}
+
+.gantt.is-ready .gantt__table > tbody > tr > .gantt__drift:not(.is-late, .is-early) {
+    color: var(--wd-text-muted);
+
     font-weight: 400;
 }
 
@@ -538,6 +576,15 @@
     --bar-soft: var(--wd-surface);
     --bar-strong: var(--wd-border-strong);
     --bar-text: var(--wd-text-muted);
+}
+
+/* La línea base, bajo cada barra. */
+.gantt-base {
+    fill: var(--wd-border-control);
+}
+
+.gantt__canvas:is(.is-enter, .is-swap) > .gantt-bases {
+    animation: gantt-fade 0.3s ease;
 }
 
 /* --- Mover, alargar y unir ------------------------------------------------ */
@@ -1084,6 +1131,13 @@
     background: var(--wd-tone-orange-bg);
 }
 
+.gantt-key--baseline {
+    color: var(--wd-border-control);
+
+    border-top-width: 4px;
+    border-radius: 2px;
+}
+
 .gantt-key--late {
     height: 11px;
 
@@ -1113,6 +1167,11 @@
         --gantt-columns: minmax(0, 1fr);
     }
 
+    /* Al comparar, también la desviación. */
+    .gantt.is-ready[data-baseline] > .gantt__scroll {
+        --gantt-columns: minmax(0, 1fr) 44px;
+    }
+
     .gantt.is-ready .gantt__table > * > tr > :is(.gantt__dates, .gantt__days, :nth-child(4), :nth-child(5)) {
         position: absolute;
 
@@ -1128,6 +1187,21 @@
     .gantt.is-ready > .gantt__scroll,
     .gantt__scroll {
         --gantt-list: 150px;
+    }
+
+    /* Aquí no cabe: la dice la tarea. */
+    .gantt.is-ready[data-baseline] > .gantt__scroll {
+        --gantt-columns: minmax(0, 1fr);
+    }
+
+    .gantt.is-ready .gantt__table > * > tr > .gantt__drift {
+        position: absolute;
+
+        width: 1px;
+        height: 1px;
+
+        overflow: hidden;
+        clip-path: inset(50%);
     }
 
     .gantt.is-ready .gantt__table > * > tr {

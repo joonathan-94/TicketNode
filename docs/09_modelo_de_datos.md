@@ -1174,21 +1174,22 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 
 ## 13 ter.7 Planificación (`v2.1.0`, en curso)
 
-> Diseño del 2026-12-26. Existe `tareas_dependencias` (migración `create_task_dependencies`, entrega 2) las vistas guardadas admiten el Gantt (`allow_saving_gantt_views`, entrega 3) y las tareas tienen `fecha_fija` (`add_fixed_dates_to_tasks`, entrega 4); lo demás llega con su entrega. Reglas en `06`, RN-202 a RN-209.
+> Diseño del 2026-12-26. Existe `tareas_dependencias` (migración `create_task_dependencies`, entrega 2), las vistas guardadas admiten el Gantt (`allow_saving_gantt_views`, entrega 3), las tareas tienen `fecha_fija` (`add_fixed_dates_to_tasks`, entrega 4) y están las dos tablas de las líneas base (`create_project_baselines`, entrega 6); lo demás llega con su entrega. Reglas en `06`, RN-202 a RN-209.
 
 | Tabla o columna | Contenido |
 | --- | --- |
 | `tareas_dependencias` | Proyecto, `predecesora_id`, `sucesora_id`, `tipo` (`FI`, `II`, `FF` o `IF`), `dias_espera`, y desde y hasta cuándo rige, con quién la agregó y quién la quitó. Cambiarla cierra la fila y abre otra. |
 | `tareas.fecha_fija` | Si está marcada, la programación no la mueve. Falsa por defecto, y un CHECK impide marcarla en la tarea de un ticket. |
-| `lineas_base` | Proyecto, número correlativo, nota, autor, fecha y las fechas previstas del proyecto. Solo añadir. |
-| `lineas_base_tareas` | Las fechas de cada tarea en esa línea base. Solo añadir. |
+| `lineas_base` | Proyecto, `numero` correlativo (de 1 a 20, único en el proyecto), `nota` opcional, autor, `fecha_hora` y las fechas previstas del proyecto. Solo añadir. |
+| `lineas_base_tareas` | Las fechas de cada tarea en esa línea base, con la clave (`linea_base_id`, `tarea_id`). Solo añadir. |
 | `plantillas_proyecto` | Nombre, descripción, metodología, `estructura` (JSONB), autor, vigencia y `version`. |
 
 - **Mismo proyecto:** `tareas_dependencias` repite `proyecto_id`, y sus dos claves foráneas compuestas impiden unir tareas de proyectos distintos. Un CHECK rechaza unir una tarea consigo misma y un índice único parcial, el mismo par dos veces a la vez.
 - **Índices** parciales, solo de las vigentes: por `sucesora_id` y por `proyecto_id`. El único ya sirve para buscar por `predecesora_id`.
 - **Los círculos** los rechaza el servicio con el proyecto bloqueado: una restricción no puede recorrer un camino.
 - **Las fechas de una tarea con subtareas sí se guardan,** a diferencia del avance. Los filtros, el orden y los avisos ya leen `fecha_inicio` y `fecha_fin` en la base. El servicio las actualiza en la misma transacción que cambia una subtarea.
-- **La holgura y la ruta crítica no se guardan:** se calculan con una sola lectura del proyecto y otra de sus dependencias.
+- **La holgura, la ruta crítica y la desviación no se guardan:** se calculan al mostrarlas.
+- **`lineas_base_tareas`** también repite `proyecto_id`: la línea base y la tarea son siempre del mismo proyecto.
 - **Lo que se movió junto** se reconoce en el historial: el evento de cada tarea guarda en `valor_nuevo` con cuál se movió (`movida_con`) y en `contexto`, la `version` en que quedó. «Deshacer» lee de ahí, y la sesión solo recuerda el primer y el último evento.
 - **La estructura de una plantilla va en JSONB,** como las vistas guardadas: se lee y se copia entera, y nunca se consulta por partes. El servicio la valida al guardarla y al usarla.
 

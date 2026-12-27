@@ -4,6 +4,12 @@
 
 {% macro day(value) %}{{ value.strftime('%d-%m-%Y') }}{% endmacro %}
 
+{# Unas fechas que no son las que la tarea tiene ahora: las de una vista previa o una línea base. #}
+{% macro span_dates(span) %}
+    {%- if span.start and span.end and span.start != span.end %}{{ day(span.start) }} a {{ day(span.end) }}
+    {%- else %}{{ day(span.end or span.start) }}{% endif -%}
+{% endmacro %}
+
 {# El icono de cada metodología, siempre junto a su nombre. #}
 {% macro method_icon(code) %}
     {%- set icon = {

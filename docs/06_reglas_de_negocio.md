@@ -2309,11 +2309,17 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * Los filtros son los de la Lista. Si la tarea de la que depende otra no está a la vista, no hay flecha, pero la tabla la sigue nombrando.
 * Con el dedo se mira, no se edita: arrastrar es recorrer el cronograma. Las fechas se cambian desde la tarea. Sin JavaScript hay una tabla con las tareas, sus fechas y sus dependencias, con enlaces para cambiarlas.
 
-## RN-207 — Líneas base (`v2.1.0`, planificada)
+## RN-207 — Líneas base (`v2.1.0`)
 
-* Una línea base es una foto de las fechas planificadas del proyecto y de sus tareas, con número, fecha, autor y una nota. No se modifica ni se elimina. Hasta 20 por proyecto.
-* La guarda quien gestiona el proyecto y la ven todos. La **desviación** es la diferencia en días laborales con la elegida.
-* **Si cambia el calendario laboral** (por ejemplo, un feriado nuevo), ninguna fecha se mueve sola. El proyecto avisa qué tareas quedaron en un día no laboral y ofrece reprogramarlas con la vista previa.
+* Una línea base es una foto de las fechas planificadas del proyecto y de sus tareas, con número, fecha, autor y una nota opcional. No se modifica ni se elimina. Hasta 20 por proyecto.
+* Guarda todas las tareas que no están canceladas, también las que aún no tienen fechas: así se distinguen de las que se crearon después. Si ninguna tiene fechas, no hay nada que guardar.
+* La guarda quien gestiona el proyecto, mientras se pueda cambiar, y la ven todos los que lo ven.
+* La **desviación** son los días laborales entre el término de entonces y el de ahora. Si falta el término, se compara el inicio. Una tarea sin fechas, o cancelada, no tiene desviación.
+* El Gantt se compara con la línea base que se elija y dice cuánto cambió el término del proyecto. La página de una tarea la compara con la última. Los filtros no cambian esas cuentas, y una tarea con subtareas no se cuenta aparte de las suyas.
+* **Si cambia el calendario laboral** (por ejemplo, un feriado nuevo), ninguna fecha se mueve sola. El proyecto avisa qué tareas quedaron en un día no laboral, y quien lo gestiona las reprograma con la vista previa (RN-204).
+    * Cada una va al siguiente día laboral y conserva los días que tenía antes del cambio. Si eso desplaza a otras, también se mueven.
+    * Las que están en curso o tienen fecha fija se avisan, pero no se mueven solas. De una en curso solo importa su término.
+    * Una fecha fija en un día de la semana en que nunca se trabaja (un corte de red un sábado) es una decisión de la persona: no se avisa.
 
 ## RN-208 — Calendario (`v2.1.0`, planificada)
 

@@ -1,7 +1,8 @@
 """La vista previa de lo que se mueve con un cambio (docs/06, RN-204; docs/11, 41.1 quater).
 
-La comparten las fechas de una tarea, su formulario completo y sus dependencias. Vuelve a enviar el
-mismo formulario a la misma dirección, con lo que la persona aceptó en `CONFIRM`.
+La comparten las fechas de una tarea, su formulario completo, sus dependencias y la reprogramación
+de un proyecto cuando cambia el calendario laboral. Vuelve a enviar el mismo formulario a la misma
+dirección, con lo que la persona aceptó en `CONFIRM`.
 """
 
 from flask import render_template, request, session
@@ -22,11 +23,12 @@ def confirmed() -> str | None:
     return request.form.get(CONFIRM)
 
 
-def shifts_page(task, asked: ShiftsToConfirm, *, back: str, revise: bool = False):
+def shifts_page(task, asked: ShiftsToConfirm, *, back: str, revise: bool = False, project=None):
+    """`task` es la que cambió la persona; None, con `project`, si no fue ninguna."""
     return render_template(
         "tasks/shifts.html",
         task=task,
-        project=task.proyecto,
+        project=project or task.proyecto,
         plan=asked.plan,
         changed=asked.changed,
         fields=[

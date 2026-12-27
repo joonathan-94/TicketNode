@@ -93,6 +93,7 @@ if (region && tools) {
     const dayOf = (iso) => Date.parse(iso) / DAY;
     const dateOf = (day) => new Date(day * DAY);
     const shortDay = (day) => `${dateOf(day).getUTCDate()} ${MONTHS[dateOf(day).getUTCMonth()].slice(0, 3)}`;
+    const shortSpan = ({ start, end }) => (start === end ? shortDay(start) : `${shortDay(start)} – ${shortDay(end)}`);
 
     const pen = document.createElement("canvas").getContext("2d");
     const font = getComputedStyle(document.body).fontFamily;
@@ -123,7 +124,7 @@ if (region && tools) {
     let held = false;
 
     const readTask = (row) => {
-        const { task, parent, kind, tone, start, end, percent, oneDate, stage, version } = row.dataset;
+        const { task, parent, kind, tone, start, end, percent, oneDate, stage, version, baseStart, baseEnd } = row.dataset;
         const milestone = kind === "hito";
         const dates = { start: dayOf(start), end: dayOf(end) };
 
@@ -150,6 +151,8 @@ if (region && tools) {
             milestone,
             dated: start !== undefined,
             ...dates,
+            // Dónde estaba en la línea base con la que se compara. Un hito es su último día.
+            base: baseStart === undefined ? null : { start: dayOf(milestone ? baseEnd : baseStart), end: dayOf(baseEnd) },
             oneDate: oneDate !== undefined,
             alert: "late" in row.dataset || "blocked" in row.dataset,
             critical: "critical" in row.dataset,
@@ -180,6 +183,14 @@ if (region && tools) {
     const prepare = (root, tasks) => {
         if (root.classList.contains("is-ready")) return;
 
+        const shorten = (cell, className, text) => {
+            const full = html("span", "visually-hidden", ...cell.childNodes);
+            const short = html("span", className, text);
+
+            short.setAttribute("aria-hidden", "true");
+            cell.replaceChildren(full, short);
+        };
+
         // Ya no es la tabla que en el celular se lee como tarjetas (table-stack.js ya le puso los
         // roles que necesita para seguir siendo una tabla).
         root.querySelector("table").classList.remove("table-stack", "is-labelled");
@@ -192,15 +203,11 @@ if (region && tools) {
 
             if (!task.dated) continue;
 
-            const full = html("span", "visually-hidden", ...cell.childNodes);
-            const short = html("span", task.row.dataset.late === undefined ? "" : "project-late");
-
-            short.setAttribute("aria-hidden", "true");
-            short.textContent = task.start === task.end
-                ? shortDay(task.start)
-                : `${shortDay(task.start)} – ${shortDay(task.end)}`;
-            cell.replaceChildren(full, short);
+            shorten(cell, task.row.dataset.late === undefined ? "" : "project-late", shortSpan(task));
         }
+
+        // La desviación, en días.
+        root.querySelectorAll("[data-short]").forEach((cell) => shorten(cell, "", cell.dataset.short));
 
         // Esa columna deja de verse: con el teclado, las dependencias se cambian en la tarea.
         root.querySelectorAll("[data-change-link]").forEach((link) => {
@@ -310,8 +317,10 @@ if (region && tools) {
 
         if (!dated.length) return { first: today, last: today, start: today, near: true };
 
-        const first = Math.min(...dated.map((task) => task.start));
-        const last = Math.max(...dated.map((task) => task.end));
+        // La línea base también tiene que caber.
+        const spans = dated.flatMap((task) => (task.base && !task.group ? [task, task.base] : [task]));
+        const first = Math.min(...spans.map((each) => each.start));
+        const last = Math.max(...spans.map((each) => each.end));
         // Hoy se incluye si no queda muy lejos: un proyecto de hace años no necesita ese vacío.
         const near = today > first - 120 && today < last + 120;
 
@@ -552,6 +561,18 @@ if (region && tools) {
         return { bar, move };
     };
 
+    // La línea base: una franja bajo cada barra, donde la tarea estaba entonces. No se mueve con ella.
+    const drawBase = ({ base, milestone }, index) => {
+        const box = boxOf({ ...base, milestone }, index);
+        const y = box.y + 13.5;
+
+        if (!milestone) return svg("rect", { class: "gantt-base", x: box.x1, y, width: box.x2 - box.x1, height: 4, rx: 2 });
+
+        const center = (box.x1 + box.x2) / 2;
+
+        return svg("path", { class: "gantt-base", d: `M${center} ${y - 2}l4 4l-4 4l-4 -4z` });
+    };
+
     // Dónde estaba la que se mueve.
     const drawGhost = (task, index) => {
         const { start, end } = task.saved;
@@ -627,6 +648,7 @@ if (region && tools) {
         const crowded = crowdedBy(options.arrows === "all" ? routes : new Map());
         const arrows = svg("g");
         const bars = svg("g");
+        const bases = svg("g", { class: "gantt-bases" });
 
         for (const link of drawnLinks) {
             const node = drawLink(link, routes.get(link.id));
@@ -636,6 +658,8 @@ if (region && tools) {
         }
 
         rows.forEach((task, index) => {
+            // Una con subtareas no la lleva: ya la tienen las suyas.
+            if (task.base && !task.group) bases.append(drawBase(task, index));
             if (!task.dated) return;
 
             const drawn = drawBar(task, view.boxes.get(task.id), index, crowded);
@@ -656,7 +680,7 @@ if (region && tools) {
         view.band = svg("rect", { class: "gantt-band", x: 0, y: -ROW, width: total, height: ROW });
         // Donde gantt-edit.js pone las orillas, los círculos y la flecha que se está uniendo.
         view.over = svg("g");
-        view.canvas = svg("svg", { class: `gantt__canvas is-${motion}`, width: total, height: view.height }, drawGrid(view), arrows, bars, view.over);
+        view.canvas = svg("svg", { class: `gantt__canvas is-${motion}`, width: total, height: view.height }, drawGrid(view), bases, arrows, bars, view.over);
         view.canvas.classList.toggle("is-planning", plan !== null);
         view.go = html("button", "gantt__go", html("i", "bi"));
         view.go.type = "button";
@@ -934,7 +958,7 @@ if (region && tools) {
 
     const tellTask = (event, task, chain) => {
         const cell = (name) => task.row.querySelector(`[data-${name}]`).textContent.trim();
-        const dates = task.start === task.end ? shortDay(task.start) : `${shortDay(task.start)} – ${shortDay(task.end)}`;
+        const dates = shortSpan(task);
         const days = task.days && `${task.days} ${task.days === "1" ? "día laboral" : "días laborales"}`;
         const about = [task.milestone ? "Hito" : "", dates, days, task.milestone ? "" : `${task.percent} %`];
         const late = "late" in task.row.dataset;
@@ -945,6 +969,7 @@ if (region && tools) {
         else if (cell("slack")) lines.push([`Puede atrasarse ${cell("slack")} sin mover el término`]);
         if ("fixed" in task.row.dataset) lines.push(["Fecha fija: no se mueve sola"]);
         if (task.oneDate) lines.push(["Le falta el inicio o el término."]);
+        if (task.base) lines.push([[`${view.root.dataset.baseline}: ${shortSpan(task.base)}`, task.row.querySelector("[data-drift]")?.textContent].filter(Boolean).join(", ")]);
         if (late) lines.push(["Atrasada", "is-alert"]);
         if (blocked) lines.push([`Bloqueada: ${blocked}`, "is-alert"]);
         if (chain.before) lines.push([`Antes ${chain.before === 1 ? "va 1 tarea" : `van ${chain.before} tareas`}`, "is-before-it"]);

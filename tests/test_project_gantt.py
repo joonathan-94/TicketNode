@@ -293,7 +293,8 @@ def test_more_tasks_and_dependencies_do_not_mean_more_queries(client, app, team,
         previous = load_task(3)
 
         for number in range(8):
-            task = dated(team, found, f"Tramo {number}", 16, 17 + number, to=("tec",))
+            # Ninguna termina en un fin de semana: el aviso de los días no laborales es otra lectura.
+            task = dated(team, found, f"Tramo {number}", 16, 17 + number % 4, to=("tec",))
             wait_for(team, task, previous, II)
             previous = task
 

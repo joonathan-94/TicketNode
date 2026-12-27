@@ -33,7 +33,9 @@ from ..tasks.queries import (
     top_level_tasks,
     upcoming_milestones,
 )
+from ..tasks.reschedule import days_off
 from ..tasks.upkeep import count_unfinished
+from ..tasks.workdays import Workdays
 from . import bp, queries
 from .access import managed_project, staff_only, visible_project
 from .base import ProjectDataError, ProjectRuleError, full_name
@@ -118,13 +120,16 @@ def _read_filters(types, leads) -> ProjectFilters:
 def detail(public_id: int):
     project = visible_project(public_id)
     context = page_context(project)
+    workdays = Workdays()
+    progress = project_progress(project, workdays)
     attention = tasks_needing_attention(project, context["today"])
     tickets, assets = linked_to_project(project)
 
     return render_template(
         "projects/detail.html",
         **context,
-        progress=project_progress(project),
+        progress=progress,
+        days_off=days_off(project, progress.nodes, workdays),
         tasks=top_level_tasks(project),
         attention=attention,
         linked_tickets=tickets,
