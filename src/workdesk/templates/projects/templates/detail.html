@@ -1,0 +1,140 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, empty_state %}
+{% from "projects/_macros.html" import tone_badge %}
+{% from "projects/templates/_macros.html" import figures %}
+
+{% block title %}{{ template.nombre }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-templates.css') }}">
+{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        ("Plantillas", url_for('projects.templates')),
+        (template.nombre, None),
+    ]) }}
+
+    <header class="page-header">
+        <div>
+            <h1 class="page-title text-break">{{ template.nombre }}</h1>
+            {% if template.descripcion %}<p class="page-description text-break">{{ template.descripcion }}</p>{% endif %}
+            <p class="template-figures mt-2">{{ figures(view) }}</p>
+        </div>
+
+        {# Cada ruta comprueba la autorización por su cuenta. #}
+        <div class="d-flex flex-wrap gap-2">
+            {% if can_manage %}
+                <a class="btn btn-outline-secondary" href="{{ url_for('projects.edit_template', template_id=template.id) }}">
+                    <i class="bi bi-pencil me-1" aria-hidden="true"></i>
+                    Editar
+                </a>
+                <form method="post" action="{{ url_for('projects.archive_template' if template.activo else 'projects.restore_template', template_id=template.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn {{ 'btn-outline-secondary' if template.activo else 'btn-primary' }}" type="submit">
+                        <i class="bi bi-{{ 'archive' if template.activo else 'arrow-counterclockwise' }} me-1" aria-hidden="true"></i>
+                        {{ 'Archivar' if template.activo else 'Restaurar' }}
+                    </button>
+                </form>
+            {% endif %}
+            {% if template.activo %}
+                <a class="btn btn-primary" href="{{ url_for('projects.new_project', plantilla=template.id) }}">Usar esta plantilla</a>
+            {% endif %}
+        </div>
+    </header>
+
+    {% if not template.activo %}
+        <div class="alert alert-secondary">Está archivada: no se ofrece al crear un proyecto. Los que ya se crearon con ella no cambian.</div>
+    {% endif %}
+
+    <section class="card mb-3" aria-labelledby="template-tasks">
+        <div class="card-body">
+            <h2 class="h6" id="template-tasks">Tareas</h2>
+
+            {% if view.rows %}
+                {% if view.days %}<p class="small text-secondary">Los días son laborales y se cuentan desde el inicio que elijas.</p>{% endif %}
+                <table class="table table-stack align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Tarea</th>
+                            {% if view.days %}<th scope="col" class="template-when">Cuándo</th>{% endif %}
+                            <th scope="col">Qué espera</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in view.rows %}
+                            <tr>
+                                <td>
+                                    <span class="template-task template-task--{{ row.level }}">
+                                        <i class="bi bi-{{ row.kind.icono if row.kind else 'check2-square' }} task-row__icon" aria-hidden="true"></i>
+                                        <span class="text-break">
+                                            {% if row.level > 1 %}<span class="visually-hidden">Nivel {{ row.level }}: </span>{% endif %}
+                                            {{ row.task.titulo }}
+                                            {% if row.milestone %}<span class="small text-secondary">(hito)</span>{% endif %}
+                                        </span>
+                                    </span>
+                                </td>
+                                {% if view.days %}
+                                    <td>
+                                        {{ row.when }}
+                                        {% if row.span %}
+                                            <svg class="template-lane" viewBox="0 0 {{ view.days }} 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                                                <rect class="template-bar template-bar--{{ 'purple' if row.milestone else 'slate' if row.task.inicio is none and row.task.fin is none else 'blue' }}" x="{{ row.span[0] }}" y="0" width="{{ row.span[1] - row.span[0] + 1 }}" height="1"/>
+                                            </svg>
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                                <td class="small">
+                                    {% for wait in row.waits %}<span class="d-block text-break">{{ wait }}</span>{% else %}<span class="text-secondary">Nada</span>{% endfor %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                {{ empty_state("Esta plantilla no trae tareas.", "Deja listos los estados, las etiquetas y los campos.", icon="list-check") }}
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="template-setup">
+        <section class="card" aria-labelledby="template-states">
+            <div class="card-body">
+                <h2 class="h6" id="template-states">Estados</h2>
+                <ul class="row-list">
+                    {% for state in view.content.estados %}
+                        <li>{{ tone_badge(state) }}{% if state.limite_en_curso %}<span class="small text-secondary">Hasta {{ state.limite_en_curso }} a la vez</span>{% endif %}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="template-labels">
+            <div class="card-body">
+                <h2 class="h6" id="template-labels">Etiquetas</h2>
+                {% if view.content.etiquetas %}
+                    <p class="d-flex flex-wrap gap-2 mb-0">{% for label in view.content.etiquetas %}{{ tone_badge(label) }}{% endfor %}</p>
+                {% else %}<p class="small text-secondary mb-0">No trae etiquetas.</p>{% endif %}
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="template-fields">
+            <div class="card-body">
+                <h2 class="h6" id="template-fields">Campos</h2>
+                {% if view.content.campos %}
+                    <ul class="row-list">
+                        {% for item in view.content.campos %}
+                            <li>
+                                <span class="row-list__main">{{ item.nombre }}
+                                    <span class="d-block small text-secondary">{{ field_types[item.tipo] }}{% if item.opciones %}: {{ item.opciones|join(', ') }}{% endif %}</span>
+                                </span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}<p class="small text-secondary mb-0">No trae campos.</p>{% endif %}
+            </div>
+        </section>
+    </div>
+{% endblock %}

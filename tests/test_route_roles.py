@@ -67,8 +67,9 @@ ROLES_BY_AREA = {
     "knowledge": {STAFF},
     # Dar de baja y reactivar, solo Supervisión.
     "assets": {STAFF, SUPERVISION},
-    # Eliminar un proyecto vacío, solo el Administrador; cada ruta comprueba además el proyecto.
-    "projects": {STAFF, frozenset({ADMIN})},
+    # Eliminar un proyecto vacío, solo el Administrador, y cambiar las plantillas, solo
+    # Supervisión; cada ruta comprueba además el proyecto.
+    "projects": {STAFF, SUPERVISION, frozenset({ADMIN})},
     "tasks": {STAFF},
     "my_tasks": {STAFF},
     "calendar": {STAFF},

@@ -3527,6 +3527,14 @@ Y el calendario (entrega 7), con la maqueta 34:
 - **Al hacer clic en una tarea** se abre el panel lateral de siempre, y lo que se cambie ahí se ve al instante.
 - **En el celular,** siete columnas no se leen: cada semana es una lista con sus tareas, sus fechas y sus personas.
 
+Y las plantillas (entrega 8), con la maqueta 35:
+
+- **La miniatura** muestra las tareas del primer nivel en su lugar del cronograma, y las barras sin fechas de una plantilla de ese tipo son sus estados. Es un adorno: las cifras de abajo dicen lo mismo con palabras.
+- **El detalle,** que la maqueta no tenía, muestra cada tarea con sus días, una barra y a cuál espera. Con «Día 3 a 5» y no con fechas, porque todavía no las hay.
+- **Al usar una,** el formulario de siempre cambia su segundo paso: en lugar de la forma de trabajo, lo que trae la plantilla. El término no se pide, porque se calcula.
+- **«Guardar como plantilla»** está en «Más acciones» del proyecto. Dice qué se guarda y qué no, y si el nombre ya existe ofrece reemplazarla.
+- **«Archivadas»** es un filtro más de la galería, solo para quien puede cambiarlas.
+
 ### Qué se tomó de otras herramientas
 
 | Lo que hacen | Dónde se ve | En WorkDesk |

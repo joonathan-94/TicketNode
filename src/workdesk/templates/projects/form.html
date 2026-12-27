@@ -2,12 +2,14 @@
 {% from "_ui_macros.html" import breadcrumb, page_header %}
 {% from "_form_macros.html" import checkbox_list_field, date_field, described_by, field_errors, select_field, text_field, textarea_field %}
 {% from "projects/_macros.html" import method_icon %}
+{% from "projects/templates/_macros.html" import figures, thumbnail %}
 
 {% set heading = "Editar proyecto" if project else "Nuevo proyecto" %}
 {% block title %}{{ heading }}{% endblock %}
 
 {% block styles %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    {% if view %}<link rel="stylesheet" href="{{ url_for('static', filename='css/project-templates.css') }}">{% endif %}
 {% endblock %}
 
 {% macro section(number, id, title, description=None) %}
@@ -29,20 +31,31 @@
     {{ breadcrumb(
         [("Proyectos", url_for('projects.index'))]
         + ([(project.codigo, back)] if project else [])
+        + ([("Plantillas", url_for('projects.templates'))] if view else [])
         + [(heading, None)]
     ) }}
 
-    {{ page_header(
+    {% call page_header(
         heading,
         project.codigo ~ " · " ~ project.nombre if project
+        else "Con la plantilla «" ~ view.template.nombre ~ "». Todo lo que trae se puede cambiar después." if view
         else "Solo el nombre y la forma de trabajo son obligatorios. El resto se puede completar después.",
-    ) }}
+    ) %}
+        {% if not project %}
+            <a class="btn btn-outline-secondary" href="{{ url_for('projects.templates') }}">
+                <i class="bi bi-files me-1" aria-hidden="true"></i>
+                {{ 'Elegir otra' if view else 'Usar una plantilla' }}
+            </a>
+        {% endif %}
+    {% endcall %}
 
     <form class="card form-card form-card--wide" method="post" action="{{ request.path }}" novalidate>
         <div class="card-body">
             {{ form.csrf_token }}
             {% if project %}
                 <input type="hidden" name="version" value="{{ form.version.data }}">
+            {% elif view %}
+                <input type="hidden" name="plantilla" value="{{ view.template.id }}">
             {% endif %}
 
             {% call section(1, "section-what", "De qué se trata") %}
@@ -55,6 +68,13 @@
                 </div>
             {% endcall %}
 
+            {% if view %}
+                {% call section(2, "section-how", "Lo que trae la plantilla", view.template.descripcion) %}
+                    {{ thumbnail(view) }}
+                    <p class="template-figures mt-3">{{ figures(view) }}</p>
+                    <p class="small mb-0"><a href="{{ url_for('projects.template_detail', template_id=view.template.id) }}">Ver sus tareas</a></p>
+                {% endcall %}
+            {% else %}
             {% call section(
                 2,
                 "section-how",
@@ -91,6 +111,7 @@
                     {{ field_errors(form.metodologia) }}
                 </fieldset>
             {% endcall %}
+            {% endif %}
 
             {% call section(3, "section-who", "Cuándo" if project and not can_team else "Quién participa y cuándo") %}
                 {% if can_team %}
@@ -113,8 +134,17 @@
                 {% endif %}
 
                 <div class="row">
-                    <div class="col-sm-6">{{ date_field(form.fecha_inicio) }}</div>
-                    <div class="col-sm-6">{{ date_field(form.fecha_fin) }}</div>
+                    {% if view and view.days %}
+                        <div class="col-sm-6">
+                            {{ date_field(
+                                form.fecha_inicio,
+                                hint="Obligatorio. Las tareas ocupan " ~ ("un día laboral" if view.days == 1 else view.days ~ " días laborales") ~ " desde aquí; el término se calcula.",
+                            ) }}
+                        </div>
+                    {% else %}
+                        <div class="col-sm-6">{{ date_field(form.fecha_inicio) }}</div>
+                        <div class="col-sm-6">{{ date_field(form.fecha_fin) }}</div>
+                    {% endif %}
                 </div>
 
                 {% if not project %}

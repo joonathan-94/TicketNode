@@ -1,9 +1,10 @@
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
+from ..cleaning import parse_int
 from ..extensions import db
 from ..formatting import local_day
-from ..models import ProjectMethod, ProjectVisibility
+from ..models import PlantillaProyecto, ProjectMethod, ProjectVisibility
 from ..models.proyecto import (
     FINISHED_PROJECT_STATES,
     MAX_PROJECT_GOAL_LENGTH,
@@ -19,6 +20,7 @@ from ..security import (
     can_delete_projects,
     can_lead_team_projects,
     can_manage_project,
+    can_save_as_template,
     can_view_project,
     current_actor,
     has_any_role,
@@ -53,6 +55,8 @@ from .service import (
     set_favorite,
     update_project,
 )
+from .template_use import create_from_template
+from .template_view import view_of
 
 # Cuántos eventos muestra «Actividad reciente».
 RECENT_EVENTS = 6
@@ -152,6 +156,7 @@ def page_context(project) -> dict:
         "can_manage": can_manage,
         "can_delete": can_delete_projects(current_user) and not has_content(project),
         "can_add_task": can_create_task(current_user, project) and not project.solo_lectura,
+        "can_save_template": can_save_as_template(current_user, project),
         "actions": available_actions(project) if can_manage else [],
     }
 
@@ -163,16 +168,31 @@ def page_context(project) -> dict:
 @staff_only
 def new_project():
     form = ProjectForm()
+    template = _chosen_template()
+
+    if template is False:
+        flash("Esa plantilla ya no se puede usar. Elige otra o empieza desde cero.", "error")
+
+        return redirect(url_for("projects.templates"))
+
+    view = None if template is None else view_of(template)
 
     if request.method == "GET":
         form.metodologia.data = ProjectMethod.CLASICO.value
         form.visibilidad.data = ProjectVisibility.PRIVADO.value
 
+        if view is not None and view.days:
+            form.fecha_inicio.data = Workdays().starting(local_day(current_time())).isoformat()
+
     if form.validate_on_submit():
+        people = {"actor": current_actor(), "member_ids": form.miembros.data}
+
         try:
-            project = create_project(
-                form.raw(), actor=current_actor(), member_ids=form.miembros.data
-            )
+            if template is None:
+                project = create_project(form.raw(), **people)
+            else:
+                project = create_from_template(template, form.raw(), **people)
+
             db.session.commit()
         except ProjectDataError as error:
             db.session.rollback()
@@ -182,7 +202,20 @@ def new_project():
 
             return _to_detail(project.public_id)
 
-    return _form_page(form)
+    return _form_page(form, view=view)
+
+
+def _chosen_template() -> PlantillaProyecto | None | bool:
+    """La que pide `plantilla`: None si no pide ninguna y False si no existe o está archivada."""
+    text = request.values.get("plantilla")
+
+    if not text:
+        return None
+
+    template_id = parse_int(text)
+    template = db.session.get(PlantillaProyecto, template_id) if template_id else None
+
+    return template if template is not None and template.activo else False
 
 
 @bp.route("/<int:public_id>/edit", methods=["GET", "POST"])
@@ -222,7 +255,9 @@ def edit_project(public_id: int):
     return _form_page(form, project)
 
 
-def _form_page(form: ProjectForm, project=None):
+def _form_page(form: ProjectForm, project=None, view=None):
+    """`view` es la plantilla de un proyecto nuevo, si se eligió una."""
+
     def options(items):
         return [
             (str(item.id), item.nombre + ("" if item.activo else " (desactivado)"))
@@ -235,6 +270,7 @@ def _form_page(form: ProjectForm, project=None):
         "projects/form.html",
         form=form,
         project=project,
+        view=view,
         methods=PROJECT_METHOD_LABELS,
         types=options(queries.list_types(project.tipo_id if project else None)),
         priorities=options(queries.list_priorities(project.prioridad_id if project else None)),

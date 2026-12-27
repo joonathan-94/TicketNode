@@ -1,0 +1,74 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import text_field, textarea_field %}
+{% from "projects/templates/_macros.html" import count, figures, thumbnail %}
+
+{% block title %}Guardar como plantilla{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-templates.css') }}">
+{% endblock %}
+
+{% block content %}
+    {% set back = url_for('projects.detail', public_id=project.public_id) %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, back),
+        ("Guardar como plantilla", None),
+    ]) }}
+
+    {{ page_header("Guardar como plantilla", project.codigo ~ " · " ~ project.nombre) }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+
+            {{ thumbnail(view) }}
+            <p class="template-figures mt-3">{{ figures(view) }}</p>
+
+            <div class="alert alert-info">
+                La verá y la podrá usar todo el personal, también quien no participa en este
+                proyecto: revisa que los títulos, las descripciones y los pasos de las tareas se
+                puedan compartir.
+            </div>
+
+            {{ text_field(form.nombre, required=True, maxlength=max_name, autofocus=True) }}
+
+            {% if taken %}
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="reemplazar" name="reemplazar" value="{{ taken.id }}">
+                    <label class="form-check-label" for="reemplazar">
+                        Reemplazar la plantilla «{{ taken.nombre }}» con este proyecto
+                        <span class="d-block small text-secondary">Los proyectos que ya se crearon con ella no cambian.</span>
+                    </label>
+                </div>
+            {% endif %}
+
+            {{ textarea_field(form.descripcion, maxlength=max_description, counter=True, hint="Opcional. Para qué sirve y qué trae.") }}
+
+            <h2 class="h6">Qué se guarda</h2>
+            <ul class="small">
+                <li>{{ count(view.content.estados|length, 'estado', 'estados') }}, {{ count(view.content.etiquetas|length, 'etiqueta', 'etiquetas') }} y {{ count(view.content.campos|length, 'campo', 'campos') }}.</li>
+                {% if view.tasks %}
+                    <li>Las tareas con su descripción, sus pasos, su estimación{% if view.days %}, sus días laborales{% endif %} y {{ count(view.content.dependencias|length, 'dependencia', 'dependencias') }}. Las canceladas, no.</li>
+                {% else %}
+                    <li>Ninguna tarea: el proyecto no tiene, o todas están canceladas.</li>
+                {% endif %}
+            </ul>
+            <p class="small text-secondary">
+                No se guardan personas, fechas, avance, comentarios, archivos, valores de los
+                campos ni vínculos con tickets o equipos.
+            </p>
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">Guardar plantilla</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/char-counter.js') }}"></script>
+{% endblock %}

@@ -89,6 +89,15 @@
                         </a>
                     </li>
 
+                    {% if can_save_template %}
+                        <li>
+                            <a class="action-menu__item" href="{{ url_for('projects.save_template', public_id=project.public_id) }}">
+                                <i class="bi bi-files" aria-hidden="true"></i>
+                                Guardar como plantilla
+                            </a>
+                        </li>
+                    {% endif %}
+
                     {% if can_delete %}
                         <li>
                             <a class="action-menu__item" href="{{ url_for('projects.delete', public_id=project.public_id) }}" data-confirm-modal>

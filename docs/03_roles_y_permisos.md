@@ -316,6 +316,8 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Vincular una tarea de proyecto con tickets y activos | ❌   |  ✅ (6)  |  ✅ (6)    |       ✅       |
 | Gestionar las dependencias entre tareas (agregar, cambiar y quitar) | ❌ | ✅ (5) | ✅ (5) |  ✅  |
 | Guardar una línea base y reprogramar cuando cambia el calendario laboral | ❌ | ✅ (5) | ✅ (5) | ✅ |
+| Usar una plantilla de proyecto | ❌ | ✅ | ✅ | ✅ |
+| Crear, cambiar y archivar plantillas de proyecto | ❌ | ❌ | ✅ | ✅ |
 | Mover o alargar una tarea con las que se desplazan, y fijar sus fechas | ❌ | ✅ (7) | ✅ (7) | ✅ |
 
 > **Nota:** La matriz representa la autorización general. Las condiciones exactas bajo las cuales una acción puede ejecutarse serán especificadas posteriormente en los requisitos funcionales.
@@ -653,7 +655,7 @@ El módulo es solo para el personal: el Solicitante no accede a los proyectos ni
 
 Como en los tickets, el servidor responde 404 si la persona no puede ver el proyecto y 403 si lo ve, pero no puede hacer esa acción.
 
-**Planificación (`v2.1.0`, en curso).** Las reglas están en `06`, RN-202 a RN-209. Las filas se suman a la matriz de la sección 5 con cada entrega; ya están las de las dependencias (entrega 2), mover una tarea (entrega 4) y las líneas base (entrega 6). Ver el Gantt, la holgura y la ruta crítica no agrega ninguna: lo hace quien ve el proyecto. El calendario (entrega 7) tampoco: cada persona ve en él las tareas de los proyectos que ya puede ver. Mover, alargar o unir barras en él tampoco: vale lo mismo que en los formularios.
+**Planificación (`v2.1.0`, en curso).** Las reglas están en `06`, RN-202 a RN-209. Las filas se suman a la matriz de la sección 5 con cada entrega; ya están las de las dependencias (entrega 2), mover una tarea (entrega 4), las líneas base (entrega 6) y las plantillas (entrega 8). Ver el Gantt, la holgura y la ruta crítica no agrega ninguna: lo hace quien ve el proyecto. El calendario (entrega 7) tampoco: cada persona ve en él las tareas de los proyectos que ya puede ver. Mover, alargar o unir barras en él tampoco: vale lo mismo que en los formularios.
 
 | Acción | Técnico | Supervisor | Administrador |
 | --- | --- | --- | --- |
@@ -661,7 +663,8 @@ Como en los tickets, el servidor responde 404 si la persona no puede ver el proy
 | Mover o alargar una tarea, y fijar sus fechas | Si puede editarla y también las que se desplazan | Igual | Todas |
 | Agregar, cambiar y quitar dependencias; guardar una línea base; reprogramar cuando cambia el calendario laboral | Si gestiona el proyecto | Si gestiona el proyecto | ✅ |
 | Usar una plantilla | ✅ (proyectos privados) | ✅ | ✅ |
-| Crear, cambiar y archivar plantillas | ❌ | ✅ | ✅ |
+| Cambiar y archivar plantillas | ❌ | ✅ | ✅ |
+| Guardar un proyecto como plantilla | ❌ | Si gestiona el proyecto | ✅ |
 
 Un ticket vinculado a un proyecto privado lo ve todo el personal, pero el proyecto no: el panel «Proyecto» del ticket muestra solo las tareas que esa persona puede ver, y el historial del ticket dice únicamente su número.
 

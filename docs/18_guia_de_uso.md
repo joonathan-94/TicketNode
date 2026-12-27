@@ -210,6 +210,16 @@ Al importar usuarios, la última pantalla muestra la contraseña temporal de cad
 - **Configuración**, solo para quien gestiona el proyecto, agrega y quita personas, ordena los estados de las tareas y define las etiquetas y los campos. Siempre queda un Responsable, y al menos un estado «Por hacer», uno «Hecha» y uno «Cancelada».
 - **Eliminar** solo lo puede hacer el Administrador, y solo si el proyecto nunca tuvo contenido. Es para uno creado por error; los demás se cancelan o se archivan.
 
+### Empezar con una plantilla
+
+En **Nuevo proyecto**, **Usar una plantilla** abre la galería. Cada una trae sus estados, etiquetas y campos, y casi todas, las tareas con sus dependencias ya puestas.
+
+- **El nombre de una plantilla** lleva a su detalle: qué día empieza y termina cada tarea y a cuál espera.
+- **Usar esta plantilla** pide el nombre y el día en que empieza. WorkDesk calcula las demás fechas y se salta los fines de semana y los feriados.
+- **Después todo se puede cambiar.** Las tareas nacen sin responsable, y el proyecto ya no depende de la plantilla.
+- **Guardar una propia:** un Supervisor o el Administrador abre un proyecto que gestiona y elige **Más acciones → Guardar como plantilla**. No se guardan las personas, las fechas, el avance, los comentarios ni los archivos. La verá todo el personal, así que conviene revisar los textos antes.
+- **Cambiarla:** guarda otro proyecto con el mismo nombre y acepta reemplazarla. Una que ya no sirve se archiva desde su detalle, y se puede restaurar.
+
 ### Las tareas
 
 **Nueva tarea**, en el encabezado del proyecto, pide solo el título. Quien participa en el proyecto crea tareas y edita las que creó o tiene asignadas; las demás las edita quien gestiona el proyecto.
@@ -478,7 +488,7 @@ Carga cuatro proyectos con 48 tareas, uno por cada forma de trabajar. Las fechas
 | Sistema de inventario de la bodega | Scrum, privado | Épicas, historias y errores, con la columna «En pruebas» |
 | Certificación de redes | Personal, privado | El plan de una sola persona, `valentina.pizarro` |
 
-Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las dependencias a los proyectos que cargaste con una versión anterior. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
+Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las dependencias a los proyectos que cargaste con una versión anterior. Carga además seis plantillas, para tener la galería con contenido. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
 
 ### Usuarios de demostración
 
@@ -719,6 +729,16 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 6. Como `diego.soto`, ves solo las de sus proyectos, y las capas de `marcela.rojas` no te afectan. Marca **Solo las mías**.
 7. Achica la ventana al ancho de un celular: cada semana pasa a ser una lista. Prueba también el tema oscuro.
 8. Como `lorena.torres`, que es Solicitante, la opción no aparece y `/calendar` responde que no tienes permiso.
+
+**Las plantillas** (con los [proyectos de demostración](#proyectos-de-demostración) cargados):
+
+1. Como `marcela.rojas`, abre **Proyectos → Nuevo proyecto → Usar una plantilla**: hay seis. Filtra por **Clásico** y quedan cuatro.
+2. Haz clic en el nombre **Migración de un servidor**: 11 tareas en 12 días laborales, cada una con sus días y a cuál espera.
+3. Pulsa **Usar esta plantilla**, escribe `Servidor de archivos`, elige el inicio `01-03-2027` y crea el proyecto. Termina el 16-03-2027.
+4. Abre su **Gantt**: las barras ya están unidas y saltan los fines de semana.
+5. En ese proyecto, **Más acciones → Guardar como plantilla**. Escribe `Mudanza de oficina` y guarda: avisa que ya existe y ofrece reemplazarla. No marques nada, cambia el nombre a `Servidor de archivos` y guarda.
+6. En la plantilla nueva, pulsa **Archivar**: sale de la galería y aparece en **Archivadas**. Pulsa **Restaurar**.
+7. Como `diego.soto`, crea un proyecto con una plantilla. En el detalle no tiene **Editar** ni **Archivar**, y en sus proyectos no aparece **Guardar como plantilla**.
 
 **La Lista y el Tablero:**
 

@@ -252,7 +252,7 @@ Con las bases de datos creadas y el archivo `.env` configurado (secciones anteri
 | 8 | `seed-demo-tickets` (opcional) | Carga 108 tickets de ejemplo, escritos como los escribiría gente real. Necesita los pasos 3 y 5; crea él mismo las categorías y ubicaciones de la demostración (ver [Tickets de demostración](18_guia_de_uso.md#tener-tickets-con-los-que-probar)). |
 | 8 bis | `seed-demo-articles` (opcional) | Carga 11 artículos de ejemplo en la base de conocimiento y vincula cinco con sus tickets (ver [Artículos de demostración](18_guia_de_uso.md#artículos-de-demostración)). |
 | 8 ter | `seed-demo-assets` (opcional) | Carga 32 equipos de ejemplo, con quién tiene cada uno y sus tickets (ver [Activos de demostración](18_guia_de_uso.md#activos-de-demostración)). |
-| 8 quater | `seed-demo-projects` (opcional) | Carga cuatro proyectos de ejemplo con sus tareas y las une a los tickets y equipos de la demostración (ver [Proyectos de demostración](18_guia_de_uso.md#proyectos-de-demostración)). |
+| 8 quater | `seed-demo-projects` (opcional) | Carga seis plantillas y cuatro proyectos de ejemplo con sus tareas, y las une a los tickets y equipos de la demostración (ver [Proyectos de demostración](18_guia_de_uso.md#proyectos-de-demostración)). |
 | 9 | Desde la interfaz | Crea tu primer ticket. |
 
 Todos los comandos llevan el prefijo `python -m flask --app src.workdesk` (por ejemplo, `python -m flask --app src.workdesk seed-roles`). Cada paso se explica a continuación. Si alguno falla, consulta la [solución de problemas](#solución-de-problemas).
@@ -517,12 +517,13 @@ Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe en
 
 Al pasar de `v2.0.0` a `v2.1.0` (en desarrollo) conviene saber que:
 
-- **Cinco migraciones** (`create_task_dependencies`, `allow_saving_gantt_views`, `add_fixed_dates_to_tasks`, `create_project_baselines` y `add_calendar_layers_to_users`): el paso 2 las aplica. Sin ellas no se puede ni iniciar sesión.
+- **Seis migraciones** (`create_task_dependencies`, `allow_saving_gantt_views`, `add_fixed_dates_to_tasks`, `create_project_baselines`, `add_calendar_layers_to_users` y `create_project_templates`): el paso 2 las aplica. Sin ellas no se puede ni iniciar sesión.
 - **Una opción nueva en el menú del personal,** «Calendario». Los Solicitantes no ven ningún cambio.
 - **Mover una tarea puede mover otras.** Si alguna depende de ella, antes de guardar se muestra cuáles y se pide confirmarlo. Ocurre igual al arrastrarla en el Gantt.
 - **Cambia las fechas de las tareas con subtareas:** pasan a ser las de sus subtareas, del primer día al último. Si las habías escrito a mano y quieres conservarlas, anótalas antes o haz un [respaldo](#respaldos).
 - **Agregar un feriado no mueve ninguna tarea.** Cada proyecto avisa cuáles quedaron en un día no laboral, y quien lo gestiona las reprograma.
-- **Los proyectos de demostración ganan dependencias y una línea base.** Si ya los cargaste, repite `seed-demo-projects`: las agrega y no toca nada más.
+- **La galería de plantillas empieza vacía.** Un Supervisor o el Administrador la llena guardando los proyectos que funcionaron.
+- **Los datos de demostración ganan dependencias, una línea base y seis plantillas.** Si ya los cargaste, repite `seed-demo-projects`: las agrega y no toca nada más.
 
 Al pasar de `v1.2.0` a `v2.0.0` conviene saber que:
 
@@ -795,6 +796,11 @@ GET POST  /assets/<id>/retire
 GET POST  /assets/<id>/restore
 GET       /projects
 GET POST  /projects/new
+GET       /projects/templates
+GET       /projects/templates/<id>
+GET POST  /projects/templates/<id>/edit
+POST      /projects/templates/<id>/archive
+POST      /projects/templates/<id>/restore
 GET       /projects/<id>
 GET POST  /projects/<id>/edit
 GET POST  /projects/<id>/status/<accion>
@@ -837,6 +843,7 @@ GET       /projects/<id>/table
 GET       /projects/<id>/gantt
 GET POST  /projects/<id>/baselines/new
 GET POST  /projects/<id>/reschedule
+GET POST  /projects/<id>/template
 GET POST  /projects/<id>/tasks/new
 GET POST  /projects/<id>/tasks/from-assets
 GET POST  /projects/<id>/tasks/bulk/<field>

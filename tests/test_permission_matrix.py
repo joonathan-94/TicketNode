@@ -67,6 +67,8 @@ ROLE_POLICIES = {
     "Crear un proyecto privado": security.can_use_projects,
     "Crear un proyecto de equipo": security.can_lead_team_projects,
     "Eliminar un proyecto": security.can_delete_projects,
+    "Usar una plantilla de proyecto": security.can_use_projects,
+    "Crear, cambiar y archivar plantillas de proyecto": security.can_manage_templates,
     "Gestionar las tareas de un ticket": security.can_manage_ticket_tasks,
 }
 

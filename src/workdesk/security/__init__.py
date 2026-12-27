@@ -37,6 +37,7 @@ from .authorization import can_manage_project as can_manage_project
 from .authorization import can_manage_relations as can_manage_relations
 from .authorization import can_manage_requesters as can_manage_requesters
 from .authorization import can_manage_settings as can_manage_settings
+from .authorization import can_manage_templates as can_manage_templates
 from .authorization import can_manage_ticket_tasks as can_manage_ticket_tasks
 from .authorization import can_manage_users as can_manage_users
 from .authorization import can_publish_article as can_publish_article
@@ -44,6 +45,7 @@ from .authorization import can_reopen_ticket as can_reopen_ticket
 from .authorization import can_resolve_ticket as can_resolve_ticket
 from .authorization import can_retire_assets as can_retire_assets
 from .authorization import can_revoke_edit_lock as can_revoke_edit_lock
+from .authorization import can_save_as_template as can_save_as_template
 from .authorization import can_use_projects as can_use_projects
 from .authorization import can_validate_resolution as can_validate_resolution
 from .authorization import can_view_article as can_view_article

@@ -2111,7 +2111,7 @@ El alcance está en `13`, sección 8 (EVO-25, EVO-26 y EVO-28); las reglas en `0
 | 5. El Gantt, para editar ✓ | Mover, alargar y unir con el mouse, mover y alargar con el teclado, la vista previa sobre el cronograma y «Deshacer» también para las dependencias (PR #124) |
 | 6. Líneas base ✓ | Guardarlas, compararlas en el Gantt y en la tarea, y reprogramar cuando cambia el calendario laboral (PR #125) |
 | 7. Calendario ✓ | El mes y la semana con las tareas y los hitos, y las capas que elige cada persona (PR #126) |
-| 8. Plantillas | La galería, crear un proyecto desde una y guardar un proyecto como plantilla |
+| 8. Plantillas ✓ | La galería, crear un proyecto desde una, guardar un proyecto como plantilla y seis plantillas de demostración (PR #127) |
 | 9. Cierre | Lo que falte en los datos de demostración, las capturas, la escala medida y la versión `2.1.0` |
 
 Estaban previstas siete entregas. Son nueve porque el prototipo del Gantt pasó a la primera, para resolver el mayor riesgo antes de programar, y porque ver y editar se separaron: así el Gantt se puede usar desde la tercera.
