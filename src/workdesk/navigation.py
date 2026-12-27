@@ -128,6 +128,14 @@ MAIN_NAVIGATION = (
         active_prefixes=("my_tasks.",),
         switch=settings.PROJECTS_ENABLED,
     ),
+    NavItem(
+        label="Calendario",
+        endpoint="calendar.index",
+        icon="calendar3",
+        roles=STAFF_ROLES,
+        active_prefixes=("calendar.",),
+        switch=settings.PROJECTS_ENABLED,
+    ),
     # La carga de trabajo del equipo: solo el personal (la ruta lo vuelve a comprobar).
     NavItem(
         label="Carga de trabajo",

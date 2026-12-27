@@ -1014,13 +1014,23 @@ Reglas en `docs/06` (RN-207) y tablas en `docs/09` (13 ter.7).
 - **`tasks/reschedule.py`:** `days_off` arma el aviso (`projects/_days_off.html`) y `reschedule` lo aplica. Usa la misma vista previa que mover una tarea: `build_plan` y `apply_plan` (`tasks/scheduling.py`). «Deshacer» lo reconoce por `CALENDAR` (`tasks/changes.py`).
 - **Las rutas** de las dos cosas están en `projects/planning_routes.py`.
 
+### Calendario (`v2.1.0`)
+
+Reglas en `docs/06` (RN-208) y pantalla en `docs/11` (41.1 quater). Es del personal y se apaga con el módulo de proyectos.
+
+- **`tasks/calendar_routes.py`** tiene su propio blueprint, porque reúne las tareas de todos los proyectos. `GET /calendar` recibe `vista` (`mes` o `semana`) y `fecha`, un día cualquiera de los que se quieren ver; lo que no corresponde se ignora.
+- **`Span`** (`tasks/calendar.py`) sabe qué días son y qué semanas se dibujan. **`load_calendar`** lee los proyectos con algo en esos días, las tareas (hasta 500, `MAX_SHOWN`) y el calendario laboral.
+- **Cada `Bar`** es el trozo de una tarea en una semana: su columna y cuántas ocupa, que son las clases `cal-c…` y `cal-s…`. Quién va en cada fila lo decide el navegador con `grid-auto-flow: dense`; `_fitting` hace la misma cuenta para saber cuáles no caben en el mes (`MONTH_ROWS`).
+- **`Layers`** es lo que cada persona eligió ver (`usuarios.capas_calendario`). `POST /calendar/layers` recibe las capas y los proyectos marcados, y también los que estaban en la lista: sobre los demás no decide nada.
+- **`projects/calendar.js`** envía las capas al marcarlas y destaca los trozos de una misma tarea. Lo demás son `live-view.js` y `task-panel.js`.
+
 ### Lista y Tablero (`v2.0.0`)
 
 Reglas en `docs/06` (RN-198) y pantallas en `docs/11` (41.1 ter).
 
 - **`tasks/views.py`:** `read_filters` lee los filtros de la dirección e ignora lo que no corresponde; `task_list` arma el árbol y `board_lanes`, los carriles con sus columnas. El número de consultas no depende de las tareas. Las rutas están en `projects/view_routes.py`.
 - **La Lista de un proyecto grande:** una consulta liviana trae solo lo necesario para el árbol y los filtros, y después se cargan completas las primeras 500 (`LIST_SHOWN`). `TaskList.cut` dice si quedaron otras; `?todas=1` las muestra.
-- **Volver al mismo lugar:** los formularios llevan `volver`, la dirección de la vista con sus filtros. `return_url` (`projects/access.py`) solo acepta la Lista, el Tablero, la Tabla o el Gantt de ese proyecto, con un `#tarea-<n>` opcional.
+- **Volver al mismo lugar:** los formularios llevan `volver`, la dirección de la vista con sus filtros. `return_url` (`projects/access.py`) solo acepta la Lista, el Tablero, la Tabla o el Gantt de ese proyecto, «Mis tareas» y el calendario, con un `#tarea-<n>` opcional.
 - **`/tasks/<n>/fields/<dato>`** es una pantalla de confirmación más. `common/confirm-modal.js` la abre junto al dato cuando el enlace lleva `data-confirm-modal="near"`.
 - **`/tasks/<n>/panel`** devuelve solo el contenido del panel. Abierta sin la cabecera `X-WorkDesk-Fetch`, lleva a la página de la tarea.
 - **`projects/live-view.js`** envía los formularios de la vista en segundo plano, vuelve a pedir la página y reemplaza `[data-live]`; así el servidor es el único que dibuja. Conserva el foco (`data-focus-key`), el desplazamiento (`data-keep-scroll`) y lo escrito (`data-keep`). Si la sesión terminó, lleva al inicio de sesión.

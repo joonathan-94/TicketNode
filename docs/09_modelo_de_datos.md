@@ -409,6 +409,7 @@ Representa las cuentas de usuario de WorkDesk.
 | `debe_cambiar_password` | BOOLEAN | No | TRUE cuando el usuario tiene una contraseña temporal y debe cambiarla antes de usar el sistema. Default FALSE. |
 | `preferencia_tema` | VARCHAR(10) | No | El tema que eligió la persona (`v1.1.0`): `SISTEMA` (sigue al equipo), `CLARO` u `OSCURO`. Default `SISTEMA`. |
 | `atajos_teclado` | BOOLEAN | No | Si usa los atajos de teclado de los proyectos (`v2.0.0`). Default `true`. |
+| `capas_calendario` | JSONB | No | Lo que eligió ver en el calendario (`v2.1.0`): cada capa y los números de los proyectos que ocultó. Un objeto; default `{}`, que es verlo todo. |
 | `activo` | BOOLEAN | No | Indica si la cuenta está habilitada. |
 | `fecha_creacion` | TIMESTAMPTZ | No | Creación. |
 | `usuario_creacion_id` | BIGINT | Sí | Administrador creador; nullable para usuario inicial del sistema. |
@@ -1174,7 +1175,7 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 
 ## 13 ter.7 Planificación (`v2.1.0`, en curso)
 
-> Diseño del 2026-12-26. Existe `tareas_dependencias` (migración `create_task_dependencies`, entrega 2), las vistas guardadas admiten el Gantt (`allow_saving_gantt_views`, entrega 3), las tareas tienen `fecha_fija` (`add_fixed_dates_to_tasks`, entrega 4) y están las dos tablas de las líneas base (`create_project_baselines`, entrega 6); lo demás llega con su entrega. Reglas en `06`, RN-202 a RN-209.
+> Diseño del 2026-12-26. Existe `tareas_dependencias` (migración `create_task_dependencies`, entrega 2), las vistas guardadas admiten el Gantt (`allow_saving_gantt_views`, entrega 3), las tareas tienen `fecha_fija` (`add_fixed_dates_to_tasks`, entrega 4) y están las dos tablas de las líneas base (`create_project_baselines`, entrega 6). El calendario (entrega 7) solo agrega una preferencia a `usuarios` (`add_calendar_layers_to_users`); lo demás llega con su entrega. Reglas en `06`, RN-202 a RN-209.
 
 | Tabla o columna | Contenido |
 | --- | --- |

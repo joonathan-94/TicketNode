@@ -45,7 +45,7 @@ def managed_project(public_id: int) -> Proyecto:
 
 def return_url(project: Proyecto | None) -> str | None:
     """La vista desde la que se pidió la acción (`volver`), con sus filtros, o None: una de este
-    mismo proyecto o «Mis tareas», que es la única para la tarea de un ticket (sin proyecto).
+    mismo proyecto, «Mis tareas» o el calendario, que reúnen las de todos.
 
     No se acepta ninguna otra dirección: `volver` llega del
     navegador y no puede llevar a otro sitio. Con `#tarea-12` se conserva la tarea abierta en el
@@ -56,7 +56,7 @@ def return_url(project: Proyecto | None) -> str | None:
     except ValueError:
         return None
 
-    views = {url_for("my_tasks.index")}
+    views = {url_for("my_tasks.index"), url_for("calendar.index")}
 
     if project is not None:
         views |= {

@@ -1,0 +1,503 @@
+/* El calendario (docs/11, 41.1 quater). Solo tokens --wd-*.
+
+   Cada semana son dos rejillas de siete columnas en el mismo lugar: los días, detrás, y las barras.
+   `grid-auto-flow: dense` pone cada barra en la primera fila libre; tasks/calendar.py cuenta igual
+   para saber cuáles no caben. En el celular, las mismas barras pasan a ser una lista. */
+
+.cal-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+
+    margin-bottom: 1rem;
+}
+
+.cal-tools__title {
+    flex: 1 1 auto;
+
+    margin: 0;
+
+    font-size: 1.25rem;
+}
+
+.cal-tools__move,
+.cal-tools__period {
+    display: flex;
+    gap: 8px;
+}
+
+.cal-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    align-items: start;
+    gap: 24px;
+}
+
+.cal-layout:focus {
+    outline: none;
+}
+
+.cal-note {
+    display: flex;
+    gap: 8px;
+
+    color: var(--wd-text-secondary-on-background);
+
+    font-size: 0.875rem;
+}
+
+/* --- La rejilla ----------------------------------------------------------- */
+
+.cal {
+    overflow: hidden;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-surface);
+}
+
+.cal-head,
+.cal-days,
+.cal-bars {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.cal-head > span {
+    padding: 10px 12px;
+
+    color: var(--wd-text-secondary);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.cal-week {
+    display: grid;
+
+    border-top: 1px solid var(--wd-border);
+}
+
+.cal-days,
+.cal-bars {
+    grid-area: 1 / 1;
+}
+
+.cal-week__label {
+    position: absolute;
+
+    overflow: hidden;
+
+    width: 1px;
+    height: 1px;
+
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.cal-day {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    min-width: 0;
+    min-height: 132px;
+
+    border-left: 1px solid var(--wd-border);
+}
+
+.cal-day:first-child {
+    border-left: 0;
+}
+
+.cal-day.is-off {
+    background: var(--wd-background);
+}
+
+.cal-day__top {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    height: 36px;
+    padding: 0 6px;
+}
+
+.cal-day__number {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+
+    min-width: 26px;
+    height: 26px;
+
+    border-radius: var(--wd-radius-pill);
+
+    font-size: 0.875rem;
+}
+
+.cal-day.is-off .cal-day__number,
+.cal-day.is-outside .cal-day__number,
+.cal-day__holiday {
+    color: var(--wd-text-secondary-on-background);
+}
+
+.cal-day.is-outside .cal-day__number {
+    font-size: 0.75rem;
+}
+
+.cal-day.is-today .cal-day__number {
+    background: var(--wd-primary);
+    color: var(--wd-on-primary);
+
+    font-weight: 700;
+}
+
+.cal-day__holiday {
+    overflow: hidden;
+
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cal-day__more {
+    /* Sobre la lista de barras, que ocupa toda la semana. */
+    position: relative;
+    z-index: 1;
+
+    align-self: start;
+
+    margin: 0 4px 4px;
+    padding: 2px 8px;
+
+    border-radius: var(--wd-radius-sm);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.cal-day__more:hover {
+    background: var(--wd-control-hover-bg);
+
+    text-decoration: underline;
+}
+
+/* --- Las barras ----------------------------------------------------------- */
+
+.cal-bars {
+    grid-auto-flow: row dense;
+    align-content: start;
+    gap: 4px 0;
+
+    padding: 36px 0 10px;
+
+    pointer-events: none;
+}
+
+.is-crowded > .cal-bars {
+    padding-bottom: 30px;
+}
+
+.cal-bars > li {
+    min-width: 0;
+    padding: 0 4px;
+}
+
+.cal--mes .cal-bars > .is-extra {
+    display: none;
+}
+
+.cal-bar {
+    display: block;
+
+    padding: 3px 8px;
+
+    border-radius: var(--wd-radius-sm);
+
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+
+    pointer-events: auto;
+    transition: box-shadow var(--wd-duration-fast) var(--wd-ease-standard);
+}
+
+.cal-bar:hover,
+.cal-bar.is-pointed,
+.cal-bar.is-open {
+    box-shadow: inset 0 0 0 1.5px currentcolor;
+}
+
+/* Viene de antes o sigue después: ese lado llega hasta el borde. */
+.cal-bar.is-before {
+    margin-left: -4px;
+
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.cal-bar.is-after {
+    margin-right: -4px;
+
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.cal-bar__title {
+    display: block;
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cal-bar__title > .bi {
+    margin-right: 5px;
+}
+
+.cal-bar__code {
+    font-weight: 600;
+}
+
+.cal-bar__more {
+    display: none;
+}
+
+/* La semana tiene lugar para más. */
+.cal--semana .cal-day {
+    min-height: 420px;
+}
+
+.cal--semana .cal-bar {
+    padding: 7px 10px;
+}
+
+.cal--semana .cal-bar__title {
+    display: -webkit-box;
+
+    white-space: normal;
+
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.cal--semana .cal-bar__more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+
+    margin-top: 4px;
+
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+.cal--semana .cal-bar__dates {
+    display: none;
+}
+
+.cal-c1 {
+    grid-column-start: 1;
+}
+
+.cal-s1 {
+    grid-column-end: span 1;
+}
+
+.cal-c2 {
+    grid-column-start: 2;
+}
+
+.cal-s2 {
+    grid-column-end: span 2;
+}
+
+.cal-c3 {
+    grid-column-start: 3;
+}
+
+.cal-s3 {
+    grid-column-end: span 3;
+}
+
+.cal-c4 {
+    grid-column-start: 4;
+}
+
+.cal-s4 {
+    grid-column-end: span 4;
+}
+
+.cal-c5 {
+    grid-column-start: 5;
+}
+
+.cal-s5 {
+    grid-column-end: span 5;
+}
+
+.cal-c6 {
+    grid-column-start: 6;
+}
+
+.cal-s6 {
+    grid-column-end: span 6;
+}
+
+.cal-c7 {
+    grid-column-start: 7;
+}
+
+.cal-s7 {
+    grid-column-end: span 7;
+}
+
+/* --- Qué se muestra ------------------------------------------------------- */
+
+.cal-layers {
+    display: grid;
+    gap: 16px;
+}
+
+.cal-layers fieldset {
+    min-width: 0;
+}
+
+.cal-layers legend {
+    /* Bootstrap lo flota, y la primera casilla quedaba a su lado. */
+    float: none;
+
+    margin-bottom: 8px;
+}
+
+.cal-layers .form-check {
+    margin-bottom: 6px;
+}
+
+.cal-layers .form-check-label {
+    overflow-wrap: anywhere;
+}
+
+/* --- Pantallas angostas --------------------------------------------------- */
+
+@media (max-width: 1199.98px) {
+    .cal-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cal-layers {
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+}
+
+/* En el celular, siete columnas no se leen: cada semana es una lista. */
+@media (max-width: 767.98px) {
+    .cal-tools__title {
+        flex-basis: 100%;
+    }
+
+    .cal-tools__period {
+        margin-left: auto;
+    }
+
+    .cal {
+        border: 0;
+
+        background: none;
+    }
+
+    .cal-head,
+    .cal-days,
+    .cal-week--empty {
+        display: none;
+    }
+
+    .cal-week {
+        margin-bottom: 20px;
+
+        border: 0;
+    }
+
+    .cal-week__label {
+        position: static;
+
+        width: auto;
+        height: auto;
+        margin: 0 0 8px;
+
+        color: var(--wd-text-secondary-on-background);
+
+        clip-path: none;
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+
+    .cal .cal-bars {
+        display: grid;
+        grid-area: auto;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+
+        padding: 0;
+    }
+
+    .cal .cal-bars > li,
+    .cal--mes .cal-bars > .is-extra {
+        display: block;
+        grid-column: 1;
+
+        padding: 0;
+    }
+
+    .cal .cal-bar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 12px;
+
+        margin: 0;
+        padding: 10px 12px;
+
+        border-radius: var(--wd-radius);
+    }
+
+    .cal .cal-bar__title {
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .cal .cal-bar__more {
+        display: contents;
+
+        font-size: 0.75rem;
+        font-weight: 400;
+    }
+
+    .cal .cal-bar__more > span {
+        grid-column: 1;
+    }
+
+    .cal .cal-bar__dates {
+        display: block;
+    }
+
+    /* Las personas, a la derecha de todo. */
+    .cal .cal-bar__more > .avatar-group {
+        grid-row: 1 / span 3;
+        grid-column: 2;
+        align-self: center;
+    }
+}

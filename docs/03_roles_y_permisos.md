@@ -653,7 +653,7 @@ El módulo es solo para el personal: el Solicitante no accede a los proyectos ni
 
 Como en los tickets, el servidor responde 404 si la persona no puede ver el proyecto y 403 si lo ve, pero no puede hacer esa acción.
 
-**Planificación (`v2.1.0`, en curso).** Las reglas están en `06`, RN-202 a RN-209. Las filas se suman a la matriz de la sección 5 con cada entrega; ya están las de las dependencias (entrega 2), mover una tarea (entrega 4) y las líneas base (entrega 6). Ver el Gantt, la holgura y la ruta crítica no agrega ninguna: lo hace quien ve el proyecto. Mover, alargar o unir barras en él tampoco: vale lo mismo que en los formularios.
+**Planificación (`v2.1.0`, en curso).** Las reglas están en `06`, RN-202 a RN-209. Las filas se suman a la matriz de la sección 5 con cada entrega; ya están las de las dependencias (entrega 2), mover una tarea (entrega 4) y las líneas base (entrega 6). Ver el Gantt, la holgura y la ruta crítica no agrega ninguna: lo hace quien ve el proyecto. El calendario (entrega 7) tampoco: cada persona ve en él las tareas de los proyectos que ya puede ver. Mover, alargar o unir barras en él tampoco: vale lo mismo que en los formularios.
 
 | Acción | Técnico | Supervisor | Administrador |
 | --- | --- | --- | --- |

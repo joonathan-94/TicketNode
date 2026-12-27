@@ -228,6 +228,17 @@ Al importar usuarios, la última pantalla muestra la contraseña temporal de cad
 
 **Mis tareas**, en el menú, reúne todo lo que tienes asignado, en proyectos y en tickets: lo vencido, lo de hoy, lo de los próximos 7 días y lo demás. Marca la casilla de una tarea para terminarla. Si es de un proyecto, el aviso ofrece **Deshacer**.
 
+### El calendario
+
+**Calendario**, en el menú, muestra por mes o por semana las tareas y los hitos de los proyectos que puedes ver.
+
+- **Cada barra** es una tarea sobre sus días, del color de su estado. Una bandera es un hito, y el signo de exclamación, una tarea atrasada.
+- **Moverte:** las flechas cambian de mes o de semana y **Hoy** vuelve a la fecha actual.
+- **«+3 más»** aparece cuando un día tiene más tareas de las que caben. Haz clic y verás la semana completa.
+- **Elegir qué ver:** a la derecha, marca o desmarca las tareas, los hitos, solo las tuyas, las hechas y cada proyecto. WorkDesk lo recuerda en tu cuenta.
+- **Haz clic en una tarea** para abrirla a un lado y cambiarla sin salir del calendario.
+- **En el celular,** cada semana es una lista.
+
 ### Las tareas de un ticket
 
 En el detalle de un ticket, la tarjeta **Tareas** permite dividirlo: cada tarea tiene un título y, si hace falta, una persona y una fecha. El Solicitante no las ve.
@@ -697,6 +708,17 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 6. Como `marcela.rojas`, vuelve al proyecto: el Resumen y el Gantt avisan. Pulsa **Reprogramar**, revisa la ventana y pulsa **Aplicar**. Después, **Deshacer**: el aviso vuelve.
 7. Como `diego.soto`, se ve la comparación y el aviso, pero sin los botones para guardar ni reprogramar.
 8. Quita el feriado.
+
+**El calendario** (con los [proyectos de demostración](#proyectos-de-demostración) cargados):
+
+1. Como `marcela.rojas`, abre **Calendario**: el mes actual, con el día de hoy marcado y tres proyectos a la derecha.
+2. Señala una tarea que siga la semana siguiente: se destacan todos sus trozos.
+3. Haz clic en un **+… más**: se abre esa semana, con todas las tareas, su proyecto y sus personas. Vuelve con **Mes**.
+4. Desmarca **Tareas hechas** y uno de los proyectos: desaparecen sin recargar la página. Cierra la sesión, entra otra vez y ábrelo: sigue como lo dejaste.
+5. Haz clic en una tarea sin terminar de «Renovación de equipos de la sucursal», cambia su término en el panel y guarda: la barra cambia de largo.
+6. Como `diego.soto`, ves solo las de sus proyectos, y las capas de `marcela.rojas` no te afectan. Marca **Solo las mías**.
+7. Achica la ventana al ancho de un celular: cada semana pasa a ser una lista. Prueba también el tema oscuro.
+8. Como `lorena.torres`, que es Solicitante, la opción no aparece y `/calendar` responde que no tienes permiso.
 
 **La Lista y el Tablero:**
 
