@@ -45,7 +45,7 @@ El objetivo del MVP es permitir gestionar de forma estructurada:
 
 A futuro, WorkDesk podrá evolucionar hacia una solución más amplia de gestión del trabajo, tareas y proyectos.
 
-Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está planificada como un módulo de primer nivel, solo para el personal, que se enlaza con los tickets sin cambiar su flujo (`docs/13_evolucion_post_mvp.md`, ola 5; `v2.0.0` a `v2.3.0`). `v2.0.0` ya trajo los proyectos con sus personas y sus tareas, las etiquetas y los campos personalizados, las vistas Lista, Tablero y Tabla con sus vistas guardadas, búsqueda y acciones masivas, «Mis tareas» y el enlace con los tickets y los activos, `v2.1.0`, la planificación: dependencias, Gantt, líneas base, calendario y plantillas, y `v2.2.0`, el trabajo ágil: backlog, sprints, versiones, errores escalados y métricas; faltan los portafolios (`v2.3.0`).
+Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está planificada como un módulo de primer nivel, solo para el personal, que se enlaza con los tickets sin cambiar su flujo (`docs/13_evolucion_post_mvp.md`, ola 5; `v2.0.0` a `v2.3.0`). `v2.0.0` ya trajo los proyectos con sus personas y sus tareas, las etiquetas y los campos personalizados, las vistas Lista, Tablero y Tabla con sus vistas guardadas, búsqueda y acciones masivas, «Mis tareas» y el enlace con los tickets y los activos, `v2.1.0`, la planificación: dependencias, Gantt, líneas base, calendario y plantillas, y `v2.2.0`, el trabajo ágil: backlog, sprints, versiones, errores escalados y métricas. `v2.3.0` está en desarrollo: ya tiene las ausencias del personal y faltan la carga combinada, la salud, los portafolios, los documentos y las automatizaciones.
 
 ---
 
@@ -75,7 +75,7 @@ La versión `v1.0.0`, el MVP completo, está:
 - comprobada en dos instalaciones limpias reales siguiendo el README;
 - mergeada en `main` (PR #87 a #96).
 
-Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad`, `v1.0.0`, `v1.1.0 — Tema oscuro`, `v1.2.0 — Activos`, `v2.0.0 — Proyectos I` y `v2.1.0 — Proyectos II` están etiquetadas; `v2.2.0 — Proyectos III` se etiqueta al integrar su cierre.
+Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad`, `v1.0.0`, `v1.1.0 — Tema oscuro`, `v1.2.0 — Activos`, `v2.0.0 — Proyectos I`, `v2.1.0 — Proyectos II` y `v2.2.0 — Proyectos III` están etiquetadas.
 
 ## Rama estable
 
@@ -88,10 +88,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/v220-closing
+feature/v230-absences
 ```
 
-La quinta y última entrega de `v2.2.0`: el cierre. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La primera entrega de `v2.3.0`: las ausencias del personal. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -236,13 +236,21 @@ El trabajo ágil y el puente entre soporte y desarrollo. El relato está en `doc
 | 4. Métricas de flujo | `/projects/<id>/flow`: cuánto tarda una tarea y qué lleva más de lo habitual en curso | #132 |
 | 5. El cierre | Un fallo entre dos personas corregido, 42 capturas al día, la escala medida y la versión `2.2.0` | #133 |
 
+## `v2.3.0`, entrega por entrega (en desarrollo)
+
+La última parte del módulo de proyectos. El relato está en `docs/14` (hito `v2.3.0`) y las reglas, en `docs/06`, desde RN-225.
+
+| Entrega | Qué deja | Pull Request |
+| --- | --- | --- |
+| 1. Ausencias | `/absences`: quién falta y qué días, con el motivo reservado, a la vista en la reasignación y en los sprints | #134 |
+
 ## Próximo hito
 
 ```text
 v2.3.0 — Proyectos IV: portafolio, recursos y automatización
 ```
 
-`v2.0.0`, `v2.1.0` y `v2.2.0`, es decir, el núcleo, la planificación y el trabajo ágil de los proyectos, están completas. `v2.3.0` cierra el módulo en siete entregas: las ausencias, la carga combinada de tickets y tareas, la salud y los informes de un proyecto, los portafolios, los documentos y el registro RAID, las automatizaciones y el cierre (`docs/12_roadmap.md`, sección 32; alcance en `docs/13`, sección 8). De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
+`v2.0.0`, `v2.1.0` y `v2.2.0`, es decir, el núcleo, la planificación y el trabajo ágil de los proyectos, están completas. `v2.3.0` cierra el módulo en siete entregas: las ausencias (hechas), la carga combinada de tickets y tareas, la salud y los informes de un proyecto, los portafolios, los documentos y el registro RAID, las automatizaciones y el cierre (`docs/12_roadmap.md`, sección 32; alcance en `docs/13`, sección 8). De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
 
 `v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos (hecho, en cinco) y `v2.0.0` a `v2.3.0` el módulo de proyectos (`v2.0.0` hecho, en ocho; `v2.1.0`, en nueve, y `v2.2.0`, en cinco); después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
 
@@ -364,6 +372,7 @@ Cada área es un paquete de `src/workdesk/` con sus rutas, formularios y servici
 | `sla` | Calendario laboral, políticas por prioridad, períodos y su evaluación en Python y en SQL |
 | `notifications` | Avisos internos, su catálogo configurable y la campana |
 | `dashboard`, `workload`, `reassignment`, `reports` | Dashboards por rol, carga de trabajo, reasignación masiva y reportes |
+| `absences` | Ausencias del personal: registrar, corregir y anular, con el motivo reservado (`v2.3.0`) |
 | `assets` | Activos tecnológicos: ficha, asignación con historial, baja y ciclo de vida (`v1.2.0`) |
 | `imports` | El importador CSV común; cada área declara sus columnas (`v1.2.0`) |
 | `projects` | Proyectos: ficha, personas, estados de sus tareas, etiquetas y campos personalizados, vistas Lista, Tablero, Tabla y Gantt (`v2.1.0`), vistas guardadas, historial y ciclo de vida (`v2.0.0`); plantillas (`v2.1.0`); sprints y sus métricas, versiones, errores escalados y métricas de flujo (`v2.2.0`) |
@@ -389,6 +398,7 @@ WorkDesk/
 │   └── versions/
 ├── src/
 │   └── workdesk/
+│       ├── absences/
 │       ├── account/
 │       ├── admin/
 │       ├── assets/
@@ -438,6 +448,7 @@ WorkDesk/
 │       │   └── vendor/
 │       ├── system/
 │       ├── templates/
+│       │   ├── absences/
 │       │   ├── account/
 │       │   ├── admin/
 │       │   ├── assets/
@@ -555,6 +566,8 @@ RETENTION_AUTH_EVENTS_ENABLED
 RETENTION_AUTH_EVENTS_DAYS
 RETENTION_DELETED_FILES_ENABLED
 RETENTION_DELETED_FILES_DAYS
+RETENTION_ABSENCES_ENABLED
+RETENTION_ABSENCES_DAYS
 RETENTION_BACKUPS_ENABLED
 RETENTION_BACKUPS_KEEP
 DUPLICATE_WINDOW_DAYS
@@ -651,7 +664,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente cuarenta y siete migraciones:
+Existen actualmente cuarenta y ocho migraciones:
 
 ```text
 create_roles_table
@@ -701,6 +714,7 @@ add_calendar_layers_to_users
 create_project_templates
 create_sprints_and_backlog_order
 create_releases_and_reported_errors
+create_absences
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -764,6 +778,7 @@ Lo esencial de cada área; su funcionamiento completo (modelos, reglas, rutas y 
 - **Notificaciones internas:** solo para usuarios activos, sin copiar contenido, con quién recibe qué decidido en `notifications/events.py`. Ver «Notificaciones internas».
 - **Proyectos** (`proyectos`, solo el personal, `v2.0.0`): privados o de equipo, con Responsables y Miembros, estados de tarea, etiquetas y campos personalizados propios, y un único camino que cambia su estado. Uno terminado o archivado es de solo lectura, y solo se elimina si nunca tuvo contenido. Las vistas se guardan, para uno o para el proyecto. Desde `v2.1.0`, sus fechas se guardan en líneas base para saber cuánto cambió el plan, y si un feriado nuevo deja tareas en un día no laboral, el proyecto avisa y ofrece reprogramarlas. También se crean con una plantilla, que trae las tareas y calcula sus fechas desde el inicio, y Supervisión guarda como plantilla un proyecto que funcionó. Desde `v2.2.0`, uno Scrum ordena su backlog y trabaja por sprints: se inician con lo comprometido y, al cerrarlos, lo que quedó sin terminar pasa al siguiente o al backlog. Su avance día a día y la velocidad del equipo se calculan desde el historial, y nunca por persona. De ahí salen también las métricas de flujo de los Kanban y Scrum: cuánto tarda una tarea, cuántas hay en cada etapa día a día y cuáles llevan más de lo habitual en curso. Los proyectos Scrum y Kanban publican versiones, con notas que se escriben con lo terminado, y pueden recibir errores desde los tickets: cada uno espera a que el equipo lo acepte, y solo entonces es una tarea. Ver «Proyectos», «Etiquetas, campos y Tabla», «Líneas base y días no laborales», «Plantillas», «Backlog y sprints», «Métricas del sprint», «Métricas de flujo», «Versiones y errores escalados» y «Vistas guardadas, búsqueda, selección y novedades».
 - **Tareas** (`tareas`, `v2.0.0`): hasta tres niveles, avance que se calcula y no se guarda, y un historial de solo añadir común con el proyecto. Los comentarios y archivos son las mismas tablas de los tickets, con un solo dueño por fila. Cada dato se cambia en su lugar desde la Lista, el Tablero y la Tabla, y el último cambio propio se puede deshacer; también se cambian hasta 100 a la vez, cada una con su permiso y su versión. También las hay de un ticket: solo pendientes o hechas, invisibles para el Solicitante, y con alguna pendiente el ticket no se resuelve. Una tarea de proyecto se vincula con tickets y activos. Desde `v2.1.0`, una puede esperar a otra (avisa, no impide), las fechas de una con subtareas se calculan y el Gantt las dibuja con sus flechas. Al mover una, una vista previa muestra cuáles se desplazan antes de aplicarlo; cada una tiene su holgura, y las que no tienen forman la ruta crítica. En el Gantt se mueven, se alargan y se unen con el mouse, y se mueven y alargan con el teclado: cada gesto envía el formulario de siempre. El calendario (`/calendar`) reúne por mes o por semana las de todos los proyectos que cada persona ve, con las capas que eligió y que se guardan en su cuenta. Ver «Tareas», «Dependencias y fechas calculadas», «Programación, holgura y ruta crítica», «El Gantt», «Calendario», «Lista y Tablero» y «Mis tareas, tickets y activos».
+- **Ausencias** (`ausencias`, `v2.3.0`): cada persona del personal registra la suya, sin aprobación, o lo hace su Supervisor. Todos ven los días; el motivo, solo quien la gestiona, y no llega a la auditoría ni a los avisos. No cambian solas ni los tickets ni la capacidad de un sprint: informan al reasignar y al planificar. Ver «Ausencias».
 - **Planificador** (`run-scheduler`): avisos de SLA, de activos y de tareas, cierre automático y retención, cada elemento en su transacción y sin duplicar nada. Ver «Planificador».
 
 ---
@@ -947,6 +962,10 @@ GET, POST  /admin/settings/<grupo>
 POST       /admin/settings/<grupo>/reset/<variable>
 GET, POST  /admin/notifications
 GET        /admin/audit
+GET        /absences
+GET, POST  /absences/new
+GET, POST  /absences/<id>/edit
+GET, POST  /absences/<id>/cancel
 GET        /assets
 GET, POST  /assets/new
 GET, POST  /assets/import
@@ -1331,13 +1350,14 @@ python -m flask --app src.workdesk seed-demo-notifications [--username <usuario>
 python -m flask --app src.workdesk seed-demo-articles
 python -m flask --app src.workdesk seed-demo-assets
 python -m flask --app src.workdesk seed-demo-projects
+python -m flask --app src.workdesk seed-demo-absences
 python -m flask --app src.workdesk backup-create
 python -m flask --app src.workdesk backup-verify [<respaldo>]
 python -m flask --app src.workdesk backup-list
 python -m flask --app src.workdesk backup-restore <respaldo> [--accept-other-key] [--skip-safety-backup] [--ignore-connections]
 ```
 
-Los comandos viven en el paquete `src/workdesk/cli/`, un módulo por área (`setup`: `seed-roles`, `seed-catalogs` y `create-admin`; `demo`: los tres `seed-demo*` de usuarios, tickets y notificaciones; `knowledge`: `seed-demo-articles`; `assets`: `seed-demo-assets`; `projects`: `seed-demo-projects`; `sla`: `sla-rebuild` y `sla-status`; `scheduling`: `run-scheduler`; `backups`: `backup-create`, `backup-verify` y `backup-list`; `restore`: `backup-restore`), y `register_commands` los registra todos desde la Application Factory. Solo orquestan: la lógica está en los servicios.
+Los comandos viven en el paquete `src/workdesk/cli/`, un módulo por área (`setup`: `seed-roles`, `seed-catalogs` y `create-admin`; `demo`: los tres `seed-demo*` de usuarios, tickets y notificaciones; `knowledge`: `seed-demo-articles`; `assets`: `seed-demo-assets`; `projects`: `seed-demo-projects`; `absences`: `seed-demo-absences`; `sla`: `sla-rebuild` y `sla-status`; `scheduling`: `run-scheduler`; `backups`: `backup-create`, `backup-verify` y `backup-list`; `restore`: `backup-restore`), y `register_commands` los registra todos desde la Application Factory. Solo orquestan: la lógica está en los servicios.
 
 El detalle de cada comando (qué carga, qué valida y cómo se comporta) está en `docs/19_referencia_tecnica.md`, «Detalle de los comandos».
 
@@ -1368,7 +1388,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-6521 tests (de 4 a 6 min estimados con `-n 6`; falta medir una pasada entera; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los trece módulos `test_browser*`; varía con la carga del equipo)
+6620 tests (de 4 a 6 min estimados con `-n 6`; falta medir una pasada entera; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los catorce módulos `test_browser*`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

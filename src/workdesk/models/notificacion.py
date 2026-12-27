@@ -54,6 +54,7 @@ class NotificationEvent(StrEnum):
     ERROR_RECIBIDO = "ERROR_RECIBIDO"
     ERROR_REVISADO = "ERROR_REVISADO"
     VERSION_PUBLICADA = "VERSION_PUBLICADA"
+    AUSENCIA = "AUSENCIA"
 
 
 NOTIFICATION_EVENT_LABELS = {
@@ -82,6 +83,7 @@ NOTIFICATION_EVENT_LABELS = {
     NotificationEvent.ERROR_RECIBIDO: "Error por revisar",
     NotificationEvent.ERROR_REVISADO: "Error revisado",
     NotificationEvent.VERSION_PUBLICADA: "Versión publicada",
+    NotificationEvent.AUSENCIA: "Ausencia del personal",
 }
 
 # Icono de Bootstrap Icons de cada evento (docs/11, sección 12).
@@ -111,6 +113,7 @@ NOTIFICATION_EVENT_ICONS = {
     NotificationEvent.ERROR_RECIBIDO: "bug",
     NotificationEvent.ERROR_REVISADO: "bug",
     NotificationEvent.VERSION_PUBLICADA: "box-seam",
+    NotificationEvent.AUSENCIA: "person-dash",
 }
 
 # Los avisos de activos: sin un activo concreto, son de varios a la vez.
@@ -125,6 +128,12 @@ ASSET_NOTIFICATION_EVENTS = frozenset(
 # Los de tareas: sin una tarea concreta, son un resumen de varias.
 TASK_NOTIFICATION_EVENTS = frozenset(
     event for event in NotificationEvent if event.name.startswith("TAREA_")
+)
+
+
+# Los que abren un listado aunque no nombren un ticket, un activo ni una tarea.
+LISTING_NOTIFICATION_EVENTS = (
+    ASSET_NOTIFICATION_EVENTS | TASK_NOTIFICATION_EVENTS | {NotificationEvent.AUSENCIA}
 )
 
 
@@ -265,7 +274,7 @@ class Notificacion(db.Model):
             or self.activo_id is not None
             or self.tarea_id is not None
             or self.proyecto_id is not None
-            or self.tipo_evento in ASSET_NOTIFICATION_EVENTS | TASK_NOTIFICATION_EVENTS
+            or self.tipo_evento in LISTING_NOTIFICATION_EVENTS
         )
 
     @property

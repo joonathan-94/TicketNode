@@ -1,0 +1,16 @@
+{# Quién falta durante un sprint (projects/availability.py). Informa: no cambia la capacidad. #}
+{% macro availability_summary(availability) -%}
+    {%- set off = availability.days_off -%}
+    {{ 'Faltará' if off == 1 else 'Faltarán' }} {{ off|number }} de los {{ availability.team_days }} días de trabajo del equipo
+{%- endmacro %}
+
+{% macro availability_note(availability) %}
+    <div class="alert alert-info">
+        <p class="mb-1">{{ availability_summary(availability) }}:</p>
+        <ul class="mb-0">
+            {% for member in availability.away %}
+                <li>{{ member.person.nombre }} {{ member.person.apellido }}, {{ member.text }}.</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endmacro %}

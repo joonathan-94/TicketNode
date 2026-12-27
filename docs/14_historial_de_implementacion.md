@@ -225,7 +225,13 @@ La fase `v0.2.0` completó:
 
 ---
 
-# 2. Hitos de v0.3.0 a v2.2.0
+## Implementado en `v2.3.0` (en desarrollo)
+
+- las ausencias del personal, con el motivo reservado, y lo que aportan a la reasignación y a los sprints (entrega 1).
+
+---
+
+# 2. Hitos de v0.3.0 a v2.3.0
 
 ## Hito completado: v0.3.0
 
@@ -896,6 +902,18 @@ La tercera parte del módulo de proyectos, en cinco entregas: qué va primero, s
 - **Entrega 3, las versiones y los errores escalados.** Soporte encuentra el error, desarrollo lo corrige y alguien tiene que avisar que ya está. Esta entrega une las tres partes. El plan decía que «Escalar a desarrollo» crearía la tarea de inmediato, en una bandeja del proyecto. Al revisar qué consultas habría que cambiar salió una lista larga: las vistas, el avance, los sprints, las métricas, la búsqueda y los avisos tendrían que recordar que esa tarea todavía no cuenta, y bastaba olvidar una para que un error sin revisar inflara el trabajo del equipo. Se decidió lo contrario: lo escalado es otra cosa hasta que alguien lo acepta, y entonces nace la tarea. Eso trajo una pregunta de privacidad, porque quien atiende el ticket suele no ver el proyecto. La respuesta fue pedir permiso: cada proyecto dice si recibe errores, y al activarlo sabe que su nombre lo verá todo el personal. También por eso el aviso de «ya se publicó» habla del ticket y no del proyecto. Y si un proyecto tiene errores esperando, no se puede cerrar: al otro lado hay alguien que espera una respuesta. Las notas de una versión se escriben solas, y guardarlas sin tocarlas no las congela: si se termina otra tarea, aparece. La prueba que cuenta consultas encontró que la página de una versión hacía una más por cada tarea, y otra, que rechazar un error podía fallar a medio camino si la sesión tenía que volver a leer a la persona.
 - **Entrega 4, las métricas de flujo.** Un equipo sin sprints también quiere saber cuánto tarda lo que le piden. El plan nombraba un diagrama que casi nadie conoce fuera de los equipos ágiles, así que el trabajo fue sobre todo de lenguaje: cada cifra dice qué mide y el gráfico explica qué mirar. Se descartó el promedio, porque una tarea que esperó dos meses a un proveedor lo arruina; en su lugar se dice cuánto tarda la mitad y cuánto casi todas. Quedaba pendiente desde el plan si convenía guardar una foto diaria. Se midió con medio año de historia y no hizo falta. El mayor riesgo eran los números que parecen correctos y no lo son: una tarea que vuelve atrás, una que se reabre o una que salta el trabajo. Cada caso tiene su prueba, y otra exige que el último día del gráfico coincida con lo que hay en el Tablero. Una más encontró un error de verdad: en un proyecto de una semana, el eje repetía las fechas.
 - **Entrega 5, el cierre.** La revisión volvió a buscar qué pasa cuando dos personas trabajan a la vez, y esta vez encontró un fallo de los que no se ven. Publicar una versión bloquea el proyecto para decidir con datos actuales, pero la página ya había leído las tareas y la aplicación reutilizaba esa lectura. Si en ese instante alguien reabría una tarea, la versión salía con ella adentro, sin estar hecha. Lo mismo podía pasar al elegir un destino: una tarea podía entrar en una versión recién publicada o en un sprint recién cerrado. Las pruebas de dos personas que ya existían no lo detectaban porque las dos hacían lo mismo; las nuevas hacen que una cambie algo distinto entre la lectura y la decisión. Las capturas mostraron un detalle que las pruebas no miraban: en el celular, los puntos de cada tarea del backlog bailaban de una fila a otra. La otra sorpresa fue la medición: 84 ms de mediana, cuando la versión anterior tenía 53. En lugar de buscar culpables en el código nuevo se midió otra vez el anterior, el mismo día: 83. Era el equipo, más ocupado que la otra vez. También se corrigió el README, que decía dos cantidades de tablas distintas y ninguna era la real; ahora lo comprueba una prueba.
+
+---
+
+## Hito en desarrollo: v2.3.0
+
+```text
+v2.3.0 — Proyectos IV: portafolio, recursos y automatización
+```
+
+La última parte del módulo de proyectos: con qué personas se cuenta, cómo van varios proyectos a la vez y qué puede hacer el sistema por su cuenta.
+
+- **Entrega 1, las ausencias del personal.** Hasta ahora WorkDesk no sabía que alguien estaba de vacaciones: el Supervisor lo recordaba, o no. Guardar unas fechas es fácil; lo difícil era el motivo. Una licencia médica es un dato de salud, y el plan pedía a la vez registrarla, avisarla y auditarla. Se separaron las dos cosas: todo el personal ve los días, que es lo que necesita para trabajar, y el motivo solo lo ve quien gestiona la ausencia. No se esconde en la plantilla: la consulta no lo entrega. La auditoría se conserva para siempre, así que dice que el motivo cambió, pero no cuál es. La revisión encontró además una fuga que ya existía: la pantalla de reasignación sugería escribir «vacaciones, licencia…» en un texto que lee todo el personal en cada ticket. Ahora propone «Ausencia» y las fechas. La otra decisión fue no automatizar de más. Una ausencia no quita tickets a nadie ni baja la capacidad de un sprint: la capacidad está en puntos y la ausencia en días, y convertir una en otra sería inventar un número. En su lugar se dice cuántos días faltarán y quién decide sigue siendo el equipo. Al programar apareció una importación circular entre las tareas, los proyectos y el SLA, oculta por el orden en que se cargaban los módulos; se resolvió cargando las ausencias al final, con una nota que lo explica. Y las pruebas en el navegador encontraron dos efectos lejos de las ausencias: la tabla de avisos configurables ya no cabía en una tablet con una columna más, así que dos destinatarios que nunca coinciden comparten la suya; y con otra opción en el menú, el botón «Contraer» quedaba fuera de la vista en una ventana de 800 px de alto. Ahora está siempre abajo, quepan o no las opciones.
 
 ---
 
@@ -2539,6 +2557,16 @@ Sin migraciones ni dependencias nuevas.
 - **`scripts/measure_scale.py`:** 52 pantallas. Con 20 088 tickets, 103 788 eventos, 2016 activos y 20 087 tareas: mediana 84 ms, p95 417 ms, máximo 603 ms (la reasignación del Supervisor) y como mucho 30 consultas por pantalla. `v2.1.0`, medida a continuación en el mismo equipo: 83, 464 y 672 ms. En un proyecto con 2000 tareas, el backlog responde en 126 ms, las métricas del sprint en 38 y las de flujo de medio año en 146.
 - **El backlog en el celular:** los puntos de cada tarea quedan en la misma columna, tenga la fila las flechas de ordenar o no. El hueco que deja un botón que falta medía menos que el botón.
 - **Tests:** 6521 en total, 5 más: dos sobre lo que cambia otra persona mientras se publica o se elige un sprint, una que compara las tablas y las migraciones que dice el README con las reales, y dos en el navegador para las columnas del backlog. Se ejecutaron las pruebas de lo que cambió, no la suite completa.
+
+### Ausencias del personal (entrega 1 de `v2.3.0`)
+
+- **Una migración:** `create_absences`, con una tabla y sin tocar las demás.
+- **Nuevos:** el paquete `absences/` (`service.py`, `queries.py`, `forms.py` y `routes.py`), `models/ausencia.py`, `projects/availability.py`, sus plantillas, y `seed-demo-absences`.
+- **Cuatro rutas:** `/absences`, `/absences/new`, `/absences/<id>/edit` y `/absences/<id>/cancel`.
+- **Tres políticas:** `can_use_absences`, `can_manage_absences_of` y `can_view_absence`, las dos últimas con su equivalente en SQL.
+- **Un evento de aviso** (`AUSENCIA`, con dos destinatarios), **tres acciones de auditoría** y **dos parámetros** (`RETENTION_ABSENCES_ENABLED` y `RETENTION_ABSENCES_DAYS`).
+- **Dos personas a la vez:** cada operación bloquea a la persona ausente y relee. Una prueba registra la misma ausencia dos veces en paralelo y otra saca a la persona del grupo del Supervisor entre que este la lee y la cambia.
+- **Tests:** `test_absences_service.py`, `test_absences_screens.py`, `test_seed_demo_absences.py` y `test_browser_absences.py`. Son 86 pruebas; con las que ganaron otras áreas, la suite pasa de 6521 a 6620. Se ejecutaron las pruebas de lo que cambió, no la suite completa.
 
 ### Ramas y Pull Requests de cada versión
 

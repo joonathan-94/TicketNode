@@ -208,6 +208,7 @@ Solo `SECRET_KEY` y `DATABASE_URL` son obligatorias para arrancar la aplicación
 | `RETENTION_NOTIFICATIONS_ENABLED` y `RETENTION_NOTIFICATIONS_DAYS` | `false` y `90` | Si se eliminan las notificaciones leídas y a partir de cuántos días. Ver [La retención](18_guia_de_uso.md#la-retención). |
 | `RETENTION_AUTH_EVENTS_ENABLED` y `RETENTION_AUTH_EVENTS_DAYS` | `false` y `365` | Lo mismo con el registro de accesos (al menos 30 días). |
 | `RETENTION_DELETED_FILES_ENABLED` y `RETENTION_DELETED_FILES_DAYS` | `false` y `90` | Si se borra del disco el archivo de un adjunto eliminado, y cuántos días después. |
+| `RETENTION_ABSENCES_ENABLED` y `RETENTION_ABSENCES_DAYS` | `false` y `365` | Si se eliminan las ausencias del personal que ya terminaron o se anularon, y cuántos días después (al menos 30). |
 | `RETENTION_BACKUPS_ENABLED` y `RETENTION_BACKUPS_KEEP` | `false` y `14` | Si se eliminan los respaldos más antiguos, y cuántos de los más recientes se conservan. |
 | `SCHEDULER_HEARTBEAT_FILE` | `instance/scheduler-heartbeat.json` | Dónde deja el planificador la hora de su última pasada, que muestra **Estado del sistema**. |
 | `LOG_DIR` | `instance/logs` | Carpeta de los archivos de log. |
@@ -253,6 +254,7 @@ Con las bases de datos creadas y el archivo `.env` configurado (secciones anteri
 | 8 bis | `seed-demo-articles` (opcional) | Carga 11 artículos de ejemplo en la base de conocimiento y vincula cinco con sus tickets (ver [Artículos de demostración](18_guia_de_uso.md#artículos-de-demostración)). |
 | 8 ter | `seed-demo-assets` (opcional) | Carga 32 equipos de ejemplo, con quién tiene cada uno y sus tickets (ver [Activos de demostración](18_guia_de_uso.md#activos-de-demostración)). |
 | 8 quater | `seed-demo-projects` (opcional) | Carga seis plantillas y cinco proyectos de ejemplo con sus tareas, y las une a los tickets y equipos de la demostración (ver [Proyectos de demostración](18_guia_de_uso.md#proyectos-de-demostración)). |
+| 8 quinquies | `seed-demo-absences` (opcional) | Carga cinco ausencias de ejemplo: una en curso, tres próximas y una que ya pasó (ver [Ausencias de demostración](18_guia_de_uso.md#ausencias-de-demostración)). |
 | 9 | Desde la interfaz | Crea tu primer ticket. |
 
 Todos los comandos llevan el prefijo `python -m flask --app src.workdesk` (por ejemplo, `python -m flask --app src.workdesk seed-roles`). Cada paso se explica a continuación. Si alguno falla, consulta la [solución de problemas](#solución-de-problemas).
@@ -515,6 +517,12 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
+Al pasar de `v2.2.0` a la versión en desarrollo (`v2.3.0`) conviene saber que:
+
+- **Una migración** (`create_absences`): el paso 2 la aplica y crea una tabla vacía. Sin ella fallan las ausencias, la reasignación y los sprints.
+- **El personal gana la opción «Ausencias»** en el menú. No cambia ningún ticket ni ningún proyecto.
+- **Hay una quinta política de retención,** la de las ausencias antiguas. Empieza apagada.
+
 Al pasar de `v2.1.0` a `v2.2.0` conviene saber que:
 
 - **Dos migraciones** (`create_sprints_and_backlog_order` y `create_releases_and_reported_errors`): el paso 2 las aplica. Sin ellas fallan los proyectos, las tareas y el detalle de los tickets.
@@ -635,6 +643,9 @@ python -m flask --app src.workdesk seed-demo-assets
 
 # Cargar proyectos de ejemplo (opcional; requiere seed-demo; con los tickets y equipos de demostración, los une)
 python -m flask --app src.workdesk seed-demo-projects
+
+# Cargar ausencias de ejemplo (opcional; requiere seed-demo)
+python -m flask --app src.workdesk seed-demo-absences
 
 # Ver el SLA de un ticket (estado, consumo, vencimiento y períodos) y calcular el de los tickets que no lo tienen
 python -m flask --app src.workdesk sla-status 12
@@ -795,6 +806,10 @@ GET POST  /admin/settings/<grupo>
 POST      /admin/settings/<grupo>/reset/<variable>
 GET POST  /admin/notifications
 GET       /admin/audit
+GET       /absences
+GET POST  /absences/new
+GET POST  /absences/<id>/edit
+GET POST  /absences/<id>/cancel
 GET       /assets
 GET POST  /assets/new
 GET POST  /assets/import

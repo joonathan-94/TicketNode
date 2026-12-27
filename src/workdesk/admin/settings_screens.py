@@ -306,6 +306,18 @@ GROUPS = (
                 unit="días",
             ),
             SettingField(
+                settings.RETENTION_ABSENCES_ENABLED,
+                "Eliminar las ausencias antiguas",
+                "Las que ya terminaron o se anularon, con su motivo. La auditoría conserva las "
+                "fechas y quién las registró.",
+            ),
+            SettingField(
+                settings.RETENTION_ABSENCES_DAYS,
+                "Conservar las ausencias",
+                "Contados desde su último día, o desde que se anularon. Al menos 30.",
+                unit="días",
+            ),
+            SettingField(
                 settings.RETENTION_BACKUPS_ENABLED,
                 "Eliminar los respaldos más antiguos",
                 "Los de la carpeta de respaldos del servidor; las copias que guardes en otro "

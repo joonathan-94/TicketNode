@@ -147,7 +147,7 @@ def _validate_request(actor, source_id, moves, reason):
     reason = clean_required_reason(
         " ".join((reason or "").split()),
         TicketRuleError,
-        "Indica el motivo de la reasignación (por ejemplo, vacaciones).",
+        "Indica el motivo de la reasignación (por ejemplo, ausencia).",
     )
     source = _get_source(source_id)
 

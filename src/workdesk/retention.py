@@ -2,7 +2,7 @@
 
 RF-110 a RF-112, RF-123, RNF-044, RNF-045 y RN-105 a RN-110; la regla completa es RN-183.
 
-**Qué se puede borrar y qué no.** Cuatro políticas, cada una con su interruptor y su plazo en
+**Qué se puede borrar y qué no.** Cinco políticas, cada una con su interruptor y su plazo en
 la configuración (`settings.py`, pantalla «Retención»):
 
 - las notificaciones **leídas** de más de N días (una sin leer no se borra nunca);
@@ -11,13 +11,15 @@ la configuración (`settings.py`, pantalla «Retención»):
 - el **archivo físico** de los adjuntos eliminados hace más de N días. La fila se conserva y
   anota cuándo se borró el archivo (`fecha_purga_archivo`): el historial del ticket la sigue
   nombrando, así que no queda ninguna referencia rota (RN-110);
+- las ausencias que terminaron, o se anularon, hace más de N días: su motivo es un dato personal que
+  deja de hacer falta (RN-229);
 - los respaldos más antiguos, conservando los N más recientes.
 
 Los tickets, su historial y la auditoría se conservan siempre (RN-141): son la historia y la
 evidencia de WorkDesk. Los logs ya tienen su propio límite, la rotación (`LOG_MAX_BYTES` y
 `LOG_BACKUP_COUNT`). «Archivar» queda para después del MVP.
 
-**Nada se borra sin una decisión explícita.** Las cuatro políticas empiezan apagadas (RN-106);
+**Nada se borra sin una decisión explícita.** Las cinco políticas empiezan apagadas (RN-106);
 encenderlas, apagarlas o cambiar un plazo se audita como cualquier parámetro (RN-109), y cada
 pasada que borra algo deja `RETENCION_APLICADA` con las cantidades (RF-111).
 
@@ -37,7 +39,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from flask import current_app
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.exc import SQLAlchemyError
 
 from . import settings
@@ -45,7 +47,8 @@ from .audit import AuditAction, record_admin_event
 from .backups.package import backup_files, checksum_path
 from .configuration import value_of
 from .extensions import db
-from .models import Attachment, AuthEvent, Notificacion
+from .formatting import local_day
+from .models import Attachment, Ausencia, AuthEvent, Notificacion
 from .settings import BoolSetting, IntSetting
 from .sla.periods import current_time
 from .tickets.storage import absolute_path
@@ -96,6 +99,15 @@ DELETED_FILES = Policy(
     "días",
     "día",
 )
+ABSENCES = Policy(
+    "ausencias",
+    "Ausencias antiguas",
+    "Las ausencias que ya terminaron o se anularon, con su motivo.",
+    settings.RETENTION_ABSENCES_ENABLED,
+    settings.RETENTION_ABSENCES_DAYS,
+    "días",
+    "día",
+)
 BACKUPS = Policy(
     "respaldos",
     "Respaldos",
@@ -106,7 +118,7 @@ BACKUPS = Policy(
     "respaldo",
 )
 
-POLICIES = (NOTIFICATIONS, AUTH_EVENTS, DELETED_FILES, BACKUPS)
+POLICIES = (NOTIFICATIONS, AUTH_EVENTS, DELETED_FILES, ABSENCES, BACKUPS)
 
 
 @dataclass
@@ -116,12 +128,15 @@ class RetentionResult:
     notifications: int = 0
     auth_events: int = 0
     files: int = 0
+    absences: int = 0
     backups: int = 0
     failures: int = 0
 
     @property
     def removed(self) -> int:
-        return self.notifications + self.auth_events + self.files + self.backups
+        return (
+            self.notifications + self.auth_events + self.files + self.absences + self.backups
+        )
 
 
 def _cutoff(policy: Policy, now: datetime) -> datetime:
@@ -154,6 +169,14 @@ def _expired_files(cutoff):
         ~table.c.activo,
         table.c.fecha_purga_archivo.is_(None),
         table.c.fecha_eliminacion < cutoff,
+    )
+
+
+def _expired_absences(cutoff):
+    table = Ausencia.__table__
+
+    return table, (
+        or_(table.c.fecha_fin < local_day(cutoff), table.c.fecha_anulacion < cutoff),
     )
 
 
@@ -221,6 +244,9 @@ def _apply(policy: Policy, now: datetime) -> int:
     if policy is DELETED_FILES:
         return _purge_files(_cutoff(policy, now), now)
 
+    if policy is ABSENCES:
+        return _delete_batch(*_expired_absences(_cutoff(policy, now)))
+
     return _purge_backups()
 
 
@@ -228,6 +254,7 @@ _RESULT_FIELDS = {
     NOTIFICATIONS: "notifications",
     AUTH_EVENTS: "auth_events",
     DELETED_FILES: "files",
+    ABSENCES: "absences",
     BACKUPS: "backups",
 }
 
@@ -242,6 +269,7 @@ def _record(result: RetentionResult) -> None:
                 "notificaciones": result.notifications,
                 "accesos": result.auth_events,
                 "archivos": result.files,
+                "ausencias": result.absences,
                 "respaldos": result.backups,
             },
         )
@@ -303,6 +331,7 @@ def retention_overview(now: datetime | None = None) -> list[PolicyState]:
         NOTIFICATIONS: _count(*_expired_notifications(_cutoff(NOTIFICATIONS, now))),
         AUTH_EVENTS: _count(*_expired_auth_events(_cutoff(AUTH_EVENTS, now))),
         DELETED_FILES: _count(*_expired_files(_cutoff(DELETED_FILES, now))),
+        ABSENCES: _count(*_expired_absences(_cutoff(ABSENCES, now))),
         BACKUPS: len(_surplus_backups()),
     }
 

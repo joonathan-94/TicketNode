@@ -502,6 +502,7 @@ En tablet y mobile la sidebar se reemplaza por `offcanvas`.
 - **Las etiquetas** no desaparecen de golpe:
   - al contraer se desvanecen enseguida (90 ms), antes de que la barra las corte;
   - al expandir aparecen cuando la barra ya tiene sitio, así nunca se ven cortadas ni en dos líneas.
+- **El botón `Contraer`** está siempre a la vista, abajo (`v2.3.0`): si las opciones no caben en el alto de la ventana, pasan por debajo de él, y la que tiene el foco nunca queda tapada.
 - **El ancho** cambia en 240 ms con una curva que arranca decidida y frena suave (`--wd-duration-sidebar` y `--wd-ease-standard`).
 - **El chevrón** del botón gira en lugar de cambiar de icono.
 - **Con «reducir movimiento»** activado en el sistema, el cambio es inmediato.
@@ -3631,6 +3632,21 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 - **«Lo que lleva más tiempo en curso»** cierra la página: es la parte que sirve para actuar hoy. Una tarea fuera de lo habitual lleva un triángulo y su texto, no solo un color.
 - **En el Tablero,** un reloj de arena y los días al pie de cada tarjeta en curso. El primer día no aparece.
 - **La lectura, la tabla y las medidas** son las de los gráficos de los sprints (41.1 sexies).
+
+---
+
+## 41.1 nonies. Las ausencias (`v2.3.0`)
+
+> Reglas en `06`, RN-225 a RN-229.
+
+- **Listado** (`/absences`, opción «Ausencias» del menú del personal, junto a la carga de trabajo y la reasignación): empieza por las que están en curso y las próximas, la más cercana arriba. Columnas: persona, cuándo, duración en días laborales, motivo y acciones. Una insignia ámbar dice «Ausente hoy». Filtros: persona, quiénes (todo el personal, solo yo, mi equipo o un grupo) y cuándo. En el celular, tarjetas.
+- **«Reservado»** en gris ocupa el lugar del motivo para quien no puede verlo. Se prefirió a dejar la celda vacía, que parecería un dato que falta.
+- **«5 por repartir»**, solo para Supervisión: los tickets en trabajo de esa persona, con un enlace a la reasignación ya elegida.
+- **Registrar y editar** es una página corta. La persona se elige solo si hay más de una posible. Junto al motivo se dice quién lo verá, y junto al detalle, que no se escriban datos de salud.
+- **Anular** se confirma en el modal, que recuerda que editar es mejor si solo cambiaron los días.
+- **En la reasignación,** «ausente del … al …» acompaña al nombre en el origen y en los destinos, y el motivo llega escrito con las fechas.
+- **En un sprint,** un aviso azul: «Faltarán 3,5 de los 30 días de trabajo del equipo», con quién falta y cuándo, por orden alfabético. Aparece solo si falta alguien.
+- **En el calendario** todavía no hay una capa de ausencias: llega con los turnos (EVO-11).
 
 ---
 

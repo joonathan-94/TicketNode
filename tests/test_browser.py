@@ -261,6 +261,7 @@ def _ticket_numbers(app) -> dict[str, str]:
 DIFFERENT_BY_ROLE = [
     "/dashboard",
     "/tickets",
+    "/absences",
     "/assets",
     "/projects",
     "/my-tasks",
@@ -730,6 +731,9 @@ def test_contracting_the_sidebar_moves_no_icon_and_keeps_every_name(seeded, live
     page, problems = open_page(browser, live_server)
     page.set_viewport_size({"width": 1280, "height": 800})
     sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    # Con la entrada a la pantalla terminada: mientras se funde tapa el botón, y Playwright
+    # reintenta el clic desplazando la barra por su cuenta.
+    page.evaluate("Promise.allSettled(document.getAnimations().map((animation) => animation.finished))")
     expanded = page.evaluate(_SIDEBAR_GEOMETRY)
 
     page.click("#sidebar-toggle")
@@ -746,6 +750,30 @@ def test_contracting_the_sidebar_moves_no_icon_and_keeps_every_name(seeded, live
     assert abs(collapsed["mark"][0] + collapsed["mark"][2] / 2 - 36) <= 1
     expect(page.get_by_role("link", name="Tickets", exact=True)).to_be_visible()
     expect(page.get_by_role("button", name="Expandir menú")).to_be_visible()
+    assert problems.errors == []
+
+
+def test_in_a_short_window_contract_stays_in_view_and_hides_no_option(seeded, live_server, browser):
+    """Si las opciones no caben en el alto, «Contraer» sigue a la vista y la opción a la que se
+    llega con el teclado nunca queda detrás de él."""
+    page, problems = open_page(browser, live_server)
+    page.set_viewport_size({"width": 1280, "height": 480})
+    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    toggle = page.locator("#sidebar-toggle")
+
+    assert page.evaluate(
+        "(({ scrollHeight, clientHeight }) => scrollHeight > clientHeight)(document.querySelector('.app-sidebar'))"
+    )
+    expect(toggle).to_be_in_viewport(ratio=1)
+
+    page.locator(".app-sidebar .sidebar-link").first.focus()
+
+    for _ in range(page.locator(".app-sidebar nav .sidebar-link").count() - 1):
+        page.keyboard.press("Tab")
+        focused = page.evaluate("document.activeElement.getBoundingClientRect().bottom")
+
+        assert focused <= toggle.bounding_box()["y"]
+
     assert problems.errors == []
 
 

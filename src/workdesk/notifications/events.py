@@ -19,7 +19,7 @@ aquí, en un único lugar, y la toman las operaciones de los tickets al terminar
 Nada de aquí hace commit: los avisos se confirman o se revierten junto con la operación
 que los provoca, igual que su evento de historial.
 
-Este módulo no importa `tickets`, `assets` ni `tasks` (que son quienes lo usan):
+Este módulo no importa `tickets`, `assets`, `tasks` ni `absences` (que son quienes lo usan):
 trabaja sobre lo que recibe.
 """
 
@@ -28,6 +28,7 @@ from datetime import date
 from ..extensions import db
 from ..models import (
     Activo,
+    Ausencia,
     ErrorEscalado,
     NotificationEvent,
     Role,
@@ -43,6 +44,7 @@ from ..security import (
     RoleCode,
     can_manage_ticket_tasks,
     can_view_project,
+    is_responsible_supervisor,
 )
 from .preferences import Audience, is_enabled
 from .service import notify_many
@@ -420,6 +422,44 @@ def _codes(items: list) -> str:
 
 def _day(value: date) -> str:
     return value.strftime("%d-%m-%Y")
+
+
+# --- Ausencias (RN-227) --------------------------------------------------------
+
+
+def notify_absence(
+    absence: Ausencia, actor: User, *, title: str, own: str, team: str | None
+) -> None:
+    """Avisa a la persona, si lo hizo otra (`own`), y a los Supervisores de sus grupos (`team`,
+    `None` si no les cambia nada). Nunca dice el motivo: es reservado."""
+    person = absence.usuario
+    words = {"actor": _name(actor), "name": _name(person), "period": absence.periodo.text}
+
+    _send(
+        Audience.AUSENTE,
+        E.AUSENCIA,
+        _others([person], actor),
+        title=title,
+        message=own.format(**words),
+    )
+
+    if team is None:
+        return
+
+    supervisors = {
+        designation.supervisor_id: designation.supervisor
+        for membership in person.membresias_vigentes
+        if membership.grupo.activo
+        for designation in membership.grupo.supervisores_vigentes
+        if is_responsible_supervisor(designation.supervisor, membership.grupo)
+    }
+    _send(
+        Audience.SUPERVISORES,
+        E.AUSENCIA,
+        _others(list(supervisors.values()), actor),
+        title=title,
+        message=team.format(**words),
+    )
 
 
 # --- Tareas (RN-195 y RN-197) -------------------------------------------------

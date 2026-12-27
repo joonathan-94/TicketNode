@@ -100,6 +100,9 @@ def _target(notification: Notificacion) -> str | None:
     if notification.tipo_evento in TASK_NOTIFICATION_EVENTS:
         return url_for("projects.index")
 
+    if notification.tipo_evento == NotificationEvent.AUSENCIA:
+        return url_for("absences.index")
+
     # Un aviso de varios activos abre el inventario ya filtrado.
     cycle = _ASSET_LISTS.get(notification.tipo_evento)
 

@@ -1,4 +1,5 @@
 {% extends "layouts/app.html" %}
+{% from "projects/_availability.html" import availability_note %}
 {% from "projects/_macros.html" import task_row %}
 {% from "projects/_sprint_charts.html" import sprint_progress %}
 {% from "projects/_sprint_macros.html" import sprint_badge, sprint_dates, sprint_load %}
@@ -47,6 +48,8 @@
                 {% endif %}
             </header>
         </section>
+
+        {% if availability %}{{ availability_note(availability) }}{% endif %}
 
         {% if progress %}{{ sprint_progress(sprint, progress, charts, day_name, short) }}{% endif %}
 

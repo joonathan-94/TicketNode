@@ -196,7 +196,13 @@ class User(UserMixin, ModificationMixin, db.Model):
     )
 
     rol = relationship("Role")
-    
+    # Los grupos a los que pertenece ahora (solo los tiene un Técnico).
+    membresias_vigentes = relationship(
+        "UsuarioGrupo",
+        primaryjoin="and_(User.id == UsuarioGrupo.usuario_id, UsuarioGrupo.fecha_fin.is_(None))",
+        viewonly=True,
+    )
+
     @property
     def is_active(self) -> bool:
         return self.activo

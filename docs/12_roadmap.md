@@ -2148,6 +2148,20 @@ Las dos mediciones son del mismo día y del mismo equipo, una después de la otr
 
 **Cierre de la versión.** `v2.2.0` cumple lo planificado: un equipo ordena lo que viene, trabaja por sprints o en flujo continuo, sabe si va a llegar y publica versiones con sus notas. Un error que encuentra soporte llega al equipo que lo corrige y, al publicarse, el aviso vuelve a quien atiende el ticket. Quedan para `v2.3.0` las ausencias, la carga combinada, los portafolios y las automatizaciones. El relato está en `docs/14` (hito `v2.2.0`).
 
+### Proyectos IV (`v2.3.0`)
+
+En desarrollo. El alcance está en `13`, sección 8 (EVO-08, EVO-27, EVO-29 y EVO-55 a EVO-57); las reglas en `06`, desde RN-225; y los permisos en `03`, sección 17 ter.
+
+| Entrega | Qué deja |
+| --- | --- |
+| 1. Ausencias ✓ | Registrar los días en que falta cada persona, con el motivo reservado, y tenerlos a la vista al reasignar tickets y al planificar un sprint (PR #134) |
+| 2. Carga combinada | Tickets y tareas de cada persona en una sola vista, y el aviso al asignar una tarea a quien está ausente |
+| 3. Salud e informes | La salud de un proyecto, sus actualizaciones de estado, el panel y los informes |
+| 4. Portafolios | Agrupar proyectos y verlos en una hoja de ruta |
+| 5. Documentos y registro RAID | Los documentos de un proyecto y sus riesgos, supuestos, problemas y decisiones |
+| 6. Automatizaciones y recurrentes | Reglas de un catálogo cerrado y tareas que se repiten |
+| 7. Cierre | La revisión total, las capturas, la escala y la versión `2.3.0` |
+
 ### Tiempo real: evaluación posterior al MVP
 
 El MVP no utiliza WebSockets (RNF-095 y ARQ-022): las notificaciones se actualizan por polling cada 30 segundos y al navegar entre páginas. Después de `v1.0.0` conviene evaluar si hace falta empujar eventos al navegador (comentarios, cambios de estado, avisos) y con qué mecanismo:

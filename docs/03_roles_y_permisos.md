@@ -324,6 +324,8 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Crear, editar, publicar y descartar versiones, y permitir que un proyecto reciba errores | ❌ | ✅ (5) | ✅ (5) | ✅ |
 | Escalar un error a un proyecto desde un ticket | ❌ | ✅ | ✅ | ✅ |
 | Aceptar o rechazar los errores escalados a un proyecto | ❌ | ✅ (4) | ✅ (4) | ✅ |
+| Registrar las ausencias propias y saber cuándo falta cada compañero | ❌ | ✅ | ✅ | ✅ |
+| Registrar, corregir y anular las ausencias de otra persona, y ver su motivo | ❌ | ❌ | ✅ (6) | ✅ |
 
 > **Nota:** La matriz representa la autorización general. Las condiciones exactas bajo las cuales una acción puede ejecutarse serán especificadas posteriormente en los requisitos funcionales.
 >
@@ -336,6 +338,8 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 > **(4)** Si participa en él. El Supervisor ve además los proyectos de equipo de los grupos que supervisa.
 >
 > **(5)** El Técnico, como Responsable de un proyecto privado. El Supervisor, como Responsable o, si es de equipo, si supervisa su grupo.
+>
+> **(6)** Las de las personas de los grupos activos en los que figura como supervisor responsable.
 >
 > **(6)** Si la creó, si la tiene asignada o si gestiona el proyecto. En un proyecto terminado, cancelado o archivado, nadie.
 >
@@ -692,6 +696,21 @@ Como en los tickets, el servidor responde 404 si la persona no puede ver el proy
 Un proyecto que recibe errores muestra su nombre a todo el personal, y nada más: escalar no da acceso a él.
 
 Un ticket vinculado a un proyecto privado lo ve todo el personal, pero el proyecto no: el panel «Proyecto» del ticket muestra solo las tareas que esa persona puede ver, y el historial del ticket dice únicamente su número.
+
+---
+
+# 17 ter. Ausencias del personal (`v2.3.0`)
+
+> Reglas en `06_reglas_de_negocio.md`, RN-225 a RN-229.
+
+| Acción | Técnico | Supervisor | Administrador |
+| --- | --- | --- | --- |
+| Ver quién falta y qué días, en curso y próximas | ✅ | ✅ | ✅ |
+| Registrar, corregir y anular | Las suyas | Las suyas y las de su equipo | Las de todo el personal |
+| Ver el motivo, el detalle y las que ya pasaron | De las suyas | De las suyas y las de su equipo | De todas |
+| Ver cuántos tickets quedan por repartir | ❌ | ✅ | ✅ |
+
+El equipo de un Supervisor son las personas de los grupos activos en los que figura como responsable. El Solicitante no accede a las ausencias.
 
 ---
 

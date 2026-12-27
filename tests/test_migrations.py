@@ -380,6 +380,7 @@ def test_a_fresh_install_built_only_from_the_migrations_works(tmp_path):
         assert "Proyectos demo creados: 5" in projects
         assert "Aviso" not in projects
         assert scalar("SELECT count(*) FROM tareas_tickets") > 0
+        assert "Ausencias demo creadas: 5." in flask("seed-demo-absences")
 
         # Lo que quedó en la base de datos: la secuencia de los tickets, los períodos de
         # SLA y las restricciones de las migraciones aguantaron la carga completa.

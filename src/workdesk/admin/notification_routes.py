@@ -11,7 +11,6 @@ from ..models.notificacion import NOTIFICATION_EVENT_LABELS
 from ..notifications.preferences import (
     AUDIENCE_LABELS,
     RULES,
-    Audience,
     disabled_keys,
     preferences_token,
     save_disabled_keys,
@@ -32,7 +31,7 @@ class NotificationSettingsForm(ReasonForm):
 
 
 def _rows(enabled: set[str]) -> list[dict]:
-    """Una fila por evento, en el orden del catálogo, con una celda por destinatario."""
+    """Una fila por evento, en el orden del catálogo, con una celda por columna de destinatarios."""
     rows: dict = {}
 
     for rule in RULES:
@@ -40,7 +39,7 @@ def _rows(enabled: set[str]) -> list[dict]:
             rule.event,
             {"label": NOTIFICATION_EVENT_LABELS[rule.event], "cells": {}},
         )
-        row["cells"][rule.audience] = {
+        row["cells"][AUDIENCE_LABELS[rule.audience]] = {
             "rule": rule,
             "checked": rule.locked is not None or rule.key in enabled,
         }
@@ -53,7 +52,7 @@ def _render(form, enabled: set[str], *, error: str | None = None):
         "admin/notification_settings.html",
         form=form,
         rows=_rows(enabled),
-        audiences=[(audience, AUDIENCE_LABELS[audience]) for audience in Audience],
+        audiences=list(dict.fromkeys(AUDIENCE_LABELS.values())),
         checkbox_name=CHECKBOX_NAME,
         reason_max=MAX_REASON_LENGTH,
         error=error,
