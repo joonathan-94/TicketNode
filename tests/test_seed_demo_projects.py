@@ -23,6 +23,7 @@ from src.workdesk.models import (
     User,
     VistaGuardada,
 )
+from src.workdesk.projects.baselines import compare, list_baselines
 from src.workdesk.projects.service import ACTIONS, change_state
 from src.workdesk.seeds import (
     DemoProjectsError,
@@ -48,6 +49,8 @@ from src.workdesk.seeds.demo_tickets_data import DEMO_TICKETS
 from src.workdesk.sla.work_calendar import resolve_work_calendar
 from src.workdesk.tasks.dependencies import problem_of
 from src.workdesk.tasks.dependency_changes import remove_dependency
+from src.workdesk.tasks.progress import project_progress
+from src.workdesk.tasks.queries import top_level_tasks
 from src.workdesk.tasks.scheduling import load_schedule
 from src.workdesk.tasks.workdays import Workdays
 from tests.conftest import NOW
@@ -246,6 +249,33 @@ def test_the_renewal_shows_a_critical_path_and_a_fixed_date(app, loaded):
     ]
     assert len(schedule.critical_links) == 4
     assert [task.titulo for task in tasks if task.fecha_fija] == ["Renovar PC-0201 (bodega)"]
+
+
+def test_the_renewal_is_compared_with_its_approved_plan(loaded):
+    renewal = project(RENEWAL)
+    (baseline,) = list_baselines(renewal)
+    workdays = Workdays()
+    comparison = compare(baseline, project_progress(renewal, workdays).nodes, workdays)
+    drifts = {task.titulo: comparison.drifts.get(task.id) for task in by_title().values()}
+
+    assert loaded.baselines == 1
+    assert (baseline.nota, baseline.fecha_hora < NOW) == ("Plan aprobado", True)
+    assert (comparison.end_days, comparison.added) == (2, 0)
+    assert drifts["Aprobar el presupuesto"].days == -1
+    assert drifts["Comprar la estación de Proyectos"].days == 3
+    assert drifts["Renovar PC-0201 (bodega)"].days == 0
+
+    # Las fases van de la primera a la última de sus tareas, también en la línea base.
+    for phase in top_level_tasks(renewal):
+        inside = [drifts[child.titulo] for child in children(phase)]
+
+        if inside:
+            assert (drifts[phase.titulo].start, drifts[phase.titulo].end) == (
+                min(drift.start for drift in inside),
+                max(drift.end for drift in inside),
+            )
+
+    assert seed_demo_projects(NOW).baselines == 0
 
 
 def test_a_project_loaded_before_gets_its_dependencies_but_not_the_ones_somebody_removed(loaded):

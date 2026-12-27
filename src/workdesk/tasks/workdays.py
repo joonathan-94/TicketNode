@@ -38,6 +38,9 @@ class Workdays:
         """Los feriados que caen en un día en que se trabaja."""
         return [day for day in self.holidays if day.weekday() in self.weekdays]
 
+    def works(self, day: date) -> bool:
+        return self._clock.is_workday(day)
+
     def between(self, start: date, end: date) -> int:
         """Los días laborales de un momento a otro; negativo si `end` es anterior. Cuenta por
         semanas enteras: programar un proyecto grande lo pregunta miles de veces."""

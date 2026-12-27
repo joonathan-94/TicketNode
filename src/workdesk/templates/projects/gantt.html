@@ -1,6 +1,6 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import empty_state %}
-{% from "projects/_macros.html" import blocked_badge, day, field_link, fixed_mark, progress as progress_bar, task_dates, tone_badge %}
+{% from "projects/_macros.html" import blocked_badge, day, field_link, fixed_mark, progress as progress_bar, span_dates, task_dates, tone_badge %}
 {% from "projects/_news.html" import news_latest, news_notice %}
 {% from "projects/_task_filters.html" import compact_select, task_filters %}
 
@@ -38,6 +38,7 @@
         {%- if task.bloqueada %} data-blocked{% endif %}
         {%- if row.slack == 0 %} data-critical{% endif %}
         {%- if row.fixed %} data-fixed{% endif %}
+        {%- if row.drift and (row.drift.start or row.drift.end) %} data-base-start="{{ (row.drift.start or row.drift.end).isoformat() }}" data-base-end="{{ (row.drift.end or row.drift.start).isoformat() }}"{% endif %}
     >
         <th scope="row"><span class="task-table__title">
             {%- if row.item.has_children %}
@@ -66,11 +67,19 @@
             {%- if row.waits %}<ul class="gantt__waits">
                 {%- for wait in row.waits %}
                     <li data-link="{{ wait.dependency.id }}" data-from="{{ wait.dependency.predecesora.public_id }}" data-type="{{ wait.dependency.tipo }}"{% if wait.dependency.dias_espera %} data-wait="{{ wait.dependency.dias_espera }}"{% endif %}{% if wait.dependency.id in chart.critical_links %} data-critical{% endif %}><span data-link-text>{{ wait.text }}</span>
-                        {%- if chart.can_link %} <a class="field-link gantt__change" href="{{ url_for('tasks.dependency_edit', public_id=task.public_id, dependency_id=wait.dependency.id, volver=here) }}" data-confirm-modal data-change-link>Cambiar<span class="visually-hidden"> la dependencia de {{ task.codigo }}</span></a>{% endif %}
+                        {%- if chart.can_manage %} <a class="field-link gantt__change" href="{{ url_for('tasks.dependency_edit', public_id=task.public_id, dependency_id=wait.dependency.id, volver=here) }}" data-confirm-modal data-change-link>Cambiar<span class="visually-hidden"> la dependencia de {{ task.codigo }}</span></a>{% endif %}
                         {%- if wait.problem %} <span class="gantt__problem" data-link-problem>{{ wait.problem }}</span>{% endif %}</li>
                 {%- endfor %}
             </ul>{% endif %}
         </td>
+        {%- if chart.comparison %}
+            {%- set drift = row.drift %}
+            <td class="gantt__drift{{ ' is-late' if drift and drift.days and drift.days > 0 else ' is-early' if drift and drift.days }}" data-short="{{ drift.short if drift else 'Nueva' }}">
+                {%- if not drift %}No estaba
+                {%- elif not (drift.start or drift.end) %}Sin fechas
+                {%- else %}{{ span_dates(drift) }}{% if drift.text %} <span data-drift>{{ drift.text }}</span>{% endif %}{% endif -%}
+            </td>
+        {%- endif %}
     </tr>
 {%- endmacro %}
 
@@ -90,8 +99,11 @@
 
     <div class="view-toolbar">
         {% include "projects/_saved_views.html" %}
+        {% include "projects/_baselines.html" %}
         {% set view_url = url_for('projects.gantt_page', public_id=project.public_id) %}
-        {% call task_filters(view_url, filters, people, due_labels, labels, view_url) %}
+        {% set baseline = chart.comparison.baseline if chart.comparison else none %}
+        {% call task_filters(view_url, filters, people, due_labels, labels, url_for('projects.gantt_page', public_id=project.public_id, linea=baseline.numero if baseline else none)) %}
+            {% if baseline %}<input type="hidden" name="linea" value="{{ baseline.numero }}">{% endif %}
             {{ compact_select("estado", "Estado", states, filters.state, "Todos los estados") }}
             {% if saved_views.current %}<input type="hidden" name="vista" value="{{ saved_views.current.id }}">{% endif %}
         {% endcall %}
@@ -128,8 +140,26 @@
                 Ninguna de estas tareas tiene fechas, así que no hay barras que dibujar. Abre una y ponle su inicio y su término.
             </p>
         {% endif %}
+        {% with days_off = chart.days_off, may_move = chart.can_manage %}{% include "projects/_days_off.html" %}{% endwith %}
+        {% if chart.comparison %}
+            {% set comparison = chart.comparison %}
+            <p class="gantt-note" data-baseline-note>
+                <i class="bi bi-layers" aria-hidden="true"></i>
+                <span>
+                    Comparado con la <strong>{{ comparison.baseline.nombre|lower }}</strong>, del {{ comparison.baseline.fecha_hora|local_datetime }}{% if comparison.baseline.nota %} («{{ comparison.baseline.nota }}»){% endif %}.
+                    {% if comparison.end_days %}El proyecto terminaba el {{ day(comparison.end_before) }} y ahora termina el <strong>{{ day(comparison.end_after) }}</strong>: {{ comparison.end_text }}.
+                    {%- elif comparison.end_days == 0 %}El término del proyecto no cambió.{% endif %}
+                    {% set parts = [
+                        (comparison.later, 'tarea termina después', 'tareas terminan después'),
+                        (comparison.earlier, 'tarea termina antes', 'tareas terminan antes'),
+                        (comparison.added, 'tarea no estaba', 'tareas no estaban'),
+                    ]|selectattr(0)|list %}
+                    {% for count, one, many in parts %}{{ count|number }} {{ one if count == 1 else many }}{{ ' y ' if loop.revindex == 2 else ', ' if not loop.last else '.' }}{% endfor %}
+                </span>
+            </p>
+        {% endif %}
         {# Lo que significa, al pulsar «Ruta crítica». #}
-        <p class="gantt-critical-note" data-critical-note role="status" hidden>
+        <p class="gantt-note" data-critical-note role="status" hidden>
             <i class="bi bi-lightning-charge" aria-hidden="true"></i>
             {% if chart.critical_count %}
                 <span>{{ 'Esta tarea no puede' if chart.critical_count == 1 else 'Estas ' ~ chart.critical_count ~ ' tareas no pueden' }} atrasarse sin mover el término del proyecto, el <strong>{{ day(chart.end) }}</strong>.</span>
@@ -146,7 +176,8 @@
                     data-weekdays="{{ chart.weekdays|join(' ') }}"
                     data-holidays="{{ chart.holidays|join(' ') }}"
                     {% if filters.narrowed or tasks.cut %}data-partial{% endif %}
-                    {% if chart.can_link %}data-can-link{% endif %}
+                    {% if chart.can_manage %}data-can-link{% endif %}
+                    {% if chart.comparison %}data-baseline="{{ chart.comparison.baseline.nombre }}"{% endif %}
                 >
                     <div class="gantt__scroll" tabindex="0" role="group" aria-label="Cronograma de las tareas"{% if chart.can_move %} aria-describedby="gantt-keys"{% endif %}>
                         <div class="gantt__body">
@@ -161,6 +192,7 @@
                                         <th scope="col"><span title="Los días laborales que puede atrasarse sin mover el término del proyecto">Holgura</span></th>
                                         <th scope="col">Avance</th>
                                         <th scope="col">Depende de</th>
+                                        {% if chart.comparison %}<th scope="col" class="gantt__drift" data-short="Desvío">{{ chart.comparison.baseline.nombre }}</th>{% endif %}
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -175,7 +207,7 @@
                         <p class="visually-hidden" id="gantt-keys">Con el foco en el nombre de una tarea, las flechas izquierda y derecha la mueven un día laboral y con Mayúsculas cambian su término. Enter lo guarda y Escape lo cancela.</p>
                     {% endif %}
                     <div class="gantt__legend">
-                        {% if chart.can_move %}<span class="gantt__how"><i class="bi bi-arrows-move" aria-hidden="true"></i> Arrastra una barra para moverla o una de sus orillas para alargarla{% if chart.can_link %}, y uno de sus círculos hasta otra tarea para unirlas{% endif %}.</span>{% endif %}
+                        {% if chart.can_move %}<span class="gantt__how"><i class="bi bi-arrows-move" aria-hidden="true"></i> Arrastra una barra para moverla o una de sus orillas para alargarla{% if chart.can_manage %}, y uno de sus círculos hasta otra tarea para unirlas{% endif %}.</span>{% endif %}
                         <span class="gantt__hint"><i class="bi bi-hand-index" aria-hidden="true"></i> Señala una tarea para ver su cadena:</span>
                         <span><i class="gantt-key gantt-key--before" aria-hidden="true"></i> lo que va antes</span>
                         <span><i class="gantt-key gantt-key--after" aria-hidden="true"></i> lo que depende de ella</span>
@@ -183,6 +215,7 @@
                         <span><i class="gantt-key gantt-key--critical" aria-hidden="true"></i> Ruta crítica</span>
                         <span><i class="gantt-key gantt-key--late" aria-hidden="true"></i> Atrasada o bloqueada</span>
                         <span><i class="gantt-key gantt-key--milestone" aria-hidden="true"></i> Hito</span>
+                        {% if chart.comparison %}<span><i class="gantt-key gantt-key--baseline" aria-hidden="true"></i> {{ chart.comparison.baseline.nombre }}</span>{% endif %}
                     </div>
                 </div>
             {% elif filters.narrowed %}
@@ -209,7 +242,7 @@
                     <input type="hidden" name="fecha_fija" value="1">
                 </form>
             {% endif %}
-            {% if chart.can_link %}
+            {% if chart.can_manage %}
                 <form method="post" action="{{ url_for('tasks.dependency_add', public_id=0) }}" data-gantt-link hidden>
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="volver" value="{{ here }}">

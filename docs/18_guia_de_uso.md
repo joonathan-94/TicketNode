@@ -292,6 +292,19 @@ Para cambiar el plan desde el mismo cronograma:
 - **Con el teclado:** con el foco en el nombre de una tarea, `←` y `→` la mueven un día y con `Mayús` cambian su término. `Enter` guarda.
 - **¿Te equivocaste?** `Esc` cancela mientras la mueves, y **Deshacer** lo revierte después de guardar.
 
+### Comparar con el plan original
+
+Una **línea base** es una foto de las fechas del proyecto. Guarda una cuando el plan quede acordado y después sabrás cuánto se movió:
+
+- **Guardarla:** en el Gantt, abre **Línea base → Guardar línea base**. Puedes agregar una nota, por ejemplo «Plan aprobado». La guarda quien gestiona el proyecto, y no se puede cambiar ni eliminar.
+- **Comparar:** en el mismo menú, elige una. Bajo cada barra, una franja gris muestra dónde estaba la tarea, y la columna **Desvío** dice cuántos días laborales después (`+3`) o antes (`−1`) termina ahora.
+- **El proyecto entero:** una frase sobre el cronograma dice si cambió el término y cuántas tareas se atrasaron.
+- **En cada tarea,** la tarjeta **Planificación** la compara con la última línea base.
+
+### Si cambia el calendario laboral
+
+Cuando el Administrador agrega un feriado, ninguna tarea se mueve sola. El **Resumen** y el **Gantt** avisan cuáles quedaron en un día no laboral. Si gestionas el proyecto, pulsa **Reprogramar**: ves a qué día pasaría cada una antes de aplicarlo, y se puede deshacer. Las que ya empezaron o tienen **Fecha fija** las cambias tú.
+
 ### Mover una tarea
 
 Cambia sus fechas desde la Lista, la Tabla, el panel o su página, o arrastra su barra en el Gantt. Si otras dependen de ella, WorkDesk las mueve por ti, pero antes te muestra qué va a pasar:
@@ -673,6 +686,17 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 7. Intenta arrastrar la fase «Instalación»: explica que sus fechas son las de sus subtareas.
 8. Llega con `Tab` al nombre de `Comprar bases y monitores`, pulsa `→` dos veces y luego `Enter`: se guarda igual que con el mouse.
 9. Como `diego.soto`, mueves tus tareas, pero no aparecen los círculos para unir.
+
+**Las líneas base** (con los [proyectos de demostración](#proyectos-de-demostración) recién cargados):
+
+1. Como `marcela.rojas`, abre el Gantt de «Renovación de equipos de la sucursal». En **Línea base**, elige `Línea base 1: Plan aprobado`: aparecen las franjas grises, la columna **Desvío** y una frase que dice que el proyecto termina 2 días después.
+2. Señala `Comprar la estación de Proyectos`: dice dónde estaba y que termina 3 días después.
+3. Haz clic en ella y luego en su página: **Planificación** muestra lo mismo.
+4. En **Línea base → Guardar línea base**, escribe `Segunda revisión` y guarda: ahora todo está igual. Arrastra `Comprar bases y monitores` dos días a la derecha: su franja se queda donde estaba.
+5. Anota el día en que termina `Borrar los discos`. Con tu cuenta de Administrador, en **Administración → SLA → Configurar calendario**, agrégalo en **Feriados** con un nombre, por ejemplo `21-01-2027 Prueba`, y guarda.
+6. Como `marcela.rojas`, vuelve al proyecto: el Resumen y el Gantt avisan. Pulsa **Reprogramar**, revisa la ventana y pulsa **Aplicar**. Después, **Deshacer**: el aviso vuelve.
+7. Como `diego.soto`, se ve la comparación y el aviso, pero sin los botones para guardar ni reprogramar.
+8. Quita el feriado.
 
 **La Lista y el Tablero:**
 

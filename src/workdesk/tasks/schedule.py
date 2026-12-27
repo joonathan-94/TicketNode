@@ -107,6 +107,61 @@ def _shifted(span: Span, kind: DependencyType, day: date, workdays: Workdays) ->
     )
 
 
+# --- Lo que quedó en un día no laboral --------------------------------------------------------
+
+
+def off_workdays(nodes: Iterable[TaskNode], workdays: Workdays) -> list[TaskNode]:
+    """Las tareas por hacer que empiezan o terminan en un día en que no se trabaja (RN-207).
+
+    De una que ya empezó solo cuenta su término. Una fecha fija en un día de la semana en que nunca
+    se trabaja es una decisión de la persona, no un cambio del calendario: no se avisa.
+    """
+    found = []
+
+    for node in nodes:
+        if node.category in FINISHED_CATEGORIES or node.dates_calculated:
+            continue
+
+        started = node.category == TaskCategory.EN_CURSO
+        off = [
+            day
+            for day in (None if started else node.start, node.end)
+            if day is not None and not workdays.works(day)
+        ]
+
+        if any(not node.fixed or day.weekday() in workdays.weekdays for day in off):
+            found.append(node)
+
+    return found
+
+
+def _on_workdays(span: Span, workdays: Workdays) -> Span:
+    """La tarea en los primeros días laborales desde donde está, con los que tenía antes de que
+    esos días dejaran de trabajarse."""
+    if span.start is None or span.end is None:
+        day = workdays.starting(span.start or span.end)
+
+        return span._replace(start=day) if span.end is None else span._replace(end=day)
+
+    lost = set()
+
+    # Desde cada orilla hacia dentro, los días seguidos en que ya no se trabaja: si se agregan el
+    # 18 y el 19, una tarea del 16 al 19 tenía cuatro días y no dos.
+    for edge, step in ((span.start, ONE_DAY), (span.end, -ONE_DAY)):
+        day = edge
+
+        while span.start <= day <= span.end and not workdays.works(day):
+            if day == edge or day.weekday() in workdays.weekdays:
+                lost.add(day)
+
+            day += step
+
+    start = workdays.starting(span.start)
+    length = workdays.length(span.start, span.end) + len(lost)
+
+    return span._replace(start=start, end=workdays.ending(workdays.moved(start, length)))
+
+
 # --- El proyecto -----------------------------------------------------------------------------
 
 
@@ -191,10 +246,7 @@ class Schedule:
         return self._fitted(task_id, self._spans)
 
     def moves_alone(self, task_id: int) -> bool:
-        """Si la programación puede moverla: ni fijada ni en curso."""
-        node = self._nodes[task_id]
-
-        return not node.fixed and node.category != TaskCategory.EN_CURSO
+        return self._nodes[task_id].moves_alone
 
     def stuck(self, task_id: int, spans: dict[int, Span] | None = None) -> Stuck | None:
         """Lo más tarde que debería ser por lo que espera, o None si ya lo cumple."""
@@ -213,22 +265,35 @@ class Schedule:
     def moves_after(self, task_id: int, span: Span | None = None) -> Moves:
         """Lo que se desplaza porque cambió `task_id` (con `span`, si fuera a esas fechas). Solo
         se posterga, y solo lo que espera por ella."""
-        spans = dict(self._spans)
+        moves = self._follow({task_id: span or self._spans[task_id]}, stays=task_id)
+        del moves.spans[task_id]
 
-        if span is not None:
-            spans[task_id] = span
+        return moves
 
-        moved: dict[int, Span] = {}
+    def moves_to_workdays(self) -> Moves:
+        """Saca de los días no laborales lo que quedó en ellos, y lo que eso desplaza. En `spans`
+        están las dos cosas."""
+        return self._follow(
+            {
+                node.id: _on_workdays(self._spans[node.id], self._workdays)
+                for node in off_workdays(self._nodes.values(), self._workdays)
+                if node.moves_alone
+            }
+        )
+
+    def _follow(self, changed: dict[int, Span], stays: int | None = None) -> Moves:
+        """Las de `changed`, en sus fechas nuevas, y todo lo que espera por ellas."""
+        spans = self._spans | changed
+        moved = dict(changed)
         stuck = []
 
         for each in self._order:
             late = any(
-                (link.before == task_id or link.before in moved)
-                and self._due(link, spans) is not None
+                link.before in moved and self._due(link, spans) is not None
                 for link in self._incoming.get(each, ())
             )
 
-            if not late or each == task_id:
+            if not late or each == stays:
                 continue
 
             if self.moves_alone(each):

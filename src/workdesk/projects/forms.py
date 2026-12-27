@@ -81,6 +81,10 @@ class SavedViewForm(RuledForm):
     compartida = BooleanField("Compartirla con el proyecto")
 
 
+class BaselineForm(RuledForm):
+    nota = StringField("Nota")
+
+
 class MemberForm(FlaskForm):
     usuario = OptionalIntegerField("Persona")
     papel = StringField("Papel")

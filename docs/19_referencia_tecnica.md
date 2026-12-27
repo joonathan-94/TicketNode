@@ -1004,6 +1004,16 @@ Reglas en `docs/06` (RN-206) y diseño en `docs/11` (41.1 quater).
 - **Lo elegido** (escala, flechas y ruta crítica) se guarda en `localStorage`, por proyecto.
 - **El puntero quieto no señala:** cuando la página se mueve debajo de él, el navegador avisa igual, y eso quitaría la fila elegida con el teclado. Lo que quedó debajo se señala cuando el puntero vuelve a moverse.
 
+### Líneas base y días no laborales (`v2.1.0`)
+
+Reglas en `docs/06` (RN-207) y tablas en `docs/09` (13 ter.7).
+
+- **`projects/baselines.py`:** `save_baseline` guarda la foto con el proyecto bloqueado; las fechas de las tareas se copian dentro de la base, con un solo `INSERT … SELECT`. `compare` la enfrenta a las tareas que el Gantt ya leyó y devuelve la desviación de cada una (`Drift`) y la del proyecto. `latest_for` hace lo mismo con una sola tarea, para su página.
+- **En el Gantt,** la elegida llega en `?linea=<número>`; una que no existe se ignora. Es uno de los parámetros de `view_params`, así que las vistas guardadas la recuerdan. Cada fila lleva `data-base-start` y `data-base-end`, y `gantt.js` dibuja la franja con `drawBase`, en una capa que no se toca al arrastrar.
+- **`off_workdays`** (`tasks/schedule.py`) encuentra las tareas que quedaron en un día no laboral. **`moves_to_workdays`** calcula a dónde van y qué desplazan.
+- **`tasks/reschedule.py`:** `days_off` arma el aviso (`projects/_days_off.html`) y `reschedule` lo aplica. Usa la misma vista previa que mover una tarea: `build_plan` y `apply_plan` (`tasks/scheduling.py`). «Deshacer» lo reconoce por `CALENDAR` (`tasks/changes.py`).
+- **Las rutas** de las dos cosas están en `projects/planning_routes.py`.
+
 ### Lista y Tablero (`v2.0.0`)
 
 Reglas en `docs/06` (RN-198) y pantallas en `docs/11` (41.1 ter).
@@ -1207,7 +1217,7 @@ WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /noti
 
 `seed-demo-assets` (`seeds/demo_assets.py` y `demo_assets_data.py`, entrega 5 de `v1.2.0`) carga 32 activos con los servicios reales (alta, entregas, devoluciones, condición y baja) y, si están los tickets de `seed-demo-tickets`, los vincula (también en activos ya cargados). Las fechas de las entregas son relativas al día en que se ejecuta y se escriben aparte, porque los servicios sellan la hora actual. Necesita `seed-demo`; sin las ubicaciones de la demostración, los activos quedan sin ubicación y lo avisa. No repite un activo con el mismo código y no se ejecuta en producción.
 
-`seed-demo-projects` (`seeds/demo_projects.py` y `demo_projects_data.py`, entrega 8 de `v2.0.0`) carga cuatro proyectos con 48 tareas y cinco tareas de tickets. Los hechos de cada proyecto se ejecutan en el orden en que ocurrieron, con los servicios reales; como estos anotan la hora actual, `_stamp` fecha cada uno en cuanto ocurre. Las fechas son días hábiles desde el día de la carga, según el calendario laboral. No deja avisos: serían de hechos pasados. Reconoce un proyecto por su nombre y no lo toca, pero completa los vínculos con los tickets y equipos que se hayan cargado después, salvo si está terminado o archivado. Desde `v2.1.0` carga también las dependencias (`DemoTask.waits`) y las agrega a los proyectos ya cargados; una que alguien quitó no vuelve. Una tarea tiene fecha fija (`DemoTask.fixed`), solo al crear el proyecto. Necesita `seed-demo` y `seed-catalogs`, y no se ejecuta en producción.
+`seed-demo-projects` (`seeds/demo_projects.py` y `demo_projects_data.py`, entrega 8 de `v2.0.0`) carga cuatro proyectos con 48 tareas y cinco tareas de tickets. Los hechos de cada proyecto se ejecutan en el orden en que ocurrieron, con los servicios reales; como estos anotan la hora actual, `_stamp` fecha cada uno en cuanto ocurre. Las fechas son días hábiles desde el día de la carga, según el calendario laboral. No deja avisos: serían de hechos pasados. Reconoce un proyecto por su nombre y no lo toca, pero completa los vínculos con los tickets y equipos que se hayan cargado después, salvo si está terminado o archivado. Desde `v2.1.0` carga también las dependencias (`DemoTask.waits`) y las agrega a los proyectos ya cargados; una que alguien quitó no vuelve. Una tarea tiene fecha fija (`DemoTask.fixed`), solo al crear el proyecto. La renovación trae su plan aprobado como línea base (`DemoBaseline`), que se agrega también a la ya cargada si no tiene ninguna. Necesita `seed-demo` y `seed-catalogs`, y no se ejecuta en producción.
 
 `sla-rebuild` y `sla-status` calculan y muestran los períodos de SLA de los tickets (ver "Períodos de SLA").
 

@@ -1,0 +1,17 @@
+{# Las tareas que quedaron en un día no laboral (docs/06, RN-207). `days_off` y `may_move`: si la
+   persona puede reprogramarlas. #}
+{% if days_off %}
+    {% set several = days_off.count > 1 %}
+    <div class="alert alert-warning days-off">
+        <i class="bi bi-calendar-x" aria-hidden="true"></i>
+        <p class="mb-0 text-break">
+            {{ days_off.count ~ ' tareas empiezan o terminan' if several else 'Una tarea empieza o termina' }} en un día no laboral:
+            {% for task in days_off.tasks %}<a href="{{ url_for('tasks.detail', public_id=task.public_id) }}"{% if tab == 'gantt' %} data-open-task="{{ task.public_id }}"{% endif %}>{{ task.codigo }}</a>{{ ', ' if not loop.last }}{% endfor %}
+            {%- if days_off.count > days_off.tasks|length %} y {{ days_off.count - days_off.tasks|length }} más{% endif %}.
+            {% if not days_off.can_move %}{{ 'Tienen fecha fija o ya empezaron' if several else 'Tiene fecha fija o ya empezó' }}: cambia sus fechas a mano.{% endif %}
+        </p>
+        {% if may_move and days_off.can_move %}
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('projects.reschedule_page', public_id=project.public_id, volver=here or none) }}" data-confirm-modal>Reprogramar</a>
+        {% endif %}
+    </div>
+{% endif %}

@@ -673,7 +673,7 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 ### EVO-25 — Dependencias y programación con el calendario laboral
 
-> **Implementada** en las entregas 2 (dependencias) y 4 (programación, holgura y ruta crítica) de `v2.1.0`. Las reglas vigentes son RN-202 a RN-205 de `06`. Moverlas arrastrando llega con la 5 (EVO-26) y reprogramar cuando cambia el calendario laboral, con la 6.
+> **Implementada** en las entregas 2 (dependencias) y 4 (programación, holgura y ruta crítica) de `v2.1.0`. Las reglas vigentes son RN-202 a RN-205 de `06`. Moverlas arrastrando llegó con la 5 (EVO-26) y reprogramar cuando cambia el calendario laboral, con la 6 (RN-207).
 
 **Qué es.** Qué tarea debe terminar (o empezar) antes que otra, con las fechas calculadas en días laborales.
 
@@ -691,7 +691,7 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 ### EVO-26 — Gantt interactivo, calendario y líneas base
 
-> **En curso.** El Gantt se puede ver desde la entrega 3 de `v2.1.0` y editar desde la 5; las líneas base llegan en la 6 y el calendario en la 7. Reglas vigentes: RN-206 a RN-208 de `06`.
+> **En curso.** El Gantt se puede ver desde la entrega 3 de `v2.1.0` y editar desde la 5, y las líneas base están desde la 6; el calendario llega en la 7. Reglas vigentes: RN-206 a RN-208 de `06`.
 
 **Qué es.** Ver y ajustar el cronograma de un proyecto.
 

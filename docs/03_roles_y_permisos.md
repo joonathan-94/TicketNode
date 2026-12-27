@@ -315,6 +315,7 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Gestionar las tareas de un ticket (agregar, editar, terminar y quitar) | ❌ | ✅ | ✅ |   ✅   |
 | Vincular una tarea de proyecto con tickets y activos | ❌   |  ✅ (6)  |  ✅ (6)    |       ✅       |
 | Gestionar las dependencias entre tareas (agregar, cambiar y quitar) | ❌ | ✅ (5) | ✅ (5) |  ✅  |
+| Guardar una línea base y reprogramar cuando cambia el calendario laboral | ❌ | ✅ (5) | ✅ (5) | ✅ |
 | Mover o alargar una tarea con las que se desplazan, y fijar sus fechas | ❌ | ✅ (7) | ✅ (7) | ✅ |
 
 > **Nota:** La matriz representa la autorización general. Las condiciones exactas bajo las cuales una acción puede ejecutarse serán especificadas posteriormente en los requisitos funcionales.
@@ -652,13 +653,13 @@ El módulo es solo para el personal: el Solicitante no accede a los proyectos ni
 
 Como en los tickets, el servidor responde 404 si la persona no puede ver el proyecto y 403 si lo ve, pero no puede hacer esa acción.
 
-**Planificación (`v2.1.0`, en curso).** Las reglas están en `06`, RN-202 a RN-209. Las filas se suman a la matriz de la sección 5 con cada entrega; ya están las de las dependencias (entrega 2) y mover una tarea (entrega 4). Ver el Gantt, la holgura y la ruta crítica no agrega ninguna: lo hace quien ve el proyecto. Mover, alargar o unir barras en él tampoco: vale lo mismo que en los formularios.
+**Planificación (`v2.1.0`, en curso).** Las reglas están en `06`, RN-202 a RN-209. Las filas se suman a la matriz de la sección 5 con cada entrega; ya están las de las dependencias (entrega 2), mover una tarea (entrega 4) y las líneas base (entrega 6). Ver el Gantt, la holgura y la ruta crítica no agrega ninguna: lo hace quien ve el proyecto. Mover, alargar o unir barras en él tampoco: vale lo mismo que en los formularios.
 
 | Acción | Técnico | Supervisor | Administrador |
 | --- | --- | --- | --- |
 | Ver el Gantt, la ruta crítica, las líneas base y el calendario | Si ve el proyecto | Si ve el proyecto | ✅ |
 | Mover o alargar una tarea, y fijar sus fechas | Si puede editarla y también las que se desplazan | Igual | Todas |
-| Agregar, cambiar y quitar dependencias; guardar una línea base | Si gestiona el proyecto | Si gestiona el proyecto | ✅ |
+| Agregar, cambiar y quitar dependencias; guardar una línea base; reprogramar cuando cambia el calendario laboral | Si gestiona el proyecto | Si gestiona el proyecto | ✅ |
 | Usar una plantilla | ✅ (proyectos privados) | ✅ | ✅ |
 | Crear, cambiar y archivar plantillas | ❌ | ✅ | ✅ |
 

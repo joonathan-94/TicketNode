@@ -2,7 +2,7 @@
 {% from "_ui_macros.html" import breadcrumb, empty_state, priority_badge %}
 {% from "_file_macros.html" import file_browser, file_list %}
 {% from "_form_macros.html" import file_drop, textarea_field %}
-{% from "projects/_macros.html" import avatar, day, event_list, progress as progress_bar, slack_text, task_dates, tone_badge, uploader %}
+{% from "projects/_macros.html" import avatar, day, event_list, progress as progress_bar, slack_text, span_dates, task_dates, tone_badge, uploader %}
 {% from "projects/_news.html" import news_latest, news_notice %}
 {% from "tasks/_custom.html" import custom_value, label_badges %}
 {% from "tasks/_macros.html" import action_form %}
@@ -225,6 +225,15 @@
                         {% if not dates_calculated and (task.fecha_inicio or task.fecha_fin) %}
                             <dt class="col-sm-5 text-secondary fw-normal">Fecha fija</dt>
                             <dd class="col-sm-7">{{ 'Sí' if task.fecha_fija else 'No' }}</dd>
+                        {% endif %}
+                        {% if baseline %}
+                            {% set drift = baseline.drift %}
+                            <dt class="col-sm-5 text-secondary fw-normal"><a href="{{ url_for('projects.gantt_page', public_id=project.public_id, linea=baseline.baseline.numero) }}">{{ baseline.baseline.nombre }}</a></dt>
+                            <dd class="col-sm-7" data-task-baseline>
+                                {%- if not drift %}No estaba
+                                {%- elif not (drift.start or drift.end) %}Sin fechas
+                                {%- else %}{{ span_dates(drift) }}{% if drift.text %}<span class="d-block small text-secondary">{{ drift.text|capitalize }}</span>{% endif %}{% endif -%}
+                            </dd>
                         {% endif %}
                     </dl>
 

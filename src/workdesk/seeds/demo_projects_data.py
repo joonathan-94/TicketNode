@@ -59,6 +59,16 @@ class DemoView:
 
 
 @dataclass(frozen=True)
+class DemoBaseline:
+    """La línea base con la que se compara: el plan de `day`, donde `planned` es lo que cambió desde
+    entonces. Las demás tareas están igual."""
+
+    note: str
+    day: int
+    planned: dict[str, tuple[int | None, int]]
+
+
+@dataclass(frozen=True)
 class DemoProject:
     name: str
     goal: str
@@ -79,6 +89,7 @@ class DemoProject:
     views: tuple[DemoView, ...] = ()
     tasks: tuple[DemoTask, ...] = ()
     favorite_of: tuple[str, ...] = ()
+    baseline: DemoBaseline | None = None
 
 
 @dataclass(frozen=True)
@@ -130,6 +141,28 @@ RENEWAL = DemoProject(
         DemoView("Atrasadas", "lista", {"fecha": ("vencidas",)}),
     ),
     favorite_of=(MARCELA,),
+    # El presupuesto se aprobó antes de lo previsto, pero las compras atrasaron todo lo demás.
+    baseline=DemoBaseline(
+        "Plan aprobado",
+        -20,
+        {
+            "Planificación": (-20, -12),
+            "Definir el modelo para cada área": (-16, -13),
+            "Aprobar el presupuesto": (-13, -12),
+            "Compra de equipos": (-11, 1),
+            "Pedir las cotizaciones": (-11, -10),
+            "Comprar los notebooks de Ventas y Bodega": (-9, -2),
+            "Comprar la estación de Proyectos": (-7, -4),
+            "Comprar bases y monitores": (-2, 1),
+            "Instalación": (-4, 14),
+            "Preparar la imagen con los programas de cada área": (-4, 2),
+            "Renovar NB-0104 (bodega)": (3, 4),
+            "Renovar NB-0101 (Contabilidad)": (4, 5),
+            "Acompañar a cada persona el primer día": (3, 14),
+            "Borrar los discos y dar de baja los equipos antiguos": (15, 18),
+            "Entrega final a las sucursales": (None, 18),
+        },
+    ),
     tasks=(
         DemoTask(
             "Planificación", kind="ENTREGABLE",

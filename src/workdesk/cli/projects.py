@@ -13,7 +13,7 @@ def register(app: Flask) -> None:
 
         Requiere seed-demo (las personas y los grupos). Si están los tickets y los equipos de
         demostración, vincula cada tarea con los suyos. No duplica los proyectos ya cargados: les
-        agrega los vínculos y las dependencias que les falten. No se ejecuta con
+        agrega los vínculos, las dependencias y la línea base que les falten. No se ejecuta con
         APP_ENV=production.
         """
 
@@ -32,6 +32,7 @@ def register(app: Flask) -> None:
             f"Omitidos (ya existían): {result.skipped}. "
             f"Vínculos con tickets y equipos demo: {result.linked}. "
             f"Dependencias entre tareas: {result.dependencies}. "
+            f"Líneas base: {result.baselines}. "
             f"Tareas de tickets: {result.ticket_tasks}."
         )
 

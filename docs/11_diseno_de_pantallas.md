@@ -3493,7 +3493,7 @@ Y la programación (entrega 4), con las maquetas 29, 30 y 33:
 - **Lo que no se mueve solo** va arriba, en ámbar, con la fecha que debería tener.
 - **Quien no puede aplicarla** ve la misma ventana sin «Aplicar» y con el nombre de quién sí puede. Las tareas que no puede editar llevan un candado.
 - **Desde el formulario completo,** «Seguir editando» vuelve a él con todo lo escrito.
-- **«Planificación»** es una tarjeta propia, la primera de la derecha: fechas, duración, holgura y fecha fija, con una frase que explica la holgura. Las fechas salieron de «Datos de la tarea». La línea base se suma en la entrega 6.
+- **«Planificación»** es una tarjeta propia, la primera de la derecha: fechas, duración, holgura y fecha fija, con una frase que explica la holgura. Las fechas salieron de «Datos de la tarea».
 - **«Ruta crítica»** pinta en naranja las tareas y flechas que la forman y deja lo demás en gris, sin transparencia: los nombres se siguen leyendo con contraste AA. Una frase dice cuántas son y qué significa. El Gantt recuerda si está encendida.
 - **Un alfiler** junto al nombre marca una fecha fija.
 
@@ -3507,6 +3507,15 @@ Y el Gantt para editar (entrega 5), con las maquetas 29 y 31:
 - **Lo que no se puede mover** lo explica al intentarlo, en vez de no hacer nada.
 - **Con el teclado** se mueve desde el nombre de la tarea en la lista, que ya se recorría con Tab: así no hay dos recorridos para lo mismo. La fecha nueva se anuncia a los lectores de pantalla.
 - **Escape** cancela siempre, también con el botón del mouse apretado.
+
+Y las líneas base (entrega 6), con la maqueta 32:
+
+- **«Línea base» es un menú,** no un botón que se enciende: puede haber hasta 20 y hay que elegir con cuál comparar. Ahí mismo se guarda otra. Son enlaces, así que funciona sin JavaScript y la elección viaja en la dirección y en las vistas guardadas.
+- **Bajo cada barra,** una franja gris marca dónde estaba la tarea; bajo un hito, un rombo pequeño. No se mueve al arrastrar la barra. Las tareas con subtareas no la llevan: ya la tienen las suyas.
+- **La columna «Días» pasa a ser «Desvío»** mientras se compara: `+3` en ámbar si termina después, `−1` en verde si termina antes y `=` si no cambió. Un lector de pantalla lee «3 días después». En el celular no cabe y se ve en la tarea.
+- **Una frase sobre el cronograma** dice con qué se compara, cuánto cambió el término del proyecto y cuántas tareas terminan después, antes o no estaban.
+- **La tarjeta «Planificación»** de la tarea muestra las fechas de la última línea base y su desviación, con un enlace al Gantt.
+- **El aviso de los días no laborales** aparece en el Resumen y en el Gantt, en ámbar, con las primeras tareas y el botón «Reprogramar», que abre la vista previa de siempre.
 
 ### Qué se tomó de otras herramientas
 
@@ -3542,7 +3551,7 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 - **Pestaña «Gantt»,** después de «Tabla». A la izquierda, la lista plegable con las fechas y los días laborales; a la derecha, las barras. La lista y el encabezado quedan fijos al desplazarse, y el mes que se mira se lee siempre.
 - **Barras:** el color es el del estado y una franja abajo muestra el avance. Una tarea con subtareas es una barra fina; un hito, un rombo. Los fines de semana y feriados van sombreados y una línea marca hoy.
 - **Escalas:** Días, Semanas y Meses, y un botón «Hoy».
-- **«Ruta crítica»** y **«Línea base»** se encienden y apagan. La línea base se dibuja como una franja gris bajo la barra actual.
+- **«Ruta crítica»** se enciende y apaga, y en **«Línea base»** se elige con cuál comparar. La línea base se dibuja como una franja gris bajo la barra actual.
 - **Mover** una barra, **alargarla** por un borde o **unir** dos desde los círculos que aparecen al señalarla. Las que se desplazarían se ven con borde punteado mientras se arrastra, y la vista previa dice cuántas son y cómo cambia el término del proyecto, con «Aplicar» y «Cancelar».
 - **Con el teclado:** Tab pasa de una tarea a otra, las flechas la mueven un día y con Mayúsculas la alargan. Unir se hace en la tarjeta «Dependencias» de la tarea.
 - **Movimiento:** las barras aparecen de izquierda a derecha al abrir; al cambiar de escala, plegar o aplicar un cambio, se deslizan a su nuevo lugar; y en la cadena resaltada unos destellos recorren las flechas en el sentido del trabajo. Con «reducir movimiento» no hay nada de esto.

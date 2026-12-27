@@ -2109,7 +2109,7 @@ El alcance está en `13`, sección 8 (EVO-25, EVO-26 y EVO-28); las reglas en `0
 | 3. El Gantt, para ver ✓ | Barras, hitos, flechas, escalas, plegado, la cadena de una tarea, el celular, la tabla sin JavaScript y las dependencias de los proyectos de demostración (PR #122) |
 | 4. Programación ✓ | La vista previa al mover una tarea, las fechas fijas, la holgura y la ruta crítica, con «Deshacer» para todo lo que se movió (PR #123) |
 | 5. El Gantt, para editar ✓ | Mover, alargar y unir con el mouse, mover y alargar con el teclado, la vista previa sobre el cronograma y «Deshacer» también para las dependencias (PR #124) |
-| 6. Líneas base | Guardarlas, compararlas y reprogramar cuando cambia el calendario laboral |
+| 6. Líneas base ✓ | Guardarlas, compararlas en el Gantt y en la tarea, y reprogramar cuando cambia el calendario laboral (PR #125) |
 | 7. Calendario | El mes y la semana con las tareas y los hitos |
 | 8. Plantillas | La galería, crear un proyecto desde una y guardar un proyecto como plantilla |
 | 9. Cierre | Lo que falte en los datos de demostración, las capturas, la escala medida y la versión `2.1.0` |

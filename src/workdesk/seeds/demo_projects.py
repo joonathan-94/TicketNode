@@ -6,8 +6,8 @@ proyecto, se ordenan por su día y se ejecutan uno a uno (una tarea madre no pue
 las suyas). Como los servicios anotan la hora actual, cada hecho se fecha en cuanto ocurre.
 
 Un proyecto se reconoce por su nombre: volver a ejecutarla no duplica ni toca lo que ya existe. Solo
-completa lo que se pudo cargar después: los vínculos con los tickets y los equipos de demostración y
-las dependencias entre las tareas.
+completa lo que se pudo cargar después: los vínculos con los tickets y los equipos de demostración,
+las dependencias entre las tareas y la línea base.
 """
 
 from collections import defaultdict
@@ -24,6 +24,8 @@ from ..models import (
     Activo,
     Comment,
     Grupo,
+    LineaBase,
+    LineaBaseTarea,
     Notificacion,
     Prioridad,
     ProjectHistory,
@@ -45,6 +47,7 @@ from ..models import (
     VistaGuardada,
 )
 from ..projects.base import ProjectDataError, ProjectRuleError
+from ..projects.baselines import list_baselines, save_baseline
 from ..projects.fields import active_fields, add_field
 from ..projects.labels import active_labels, add_label
 from ..projects.members import add_member
@@ -86,6 +89,7 @@ _STAMPED = (
     TareaTicket.fecha_vinculo,
     TareaActivo.fecha_vinculo,
     TareaDependencia.fecha_inicio,
+    LineaBase.fecha_hora,
     TicketHistory.fecha_hora,
 )
 
@@ -102,6 +106,7 @@ class DemoProjectsResult:
     ticket_tasks: int = 0
     linked: int = 0
     dependencies: int = 0
+    baselines: int = 0
     warnings: list[str] = field(default_factory=list)
 
 
@@ -125,6 +130,7 @@ def seed_demo_projects(now: datetime | None = None) -> DemoProjectsResult:
         stored = _stored_tasks()
         result.linked = _link(base.users, now, result, stored)
         result.dependencies = _add_dependencies(base.users, stored)
+        result.baselines = _add_baselines(base.users, stored)
         result.ticket_tasks = _add_ticket_tasks(base, now)
         db.session.commit()
     except (ProjectDataError, ProjectRuleError, TicketRuleError) as error:
@@ -521,6 +527,46 @@ def _add_dependencies(users: dict[str, User], stored: dict[tuple[str, str], Tare
 
                 _stamp(max(task.fecha_creacion, other.fecha_creacion))
                 added += 1
+
+    return added
+
+
+def _add_baselines(users: dict[str, User], stored: dict[tuple[str, str], Tarea]) -> int:
+    """Guarda la línea base de los proyectos que no tienen ninguna; devuelve cuántas."""
+    added = 0
+
+    for item in DEMO_PROJECTS:
+        project = next((t.proyecto for (name, _title), t in stored.items() if name == item.name), None)
+
+        if item.baseline is None or project is None or project.solo_lectura:
+            continue
+
+        # Los días se cuentan desde el inicio del proyecto: pudo cargarse hace semanas.
+        if project.fecha_inicio is None or list_baselines(project):
+            continue
+
+        try:
+            baseline = save_baseline(project, item.baseline.note, actor=users[item.lead])
+        except ProjectRuleError:
+            # Alguien le quitó las fechas a todo.
+            continue
+
+        days = _Days(project.fecha_inicio)
+
+        for title, planned in item.baseline.planned.items():
+            if task := stored.get((item.name, title)):
+                start, end = (None if day is None else days[day - item.start] for day in planned)
+                _write(
+                    LineaBaseTarea,
+                    db.and_(
+                        LineaBaseTarea.linea_base_id == baseline.id,
+                        LineaBaseTarea.tarea_id == task.id,
+                    ),
+                    {"fecha_inicio": start, "fecha_fin": end},
+                )
+
+        _stamp(start_of_local_day(days[item.baseline.day - item.start]) + DAY_START)
+        added += 1
 
     return added
 

@@ -706,6 +706,19 @@ button.my-task__check:focus-visible {
     color: var(--wd-primary);
 }
 
+/* --- Tareas en un día no laboral ------------------------------------------ */
+
+.days-off {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.days-off > p {
+    flex: 1 1 260px;
+}
+
 /* --- Menciones ------------------------------------------------------------ */
 
 .mention {

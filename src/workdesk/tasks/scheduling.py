@@ -29,7 +29,7 @@ from .dates import update_all_containers
 from .dependencies import is_current
 from .progress import ProjectProgress, project_progress
 from .queries import ROW_OPTIONS
-from .schedule import Link, Schedule, Span, Stuck
+from .schedule import Link, Moves, Schedule, Span, Stuck
 from .upkeep import person_name
 from .validation import LAST_YEAR
 from .workdays import Workdays
@@ -149,15 +149,19 @@ def with_shifts(
     if (confirmed or plan.shifts) and not (seen and plan.allowed):
         raise ShiftsToConfirm(plan, changed=bool(confirmed) and not seen)
 
+    return Applied(result, *apply_plan(plan, actor, f"{task.codigo} {task.titulo}"))
+
+
+def apply_plan(plan: Plan, actor: User, cause: str) -> tuple[int, str | None, list[int] | None]:
+    """Mueve lo de la vista previa. Devuelve lo que `Applied` dice de ello."""
     entries = _move(
         [(shift.task, shift.after) for shift in plan.shifts],
         actor,
-        f"{task.codigo} {task.titulo}",
+        cause,
     )
     ids = [entry.id for entry in entries]
 
-    return Applied(
-        result,
+    return (
         len(entries),
         " ".join(plan.warnings) or None,
         [min(ids), max(ids)] if ids else None,
@@ -173,17 +177,40 @@ def _plan(
     moves_itself: bool,
 ) -> Plan:
     late = schedule.stuck(task.id)
-    spans: dict[int, Span] = {}
-    stuck = []
+    moves = Moves({}, [])
 
     if not moves_itself:
         moves = schedule.moves_after(task.id)
-        spans, stuck = moves.spans, moves.stuck
     elif late is not None and schedule.moves_alone(task.id):
         own, late = schedule.fitted(task.id), None
         moves = schedule.moves_after(task.id, own)
-        spans, stuck = {task.id: own} | moves.spans, moves.stuck
+        moves = Moves({task.id: own} | moves.spans, moves.stuck)
 
+    return build_plan(
+        task.proyecto,
+        moves,
+        schedule,
+        workdays,
+        actor,
+        own=None if moves_itself else schedule.span_of(task.id),
+        end_before=earlier.end(),
+        warnings=[] if late is None else [_told_stuck(task, late, chosen=not moves_itself)],
+    )
+
+
+def build_plan(
+    project: Proyecto,
+    moves: Moves,
+    schedule: Schedule,
+    workdays: Workdays,
+    actor: User,
+    *,
+    own: Span | None,
+    end_before: date | None,
+    warnings: list[str],
+) -> Plan:
+    """Lo que muestra la vista previa: `warnings` y después las que deberían moverse y no pueden."""
+    spans, stuck = moves.spans, moves.stuck
     tasks = {
         found.id: found
         for found in db.session.scalars(
@@ -209,12 +236,8 @@ def _plan(
     if any(day.year > LAST_YEAR for s in shifts for day in s.after[:2] if day):
         raise ProjectRuleError(f"Las tareas que siguen pasarían del año {LAST_YEAR}.")
 
-    warnings = [_told_stuck(tasks[each.task_id], each) for each in stuck]
-
-    if late is not None:
-        warnings.insert(0, _told_stuck(task, late, chosen=not moves_itself))
-
-    ends = earlier.end(), schedule.end(spans)
+    warnings = warnings + [_told_stuck(tasks[each.task_id], each) for each in stuck]
+    ends = end_before, schedule.end(spans)
     shown = (
         [(s.number, s.task.version, s.before, s.after, s.can_edit) for s in shifts],
         warnings,
@@ -222,13 +245,13 @@ def _plan(
     )
 
     return Plan(
-        None if moves_itself else schedule.span_of(task.id),
+        own,
         shifts,
         warnings,
         *ends,
         [
             person_name(member.usuario)
-            for member in task.proyecto.miembros_vigentes
+            for member in project.miembros_vigentes
             if member.es_responsable and member.usuario.activo
         ],
         hashlib.sha256(repr(shown).encode()).hexdigest()[:32],

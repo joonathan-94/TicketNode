@@ -9,9 +9,11 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
 
-from ..models import Proyecto, Tarea, TaskCategory, User
+from ..models import LineaBase, Proyecto, Tarea, TaskCategory, User
+from ..projects.baselines import Comparison, Drift, compare, list_baselines
 from ..security import can_manage_project
 from .dependencies import CHOICES, WaitRow, waits_of
+from .reschedule import DaysOff, days_off
 from .scheduling import load_schedule
 from .views import ListRow, TaskFilters, TaskList, task_list
 from .workdays import Workdays
@@ -29,6 +31,8 @@ class GanttRow:
     waits: list[WaitRow]
     # Los días laborales que puede atrasarse sin mover el término del proyecto. None si no cuenta.
     slack: int | None
+    # Frente a la línea base con la que se compara. None si no estaba en ella o no se compara.
+    drift: Drift | None
 
     @property
     def task(self) -> Tarea:
@@ -69,9 +73,15 @@ class GanttChart:
     # tareas que se ven no pueden atrasarse.
     critical_links: set[int]
     end: date | None
-    # Si la persona puede unir tareas, y las formas de unirlas.
-    can_link: bool
+    # Las formas de unir dos tareas.
     link_choices: list[tuple[str, str]]
+    # Las líneas base del proyecto y la comparación con la elegida.
+    baselines: list[LineaBase]
+    comparison: Comparison | None
+    # Si puede guardar una línea base o reprogramar: gestiona el proyecto y este se puede cambiar.
+    can_manage: bool
+    # Las tareas que quedaron en un día no laboral.
+    days_off: DaysOff | None
 
     @property
     def critical_count(self) -> int:
@@ -88,7 +98,13 @@ class GanttChart:
 
 
 def load_gantt(
-    project: Proyecto, filters: TaskFilters, *, user: User, today: date, editable: bool
+    project: Proyecto,
+    filters: TaskFilters,
+    *,
+    user: User,
+    today: date,
+    editable: bool,
+    baseline_number: int | None = None,
 ) -> GanttChart:
     workdays = Workdays()
     tasks = task_list(
@@ -100,24 +116,43 @@ def load_gantt(
         waits[wait.dependency.sucesora_id].append(wait)
 
     schedule = load_schedule(project, workdays, tasks.progress)
+    baselines = list_baselines(project)
+    chosen = next((each for each in baselines if each.numero == baseline_number), None)
+    comparison = chosen and compare(chosen, tasks.progress.nodes, workdays)
+    drifts = comparison.drifts if comparison else {}
 
     return GanttChart(
         tasks,
         [
-            _row(row, waits[row.task.id], schedule.slack(row.task.id), workdays, today)
+            _row(
+                row,
+                waits[row.task.id],
+                schedule.slack(row.task.id),
+                drifts.get(row.task.id),
+                workdays,
+                today,
+            )
             for row in tasks.rows
         ],
         workdays.weekdays,
         workdays.holidays,
         schedule.critical_links,
         schedule.end(),
-        editable and can_manage_project(user, project),
         CHOICES,
+        baselines,
+        comparison,
+        editable and can_manage_project(user, project),
+        days_off(project, tasks.progress.nodes, workdays),
     )
 
 
 def _row(
-    item: ListRow, waits: list[WaitRow], slack: int | None, workdays: Workdays, today: date
+    item: ListRow,
+    waits: list[WaitRow],
+    slack: int | None,
+    drift: Drift | None,
+    workdays: Workdays,
+    today: date,
 ) -> GanttRow:
     task = item.task
     start, end = task.fecha_inicio, task.fecha_fin
@@ -132,4 +167,5 @@ def _row(
         late=end is not None and end < today and not task.terminada,
         waits=waits,
         slack=slack,
+        drift=drift,
     )

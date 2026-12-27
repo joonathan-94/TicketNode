@@ -1,5 +1,7 @@
 """Las vistas de las tareas de un proyecto: Lista, Tablero, Tabla y Gantt."""
 
+from functools import partial
+
 from flask import render_template, request, url_for
 from flask_login import current_user
 
@@ -37,7 +39,7 @@ from .fields import active_fields
 from .labels import active_labels
 from .queries import latest_event_id
 from .routes import page_context
-from .saved_views import CURRENT, load_menu, saved_view_url, view_params
+from .saved_views import BASELINE, CURRENT, load_menu, saved_view_url, view_params
 from .states import active_states
 
 
@@ -56,7 +58,13 @@ def board_page(public_id: int):
 @bp.get("/<int:public_id>/gantt")
 @staff_only
 def gantt_page(public_id: int):
-    return _view(public_id, ViewKind.GANTT, "projects/gantt.html", chart=load_gantt)
+    """Con `?linea=<número>`, comparado con esa línea base."""
+    return _view(
+        public_id,
+        ViewKind.GANTT,
+        "projects/gantt.html",
+        chart=partial(load_gantt, baseline_number=int_arg(BASELINE)),
+    )
 
 
 def _view(public_id: int, kind: ViewKind, template: str, **loaders):

@@ -10,7 +10,7 @@ import pytest
 
 from src.workdesk.models import DependencyType, TaskCategory
 from src.workdesk.tasks.progress import TaskNode
-from src.workdesk.tasks.schedule import Link, Schedule, Span, gap
+from src.workdesk.tasks.schedule import Link, Schedule, Span, gap, off_workdays
 from src.workdesk.tasks.workdays import ONE_DAY, Workdays
 from src.workdesk.worktime import BusinessClock, WorkCalendar
 
@@ -331,3 +331,74 @@ def test_a_big_project_is_quick():
     assert len(plan.critical_links) == 1990
     assert len(plan.moves_after(0, slipped(plan.span_of(0), 30, clock)).spans) == 199
     assert perf_counter() - began < 3
+
+
+# --- Lo que quedó en un día no laboral ---------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "expected"),
+    [
+        # El miércoles 11 dejó de trabajarse. Cada una conserva los días que tenía antes.
+        (11, 11, (12, 12)),
+        (9, 11, (9, 12)),
+        (11, 13, (12, 16)),
+        # Una sola fecha: se mueve esa.
+        (11, None, (12, None)),
+        (None, 11, (None, 12)),
+        # Fechas escritas en un fin de semana.
+        (7, 7, (9, 9)),
+        (6, 8, (6, 9)),
+    ],
+)
+def test_it_goes_to_the_next_workday_and_keeps_its_length(start, end, expected):
+    assert moved(schedule([node(1, start, end)]).moves_to_workdays()) == {1: expected}
+
+
+def test_several_new_holidays_in_a_row_are_all_given_back():
+    long_weekend = Workdays()
+    long_weekend.__dict__["_clock"] = BusinessClock(
+        WorkCalendar(feriados=(nov(11), nov(12), nov(13))), UTC
+    )
+
+    # Del 10 al 13 eran cuatro días: el 10, el 16, el 17 y el 18.
+    plan = Schedule([node(1, 10, 13)], [], long_weekend)
+
+    assert moved(plan.moves_to_workdays()) == {1: (10, 18)}
+
+
+def test_a_milestone_goes_to_the_next_workday():
+    plan = schedule([node(1, None, 11, milestone=True)])
+
+    assert moved(plan.moves_to_workdays()) == {1: (None, 12)}
+
+
+def test_what_waits_for_them_moves_too():
+    plan = schedule(
+        [node(1, 10, 11), node(2, 12, 13), node(3, 16, 16), node(4, 11, 11)], (1, 2), (2, 3), (3, 4)
+    )
+
+    # La 1 pasa al 12 y la 2, que lo esperaba, al 13 y al 16. La 4 también estaba en el 11, pero
+    # tiene que esperar a la 3.
+    assert moved(plan.moves_to_workdays()) == {1: (10, 12), 2: (13, 16), 3: (17, 17), 4: (18, 18)}
+
+
+def test_what_does_not_move_alone_is_told_but_stays():
+    nodes = [
+        node(1, 9, 11, fixed=True),
+        node(2, 11, 13, C.EN_CURSO),
+        node(3, 9, 11, C.EN_CURSO),
+        node(4, 7, 8, fixed=True),
+        node(5, 11, 11, C.HECHA),
+        node(6, 11, 11, C.CANCELADA),
+        node(7, 9, 13),
+        node(8, 11, 11),
+        node(9, 11, 11, parent=8),
+    ]
+    nodes[7].children.append(nodes[8])
+    plan = schedule(nodes)
+
+    # La 2 ya empezó: su inicio no importa. La 4 está fija en un fin de semana: es una decisión. La
+    # 7 solo pasa por encima del feriado. La 8 calcula sus fechas con las de la 9.
+    assert [each.id for each in off_workdays(nodes, workdays())] == [1, 3, 9]
+    assert moved(plan.moves_to_workdays()) == {9: (12, 12)}

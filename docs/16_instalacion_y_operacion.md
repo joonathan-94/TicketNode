@@ -517,10 +517,11 @@ Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe en
 
 Al pasar de `v2.0.0` a `v2.1.0` (en desarrollo) conviene saber que:
 
-- **Tres migraciones** (`create_task_dependencies`, `allow_saving_gantt_views` y `add_fixed_dates_to_tasks`): el paso 2 las aplica. Sin ellas fallan todas las pantallas que muestran tareas.
+- **Cuatro migraciones** (`create_task_dependencies`, `allow_saving_gantt_views`, `add_fixed_dates_to_tasks` y `create_project_baselines`): el paso 2 las aplica. Sin ellas fallan todas las pantallas que muestran tareas.
 - **Mover una tarea puede mover otras.** Si alguna depende de ella, antes de guardar se muestra cuáles y se pide confirmarlo. Ocurre igual al arrastrarla en el Gantt.
 - **Cambia las fechas de las tareas con subtareas:** pasan a ser las de sus subtareas, del primer día al último. Si las habías escrito a mano y quieres conservarlas, anótalas antes o haz un [respaldo](#respaldos).
-- **Los proyectos de demostración ganan dependencias.** Si ya los cargaste, repite `seed-demo-projects`: las agrega y no toca nada más.
+- **Agregar un feriado no mueve ninguna tarea.** Cada proyecto avisa cuáles quedaron en un día no laboral, y quien lo gestiona las reprograma.
+- **Los proyectos de demostración ganan dependencias y una línea base.** Si ya los cargaste, repite `seed-demo-projects`: las agrega y no toca nada más.
 
 Al pasar de `v1.2.0` a `v2.0.0` conviene saber que:
 
@@ -833,6 +834,8 @@ GET       /projects/<id>/list
 GET       /projects/<id>/board
 GET       /projects/<id>/table
 GET       /projects/<id>/gantt
+GET POST  /projects/<id>/baselines/new
+GET POST  /projects/<id>/reschedule
 GET POST  /projects/<id>/tasks/new
 GET POST  /projects/<id>/tasks/from-assets
 GET POST  /projects/<id>/tasks/bulk/<field>
