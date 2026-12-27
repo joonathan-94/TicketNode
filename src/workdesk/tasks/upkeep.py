@@ -23,7 +23,7 @@ from ..models import (
 )
 from ..models.tarea import FINISHED_CATEGORIES
 from ..notifications.events import notify_tasks_assigned
-from ..projects.history import record_event
+from ..projects.history import category_context, record_event
 
 _FINISHED = [category.value for category in FINISHED_CATEGORIES]
 
@@ -174,6 +174,7 @@ def move_tasks(
             actor=actor,
             old={"estado": state.nombre},
             new={"estado": target.nombre},
+            context=category_context(target),
         )
 
     db.session.flush()

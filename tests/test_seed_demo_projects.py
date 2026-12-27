@@ -49,6 +49,7 @@ from src.workdesk.seeds.demo_projects_data import (
     DONE,
     INVENTORY,
     NETWORK,
+    PORTAL,
     RENEWAL,
 )
 from src.workdesk.seeds.demo_templates_data import DEMO_TEMPLATES
@@ -126,11 +127,11 @@ def test_it_loads_one_project_per_method_and_repeating_it_changes_nothing(loaded
     second = seed_demo_projects(NOW)
     projects = db.session.scalars(db.select(Proyecto)).all()
 
-    assert (loaded.created, loaded.skipped, loaded.warnings) == (4, 0, [])
+    assert (loaded.created, loaded.skipped, loaded.warnings) == (5, 0, [])
     assert (loaded.tasks, loaded.linked) == (len(ALL_TASKS), LINKS)
     assert (loaded.ticket_tasks, loaded.dependencies) == (len(DEMO_TICKET_TASKS), WAITS)
     assert second.dependencies == 0
-    assert (second.created, second.skipped, second.linked, second.ticket_tasks) == (0, 4, 0, 0)
+    assert (second.created, second.skipped, second.linked, second.ticket_tasks) == (0, 5, 0, 0)
     assert db.session.scalar(db.select(db.func.count(AdminAuditLog.id))) == audited
     assert db.session.scalar(db.select(db.func.count(ProjectHistory.id))) == told
 
@@ -306,7 +307,7 @@ def test_the_warehouse_tells_three_sprints(loaded):
     active, planned, closed = list_sprints(inventory)
     tasks, unfinished = sprint_tasks(closed)
 
-    assert loaded.sprints == 3
+    assert loaded.sprints == len(INVENTORY.sprints) + len(PORTAL.sprints)
     assert [s.nombre for s in (closed, active, planned)] == ["Sprint 1", "Sprint 2", "Sprint 3"]
     assert (closed.comprometido, closed.completado) == (21, 13)
     assert (len(tasks), len(unfinished)) == (2, 1)
@@ -320,6 +321,20 @@ def test_the_warehouse_tells_three_sprints(loaded):
         assert link.fecha_inicio >= db.session.get(Tarea, link.tarea_id).fecha_creacion
 
     assert seed_demo_projects(NOW).sprints == 0
+
+
+def test_the_portal_tells_five_closed_sprints(loaded):
+    active, planned, *closed = list_sprints(project(PORTAL))
+    done = [(int(s.comprometido), int(s.completado)) for s in reversed(closed)]
+
+    # Unos cumplen, uno se queda corto y en otros entra trabajo a mitad de camino.
+    assert done == [(13, 8), (16, 13), (16, 18), (15, 7), (16, 19)]
+    assert (active.nombre, int(active.comprometido)) == ("Sprint 6", 16)
+    assert (sprint_load(active).amount, sprint_load(active).done_amount) == (18, 8)
+    assert sprint_load(planned).amount == 13
+
+    for sprint in (active, planned, *closed):
+        assert (sprint.fecha_modificacion or sprint.fecha_creacion) < NOW
 
 
 def test_a_project_loaded_before_the_sprints_gets_them_with_its_points(loaded):
@@ -348,7 +363,7 @@ def test_without_tickets_or_assets_it_loads_and_explains_what_is_missing(app, se
         seed_demo_groups()
         result = seed_demo_projects(NOW)
 
-        assert (result.created, result.linked, result.ticket_tasks) == (4, 0, 0)
+        assert (result.created, result.linked, result.ticket_tasks) == (5, 0, 0)
         assert ["seed-demo-tickets" in result.warnings[0], "seed-demo-assets" in result.warnings[1]] == [
             True,
             True,
@@ -415,7 +430,7 @@ def test_the_command_reports_and_refuses_production(app, seeded_catalogs):
     result = runner.invoke(args=["seed-demo-projects"])
 
     assert result.exit_code == 0, result.output
-    assert f"Proyectos demo creados: 4 (con {len(ALL_TASKS)} tareas)." in result.output
+    assert f"Proyectos demo creados: 5 (con {len(ALL_TASKS)} tareas)." in result.output
 
     app.config["APP_ENV"] = "production"
     result = runner.invoke(args=["seed-demo-projects"])

@@ -738,7 +738,7 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 **Dependencias.** EVO-23 y EVO-50. **Esfuerzo:** medio a alto. **Versión:** `v2.2.0`.
 
-**Estado.** El backlog y los sprints están hechos en la entrega 1 (reglas en `06`, RN-210 a RN-213). La capacidad se escribe en puntos, que es la unidad de un proyecto Scrum. Las métricas llegan en la entrega 2.
+**Estado.** El backlog y los sprints están hechos en la entrega 1 (reglas en `06`, RN-210 a RN-213). La capacidad se escribe en puntos, que es la unidad de un proyecto Scrum. Las métricas están hechas en la entrega 2 (reglas en `06`, RN-214 y RN-215), calculadas desde el historial y sin instantáneas.
 
 ### EVO-53 — Versiones y errores desde tickets
 
@@ -879,7 +879,7 @@ Las de `v2.0.0` y `v2.1.0`, y `sprints`, ya existen y están en `09_modelo_de_da
 1. **Eliminar un proyecto vacío con un historial inmutable.** *Resuelto el 2026-12-25:* mientras está vacío, sus cambios van a la auditoría administrativa y su historial empieza con el primer contenido (`06`, RN-192).
 2. **El Gantt propio.** *Resuelto el 2026-12-26:* la prueba de concepto confirmó la decisión, sin librería. Dibuja 500 tareas en los dos temas, con arrastre y dependencias (`11`, sección 41.1 quater).
 3. **Cambios en el calendario laboral con tareas ya programadas.** Si el Administrador modifica el calendario (por ejemplo, un feriado nuevo), las fechas de las tareas ya programadas no se mueven solas: se avisa de las tareas afectadas y se ofrece reprogramarlas con la vista previa de EVO-25. *Escrito como regla el 2026-12-26* (`06`, RN-207).
-4. **Las métricas, desde el historial o desde instantáneas.** EVO-52 y EVO-54 se calculan primero desde el historial; si la escala lo pide, el planificador guardará una instantánea diaria. Se decide midiendo.
+4. **Las métricas, desde el historial o desde instantáneas.** EVO-52 y EVO-54 se calculan primero desde el historial; si la escala lo pide, el planificador guardará una instantánea diaria. Se decide midiendo. *Resuelto para EVO-52 el 2026-12-27:* el historial basta (el sprint activo con dos semanas de cambios, unos 30 ms en `/metrics` y en la página del sprint, con 8 000 tareas en total). El flujo de EVO-54, que mira meses y no semanas, se medirá en su entrega.
 
 ---
 
@@ -935,6 +935,7 @@ Las de `v2.0.0` y `v2.1.0`, y `sprints`, ya existen y están en `09_modelo_de_da
 | 2026-12-26 | Una tarea con subtareas toma sus fechas de ellas y no lleva dependencias propias. La programación solo posterga y nunca cambia una fecha sin confirmarlo. |
 | 2026-12-27 | `v2.1.0` cerrada en nueve entregas. La suite completa de pruebas se ejecuta una vez, al terminar las mejoras previstas después del MVP; mientras tanto, en cada entrega se prueba lo que cambió. |
 | 2026-12-27 | Al implementar los sprints: solo existen en los proyectos Scrum; el orden del backlog es uno para todo el proyecto y lo decide quien lo gestiona; una tarea dividida se planifica por sus partes; y superar la capacidad avisa, pero no impide. |
+| 2026-12-27 | Las métricas del sprint se reconstruyen desde el historial, que ahora guarda la categoría de cada cambio de estado. La velocidad es el promedio de los últimos tres sprints cerrados, y siempre es del equipo. |
 
 ---
 

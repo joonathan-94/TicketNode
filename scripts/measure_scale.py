@@ -36,6 +36,7 @@ import statistics
 import sys
 import tempfile
 import time
+from datetime import timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -336,6 +337,28 @@ _PROJECT_SQL = (
 )
 
 
+# El sprint activo lleva dos semanas, y cada tarea suya cambió tres veces de estado: es lo que leen
+# los gráficos de su avance.
+SPRINT_DAYS = 14
+_SPRINT_SQL = (
+    """
+    UPDATE sprints SET fecha_iniciado = now() - interval '13 days' WHERE id = :sprint
+    """,
+    """
+    UPDATE tareas_sprints SET fecha_inicio = now() - interval '14 days' WHERE sprint_id = :sprint
+    """,
+    """
+    INSERT INTO historial_proyecto
+        (proyecto_id, tarea_id, fecha_hora, actor_usuario_id, tipo_evento, valor_nuevo, contexto)
+    SELECT s.proyecto_id, s.tarea_id, now() - (13 - n * 4) * interval '1 day', :author,
+           'TAREA_ESTADO_CAMBIADO', '{"estado": "En curso"}',
+           jsonb_build_object('categoria', CASE WHEN n = 1 THEN 'HECHA' ELSE 'EN_CURSO' END)
+    FROM tareas_sprints s CROSS JOIN generate_series(0, 2) AS n
+    WHERE s.sprint_id = :sprint
+    """,
+)
+
+
 def add_projects(target: int) -> int:
     """Agrega proyectos de 2 000 tareas hasta llegar a `target`; devuelve cuántas tareas hay."""
     count = text("SELECT count(*) FROM tareas")
@@ -378,7 +401,12 @@ def add_projects(target: int) -> int:
 
         sprint = create_sprint(
             project,
-            {"nombre": "Sprint 1", "fecha_inicio": str(today), "fecha_fin": str(today), "capacidad": "100"},
+            {
+                "nombre": "Sprint 1",
+                "fecha_inicio": str(today - timedelta(days=SPRINT_DAYS - 1)),
+                "fecha_fin": str(today),
+                "capacidad": "100",
+            },
             actor=admin,
         )
         values["sprint"] = sprint.id
@@ -387,6 +415,10 @@ def add_projects(target: int) -> int:
             db.session.execute(text(statement), values)
 
         start_sprint(sprint, actor=admin)
+        db.session.flush()
+
+        for statement in _SPRINT_SQL:
+            db.session.execute(text(statement), values)
 
     db.session.commit()
     update_statistics()
@@ -489,6 +521,8 @@ def pick_users() -> dict[str, tuple[str, list[str]]]:
                 f"/projects/{project}",
                 f"/projects/{project}/backlog",
                 f"/projects/{project}/backlog?todas=1",
+                f"/projects/{project}/sprints/1",
+                f"/projects/{project}/metrics",
                 f"/projects/{project}/list",
                 f"/projects/{project}/list?q=impresora",
                 f"/projects/{project}/board",

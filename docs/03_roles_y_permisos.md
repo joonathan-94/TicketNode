@@ -320,6 +320,7 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Crear, cambiar y archivar plantillas de proyecto | ❌ | ❌ | ✅ | ✅ |
 | Mover o alargar una tarea con las que se desplazan, y fijar sus fechas | ❌ | ✅ (7) | ✅ (7) | ✅ |
 | Ordenar el backlog y crear, editar, iniciar, cerrar y descartar sprints | ❌ | ✅ (5) | ✅ (5) | ✅ |
+| Ver las métricas de un proyecto | ❌ | ✅ (4) | ✅ (4) | ✅ |
 
 > **Nota:** La matriz representa la autorización general. Las condiciones exactas bajo las cuales una acción puede ejecutarse serán especificadas posteriormente en los requisitos funcionales.
 >
@@ -671,7 +672,7 @@ Como en los tickets, el servidor responde 404 si la persona no puede ver el proy
 
 | Acción | Técnico | Supervisor | Administrador |
 | --- | --- | --- | --- |
-| Ver el backlog y los sprints | Si ve el proyecto | Si ve el proyecto | ✅ |
+| Ver el backlog, los sprints y las métricas del equipo | Si ve el proyecto | Si ve el proyecto | ✅ |
 | Poner una tarea en un sprint o devolverla al backlog | Si puede editarla | Si puede editarla | ✅ |
 | Ordenar el backlog; crear, editar, iniciar, cerrar y descartar sprints | Si gestiona el proyecto | Si gestiona el proyecto | ✅ |
 

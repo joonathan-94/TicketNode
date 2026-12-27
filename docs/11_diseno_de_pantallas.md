@@ -3595,6 +3595,17 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 - **En las otras vistas,** un filtro más: todos, el activo, cada uno o sin sprint. La Tabla puede mostrarlo como columna, agrupar y ordenar por él. «Ver en el tablero» abre el Tablero solo con el sprint activo.
 - **En el celular,** cada tarea ocupa tres líneas: su número, su título y sus datos.
 
+## 41.1 sexies. Las métricas del sprint (`v2.2.0`)
+
+> Reglas en `06`, RN-214 y RN-215.
+
+- **Primero la respuesta, después el gráfico.** Una frase dice si el sprint va al día o atrasado, y por cuánto. Los títulos usan palabras corrientes, «Lo que falta» y «Lo que se ha terminado», y nombran una vez el término técnico.
+- **La página de un sprint** muestra los dos gráficos, su tabla y la lista de cambios después de iniciar. Los días no laborales llevan un fondo gris.
+- **«Métricas»** es una pestaña más de los proyectos Scrum. Arriba, tres cifras: la velocidad, cuánto se terminó de lo comprometido y lo que queda por hacer. Después, las columnas de los últimos ocho sprints y el sprint activo.
+- **Dos colores con un solo significado:** azul, lo que se terminó o lo que falta; gris, aquello con lo que se compara. La línea cortada es siempre la referencia. El par se eligió con un validador: el azul y el morado de la paleta se confunden con daltonismo (en los reportes lo compensa la línea cortada); este no, en ninguno de los dos temas.
+- **A lo ancho se mide en porcentajes y a lo alto en píxeles.** El dibujo ocupa el espacio que haya y los textos nunca se achican. Un `viewBox` común habría dejado letras de 6 px en el celular.
+- **Leer un punto:** con el mouse o el dedo se muestra el más cercano; con el teclado, Tab llega al gráfico y las flechas lo recorren. Los mismos valores están en la tabla, también sin JavaScript.
+
 ---
 
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)

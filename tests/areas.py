@@ -119,6 +119,8 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_project_templates",
         "test_project_gantt",
         "test_sprints",
+        "test_sprint_metrics",
+        "test_metrics_screens",
         "test_backlog_screens",
         "test_ticket_tasks",
         "test_task_links",
@@ -224,6 +226,7 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_browser_gantt",
         "test_browser_gantt_edit",
         "test_browser_backlog",
+        "test_browser_metrics",
     ),
     # Los comandos que cargan datos de demostración.
     "seeds": (

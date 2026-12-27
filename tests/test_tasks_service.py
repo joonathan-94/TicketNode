@@ -329,7 +329,10 @@ def test_blocking_needs_a_reason_and_ends_when_the_task_does(ctx, project):
     service.block_task(task, "Falta la llave", actor=actor)
     move(ctx, task)
     assert not task.bloqueada
-    assert events(project)[-1].contexto == {"bloqueo_levantado": "Falta la llave"}
+    assert events(project)[-1].contexto == {
+        "bloqueo_levantado": "Falta la llave",
+        "categoria": "HECHA",
+    }
 
     with pytest.raises(ProjectRuleError):
         service.block_task(task, "Tarde", actor=actor)

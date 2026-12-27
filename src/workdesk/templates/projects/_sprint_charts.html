@@ -1,0 +1,129 @@
+{# Los gráficos de los sprints (docs/11, 41.1 sexies). A lo ancho se miden en porcentajes: ocupan el
+   espacio que haya sin achicar los textos. Cada uno lleva su tabla. #}
+{% from "projects/_macros.html" import day %}
+
+{% macro unit(progress, amount) -%}
+    {%- if progress.in_points %}{{ 'punto' if amount == 1 else 'puntos' }}{% else %}{{ 'tarea' if amount == 1 else 'tareas' }}{% endif -%}
+{%- endmacro %}
+
+{# Un trazo de su color, para la leyenda. #}
+{% macro chart_key(key) %}<span class="sprint-chart__key sprint-chart__key--{{ key }}" aria-hidden="true"></span>{% endmacro %}
+
+{# El dibujo. `label` y `table` son los id de su título y de su tabla. #}
+{% macro chart_plot(chart, label, table) %}
+    {% set axis = chart.height + 24 %}
+    <div class="sprint-chart__area" data-sprint-chart data-points="{{ chart.points|tojson|forceescape }}">
+        <svg class="sprint-chart__scale" height="{{ axis }}" aria-hidden="true">
+            {% for y, text in chart.y_ticks %}<text class="sprint-chart__text" x="100%" y="{{ y + 4 }}" text-anchor="end">{{ text }}</text>{% endfor %}
+        </svg>
+        <div class="sprint-chart__plot">
+            <svg class="sprint-chart__canvas" height="{{ axis }}" role="img" aria-labelledby="{{ label }}" aria-describedby="{{ table }}">
+                {% for x, width in chart.rests %}<rect class="sprint-chart__rest" x="{{ x }}%" y="0" width="{{ width }}%" height="{{ chart.height }}"></rect>{% endfor %}
+                {% for y, _text in chart.y_ticks %}<line class="sprint-chart__grid" x1="0" x2="100%" y1="{{ y }}" y2="{{ y }}"></line>{% endfor %}
+                {% if chart.lines %}
+                    <svg width="100%" height="{{ chart.height }}" viewBox="0 0 100 {{ chart.height }}" preserveAspectRatio="none">
+                        {% for line in chart.lines if line.area %}<path class="sprint-chart__wash" d="{{ line.area }}"></path>{% endfor %}
+                        {% for line in chart.lines|reverse %}<path class="sprint-chart__line sprint-chart__line--{{ line.key }}" d="{{ line.path }}"></path>{% endfor %}
+                    </svg>
+                    {% for line in chart.lines|reverse if line.key != 'pace' %}<circle class="sprint-chart__dot sprint-chart__dot--{{ line.key }}" cx="{{ line.end[0] }}%" cy="{{ line.end[1] }}" r="5"></circle>{% endfor %}
+                {% endif %}
+                {% if chart.columns %}
+                    {# Se dibujan más altas de lo que son y el borde inferior las corta: quedan redondas solo arriba. #}
+                    <svg width="100%" height="{{ chart.height }}">
+                        {% for column in chart.columns %}
+                            <g class="sprint-chart__column" data-place="{{ loop.index0 }}">
+                                <rect class="sprint-chart__bar sprint-chart__bar--total" x="{{ column.x }}%" y="{{ column.planned[0] }}" height="{{ column.planned[1] + 6 if column.planned[1] else 0 }}" rx="4"></rect>
+                                <rect class="sprint-chart__bar sprint-chart__bar--done" x="{{ column.x }}%" y="{{ column.done[0] }}" height="{{ column.done[1] + 6 if column.done[1] else 0 }}" rx="4"></rect>
+                            </g>
+                        {% endfor %}
+                    </svg>
+                    {% if chart.average is not none %}<line class="sprint-chart__line sprint-chart__line--pace" x1="0" x2="100%" y1="{{ chart.average }}" y2="{{ chart.average }}"></line>{% endif %}
+                    {% for column in chart.columns %}<text class="sprint-chart__value" data-place="{{ loop.index0 }}" x="{{ column.x }}%" y="{{ column.done[0] - 6 }}">{{ column.label }}</text>{% endfor %}
+                {% endif %}
+                {% for x, text in chart.x_labels %}<text class="sprint-chart__text" x="{{ x }}%" y="{{ chart.height + 18 }}" text-anchor="middle">{{ text }}</text>{% endfor %}
+            </svg>
+        </div>
+    </div>
+{% endmacro %}
+
+{# Una tarjeta con lo que falta o lo que se ha terminado, su leyenda y el valor de ahora. #}
+{% macro progress_card(chart, key, title, about, table) %}
+    <section class="card sprint-chart" aria-labelledby="chart-{{ key }}">
+        <h3 class="sprint-chart__title" id="chart-{{ key }}">{{ title }}</h3>
+        <p class="sprint-chart__about">{{ about }}</p>
+        <ul class="sprint-chart__legend">
+            {% for line in chart.lines %}<li>{{ chart_key(line.key) }}{{ line.name }}: <strong>{{ line.value }}</strong></li>{% endfor %}
+        </ul>
+        {{ chart_plot(chart, "chart-" ~ key, table) }}
+    </section>
+{% endmacro %}
+
+{# Cómo va un sprint: una frase, los dos gráficos y su tabla. #}
+{% macro sprint_progress(sprint, progress, charts, day_name, short, with_changes=true) %}
+    {% set last = progress.last %}
+    {% set behind = progress.behind %}
+    {% if sprint.activo or not progress.in_points %}
+    <p class="sprint-pace">
+        {% if sprint.activo %}
+            {% if last.left == 0 %}<i class="bi bi-check-circle-fill sprint-pace__ok" aria-hidden="true"></i> <strong>No queda nada por hacer.</strong>
+            {% elif behind %}<i class="bi bi-exclamation-triangle-fill sprint-pace__late" aria-hidden="true"></i> <strong>Va atrasado:</strong> {{ 'falta' if last.left == 1 else 'faltan' }} {{ short(last.left) }} {{ unit(progress, last.left) }}, {{ short(behind) }} más que a un ritmo parejo.
+            {% else %}<i class="bi bi-check-circle-fill sprint-pace__ok" aria-hidden="true"></i> <strong>Va al día:</strong> {{ 'falta' if last.left == 1 else 'faltan' }} {{ short(last.left) }} {{ unit(progress, last.left) }}.
+            {% endif %}
+        {% endif %}
+        {% if not progress.in_points %}<span class="sprint-pace__note">Se cuentan tareas porque ninguna tiene estimación.</span>{% endif %}
+    </p>
+    {% endif %}
+
+    <div class="sprint-charts">
+        {{ progress_card(charts[0], "left", "Lo que falta", "Cuánto queda al final de cada día. Se conoce como burndown.", "progress-table") }}
+        {{ progress_card(charts[1], "done", "Lo que se ha terminado", "Si el total sube, entró trabajo nuevo. Se conoce como burnup.", "progress-table") }}
+    </div>
+
+    <details class="card backlog-closed" id="progress-table">
+        <summary>Ver el avance como tabla</summary>
+        <div class="table-responsive sprint-table">
+            <table class="table table-stack table-sm mb-0">
+                <caption class="visually-hidden">Avance de {{ sprint.nombre }} día a día, en {{ 'puntos' if progress.in_points else 'tareas' }}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Día</th>
+                        <th scope="col" class="text-end">Total</th>
+                        <th scope="col" class="text-end">Terminado</th>
+                        <th scope="col" class="text-end">Falta</th>
+                        <th scope="col" class="text-end">A ritmo parejo faltaría</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in progress.reached %}
+                        <tr>
+                            <th scope="row" class="fw-normal">{% if item.day %}{{ day_name(item.day) }}{% if not item.works %} <span class="text-secondary">(no laboral)</span>{% endif %}{% else %}Al iniciar{% endif %}</th>
+                            <td class="text-end">{{ short(item.total) }}</td>
+                            <td class="text-end">{{ short(item.done) }}</td>
+                            <td class="text-end">{{ short(item.left) }}</td>
+                            <td class="text-end">{{ '–' if item.ideal is none else short(item.ideal) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if progress.cut %}<p class="backlog-section__empty">Se muestran los primeros días: el sprint siguió abierto por más tiempo.</p>{% endif %}
+    </details>
+
+    {% if with_changes and progress.changes %}
+        <details class="card backlog-closed">
+            <summary>Cambios después de iniciar ({{ progress.changes|length }})</summary>
+            <ul class="row-list">
+                {% for change in progress.changes %}
+                    <li>
+                        <span class="row-list__main">
+                            <span class="project-code">T-{{ change.number }}</span>
+                            <a href="{{ url_for('tasks.detail', public_id=change.number) }}">{{ change.title }}</a>
+                            <span class="d-block small text-secondary">{{ change.text }} el {{ day(change.day) }}</span>
+                        </span>
+                        <span class="small text-nowrap">{% if change.difference %}{{ '+' if change.difference > 0 else '−' }}{{ short(change.difference|abs) }} {{ unit(progress, change.difference|abs) }}{% else %}Sin estimar{% endif %}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+{% endmacro %}

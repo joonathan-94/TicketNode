@@ -37,7 +37,7 @@ from ..projects.base import (
     lock_staff,
     require_editable,
 )
-from ..projects.history import record_event
+from ..projects.history import category_context, record_event
 from ..projects.members import open_membership
 from ..projects.sprints import open_sprints
 from ..projects.states import active_states
@@ -172,6 +172,7 @@ def create_task(
         }
         if parent is not None
         else {"estado": state.nombre},
+        context=category_context(state),
     )
 
     # En un sprint va lo que hay que hacer: al dividir la tarea, su primera parte ocupa su lugar.
@@ -457,7 +458,8 @@ def change_state(
         actor=actor,
         old={"estado": old_state.nombre},
         new={"estado": target.nombre},
-        context={"bloqueo_levantado": reason} if finished and reason else None,
+        context=category_context(target)
+        | ({"bloqueo_levantado": reason} if finished and reason else {}),
     )
 
     if not finished and task.sprint is not None and not task.sprint.abierto:

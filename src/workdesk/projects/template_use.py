@@ -34,7 +34,7 @@ from ..tasks.service import BACKLOG_STEP, default_state
 from ..tasks.validation import FIRST_YEAR, LAST_YEAR
 from ..tasks.workdays import ONE_DAY, Workdays
 from .base import ProjectDataError
-from .history import record_event
+from .history import category_context, record_event
 from .service import create_project
 from .template_content import Content, parse
 from .validation import clean_project_data
@@ -171,7 +171,7 @@ def _add_tasks(
             )
         )
 
-    state = default_state(project).nombre
+    state = default_state(project)
 
     for index, (task, item) in enumerate(zip(tasks, content.tareas, strict=True)):
         parent = None if item.dentro_de is None else tasks[item.dentro_de]
@@ -181,10 +181,11 @@ def _add_tasks(
             task=task,
             actor=actor,
             new={
-                "estado": state,
+                "estado": state.nombre,
                 **({} if parent is None else {"dentro_de": f"{parent.codigo} {parent.titulo}"}),
                 **({"dependencia": waits[index]} if waits[index] else {}),
             },
+            context=category_context(state),
         )
 
     db.session.flush()

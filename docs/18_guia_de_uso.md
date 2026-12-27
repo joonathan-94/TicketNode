@@ -304,6 +304,15 @@ Son para los proyectos **Scrum**, en la pestaña **Backlog**. Un sprint reúne l
 - **Los cerrados** quedan al final de la página, con lo que se comprometió y lo que se terminó.
 - **Una tarea con subtareas** no aparece: se planifican sus partes.
 
+### Cómo va el sprint
+
+- **Abre el sprint** desde el Backlog. Una frase dice si va al día o atrasado respecto de un ritmo parejo.
+- **«Lo que falta»** baja a medida que se terminan tareas. Si va por encima de la línea cortada, el sprint va atrasado.
+- **«Lo que se ha terminado»** sube hacia el total. Si el total también sube, entró trabajo nuevo: **Cambios después de iniciar** dice cuál y qué día.
+- **Pasa el mouse** por un gráfico, tócalo o llega con Tab y usa las flechas para leer cada día. **Ver el avance como tabla** muestra los mismos números.
+- **La pestaña Métricas** muestra la velocidad: cuántos puntos termina el equipo por sprint, según los últimos tres. Sirve para no comprometer de más; **Nuevo sprint** la recuerda junto a la capacidad.
+- **Para que haya puntos,** estima las tareas. Si ninguna está estimada, el avance se cuenta en tareas y no hay velocidad.
+
 ### El Gantt
 
 Cada tarea con fechas es una barra, y las flechas dicen qué depende de qué.
@@ -492,13 +501,14 @@ Carga 32 equipos (notebooks, impresoras, teléfonos, equipos de red y un servido
 python -m flask --app src.workdesk seed-demo-projects
 ```
 
-Carga cuatro proyectos con 48 tareas, uno por cada forma de trabajar. Las fechas se cuentan desde el día en que lo ejecutas, así que siempre hay algo hecho, algo en curso y algo atrasado. Sus tareas dependen unas de otras, y hay una dependencia que no se cumple, para ver cómo se avisa, y una tarea con fecha fija.
+Carga cinco proyectos con 71 tareas, de todas las formas de trabajar. Las fechas se cuentan desde el día en que lo ejecutas, así que siempre hay algo hecho, algo en curso y algo atrasado. Sus tareas dependen unas de otras, y hay una dependencia que no se cumple, para ver cómo se avisa, y una tarea con fecha fija.
 
 | Proyecto | Forma de trabajo | Para ver |
 | --- | --- | --- |
 | Renovación de equipos de la sucursal | Clásico, de equipo | Fases con subtareas, costos y proveedores en la **Tabla**, dos vistas compartidas y una compra bloqueada |
 | Mejoras de la red y el wifi | Kanban, de equipo | Un **Tablero** con límite en curso y tareas nacidas de tickets |
 | Sistema de inventario de la bodega | Scrum, privado | Un **Backlog** con tres sprints, épicas, historias y errores, y la columna «En pruebas» |
+| Portal de trámites internos | Scrum, privado | Cinco sprints cerrados, uno en curso y uno planificado, para ver las **Métricas** |
 | Certificación de redes | Personal, privado | El plan de una sola persona, `valentina.pizarro` |
 
 Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las dependencias y los sprints a los proyectos que cargaste con una versión anterior. Carga además seis plantillas, para tener la galería con contenido. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
@@ -765,6 +775,17 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 8. Pulsa **Ver en el tablero**: solo están las tareas del Sprint 3. En la **Tabla**, elige **Agrupar: Sprint**.
 9. Como `felipe.araya`, que es Miembro, la página se ve igual, pero sin crear, cerrar ni ordenar. Solo mueve de sprint sus propias tareas.
 10. Como `marcela.rojas`, abre «Renovación de equipos de la sucursal», que es Clásico: no tiene la pestaña.
+
+**Las métricas del sprint** (con los [proyectos de demostración](#proyectos-de-demostración) recién cargados):
+
+1. Como `felipe.araya`, abre «Portal de trámites internos» y la pestaña **Métricas**: la velocidad es de 14,7 puntos por sprint y quedan 31 puntos, unos 3 sprints.
+2. Pasa el mouse por las columnas: el Sprint 4 terminó 7 de los 15 puntos comprometidos.
+3. Llega al gráfico con Tab y recórrelo con las flechas. Escape cierra la lectura.
+4. Pulsa **Sprint 6**. Terminado: 8 de 18 puntos. En **Lo que falta** hay una subida: una tarea terminada se reabrió.
+5. Abre **Cambios después de iniciar**: entró un error de 2 puntos.
+6. Vuelve al **Backlog**, abre el Sprint 6 y estima o termina una tarea: los gráficos cambian al recargar.
+7. Pulsa **Nuevo sprint**: junto a la capacidad dice cuánto termina el equipo.
+8. Abre un sprint cerrado desde **Sprints cerrados**: su avance llega hasta el día del cierre.
 
 **La Lista y el Tablero:**
 
