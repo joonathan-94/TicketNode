@@ -670,6 +670,13 @@ def can_manage_absences_of(user, person) -> bool:
     )
 
 
+def can_view_load_of(user, person) -> bool:
+    """Ver cuántas horas de trabajo tiene `person` cada semana (docs/06, RN-231): ella misma, sus
+    Supervisores y el Administrador. Son las mismas personas cuyas ausencias gestiona, y también
+    comparten su equivalente en SQL (`managed_people_condition`)."""
+    return can_manage_absences_of(user, person)
+
+
 def can_view_absence(user, absence, today) -> bool:
     """Una vigente o próxima la ve todo el personal, sin el motivo (`can_manage_absences_of`).
     Una que ya pasó, solo quien la gestiona, y una anulada, nadie.

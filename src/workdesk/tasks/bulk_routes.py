@@ -15,6 +15,7 @@ from ..projects.releases import planned_releases
 from ..projects.sprints import open_sprints
 from ..projects.states import active_states
 from ..security import current_actor
+from ..workload.notices import flash_notices
 from .access import READ_ONLY_MESSAGE, visible_task
 from .bulk import ADD, BULK_FIELDS, REMOVE, REPLACE, BulkResult, change_tasks
 from .changes import FIELDS, fields_of
@@ -85,6 +86,7 @@ def change_many(public_id: int, field: str):
         flash(str(error), "error")
     else:
         _tell(result, field)
+        flash_notices(result.assigned)
 
     return redirect(back)
 

@@ -202,13 +202,20 @@ GROUPS = (
     SettingsGroup(
         slug="operacion",
         title="Carga y planificador",
-        description="Marca de carga alta y frecuencia de las tareas automáticas.",
+        description="Marca de carga alta, horas por ticket y frecuencia de las tareas automáticas.",
         fields=(
             SettingField(
                 settings.WORKLOAD_HIGH_ACTIVE_TICKETS,
                 "Tickets activos para marcar «carga alta»",
                 "Solo informa en la carga de trabajo; 0 desactiva la marca.",
                 unit="tickets",
+            ),
+            SettingField(
+                settings.WORKLOAD_HOURS_PER_TICKET,
+                "Horas que suma cada ticket activo",
+                "Los tickets no tienen una estimación: es lo que suma cada uno en la carga por "
+                "semana. Con 0 se cuentan, pero no suman horas.",
+                unit="horas",
             ),
             SettingField(
                 settings.INACTIVE_TICKET_DAYS,

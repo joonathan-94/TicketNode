@@ -8,8 +8,9 @@ que la explica y su valor es el total de ese listado.
 
 from flask import render_template, request, url_for
 
+from ..absences.queries import away_people
 from ..catalogs.service import list_priorities, list_states
-from ..formatting import percent_shares
+from ..formatting import local_day, percent_shares
 from ..models.estado import IN_PROGRESS_STATE_CODE, ON_HOLD_STATE_CODE
 from ..models.prioridad import CRITICAL_PRIORITY_CODE
 from ..query_params import choice_arg
@@ -20,7 +21,7 @@ from ..security import (
     current_actor,
     roles_required,
 )
-from ..sla.periods import STOPPING_STATES, sla_enabled
+from ..sla.periods import STOPPING_STATES, current_time, sla_enabled
 from ..tickets.queries import list_group_options
 from . import bp
 from .queries import WorkloadFilters, workload_overview
@@ -95,6 +96,8 @@ def workload_page():
         "workload/index.html",
         data=data,
         rows=rows,
+        # Quién falta o faltará pronto, sin el motivo (RN-226).
+        away=away_people([row.user.id for row in rows], local_day(current_time())),
         max_active=max_active,
         distribution=lambda row: distribution_segments(row.by_priority, data.priorities),
         list_link=list_link,

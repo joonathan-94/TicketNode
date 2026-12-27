@@ -1,0 +1,114 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, empty_state, page_header %}
+{% from "workload/_macros.html" import how_it_counts, week_cell, week_name %}
+
+{# De qué se compone la carga de una persona. #}
+{% set name = person.nombre ~ " " ~ person.apellido %}
+{% block title %}Carga de {{ name }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/workload.css') }}">
+{% endblock %}
+
+{% macro hours_row(label, field) %}
+    <tr>
+        <th scope="row" class="fw-normal">{{ label }}</th>
+        {% for week in load.weeks %}<td>{{ hours(week[field]) }} h</td>{% endfor %}
+    </tr>
+{% endmacro %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Carga de trabajo", url_for('workload.workload_page')),
+        ("Por semana", url_for('workload.weekly_page')),
+        (name, None),
+    ]) }}
+
+    {% call page_header(name, "Sus horas estimadas de las próximas " ~ load.weeks|length ~ " semanas.") %}
+        {% if can_reassign and load.tickets %}
+            <a class="btn btn-outline-secondary" href="{{ url_for('reassignment.select_page', origen=person.id) }}">
+                <i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>
+                Reasignar tickets
+            </a>
+        {% endif %}
+    {% endcall %}
+
+    {% if away %}
+        <div class="alert alert-info">Tiene una ausencia {{ away.text }}.</div>
+    {% endif %}
+
+    {{ how_it_counts(hours_per_ticket, ticket_days, room_limit, projects_on) }}
+
+    <section class="card mb-3" aria-labelledby="weeks-title">
+        <div class="card-header"><h2 class="h6 mb-0" id="weeks-title">Horas por semana</h2></div>
+        <div class="table-responsive">
+            <table class="table table-stack align-middle mb-0 week-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Trabajo</th>
+                        {% for week in load.weeks %}<th scope="col">{{ week_name(week.week) }}</th>{% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {{ hours_row(load.tickets ~ (" ticket activo" if load.tickets == 1 else " tickets activos"), "tickets") }}
+                    {% if projects_on %}{{ hours_row("Tareas", "tasks") }}{% endif %}
+                    {% if load.weeks|selectattr("others")|list %}{{ hours_row("Otros proyectos", "others") }}{% endif %}
+                    <tr>
+                        <th scope="row">Total</th>
+                        {% for week in load.weeks %}<td>{{ week_cell(week, hours) }}</td>{% endfor %}
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        {% if load.weeks|selectattr("others")|list %}
+            <div class="card-footer small text-secondary">«Otros proyectos» son tareas de proyectos que no puedes ver: solo se muestran sus horas.</div>
+        {% endif %}
+    </section>
+
+    {% if load.tickets %}
+        <p><a href="{{ tickets_url }}">Ver {{ 'el ticket activo' if load.tickets == 1 else 'los ' ~ load.tickets ~ ' tickets activos' }}</a></p>
+    {% endif %}
+
+    {% if projects_on %}
+        <section class="card" aria-labelledby="tasks-title">
+            <div class="card-header"><h2 class="h6 mb-0" id="tasks-title">Tareas abiertas</h2></div>
+            {% if tasks %}
+                <div class="table-responsive">
+                    <table class="table table-stack align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Tarea</th>
+                                <th scope="col">Proyecto</th>
+                                <th scope="col">Fechas</th>
+                                <th scope="col">Le quedan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in tasks %}
+                                <tr>
+                                    <td class="text-break"><a href="{{ url_for('tasks.detail', public_id=task.number) }}">{{ task.code }}</a> {{ task.title }}</td>
+                                    <td class="text-break">{{ task.project }}</td>
+                                    <td>
+                                        {% if not task.dated %}<span class="text-secondary">Sin fechas</span>
+                                        {% else %}
+                                            {% if task.start %}<span class="text-nowrap">{{ task.start.strftime('%d-%m-%Y') }}</span>{% endif %}
+                                            {% if task.end and task.end != task.start %}{{ 'al' if task.start else 'Vence el' }} <span class="text-nowrap">{{ task.end.strftime('%d-%m-%Y') }}</span>{% endif %}
+                                            {% if task.late %}<span class="badge badge-soft badge-soft-warning">Vencida</span>{% endif %}
+                                        {% endif %}
+                                    </td>
+                                    <td>{% if task.hours is none %}<span class="text-secondary">Sin horas</span>{% else %}<span class="text-nowrap">{{ hours(task.hours) }} h</span>{% endif %}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if load.hidden_without_hours %}
+                    <div class="card-footer small text-secondary">En proyectos que no puedes ver tiene {{ load.hidden_without_hours }} {{ 'tarea' if load.hidden_without_hours == 1 else 'tareas' }} más sin horas.</div>
+                {% endif %}
+                {% if more_tasks %}<div class="card-footer small text-secondary">Y otras {{ more_tasks }}. Las horas de arriba las cuentan todas.</div>{% endif %}
+            {% else %}
+                {{ empty_state("Sin tareas abiertas que puedas ver", icon="check2-circle") }}
+            {% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

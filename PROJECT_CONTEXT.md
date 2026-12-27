@@ -45,7 +45,7 @@ El objetivo del MVP es permitir gestionar de forma estructurada:
 
 A futuro, WorkDesk podrá evolucionar hacia una solución más amplia de gestión del trabajo, tareas y proyectos.
 
-Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está planificada como un módulo de primer nivel, solo para el personal, que se enlaza con los tickets sin cambiar su flujo (`docs/13_evolucion_post_mvp.md`, ola 5; `v2.0.0` a `v2.3.0`). `v2.0.0` ya trajo los proyectos con sus personas y sus tareas, las etiquetas y los campos personalizados, las vistas Lista, Tablero y Tabla con sus vistas guardadas, búsqueda y acciones masivas, «Mis tareas» y el enlace con los tickets y los activos, `v2.1.0`, la planificación: dependencias, Gantt, líneas base, calendario y plantillas, y `v2.2.0`, el trabajo ágil: backlog, sprints, versiones, errores escalados y métricas. `v2.3.0` está en desarrollo: ya tiene las ausencias del personal y faltan la carga combinada, la salud, los portafolios, los documentos y las automatizaciones.
+Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está planificada como un módulo de primer nivel, solo para el personal, que se enlaza con los tickets sin cambiar su flujo (`docs/13_evolucion_post_mvp.md`, ola 5; `v2.0.0` a `v2.3.0`). `v2.0.0` ya trajo los proyectos con sus personas y sus tareas, las etiquetas y los campos personalizados, las vistas Lista, Tablero y Tabla con sus vistas guardadas, búsqueda y acciones masivas, «Mis tareas» y el enlace con los tickets y los activos, `v2.1.0`, la planificación: dependencias, Gantt, líneas base, calendario y plantillas, y `v2.2.0`, el trabajo ágil: backlog, sprints, versiones, errores escalados y métricas. `v2.3.0` está en desarrollo: ya tiene las ausencias del personal y la carga combinada de tickets y tareas, y faltan la salud, los portafolios, los documentos y las automatizaciones.
 
 ---
 
@@ -88,10 +88,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v230-absences
+feature/v230-combined-workload
 ```
 
-La primera entrega de `v2.3.0`: las ausencias del personal. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La segunda entrega de `v2.3.0`: la carga combinada de tickets y tareas. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -243,6 +243,7 @@ La última parte del módulo de proyectos. El relato está en `docs/14` (hito `v
 | Entrega | Qué deja | Pull Request |
 | --- | --- | --- |
 | 1. Ausencias | `/absences`: quién falta y qué días, con el motivo reservado, a la vista en la reasignación y en los sprints | #134 |
+| 2. Carga combinada | `/workload/weekly`: las horas de tickets y tareas de cada persona por semana, y los avisos al asignar una tarea | #135 |
 
 ## Próximo hito
 
@@ -250,7 +251,7 @@ La última parte del módulo de proyectos. El relato está en `docs/14` (hito `v
 v2.3.0 — Proyectos IV: portafolio, recursos y automatización
 ```
 
-`v2.0.0`, `v2.1.0` y `v2.2.0`, es decir, el núcleo, la planificación y el trabajo ágil de los proyectos, están completas. `v2.3.0` cierra el módulo en siete entregas: las ausencias (hechas), la carga combinada de tickets y tareas, la salud y los informes de un proyecto, los portafolios, los documentos y el registro RAID, las automatizaciones y el cierre (`docs/12_roadmap.md`, sección 32; alcance en `docs/13`, sección 8). De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
+`v2.0.0`, `v2.1.0` y `v2.2.0`, es decir, el núcleo, la planificación y el trabajo ágil de los proyectos, están completas. `v2.3.0` cierra el módulo en siete entregas: las ausencias y la carga combinada de tickets y tareas (hechas), la salud y los informes de un proyecto, los portafolios, los documentos y el registro RAID, las automatizaciones y el cierre (`docs/12_roadmap.md`, sección 32; alcance en `docs/13`, sección 8). De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
 
 `v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos (hecho, en cinco) y `v2.0.0` a `v2.3.0` el módulo de proyectos (`v2.0.0` hecho, en ocho; `v2.1.0`, en nueve, y `v2.2.0`, en cinco); después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
 
@@ -529,7 +530,7 @@ No deben versionarse:
 
 La configuración utiliza variables de entorno cargadas mediante `python-dotenv`.
 
-Los 19 parámetros numéricos (sesión, autenticación, comentarios, reapertura, cierre automático, bloqueo de edición, planificador, carga de trabajo, adjuntos, duplicados y activos) y los 4 interruptores (SLA, cierre automático, ubicación obligatoria y proyectos) se definen una sola vez en `src/workdesk/settings.py` (nombre, clave de la tabla `configuracion`, valor por defecto y rango) y `create_app` los valida todos al iniciar. Las variables de entorno son su valor inicial: rigen mientras el Administrador no elija otro valor en la tabla `configuracion` (`v0.7.0`, entrega 2), y el código siempre lee con `value_of` (ver «Configuración administrable» en `docs/14_historial_de_implementacion.md`, sección 5).
+Los 20 parámetros numéricos (sesión, autenticación, comentarios, reapertura, cierre automático, bloqueo de edición, planificador, carga de trabajo, adjuntos, duplicados y activos) y los 4 interruptores (SLA, cierre automático, ubicación obligatoria y proyectos) se definen una sola vez en `src/workdesk/settings.py` (nombre, clave de la tabla `configuracion`, valor por defecto y rango) y `create_app` los valida todos al iniciar. Las variables de entorno son su valor inicial: rigen mientras el Administrador no elija otro valor en la tabla `configuracion` (`v0.7.0`, entrega 2), y el código siempre lee con `value_of` (ver «Configuración administrable» en `docs/14_historial_de_implementacion.md`, sección 5).
 
 Variables principales:
 
@@ -576,6 +577,7 @@ ASSET_REVIEW_TICKETS
 ASSET_WARRANTY_NOTICE_DAYS
 SCHEDULER_INTERVAL_SECONDS
 WORKLOAD_HIGH_ACTIVE_TICKETS
+WORKLOAD_HOURS_PER_TICKET
 INACTIVE_TICKET_DAYS
 EDIT_LOCK_TTL_SECONDS
 EDIT_LOCK_HEARTBEAT_SECONDS
@@ -619,6 +621,7 @@ ASSET_REVIEW_TICKETS=3
 ASSET_WARRANTY_NOTICE_DAYS=30
 SCHEDULER_INTERVAL_SECONDS=60
 WORKLOAD_HIGH_ACTIVE_TICKETS=10
+WORKLOAD_HOURS_PER_TICKET=2
 INACTIVE_TICKET_DAYS=7
 EDIT_LOCK_TTL_SECONDS=120
 EDIT_LOCK_HEARTBEAT_SECONDS=45
@@ -779,6 +782,7 @@ Lo esencial de cada área; su funcionamiento completo (modelos, reglas, rutas y 
 - **Proyectos** (`proyectos`, solo el personal, `v2.0.0`): privados o de equipo, con Responsables y Miembros, estados de tarea, etiquetas y campos personalizados propios, y un único camino que cambia su estado. Uno terminado o archivado es de solo lectura, y solo se elimina si nunca tuvo contenido. Las vistas se guardan, para uno o para el proyecto. Desde `v2.1.0`, sus fechas se guardan en líneas base para saber cuánto cambió el plan, y si un feriado nuevo deja tareas en un día no laboral, el proyecto avisa y ofrece reprogramarlas. También se crean con una plantilla, que trae las tareas y calcula sus fechas desde el inicio, y Supervisión guarda como plantilla un proyecto que funcionó. Desde `v2.2.0`, uno Scrum ordena su backlog y trabaja por sprints: se inician con lo comprometido y, al cerrarlos, lo que quedó sin terminar pasa al siguiente o al backlog. Su avance día a día y la velocidad del equipo se calculan desde el historial, y nunca por persona. De ahí salen también las métricas de flujo de los Kanban y Scrum: cuánto tarda una tarea, cuántas hay en cada etapa día a día y cuáles llevan más de lo habitual en curso. Los proyectos Scrum y Kanban publican versiones, con notas que se escriben con lo terminado, y pueden recibir errores desde los tickets: cada uno espera a que el equipo lo acepte, y solo entonces es una tarea. Ver «Proyectos», «Etiquetas, campos y Tabla», «Líneas base y días no laborales», «Plantillas», «Backlog y sprints», «Métricas del sprint», «Métricas de flujo», «Versiones y errores escalados» y «Vistas guardadas, búsqueda, selección y novedades».
 - **Tareas** (`tareas`, `v2.0.0`): hasta tres niveles, avance que se calcula y no se guarda, y un historial de solo añadir común con el proyecto. Los comentarios y archivos son las mismas tablas de los tickets, con un solo dueño por fila. Cada dato se cambia en su lugar desde la Lista, el Tablero y la Tabla, y el último cambio propio se puede deshacer; también se cambian hasta 100 a la vez, cada una con su permiso y su versión. También las hay de un ticket: solo pendientes o hechas, invisibles para el Solicitante, y con alguna pendiente el ticket no se resuelve. Una tarea de proyecto se vincula con tickets y activos. Desde `v2.1.0`, una puede esperar a otra (avisa, no impide), las fechas de una con subtareas se calculan y el Gantt las dibuja con sus flechas. Al mover una, una vista previa muestra cuáles se desplazan antes de aplicarlo; cada una tiene su holgura, y las que no tienen forman la ruta crítica. En el Gantt se mueven, se alargan y se unen con el mouse, y se mueven y alargan con el teclado: cada gesto envía el formulario de siempre. El calendario (`/calendar`) reúne por mes o por semana las de todos los proyectos que cada persona ve, con las capas que eligió y que se guardan en su cuenta. Ver «Tareas», «Dependencias y fechas calculadas», «Programación, holgura y ruta crítica», «El Gantt», «Calendario», «Lista y Tablero» y «Mis tareas, tickets y activos».
 - **Ausencias** (`ausencias`, `v2.3.0`): cada persona del personal registra la suya, sin aprobación, o lo hace su Supervisor. Todos ven los días; el motivo, solo quien la gestiona, y no llega a la auditoría ni a los avisos. No cambian solas ni los tickets ni la capacidad de un sprint: informan al reasignar y al planificar. Ver «Ausencias».
+- **Carga por semana** (`v2.3.0`): las horas de cada persona, de tareas (lo que les queda) y de tickets (2 por cada uno, configurable), frente a las del calendario laboral sin sus ausencias. Se calcula, no se guarda. Cada persona ve la suya; Supervisión, la de su equipo. Un proyecto que no se puede ver aporta solo sus horas. Al asignar una tarea se avisa si la persona falta o no le caben más, y nunca lo impide. Ver «Carga por semana».
 - **Planificador** (`run-scheduler`): avisos de SLA, de activos y de tareas, cierre automático y retención, cada elemento en su transacción y sin duplicar nada. Ver «Planificador».
 
 ---
@@ -1149,6 +1153,8 @@ GET, POST  /tickets/<public_id>/duplicate
 POST       /tickets/<public_id>/lock/renew
 POST       /tickets/<public_id>/lock/release
 GET        /workload
+GET        /workload/weekly
+GET        /workload/people/<person_id>
 GET        /reassign
 POST       /reassign/review
 POST       /reassign/confirm
@@ -1388,7 +1394,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-6620 tests (de 4 a 6 min estimados con `-n 6`; falta medir una pasada entera; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los catorce módulos `test_browser*`; varía con la carga del equipo)
+6687 tests (de 4 a 6 min estimados con `-n 6`; falta medir una pasada entera; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los quince módulos `test_browser*`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

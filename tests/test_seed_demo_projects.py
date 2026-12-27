@@ -67,6 +67,7 @@ from src.workdesk.tasks.scheduling import load_schedule
 from src.workdesk.tasks.triage import pending_reports, reviewed_reports
 from src.workdesk.tasks.workdays import Workdays
 from tests.conftest import NOW
+from tests.task_helpers import update
 
 ALL_TASKS = [task for item in DEMO_PROJECTS for task in _all_tasks(item.tasks)]
 LINKS = sum(len(task.tickets) + len(task.assets) for task in ALL_TASKS)
@@ -453,6 +454,21 @@ def test_a_finished_project_is_not_touched_again(loaded):
     )
 
     assert seed_demo_projects(NOW).linked == expected
+
+
+def test_a_demo_without_hours_gets_them_once(loaded):
+    """Quien cargó la demostración antes de la carga por semana la completa con el mismo comando."""
+    tasks = by_title()
+    switch, point = tasks["Reemplazar el switch de la bodega"], tasks["Punto de red en la sala de reuniones"]
+    lead = db.session.scalar(db.select(User).where(User.username == NETWORK.lead))
+    # Esta estimación la quitó una persona: no vuelve.
+    update({"lead": {"id": lead.id}}, point, by="lead", estimacion="")
+    switch.estimacion = None
+    db.session.commit()
+
+    assert seed_demo_projects(NOW).estimated == 1
+    assert (switch.estimacion, point.estimacion) == (12, None)
+    assert seed_demo_projects(NOW).estimated == 0
 
 
 def test_loading_the_tickets_again_keeps_the_tasks_in_their_history(loaded):

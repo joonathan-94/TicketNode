@@ -62,6 +62,7 @@ from .authorization import can_view_group as can_view_group
 from .authorization import (
     can_view_internal_activity as can_view_internal_activity,
 )
+from .authorization import can_view_load_of as can_view_load_of
 from .authorization import can_view_project as can_view_project
 from .authorization import can_view_reports as can_view_reports
 from .authorization import can_view_system as can_view_system

@@ -33,7 +33,9 @@ from ..models import (
     Notificacion,
     NotificationEvent,
     Prioridad,
+    ProjectEvent,
     ProjectHistory,
+    ProjectMethod,
     ProjectRole,
     ProjectVisibility,
     Proyecto,
@@ -145,6 +147,7 @@ class DemoProjectsResult:
     linked: int = 0
     dependencies: int = 0
     baselines: int = 0
+    estimated: int = 0
     sprints: int = 0
     releases: int = 0
     reports: int = 0
@@ -176,6 +179,7 @@ def seed_demo_projects(now: datetime | None = None) -> DemoProjectsResult:
             result.tasks += finished
             stored = _stored_tasks()
 
+        result.estimated = _add_hours(stored)
         result.linked = _link(base.users, now, result, stored)
         result.dependencies = _add_dependencies(base.users, stored)
         result.baselines = _add_baselines(base.users, stored)
@@ -577,6 +581,43 @@ def _stored_tasks() -> dict[tuple[str, str], Tarea]:
             .where(Proyecto.nombre.in_([item.name for item in DEMO_PROJECTS]))
         )
     }
+
+
+def _add_hours(stored: dict[tuple[str, str], Tarea]) -> int:
+    """Estima en horas las tareas que se cargaron antes de que la demostración lo hiciera; devuelve
+    cuántas. Una estimación que alguien cambió o quitó se respeta, y un proyecto terminado no se toca."""
+    touched = set(
+        db.session.scalars(
+            db.select(ProjectHistory.tarea_id).where(
+                ProjectHistory.tipo_evento == ProjectEvent.TAREA_MODIFICADA.value,
+                ProjectHistory.valor_nuevo.has_key("estimacion"),
+            )
+        )
+    )
+    added = 0
+
+    for item in DEMO_PROJECTS:
+        # Las de un proyecto Scrum van en puntos y llegan con sus sprints.
+        if item.method == ProjectMethod.SCRUM:
+            continue
+
+        for demo_task in _all_tasks(item.tasks):
+            task = stored.get((item.name, demo_task.title))
+
+            if (
+                demo_task.hours is not None
+                and task is not None
+                and not task.proyecto.solo_lectura
+                and task.estimacion is None
+                and task.id not in touched
+            ):
+                _write(Tarea, Tarea.id == task.id, {"estimacion": Decimal(demo_task.hours)})
+                added += 1
+
+    if added:
+        db.session.expire_all()
+
+    return added
 
 
 def _add_dependencies(users: dict[str, User], stored: dict[tuple[str, str], Tarea]) -> int:

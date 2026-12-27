@@ -35,6 +35,8 @@ class BulkResult:
     # Los códigos de las que no se pudieron cambiar, por su motivo.
     skipped: dict[str, list[str]] = field(default_factory=dict)
     warning: str | None = None
+    # Las que recibió cada persona.
+    assigned: dict[User, list[Tarea]] = field(default_factory=dict)
 
 
 def change_tasks(
@@ -56,7 +58,6 @@ def change_tasks(
     _check_request(versions, name, value, mode)
     service.open_project(project)
     result = BulkResult()
-    assigned: dict[User, list[Tarea]] = {}
     tasks = db.session.scalars(
         db.select(Tarea).where(Tarea.proyecto_id == project.id, Tarea.public_id.in_(versions))
     ).all()
@@ -79,12 +80,12 @@ def change_tasks(
 
         for assignment in task.responsables_vigentes:
             if assignment.usuario_id not in before:
-                assigned.setdefault(assignment.usuario, []).append(task)
+                result.assigned.setdefault(assignment.usuario, []).append(task)
 
     if name == "status" and result.changed:
         notify_tasks_state(followed_by_person(result.changed), actor)
 
-    for person, own in assigned.items():
+    for person, own in result.assigned.items():
         notify_tasks_assigned(own, actor, person)
 
     return result

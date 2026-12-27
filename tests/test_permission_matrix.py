@@ -117,6 +117,7 @@ OBJECT_ROWS = {
     "Escalar un error a un proyecto": "tests/test_release_screens.py",
     "Aceptar o rechazar los errores": "tests/test_release_screens.py",
     "Registrar, corregir y anular las ausencias": "tests/test_absences_service.py",
+    "Ver la carga por semana": "tests/test_workload_weekly.py",
 }
 
 

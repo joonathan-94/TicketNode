@@ -142,6 +142,8 @@ def detail(public_id: int):
         overdue=[t for t in attention if t.fecha_fin and t.fecha_fin < context["today"]],
         blocked=[task for task in attention if task.bloqueada],
         events=[shown_event(entry) for entry in recent_events(project, RECENT_EVENTS)],
+        # Un Técnico solo ve su propia carga (RN-231).
+        can_see_load=can_lead_team_projects(current_user),
     )
 
 

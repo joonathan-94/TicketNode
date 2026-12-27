@@ -100,9 +100,13 @@ ALWAYS = (
 )
 # Los recorridos de cada área en el navegador; las demás usan los de todas las pantallas.
 _ABSENCE_BROWSERS = ("test_browser", "test_browser_absences")
+_WORKLOAD_BROWSERS = ("test_browser", "test_browser_workload")
 _BROWSERS = {
-    ("projects",): tuple(name for name in AREAS["browser"] if name not in _ABSENCE_BROWSERS),
+    ("projects",): tuple(
+        name for name in AREAS["browser"] if name not in _ABSENCE_BROWSERS + _WORKLOAD_BROWSERS
+    ),
     ("absences",): _ABSENCE_BROWSERS,
+    ("dashboards",): _WORKLOAD_BROWSERS,
 }
 
 

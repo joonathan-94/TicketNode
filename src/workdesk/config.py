@@ -73,6 +73,7 @@ class Config:
     AUTO_CLOSE_HOURS = settings.AUTO_CLOSE_HOURS.from_environment()
     SCHEDULER_INTERVAL_SECONDS = settings.SCHEDULER_INTERVAL_SECONDS.from_environment()
     WORKLOAD_HIGH_ACTIVE_TICKETS = settings.WORKLOAD_HIGH_ACTIVE_TICKETS.from_environment()
+    WORKLOAD_HOURS_PER_TICKET = settings.WORKLOAD_HOURS_PER_TICKET.from_environment()
     EDIT_LOCK_TTL_SECONDS = settings.EDIT_LOCK_TTL_SECONDS.from_environment()
     EDIT_LOCK_HEARTBEAT_SECONDS = settings.EDIT_LOCK_HEARTBEAT_SECONDS.from_environment()
     UPLOAD_MAX_BYTES = settings.UPLOAD_MAX_BYTES.from_environment()

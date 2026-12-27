@@ -25,6 +25,7 @@ from ...tasks.links import (
 )
 from ...tasks.queries import get_task
 from ...tasks.triage import receiving_projects, report_error
+from ...workload.notices import warn_assigned, with_absences
 from .. import bp
 from ..forms import ErrorReportForm, TicketTaskForm
 from ..service import TicketRuleError
@@ -104,9 +105,11 @@ def edit_ticket_task(public_id: str, task_number: int):
 
 
 def _task_form(ticket, form, save, message: str, *, task=None, assigned=None):
+    due = None if task is None else task.fecha_fin
+
     if form.validate_on_submit():
         try:
-            save(form)
+            saved = save(form)
             db.session.commit()
         except ProjectDataError as error:
             db.session.rollback()
@@ -118,21 +121,25 @@ def _task_form(ticket, form, save, message: str, *, task=None, assigned=None):
             return redirect(_ticket_url(ticket))
         else:
             flash(message, "success")
+            current = task or saved
+            # Si la fecha no cambió, quien ya la tenía no necesita otro aviso.
+            same = task is not None and assigned is not None and task.fecha_fin == due
+            warn_assigned(current, known=[assigned.id] if same else ())
 
             return redirect(_ticket_url(ticket))
 
-    people = [(person.id, full_name(person)) for person in list_staff()]
+    people = {person.id: full_name(person) for person in list_staff()}
 
-    if assigned is not None and all(assigned.id != value for value, _name in people):
+    if assigned is not None and assigned.id not in people:
         # Guardar no debe quitársela sin querer.
-        people.append((assigned.id, f"{full_name(assigned)} (cuenta inactiva)"))
+        people[assigned.id] = f"{full_name(assigned)} (cuenta inactiva)"
 
     return render_template(
         "tickets/task_form.html",
         ticket=ticket,
         task=task,
         form=form,
-        people=people,
+        people=with_absences(people, task),
         max_title=MAX_TASK_TITLE_LENGTH,
         back=_ticket_url(ticket),
     )

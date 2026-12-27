@@ -1,5 +1,6 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import page_header, kpi_card %}
+{% from "workload/_macros.html" import workload_pages %}
 
 {% block title %}Carga de trabajo{% endblock %}
 
@@ -50,6 +51,8 @@
             </a>
         {% endif %}
     {% endcall %}
+
+    {{ workload_pages('tickets') }}
 
     <section
         class="kpi-grid"
@@ -296,6 +299,9 @@
                                 {% endif %}
                                 {% if row.high %}
                                     <span class="badge badge-soft badge-soft-warning">Carga alta</span>
+                                {% endif %}
+                                {% if who.id in away %}
+                                    <span class="d-block small text-secondary fw-normal">Ausente {{ away[who.id].text }}</span>
                                 {% endif %}
                                 {% if can_reassign and row.active %}
                                     <a

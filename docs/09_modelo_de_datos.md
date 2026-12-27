@@ -2138,6 +2138,7 @@ La definición de cada parámetro numérico (su clave, su variable de entorno, s
 | `edicion.bloqueo_latido_segundos` | `EDIT_LOCK_HEARTBEAT_SECONDS` | 45 | 1 a 3600, menor que la duración |
 | `planificador.intervalo_segundos` | `SCHEDULER_INTERVAL_SECONDS` | 60 | 1 a 86 400 |
 | `carga.tickets_activos_carga_alta` | `WORKLOAD_HIGH_ACTIVE_TICKETS` | 10 | 0 a 10 000 (0 desactiva la marca) |
+| `carga.horas_por_ticket` | `WORKLOAD_HOURS_PER_TICKET` | 2 | 0 a 40 (0: los tickets no suman horas en la carga por semana) |
 | `archivos.tamano_maximo_bytes` | `UPLOAD_MAX_BYTES` | 10 485 760 | 1 a 1 073 741 824 |
 | `archivos.cantidad_maxima_por_ticket` | `UPLOAD_MAX_FILES_PER_TICKET` | 20 | 1 a 1000 |
 | `carga.dias_sin_actividad` | `INACTIVE_TICKET_DAYS` | 7 | 0 a 365 (0 desactiva la marca «sin actividad reciente») |

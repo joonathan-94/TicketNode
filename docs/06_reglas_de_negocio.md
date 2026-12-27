@@ -2502,6 +2502,42 @@ Las reglas de EVO-08. Una ausencia dice qué días falta alguien del personal. I
 
 ---
 
+# 23 quater. Carga por semana (`v2.3.0`)
+
+Las reglas de EVO-27: cuánto trabajo tiene cada persona al sumar sus tickets y sus tareas, frente a las horas que tiene. Es una **estimación** para decidir, y así se rotula. No mide a nadie.
+
+## RN-230 — Qué cuenta (`v2.3.0`)
+
+* **De cada tarea de un proyecto, las horas que le quedan:** su estimación menos el avance, repartida por igual entre sus responsables.
+* **De cada ticket activo, las mismas horas para todos:** 2 al inicio, y el Administrador las cambia (`WORKLOAD_HOURS_PER_TICKET`, de 0 a 40). Un ticket no tiene una estimación propia. Con 0, los tickets se cuentan pero no suman.
+* **No cuentan** los hitos, las tareas terminadas, las que tienen subtareas (el trabajo está en ellas) ni las de un proyecto en pausa, terminado o archivado. Tampoco las tareas de un ticket: el ticket ya cuenta.
+* **Lo que no se puede sumar se dice aparte y no se inventa:** las tareas sin estimación, las estimadas en puntos (proyectos Scrum) y las horas de las que no tienen fechas.
+
+## RN-231 — Quién la ve (`v2.3.0`)
+
+* Cada persona ve la suya. Un Supervisor, además, la de su equipo, y el Administrador, la de todo el personal: son las mismas personas cuyas ausencias gestionan (RN-226).
+* **El orden es alfabético.** No hay un orden por carga: no es un ranking.
+* **Un proyecto que quien mira no puede ver** aporta sus horas como «Otros proyectos», sin su nombre ni el de la tarea. Si se omitieran, la persona parecería libre sin estarlo.
+* El Solicitante no ve ninguna.
+
+## RN-232 — Cómo se reparte y cuándo es demasiado (`v2.3.0`)
+
+* Se ven seis semanas, de lunes a domingo. La primera cuenta desde hoy.
+* **Las horas de una tarea** se reparten entre los días laborales que le quedan. Una vencida cuenta desde ahora. Si solo toca un fin de semana o un feriado, cuenta el día laboral siguiente.
+* **Las de los tickets,** en los próximos cinco días laborales: son trabajo de ahora.
+* **Las horas disponibles** son las del calendario laboral, con sus franjas y feriados, menos las ausencias (RN-225). Medio día resta la mitad.
+* **Cada semana tiene un nivel,** con su texto y su color: *Libre*; *Con espacio*, hasta el 80 % de las horas; *Completa*, hasta el 100 %; *Excedida*, más que eso; y *Ausente*, que va en rojo si esa semana le quedó trabajo.
+
+## RN-233 — Avisar al asignar (`v2.3.0`)
+
+* Al darle una tarea a alguien, o al cambiarle las fechas a una que ya tiene, se avisa si **estará ausente en esas fechas** o si con ella **queda con más horas de las que tiene**. Sin fechas, se miran las ausencias de los próximos 14 días.
+* **Nunca impide asignar** (RF-037, RN-26). La tarea ya está guardada cuando aparece el aviso.
+* El de la ausencia lo ve quien asigna, sin el motivo (RN-226). El de las horas, solo quien puede ver la carga de esa persona.
+* Al elegir a los responsables, junto al nombre se dice quién falta y cuándo.
+* No se avisa al reprogramar en cadena, ni de una tarea terminada, ni otra vez a quien ya la tenía con las mismas fechas.
+
+---
+
 # 24. Auditoría administrativa
 
 ## RN-118 — Acciones administrativas

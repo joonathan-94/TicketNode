@@ -227,7 +227,8 @@ La fase `v0.2.0` completó:
 
 ## Implementado en `v2.3.0` (en desarrollo)
 
-- las ausencias del personal, con el motivo reservado, y lo que aportan a la reasignación y a los sprints (entrega 1).
+- las ausencias del personal, con el motivo reservado, y lo que aportan a la reasignación y a los sprints (entrega 1);
+- la carga por semana, que suma tickets y tareas frente a las horas de cada persona, y los avisos al asignar una tarea (entrega 2).
 
 ---
 
@@ -914,6 +915,7 @@ v2.3.0 — Proyectos IV: portafolio, recursos y automatización
 La última parte del módulo de proyectos: con qué personas se cuenta, cómo van varios proyectos a la vez y qué puede hacer el sistema por su cuenta.
 
 - **Entrega 1, las ausencias del personal.** Hasta ahora WorkDesk no sabía que alguien estaba de vacaciones: el Supervisor lo recordaba, o no. Guardar unas fechas es fácil; lo difícil era el motivo. Una licencia médica es un dato de salud, y el plan pedía a la vez registrarla, avisarla y auditarla. Se separaron las dos cosas: todo el personal ve los días, que es lo que necesita para trabajar, y el motivo solo lo ve quien gestiona la ausencia. No se esconde en la plantilla: la consulta no lo entrega. La auditoría se conserva para siempre, así que dice que el motivo cambió, pero no cuál es. La revisión encontró además una fuga que ya existía: la pantalla de reasignación sugería escribir «vacaciones, licencia…» en un texto que lee todo el personal en cada ticket. Ahora propone «Ausencia» y las fechas. La otra decisión fue no automatizar de más. Una ausencia no quita tickets a nadie ni baja la capacidad de un sprint: la capacidad está en puntos y la ausencia en días, y convertir una en otra sería inventar un número. En su lugar se dice cuántos días faltarán y quién decide sigue siendo el equipo. Al programar apareció una importación circular entre las tareas, los proyectos y el SLA, oculta por el orden en que se cargaban los módulos; se resolvió cargando las ausencias al final, con una nota que lo explica. Y las pruebas en el navegador encontraron dos efectos lejos de las ausencias: la tabla de avisos configurables ya no cabía en una tablet con una columna más, así que dos destinatarios que nunca coinciden comparten la suya; y con otra opción en el menú, el botón «Contraer» quedaba fuera de la vista en una ventana de 800 px de alto. Ahora está siempre abajo, quepan o no las opciones.
+- **Entrega 2, la carga combinada.** La carga de trabajo contaba tickets y no sabía nada de las tareas: alguien con dos tickets y un proyecto entero parecía libre. Para sumarlos hacía falta una unidad común, y un ticket no tiene horas. Se eligió la salida más simple que se puede explicar: cada ticket activo suma las mismas horas, 2 al inicio, y el Administrador las cambia o las apaga. Lo que no se puede convertir no se convierte: los puntos de un proyecto Scrum y las tareas sin fecha o sin estimación se cuentan aparte, a la vista. La parte delicada fue la privacidad. Un Supervisor ve la carga de su equipo, pero no los proyectos privados en los que no participa. Omitir esas horas habría mostrado como libre a quien no lo está, y nombrarlas habría revelado el proyecto. Se suman como «Otros proyectos», y el título no se esconde en la plantilla: la consulta no lo entrega. Las ausencias de la entrega anterior completan la cuenta, porque restan horas. Los avisos al asignar siguen la misma idea: que alguien falta lo ve quien asigna, y que no le caben más horas, solo quien puede ver su carga. Al mirar la pantalla en una tablet, «Sobrecargada» se partía en dos líneas; «Excedida» cabe y además habla de la semana, no de la persona. Las pruebas encontraron que a un Técnico no se le mostraban los filtros, pero la dirección los aplicaba igual y podía dejarlo sin su propia fila. Y los datos de demostración casi no tenían estimaciones, así que la vista nacía vacía: ahora las tareas abiertas las tienen, y quien ya los cargó las recibe al repetir el comando.
 
 ---
 
@@ -2567,6 +2569,16 @@ Sin migraciones ni dependencias nuevas.
 - **Un evento de aviso** (`AUSENCIA`, con dos destinatarios), **tres acciones de auditoría** y **dos parámetros** (`RETENTION_ABSENCES_ENABLED` y `RETENTION_ABSENCES_DAYS`).
 - **Dos personas a la vez:** cada operación bloquea a la persona ausente y relee. Una prueba registra la misma ausencia dos veces en paralelo y otra saca a la persona del grupo del Supervisor entre que este la lee y la cambia.
 - **Tests:** `test_absences_service.py`, `test_absences_screens.py`, `test_seed_demo_absences.py` y `test_browser_absences.py`. Son 86 pruebas; con las que ganaron otras áreas, la suite pasa de 6521 a 6620. Se ejecutaron las pruebas de lo que cambió, no la suite completa.
+
+### Carga por semana (entrega 2 de `v2.3.0`)
+
+- **Sin migraciones ni dependencias nuevas.**
+- **Nuevos:** `workload/weekly.py` (el cálculo), `workload/notices.py` (los avisos al asignar), `workload/weekly_routes.py` y las plantillas `workload/weekly.html`, `person.html` y `_macros.html`.
+- **Dos rutas:** `/workload/weekly` y `/workload/people/<id>`.
+- **Una política:** `can_view_load_of`, con el mismo equivalente en SQL que las ausencias (`managed_people_condition`).
+- **Un parámetro:** `WORKLOAD_HOURS_PER_TICKET`.
+- **Rendimiento:** tres consultas para la carga de una página de personas, sean una o veinticinco, y una prueba que lo vigila.
+- **Tests:** `test_workload_weekly.py`, `test_workload_weekly_screens.py` y `test_browser_workload.py`. Con las que ganaron otras áreas, la suite pasa de 6620 a 6687. Se ejecutaron las pruebas de lo que cambió, no la suite completa.
 
 ### Ramas y Pull Requests de cada versión
 

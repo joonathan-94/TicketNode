@@ -118,7 +118,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RF-033 | Reasignación por equilibrio de carga | Hecho | `/reassign` muestra la carga de cada destino, solo como dato | `test_reassignment_screen` |
 | RF-034 | Reasignación masiva por indisponibilidad | Hecho | `tickets/reassignment.py`, `/reassign` | `test_ticket_reassignment`, `test_reassignment_screen` |
 | RF-035 | Conservación de historial durante reasignación masiva | Hecho | asignación cerrada y conservada, eventos con lote y motivo, una sola auditoría | `test_ticket_reassignment` |
-| RF-036 | Visualización de carga de trabajo | Hecho | `workload/queries.py`, `/workload` (activos, en progreso, en espera, críticos, SLA, resueltos y «sin actividad reciente», RN-184) | `test_workload_queries`, `test_workload_screen`, `test_inactive_tickets` |
+| RF-036 | Visualización de carga de trabajo | Hecho | `workload/queries.py`, `/workload` (activos, en progreso, en espera, críticos, SLA, resueltos y «sin actividad reciente», RN-184); desde `v2.3.0`, también las horas por semana con las tareas (`workload/weekly.py`) | `test_workload_queries`, `test_workload_screen`, `test_inactive_tickets`, `test_workload_weekly` |
 | RF-037 | Indicador de sobrecarga | **Acotado** | insignia «Carga alta» con texto (`WORKLOAD_HIGH_ACTIVE_TICKETS`). **No hay avisos internos de sobrecarga** (EVO-34, después del MVP) | `test_workload_queries` |
 | RF-038 | Información consolidada para Supervisores | Hecho | `/workload` (técnicos, grupos y sin asignar) | `test_workload_screen` |
 | RF-039 | Escalamiento manual de tickets | Hecho | `tickets/assignment.py` (`escalate_ticket`), `/tickets/<n>/escalate` | `test_ticket_assignment` |

@@ -152,6 +152,8 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_dashboard_requester",
         "test_workload_queries",
         "test_workload_screen",
+        "test_workload_weekly",
+        "test_workload_weekly_screens",
         "test_dashboard_staff",
         "test_inactive_tickets",
     ),
@@ -229,6 +231,7 @@ AREAS: dict[str, tuple[str, ...]] = {
     "browser": (
         "test_browser",
         "test_browser_absences",
+        "test_browser_workload",
         "test_browser_views",
         "test_browser_work",
         "test_browser_productivity",

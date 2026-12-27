@@ -17,6 +17,7 @@ from ..projects.base import ProjectDataError, ProjectRuleError
 from ..query_params import int_arg
 from ..security import can_create_task, can_view_ticket, current_actor
 from ..tickets.service import get_ticket_by_public_id
+from ..workload.notices import flash_notices
 from .access import (
     READ_ONLY_MESSAGE,
     confirm_page,
@@ -204,6 +205,7 @@ def tasks_from_assets(public_id: int):
                 else f"Se crearon {len(tasks)} tareas, una por equipo.",
                 "success",
             )
+            flash_notices({a.usuario: tasks for a in tasks[0].responsables_vigentes})
 
             return redirect(url_for("projects.list_page", public_id=public_id))
 

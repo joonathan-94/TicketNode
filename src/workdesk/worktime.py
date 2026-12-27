@@ -31,6 +31,7 @@ import re
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, tzinfo
+from decimal import Decimal
 from itertools import pairwise
 
 # Una hora en formato HH:MM, de 00:00 a 23:59.
@@ -237,6 +238,18 @@ class BusinessClock:
 
     def is_workday(self, day: date) -> bool:
         return day.weekday() in self._week and day not in self.holidays
+
+    def working_hours(self, day: date) -> Decimal:
+        """Las horas de trabajo de ese día: 0 si no es laboral."""
+        if not self.is_workday(day):
+            return Decimal(0)
+
+        minutes = sum(
+            (end.hour - start.hour) * 60 + end.minute - start.minute
+            for start, end in self._week[day.weekday()]
+        )
+
+        return Decimal(minutes) / 60
 
     def previous_workday(self, day: date) -> date:
         """`day` si es laboral; si no, el día laboral anterior."""

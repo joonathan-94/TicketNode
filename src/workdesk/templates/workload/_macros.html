@@ -1,0 +1,47 @@
+{# Las dos páginas de la carga de trabajo: el reparto de los tickets y las horas por semana. #}
+{% macro workload_pages(current) %}
+    <ul class="nav nav-pills mb-3" aria-label="Qué carga ver">
+        {% for key, text, url in [
+            ('tickets', 'Tickets', url_for('workload.workload_page')),
+            ('semanas', 'Por semana', url_for('workload.weekly_page')),
+        ] %}
+            <li class="nav-item"><a class="nav-link{{ ' active' if key == current }}" href="{{ url }}" {% if key == current %}aria-current="page"{% endif %}>{{ text }}</a></li>
+        {% endfor %}
+    </ul>
+{% endmacro %}
+
+{# «28-12 al 03-01». #}
+{% macro week_name(week) -%}
+    {{ week.first.strftime('%d-%m') }} al {{ week.last.strftime('%d-%m') }}
+{%- endmacro %}
+
+{# Las horas de una semana. El color acompaña: el texto dice lo mismo. #}
+{% macro week_cell(load, hours) %}
+    <span class="week-load badge-tone-{{ load.tone }}">
+        <span class="week-load__level">{{ load.label }}</span>
+        {% if load.available %}<span class="week-load__hours">{{ hours(load.total) }} de {{ hours(load.available) }}&nbsp;h</span>
+        {% elif load.total %}<span class="week-load__hours">{{ hours(load.total) }}&nbsp;h de trabajo</span>{% endif %}
+        {% if load.away and load.available %}<span class="week-load__hours">Con ausencia</span>{% endif %}
+    </span>
+{% endmacro %}
+
+{% macro how_it_counts(hours_per_ticket, ticket_days, room_limit, projects_on) %}
+    <details class="card card-body small mb-3">
+        <summary>Es una estimación: cómo se calcula</summary>
+        <ul class="mb-0 mt-2">
+            {% if projects_on %}
+                <li>De cada tarea cuentan las horas que le quedan: su estimación menos el avance. Se reparten entre sus responsables y entre los días laborales que le quedan. Una vencida cuenta desde ahora.</li>
+            {% endif %}
+            {% if hours_per_ticket %}
+                <li>Cada ticket activo suma {{ hours_per_ticket }} {{ 'hora' if hours_per_ticket == 1 else 'horas' }}, repartidas en los próximos {{ ticket_days }} días laborales. Es un promedio: un ticket no tiene una estimación propia.</li>
+            {% else %}
+                <li>Los tickets se cuentan, pero no suman horas.</li>
+            {% endif %}
+            <li>Las horas disponibles son las del calendario laboral, sin los días de ausencia. La primera semana cuenta desde hoy.</li>
+            {% if projects_on %}
+                <li>No suman horas las tareas sin fechas, sin estimación o estimadas en puntos, ni las de un proyecto en pausa.</li>
+            {% endif %}
+            <li>«Con espacio» es hasta el {{ room_limit }} % de las horas y «Excedida», más del 100 %. Solo informa: no impide asignar.</li>
+        </ul>
+    </details>
+{% endmacro %}

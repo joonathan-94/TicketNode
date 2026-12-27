@@ -1,4 +1,5 @@
 from datetime import UTC, date, datetime, time, timedelta
+from decimal import Decimal
 from itertools import combinations
 from zoneinfo import ZoneInfo
 
@@ -118,6 +119,17 @@ def test_a_holiday_is_not_a_working_day():
 
     assert not clock.is_workday(date(2026, 11, 17))
     assert clock.is_workday(date(2026, 11, 18))
+
+
+def test_the_hours_of_a_day_add_up_its_shifts():
+    assert CLOCK.working_hours(date(2026, 11, 16)) == 9
+    assert CLOCK.working_hours(date(2026, 11, 21)) == 0
+    assert clock_with(feriados=(date(2026, 11, 16),)).working_hours(date(2026, 11, 16)) == 0
+
+    # De 09:00 a 13:30 y de 14:15 a 18:00.
+    shifts = [("09:00", "13:30"), ("14:15", "18:00")]
+    split = BusinessClock.from_schedule([Franja(0, parse_time(a), parse_time(b)) for a, b in shifts], (), ZONE)
+    assert split.working_hours(date(2026, 11, 16)) == Decimal("8.25")
 
 
 def test_a_calendar_can_work_on_saturdays():
