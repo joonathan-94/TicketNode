@@ -19,7 +19,7 @@ from pathlib import Path
 
 from flask import current_app
 from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
 from .. import settings
 from ..backups.package import Signature, list_backups
@@ -41,6 +41,7 @@ SCHEDULER_MISSED_PASSES = 3
 SCHEDULER_MIN_WINDOW = timedelta(minutes=15)
 BACKUP_MAX_AGE = timedelta(days=7)
 LOW_DISK_RATIO = 0.10
+SIZE_TIMEOUT_SECONDS = 2
 # Del final de cada log: errores de las últimas 24 horas. Con el tope no se lee un log entero.
 LOG_TAIL_BYTES = 2 * 1024 * 1024
 LOG_WINDOW = timedelta(hours=24)
@@ -98,6 +99,22 @@ def _application() -> Component:
     )
 
 
+def _database_size(connection) -> int | None:
+    """Los bytes que ocupa la base, o `None` si medirlos tarda demasiado.
+
+    PostgreSQL recorre todos sus archivos para saberlo. En un disco ocupado (o con un antivirus
+    que revisa cada archivo) eso puede tardar más que el tiempo máximo de una consulta, y no
+    significa que la base no responda: es un dato informativo que se puede omitir.
+    """
+    try:
+        with connection.begin_nested():
+            connection.execute(text(f"SET LOCAL statement_timeout = '{SIZE_TIMEOUT_SECONDS}s'"))
+
+            return connection.scalar(text("SELECT pg_database_size(current_database())"))
+    except OperationalError:
+        return None
+
+
 def _database() -> tuple[Component, str | None]:
     """El estado de la base y su revisión de migraciones (o `None` si no responde)."""
     try:
@@ -106,13 +123,11 @@ def _database() -> tuple[Component, str | None]:
         with db.engine.connect() as connection:
             connection.scalar(text("SELECT 1"))
             milliseconds = (time.perf_counter() - started) * 1000
-            name, version, size = connection.execute(
-                text(
-                    "SELECT current_database(), current_setting('server_version'), "
-                    "pg_database_size(current_database())"
-                )
+            name, version = connection.execute(
+                text("SELECT current_database(), current_setting('server_version')")
             ).one()
             revision = database_revision(connection)
+            size = _database_size(connection)
     except SQLAlchemyError:
         current_app.logger.exception("Estado del sistema: PostgreSQL no responde.")
         return Component("Base de datos", Health.FALLO, "PostgreSQL no responde."), None
@@ -121,7 +136,11 @@ def _database() -> tuple[Component, str | None]:
         "Base de datos",
         Health.BIEN,
         "PostgreSQL responde en menos de 1 ms." if milliseconds < 1 else f"PostgreSQL responde en {milliseconds:.0f} ms.",
-        [("Base", name), ("Versión", version), ("Tamaño", format_size(size))],
+        [
+            ("Base", name),
+            ("Versión", version),
+            ("Tamaño", "no se pudo medir a tiempo" if size is None else format_size(size)),
+        ],
     )
 
     return component, revision or ""

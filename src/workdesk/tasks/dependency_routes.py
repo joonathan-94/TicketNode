@@ -16,9 +16,8 @@ from ..projects.base import ProjectRuleError
 from ..security import can_manage_project, current_actor
 from .access import (
     READ_ONLY_MESSAGE,
+    back_url,
     confirm_page,
-    run_operation,
-    task_url,
     visible_task,
 )
 from .bulk_routes import bp
@@ -49,7 +48,8 @@ def _managed_task(public_id: int):
 
 
 def _back(task) -> str:
-    return task_url(task, ANCHOR)
+    """A la tarea o al Gantt, donde también se unen, se cambian y se quitan."""
+    return back_url(task, ANCHOR)
 
 
 def _change(task, waiting, operation: Callable, before: Callable, message: str):
@@ -72,14 +72,9 @@ def _change(task, waiting, operation: Callable, before: Callable, message: str):
 
         return _stop(task, str(error))
 
-    if applied.moved:
-        remember_undo(waiting, DEPENDENCY, before(applied.result), applied.events)
-
     if applied.result:
-        flash(
-            message + moved_text(applied.moved, more=False),
-            "undo" if applied.moved else "success",
-        )
+        remember_undo(waiting, DEPENDENCY, before(applied.result), applied.events)
+        flash(message + moved_text(applied.moved, more=False), "undo")
 
     if applied.warning:
         flash(applied.warning, "warning")
@@ -197,15 +192,28 @@ def dependency_remove(public_id: int, dependency_id: int):
     dependency = _dependency_or_404(task, dependency_id)
     form = FlaskForm()
 
-    if form.validate_on_submit():
-        return run_operation(
-            task,
-            lambda: remove_dependency(dependency, actor=current_actor())
-            or "La dependencia se quitó.",
-            back=_back(task),
-        )
-
     waiting = dependency.sucesora
+
+    if form.validate_on_submit():
+        before = {
+            "otra": dependency.predecesora.public_id,
+            "tipo": dependency.tipo,
+            "dias": dependency.dias_espera,
+        }
+
+        try:
+            remove_dependency(dependency, actor=current_actor())
+            db.session.commit()
+        except ProjectRuleError as error:
+            db.session.rollback()
+
+            return _stop(task, str(error))
+
+        remember_undo(waiting, DEPENDENCY, before)
+        flash("La dependencia se quitó.", "undo")
+
+        return redirect(_back(task))
+
     text = told(dependency.tipo, dependency.dias_espera, dependency.predecesora)
 
     return confirm_page(

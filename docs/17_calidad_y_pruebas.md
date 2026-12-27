@@ -11,7 +11,7 @@ WorkDesk utiliza `pytest`.
 La suite dispone actualmente de:
 
 ```text
-5570 tests
+6084 tests
 ```
 
 Los tests cubren, por área (la tabla de más abajo las lista): autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida (con las carreras entre dos personas probadas con dos hilos); SLA, calendario laboral y planificador; notificaciones internas; los comandos que cargan datos de demostración; y la plataforma.
@@ -24,7 +24,7 @@ Hay siete redes de seguridad que no dependen de recordar nada al añadir código
 - **`tests/test_docs_coherence.py`** exige que cada variable de entorno, comando propio, migración y ruta figuren en la [guía de instalación](16_instalacion_y_operacion.md), `.env.example` y `PROJECT_CONTEXT.md`, y que la matriz de trazabilidad (`15_trazabilidad_del_mvp.md`) cubra cada requisito.
 - **`tests/test_security_headers.py`** vigila las cabeceras de seguridad de todas las respuestas y la forma común de los errores JSON.
 - **`tests/test_data_integrity.py`** recorre el esquema: ninguna clave foránea borra en cascada y toda tabla de eventos (auditoría, historial y las que vengan) rechaza que se modifiquen o borren sus filas. Una tabla nueva queda cubierta sin tocar el test.
-- **`tests/test_browser_views.py`** hace lo mismo con la Lista, el Tablero y la Tabla: arrastrar, cambiar un dato en su lugar, deshacer y el panel lateral, también con el teclado y sin JavaScript. **`tests/test_browser_work.py`**, con «Mis tareas», las tareas de un ticket y los vínculos. **`tests/test_browser_productivity.py`**, con las vistas guardadas, la selección de varias tareas, los atajos y el aviso de novedades. **`tests/test_browser_gantt.py`**, con el Gantt: además de su uso, traza 39 cronogramas (`tests/gantt_routes_audit.js`) y falla si una flecha pasa por detrás de una barra ajena o entra por el lado equivocado.
+- **`tests/test_browser_views.py`** hace lo mismo con la Lista, el Tablero y la Tabla: arrastrar, cambiar un dato en su lugar, deshacer y el panel lateral, también con el teclado y sin JavaScript. **`tests/test_browser_work.py`**, con «Mis tareas», las tareas de un ticket y los vínculos. **`tests/test_browser_productivity.py`**, con las vistas guardadas, la selección de varias tareas, los atajos y el aviso de novedades. **`tests/test_browser_gantt.py`**, con el Gantt: además de su uso, traza 39 cronogramas (`tests/gantt_routes_audit.js`) y falla si una flecha pasa por detrás de una barra ajena o entra por el lado equivocado. **`tests/test_browser_gantt_edit.py`** mueve, alarga y une barras con el mouse y el teclado, y compara lo que calcula el navegador con lo que calcula el servidor en 60 proyectos al azar.
 - **`tests/test_browser.py`** abre WorkDesk en un navegador de verdad (Playwright, con el Edge del equipo): cada pantalla con cada rol, sin errores de JavaScript ni violaciones de la política de contenido, y una prueba por cada script propio. También comprueba el tema: cómo se aplica antes de pintar, que el modo oscuro de Bootstrap no aporta ningún color propio (los del tema oscuro son los tokens) y, desde `v1.1.0`, que cada pantalla y lo que se abre en ella (menús, modal, aviso, visor de imágenes) pasan la auditoría de accesibilidad en los dos temas. Así se descubrió que la casilla «marcar todos» de la reasignación nunca había funcionado.
 
 El detalle de qué cubre cada módulo y cuántos tests aportó cada entrega está en [`docs/14_historial_de_implementacion.md`](14_historial_de_implementacion.md).
@@ -35,7 +35,8 @@ Para ejecutarlos hacen falta el entorno virtual activo, PostgreSQL en ejecución
 
 | Qué quieres | Comando |
 | --- | --- |
-| **La suite completa** (si la entrega toca algo compartido y al cerrar una versión), en paralelo | `python -m pytest -n 6` |
+| **Solo lo que cambiaste** respecto de `main` (lo normal al desarrollar) | `python -m pytest --changed -n 6` |
+| **La suite completa**, en paralelo | `python -m pytest -n 6` |
 | La suite completa, en serie | `python -m pytest` |
 | Solo un área | `python -m pytest -m sla` |
 | Varias áreas | `python -m pytest -m "tickets or notifications"` |
@@ -75,21 +76,30 @@ Cada test lleva el marcador de su **área** (la lista de módulos de cada una es
 | `users/`, `groups/` o `catalogs/` | `-m "users or groups or catalogs"` |
 | `seeds/` | `-m seeds` |
 | Una plantilla, CSS o JavaScript | El área de esa pantalla, `-m platform` y `-m browser` |
-| Modelos o migraciones | La suite completa |
+| Modelos o migraciones | El área que los usa y `tests/test_migrations.py` |
 | Solo documentación | `tests/test_docs_coherence.py` |
 
-**Cuándo correr qué** (regla escalonada, 2026-12-06). Correr la suite completa en cada entrega cuesta unos 7 minutos y no aporta nada cuando el cambio no sale de su área, así que:
+**Cuándo correr qué** (regla del 2026-12-26; reemplaza a la del 2026-12-06). La suite había llegado a 17 minutos y se corría en cada entrega, aunque el cambio no saliera de su área. Ahora:
 
-| La entrega... | En cada commit corre |
+| Cuándo | Qué se corre |
 | --- | --- |
-| Solo cambia documentación | `python -m pytest tests/test_docs_coherence.py` (y `-m platform` si cambia el README o los enlaces) |
-| Toca una funcionalidad o un área | Ruff y los tests del área, según la tabla de arriba |
-| Toca algo **compartido**: modelos o migraciones, seguridad y autenticación, rutas o permisos, plantillas base, `app.css` o los tokens, la infraestructura de `tests/` | Ruff y **la suite completa** (`python -m pytest -n 6`) |
-| Cierra una versión (la última entrega de `v1.2.0`, `v2.0.0`...) | Ruff y **la suite completa**, antes del Pull Request del cierre |
+| Al desarrollar y en cada entrega | Ruff y las pruebas de lo que cambió: `python -m pytest --changed -n 6`, o el área con `-m` |
+| Si solo cambia documentación | `python -m pytest tests/test_docs_coherence.py` |
+| Al terminar las mejoras previstas después del MVP | **La suite completa**: `python -m pytest -n 6` |
 
-Ante la duda de si un cambio es compartido, se trata como compartido. Las redes de seguridad que recorren todo el sistema (`test_route_protection`, `test_pages_smoke`, `test_migrations`, `test_browser`) existen para que una entrega no rompa otra área sin avisar: por eso la suite completa sigue siendo obligatoria en los dos últimos casos.
+**`--changed`** (`tests/changes.py`) mira qué archivos son distintos de `main`, confirmados o no, y deja solo las pruebas de sus áreas, los módulos de prueba que cambiaste, los recorridos en el navegador de esas pantallas y las pruebas rápidas que vigilan el conjunto. Al empezar dice qué eligió. Con `--changed=otra-rama` compara con otra. Si cambió algo que usa toda la aplicación (la configuración, una plantilla base, los tokens), lo anuncia como «compartido»: eso solo lo cubre entero la suite completa. Si cambió la preparación común de las pruebas (`tests/conftest.py`, `tests/database.py`), elige todas, y ahí conviene usar `-m`.
 
-**Cuánto tarda la suite completa** (medido en el equipo de desarrollo del proyecto, con 6 núcleos físicos): unos **14 min en paralelo** (`-n 6`) con los 6597 tests de `v2.0.0`, incluidas las pruebas en el navegador (el ensayo del tema oscuro en cada pantalla suma unos 35 s y, desde `v1.1.0`, la auditoría de cada pantalla también en oscuro, unos dos minutos de navegador repartidos entre los procesos); varía con lo que esté haciendo el equipo a la vez. Con los 5877 de `v1.2.0` eran entre 7 min 56 s y 11 min 19 s, con los 5721 de `v1.1.0` eran entre 7 min 40 s y 9 min 30 s, con los 5570 de `v1.0.0` eran unos 7 min y con los 4746 de `v0.8.0` eran 4 min 12 s. Ha tenido dos optimizaciones medidas. La primera, con unos 3000 tests, la bajó de unos 34 minutos a unos 4 en paralelo. Después creció con las pruebas de pantallas con datos reales, de migraciones y de instalación limpia, hasta 6 min 54 s con 4728 tests. La segunda (`v0.8.0`, entrega 2) la devolvió a 4 min 12 s reutilizando las conexiones entre tests y abaratando Argon2id solo en la suite (ver [Cómo se aísla cada test](#cómo-se-aísla-cada-test)). La prueba más larga es la de instalación limpia (unos 30 s), porque lanza los comandos reales. El número de procesos de `-n` conviene que sea el de núcleos físicos de tu equipo: con más no se gana tiempo (medido al optimizar: 4 procesos: 5 min; 6: 4,3 min; 8: 4,2 min; 12: 4,5 min). Con `pytest-xdist` el reparto por defecto es el mejor (`--dist worksteal` no mejoró nada).
+**Cuánto tarda.** El objetivo es que la suite completa no pase de **5 minutos** con `-n 6`. La estimación, por partes, es de 4 a 6 minutos; el tiempo de una pasada entera se anotará aquí cuando se ejecute.
+
+| Parte | Antes | Ahora |
+| --- | --- | --- |
+| Una cuarta parte de las pruebas sin navegador (`-n 6`) | 164 s | 55 s (otra cuarta parte, con el equipo desocupado) |
+| Las pruebas en el navegador (`-n 4`) | 416 s | 157 s |
+| Las migraciones | 125 s | 50 s |
+
+Influye mucho lo que haga el equipo a la vez: con un programa ajeno ocupando dos núcleos, todo tardaba casi el doble. El número de `-n` conviene que sea el de núcleos físicos; con 8 o más, en este equipo, aparecen errores al preparar las tablas.
+
+Ninguna prueba puede quedarse esperando para siempre: a los 2 minutos, `faulthandler_timeout` (`pytest.ini`) la corta y muestra dónde estaba.
 
 Un módulo de tests nuevo debe añadirse a `tests/areas.py`: si no pertenece a ningún área, la recolección de pytest falla diciéndolo (así ninguno queda fuera de las ejecuciones por área).
 
@@ -106,14 +116,18 @@ La protección es `checked_database_url` (en `tests/database.py`): si la base de
 Preparar una base limpia para cada uno de los miles de tests era lo que más tiempo consumía (el 83 % del total en una muestra medida), así que la suite trabaja así:
 
 - **El esquema se crea una vez** por sesión (una vez por proceso al ejecutar en paralelo) y se elimina al terminar.
-- **Entre un test y el siguiente solo se vacían las tablas que quedaron con filas** y se reinician las secuencias: cada test sigue empezando con la base vacía y los identificadores en 1. No se envuelve cada test en una transacción que se deshace, porque la aplicación y los tests dependen de confirmaciones reales (`now()` cambia entre transacciones y los tests con hilos usan conexiones distintas).
-- **Los estados caros de construir se guardan en una instantánea.** Los 108 tickets de demostración se cargan una vez por proceso (unos 6 s) y cada test restaura una copia exacta en milisegundos.
+- **Entre un test y el siguiente solo se vacían las tablas que quedaron con filas** y se reinician las secuencias, en un solo viaje a la base: cada test sigue empezando con la base vacía y los identificadores en 1. No se envuelve cada test en una transacción que se deshace, porque la aplicación y los tests dependen de confirmaciones reales (`now()` cambia entre transacciones y los tests con hilos usan conexiones distintas).
+- **La aplicación se crea una vez por proceso** y cada test la recibe como nueva: su configuración vuelve a ser la original. Los que necesitan otra configuración crean la suya.
+- **Las tablas de prueba son `UNLOGGED`** y se confirma sin esperar al disco: son datos que se tiran. Una tabla que un test cree y que apunte a ellas tiene que serlo también.
+- **Los estados caros de construir se guardan en una instantánea** (`prepared`, `seeded` y `refreshed` en `conftest.py`, o `remember` para uno propio). Los 108 tickets de demostración se cargan una sola vez, aunque haya seis procesos, y cada test restaura una copia exacta en milisegundos. Las pruebas de esos datos cargan solo los tickets que miran.
+- **No se repite lo que no agrega nada.** Las pantallas de acción se abren con un ticket de cada clase (31 clases) y no con los 108, y en el navegador el Técnico y el Supervisor solo recorren las pantallas que para ellos son distintas.
+- **Lo que deja una ejecución interrumpida se borra** al empezar la siguiente.
 - **En paralelo, cada proceso trabaja en su propio esquema de PostgreSQL** (`wd_test_gw0`, `wd_test_gw1`...) dentro de la misma base `workdesk_test`: no hay que crear bases nuevas y la protección sigue valiendo.
-- **Las conexiones a PostgreSQL se reutilizan entre tests.** Cada test tiene su aplicación y su motor de SQLAlchemy, pero toma las conexiones de una reserva del proceso: en Windows, abrir una cuesta unos 54 ms (PostgreSQL crea un proceso por conexión). Al terminar el test, cada conexión vuelve a la reserva limpia: sin transacción abierta, con la configuración de sesión restablecida y sin bloqueos. Una prueba comprueba que el test siguiente la encuentra así.
+- **Las conexiones a PostgreSQL se reutilizan entre tests.** Se toman de una reserva del proceso: en Windows, abrir una cuesta unos 54 ms (PostgreSQL crea un proceso por conexión). Al terminar el test, cada conexión vuelve a la reserva limpia: sin transacción abierta, con la configuración de sesión restablecida y sin bloqueos. Una prueba comprueba que el test siguiente la encuentra así.
 - **Argon2id barato, solo en la suite.** Los tests inician sesión miles de veces, y con los parámetros de producción (64 MiB, 3 pasadas y 4 hilos) en seis procesos a la vez los hilos competían por los núcleos. La suite usa Argon2id con parámetros mínimos: sigue siendo el mismo algoritmo y el mismo código de login, pero cuesta milisegundos. La producción no cambia: una prueba comprueba los parámetros reales (`build_password_hasher`) contra el mínimo de OWASP, y los comandos que las pruebas de migraciones lanzan en otro proceso usan los reales.
 - **El hash de la contraseña de prueba se calcula una sola vez** por proceso.
 
-Ejecuta **una sola suite a la vez**: todas comparten `workdesk_test` (y, en paralelo, los mismos nombres de esquema), de modo que dos ejecuciones simultáneas se estorban y fallan de forma aleatoria.
+Ejecuta **una sola suite a la vez**: todas comparten `workdesk_test` (y, en paralelo, los mismos nombres de esquema), de modo que dos ejecuciones simultáneas se estorban y fallan de forma aleatoria. Cierra también lo que use mucho procesador.
 
 ---
 

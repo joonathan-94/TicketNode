@@ -18,6 +18,8 @@ las pantallas de acción de hasta 23. Si una mejora legítima necesita más, se 
 a conciencia en este archivo.
 """
 
+from collections import Counter
+
 import pytest
 from sqlalchemy import event
 
@@ -27,7 +29,11 @@ from src.workdesk.models import (
     Grupo,
     Prioridad,
     Ticket,
+    TicketEvent,
+    TicketHistory,
+    TicketRelation,
     TicketRequester,
+    TicketTechnician,
     User,
 )
 from src.workdesk.seeds.demo_tickets_data import DEMO_TICKETS
@@ -196,6 +202,51 @@ def all_ticket_numbers(client):
         ]
 
 
+def one_of_each_kind(client):
+    """Un ticket por cada situación distinta de la demostración: su estado, cómo se cerró, si
+    tiene grupo, cuántos técnicos y solicitantes, y si tiene relaciones, archivos o una
+    reapertura. Lo que muestra una pantalla depende de eso: dos tickets en la misma situación
+    recorren las mismas ramas, y abrirlos todos solo repetía."""
+    with client.application.app_context():
+        technicians = _tickets_with(TicketTechnician, TicketTechnician.fecha_desasignacion.is_(None))
+        requesters = _tickets_with(TicketRequester, TicketRequester.fecha_retiro.is_(None))
+        files = _tickets_with(Attachment)
+        reopened = _tickets_with(
+            TicketHistory, TicketHistory.tipo_evento == TicketEvent.TICKET_REABIERTO.value
+        )
+        related = {
+            ticket_id
+            for pair in db.session.execute(
+                db.select(TicketRelation.ticket_origen_id, TicketRelation.ticket_destino_id)
+            )
+            for ticket_id in pair
+        }
+        kinds = {}
+
+        for ticket in db.session.scalars(db.select(Ticket).order_by(Ticket.id)):
+            kind = (
+                ticket.estado_id,
+                ticket.motivo_cierre_id,
+                ticket.grupo_id is None,
+                technicians[ticket.id],
+                requesters[ticket.id],
+                ticket.id in files,
+                ticket.id in reopened,
+                ticket.id in related,
+            )
+            kinds.setdefault(kind, ticket.public_id)
+
+    # Si la demostración se empobreciera, esto dejaría de ser un recorrido con datos variados.
+    assert len(kinds) >= 25
+
+    return list(kinds.values())
+
+
+def _tickets_with(model, *conditions):
+    """Cuántas filas de `model` tiene cada ticket."""
+    return Counter(db.session.scalars(db.select(model.ticket_id).where(*conditions)))
+
+
 def visible_to(client, username):
     """Los tickets que un Solicitante debe ver, por la regla de siempre y sin usar las
     funciones de la aplicación: los que creó y aquellos donde es solicitante vigente."""
@@ -259,9 +310,13 @@ def test_a_listing_costs_the_same_with_few_or_many_tickets(seeded, client, make_
 @pytest.mark.parametrize("role", ["TECNICO", "SUPERVISOR", "ADMINISTRADOR"])
 def test_the_staff_opens_every_ticket(seeded, client, make_user, role):
     sign_in(client, role, make_user)
-    numbers = all_ticket_numbers(client)
 
-    assert len(numbers) == len(DEMO_TICKETS)
+    if role == "SUPERVISOR":
+        numbers = all_ticket_numbers(client)
+
+        assert len(numbers) == len(DEMO_TICKETS)
+    else:
+        numbers = one_of_each_kind(client)
 
     for number in numbers:
         response, queries = get(client, f"/tickets/{number}")
@@ -287,13 +342,11 @@ def test_a_requester_opens_exactly_their_own_tickets(seeded, client, make_user):
 # --- Pantallas de acción -------------------------------------------------------------------------
 
 
-# Una pantalla por caso: los 108 tickets con todas las pantallas en un solo test tardaban
-# más de 30 s y dejaban a un proceso de `pytest-xdist` ocupado al final de la suite.
 @pytest.mark.parametrize("screen", TICKET_SCREENS)
-def test_every_action_screen_opens_for_every_ticket(seeded, client, make_user, screen):
+def test_every_action_screen_opens_for_every_kind_of_ticket(seeded, client, make_user, screen):
     sign_in(client, "SUPERVISOR", make_user)
 
-    for number in all_ticket_numbers(client):
+    for number in one_of_each_kind(client):
         url = f"/tickets/{number}/{screen}"
         response, queries = get(client, url)
 

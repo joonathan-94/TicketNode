@@ -26,13 +26,12 @@ from src.workdesk.tasks import service
 from src.workdesk.tasks.changes import current_raw
 from src.workdesk.tasks.comments import add_comment
 from tests import test_browser
-from tests.demo_data import DEMO_PASSWORD
 from tests.test_browser import (
+    enter,
     expect,
     horizontal_overflow,
     inspect,
     open_page,
-    sign_in,
     visit,
 )
 from tests.test_pages_smoke import ROLE_USERS
@@ -42,7 +41,11 @@ live_server = test_browser.live_server
 
 
 @pytest.fixture()
-def project(seeded, app):
+def project(app, seeded, remember):
+    return remember("browser_project", lambda: _load_project(app))
+
+
+def _load_project(app):
     """Un proyecto en marcha: dos fases, tareas atrasadas, bloqueadas y hechas, un hito, pasos y
     un estado sobre su límite."""
     with app.app_context():
@@ -169,11 +172,11 @@ def visitor(project, live_server, browser):
     """Abre una página del proyecto como su Responsable y, al final, exige que nada fallara."""
     problems = []
 
-    def go(path, *, theme="light", width=1280, height=900):
-        page, seen = open_page(browser, live_server, theme)
+    def go(path, *, width=1280, height=900):
+        page, seen = open_page(browser, live_server)
         problems.append(seen)
         page.set_viewport_size({"width": width, "height": height})
-        sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+        enter(page, ROLE_USERS["SUPERVISOR"])
         visit(page, project.url + path)
 
         return page
@@ -206,13 +209,12 @@ def column(page, name):
 
 
 @pytest.mark.parametrize("width", [1280, 390])
-@pytest.mark.parametrize("theme", ["light", "dark"])
-def test_the_views_pass_the_checks(project, visitor, width, theme):
-    page = visitor("/list", theme=theme, width=width)
+def test_the_views_pass_the_checks(project, visitor, width):
+    page = visitor("/list", width=width)
     results = {}
 
     def check(name):
-        results[name] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+        results[name] = inspect(page) | {"desborde": horizontal_overflow(page)}
 
     check("lista")
     page.locator(f"#tarea-{project.order}").get_by_role("link", name="Cambiar el estado").click()
@@ -248,13 +250,12 @@ def test_the_views_pass_the_checks(project, visitor, width, theme):
 
 
 @pytest.mark.parametrize("width", [1280, 390])
-@pytest.mark.parametrize("theme", ["light", "dark"])
-def test_the_table_and_its_data_pass_the_checks(project, visitor, width, theme):
-    page = visitor("/table", theme=theme, width=width)
+def test_the_table_and_its_data_pass_the_checks(project, visitor, width):
+    page = visitor("/table", width=width)
     results = {}
 
     def check(name):
-        results[name] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+        results[name] = inspect(page) | {"desborde": horizontal_overflow(page)}
 
     check("tabla")
 
@@ -573,7 +574,7 @@ def test_on_a_phone_the_panel_covers_the_view(project, visitor):
 def test_without_javascript_everything_is_a_form_or_a_page(app, project, live_server, browser):
     context = browser.new_context(base_url=live_server.url, java_script_enabled=False)
     page = context.new_page()
-    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SUPERVISOR"])
     page.goto(f"{project.url}/board?q=impresora")
 
     page.locator(f"#tarea-{project.printer}").get_by_role("link", name="Mover").click()

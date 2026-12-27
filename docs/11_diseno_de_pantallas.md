@@ -3489,13 +3489,24 @@ Y el Gantt para ver (entrega 3), con lo que describe esta sección salvo editar 
 
 Y la programación (entrega 4), con las maquetas 29, 30 y 33:
 
-- **La vista previa es una ventana,** no una franja sobre el Gantt: así sirve igual desde la Lista, la Tabla, el panel, la página de la tarea y sin JavaScript. Dice cuántas tareas se mueven, cómo cambia el término del proyecto, cada tarea con sus fechas de antes y después y cuántos días se posterga. Reemplaza en el mismo cuadro al formulario de las fechas y se centra, porque junto al dato no cabe. La franja con las barras punteadas llega con el arrastre, en la entrega 5.
+- **La vista previa es una ventana,** no una franja sobre el Gantt: así sirve igual desde la Lista, la Tabla, el panel, la página de la tarea y sin JavaScript. Dice cuántas tareas se mueven, cómo cambia el término del proyecto, cada tarea con sus fechas de antes y después y cuántos días se posterga. Reemplaza en el mismo cuadro al formulario de las fechas y se centra, porque junto al dato no cabe. Al arrastrar en el Gantt es una franja (entrega 5).
 - **Lo que no se mueve solo** va arriba, en ámbar, con la fecha que debería tener.
 - **Quien no puede aplicarla** ve la misma ventana sin «Aplicar» y con el nombre de quién sí puede. Las tareas que no puede editar llevan un candado.
 - **Desde el formulario completo,** «Seguir editando» vuelve a él con todo lo escrito.
 - **«Planificación»** es una tarjeta propia, la primera de la derecha: fechas, duración, holgura y fecha fija, con una frase que explica la holgura. Las fechas salieron de «Datos de la tarea». La línea base se suma en la entrega 6.
 - **«Ruta crítica»** pinta en naranja las tareas y flechas que la forman y deja lo demás en gris, sin transparencia: los nombres se siguen leyendo con contraste AA. Una frase dice cuántas son y qué significa. El Gantt recuerda si está encendida.
 - **Un alfiler** junto al nombre marca una fecha fija.
+
+Y el Gantt para editar (entrega 5), con las maquetas 29 y 31:
+
+- **Al señalar una barra** aparecen un círculo a cada lado, para unirla, y sus orillas se pueden estirar. El puntero cambia según lo que se puede hacer. Un hito tiene un solo círculo.
+- **Mientras se arrastra,** la barra va de día laboral en día laboral y deja su contorno donde estaba. Las que se moverían con ella ya se ven en su nuevo lugar, con borde punteado, y las flechas las siguen. Junto al puntero se lee la fecha nueva, cuántos días dura y cuántas tareas más se mueven. Cerca de la orilla, el cronograma se desplaza solo.
+- **Al soltar,** si nada más se mueve, se guarda y el aviso ofrece «Deshacer». Si algo más se mueve, una franja sobre el cronograma muestra lo mismo que la ventana de la entrega 4, con la lista detrás de «Ver cuáles». La franja nunca tapa la barra de la que habla.
+- **Al unir,** la línea dice con una frase lo que significa: «Empieza cuando termina «Comprar bases»». Si no se puede, dice por qué antes de soltar.
+- **Una flecha es un botón:** abre su dependencia para cambiarla o quitarla.
+- **Lo que no se puede mover** lo explica al intentarlo, en vez de no hacer nada.
+- **Con el teclado** se mueve desde el nombre de la tarea en la lista, que ya se recorría con Tab: así no hay dos recorridos para lo mismo. La fecha nueva se anuncia a los lectores de pantalla.
+- **Escape** cancela siempre, también con el botón del mouse apretado.
 
 ### Qué se tomó de otras herramientas
 
@@ -3533,14 +3544,14 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 - **Escalas:** Días, Semanas y Meses, y un botón «Hoy».
 - **«Ruta crítica»** y **«Línea base»** se encienden y apagan. La línea base se dibuja como una franja gris bajo la barra actual.
 - **Mover** una barra, **alargarla** por un borde o **unir** dos desde los círculos que aparecen al señalarla. Las que se desplazarían se ven con borde punteado mientras se arrastra, y la vista previa dice cuántas son y cómo cambia el término del proyecto, con «Aplicar» y «Cancelar».
-- **Con el teclado:** Tab pasa de una barra a otra, las flechas la mueven un día y con Mayúsculas la alargan. Unir se hace en la tarjeta «Dependencias» de la tarea.
+- **Con el teclado:** Tab pasa de una tarea a otra, las flechas la mueven un día y con Mayúsculas la alargan. Unir se hace en la tarjeta «Dependencias» de la tarea.
 - **Movimiento:** las barras aparecen de izquierda a derecha al abrir; al cambiar de escala, plegar o aplicar un cambio, se deslizan a su nuevo lugar; y en la cadena resaltada unos destellos recorren las flechas en el sentido del trabajo. Con «reducir movimiento» no hay nada de esto.
 - **La tarea** suma la tarjeta «Dependencias» (qué va antes y qué va después, con frases) y «Planificación», con la duración, la holgura y la línea base.
 - **Calendario** (`/calendar`): una opción del menú del personal, por mes o semana, con las capas a la derecha.
 - **Plantillas** (`/projects/templates`): una galería con una miniatura del cronograma. Se llega desde «Crear proyecto».
 - **Celular:** la lista muestra solo el nombre y el cronograma se recorre de lado, sin editar.
 
-**Lo que el prototipo dejó por resolver** al programarlo: con 500 tareas, cada paso del arrastre toma unos 45 ms, porque se dibujan todas las filas. La versión final dibuja solo las que están a la vista.
+**Lo que el prototipo dejó por resolver** quedó resuelto en la entrega 5: con 500 tareas, cada paso del arrastre tomaba unos 45 ms, porque se dibujaban todas las filas. Ahora solo se dibuja lo que cambió y está a la vista, y toma unos 9 ms.
 
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)
 

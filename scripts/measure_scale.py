@@ -244,14 +244,17 @@ def multiply_assets(target: int) -> int:
     return db.session.scalar(text("SELECT count(*) FROM activos"))
 
 
-# Tres de cada cuatro tareas están hechas, casi todas tienen a alguien y una de cada tres, dos
-# comentarios: lo que muestra un proyecto que lleva meses.
+# Un proyecto que lleva meses: cada fase dura una semana, las tres primeras cuartas partes están
+# hechas, dos fases van en curso y el resto está por hacer. Casi todas las tareas tienen a alguien y
+# una de cada tres, dos comentarios.
 _PROJECT_SQL = (
     """
     INSERT INTO tareas (proyecto_id, nivel, posicion, titulo, estado_id, usuario_creacion_id,
                         fecha_inicio, fecha_fin)
-    SELECT :project, 1, n, 'Fase ' || n, :todo, :author, current_date - 200 + n * 4,
-           current_date - 195 + n * 4
+    SELECT :project, 1, n, 'Fase ' || n,
+           CASE WHEN n <= :finished THEN :done ELSE :todo END, :author,
+           date_trunc('week', current_date)::date + (n - :finished - 1) * 7,
+           date_trunc('week', current_date)::date + (n - :finished - 1) * 7 + 4
     FROM generate_series(1, :phases) AS n
     """,
     """
@@ -262,9 +265,10 @@ _PROJECT_SQL = (
            (ARRAY['Revisar', 'Comprar', 'Instalar', 'Probar', 'Documentar'])[1 + n % 5] || ' '
            || (ARRAY['impresora', 'servidor', 'red', 'respaldo'])[1 + f.posicion % 4] || ' ' || n,
            repeat('Detalle de lo que hay que hacer, con el proveedor y la sucursal. ', 4),
-           CASE WHEN (f.posicion + n) % 4 > 0 THEN :done WHEN n % 2 = 0 THEN :doing ELSE :todo END,
-           :author, current_date - 200 + f.posicion * 4, current_date - 195 + f.posicion * 4,
-           CASE WHEN (f.posicion + n) % 4 > 0 THEN current_date - n END, 4
+           CASE WHEN f.posicion <= :finished THEN :done
+                WHEN f.posicion <= :finished + 2 THEN :doing ELSE :todo END,
+           :author, f.fecha_inicio, f.fecha_inicio + 2 + n % 3,
+           CASE WHEN f.posicion <= :finished THEN f.fecha_fin END, 4
     FROM tareas f CROSS JOIN generate_series(1, :per_phase) AS n
     WHERE f.proyecto_id = :project AND f.nivel = 1
     """,
@@ -297,18 +301,18 @@ _PROJECT_SQL = (
     FROM tareas t JOIN campos_personalizados c ON c.proyecto_id = t.proyecto_id
     WHERE t.proyecto_id = :project AND t.nivel = 2 AND (t.id + c.id) % 3 > 0
     """,
-    # Las de cada fase, en cadena; la primera espera a la última de la fase anterior.
+    # Cada una espera a la de su mismo lugar en la fase anterior y, cada diez fases, todas a la
+    # primera: atrasar una sola puede mover cientos.
     """
     INSERT INTO tareas_dependencias (proyecto_id, predecesora_id, sucesora_id, tipo, dias_espera,
                                      agregada_por_usuario_id)
-    SELECT proyecto_id, anterior, id, CASE WHEN posicion % 4 = 0 THEN 'II' ELSE 'FI' END, 0, :author
-    FROM (
-        SELECT t.id, t.proyecto_id, t.posicion,
-               lag(t.id) OVER (ORDER BY f.posicion, t.posicion) AS anterior
-        FROM tareas t JOIN tareas f ON f.id = t.tarea_padre_id
-        WHERE t.proyecto_id = :project
-    ) AS seguidas
-    WHERE anterior IS NOT NULL
+    SELECT t.proyecto_id, a.id, t.id, CASE WHEN t.posicion % 4 = 0 THEN 'II' ELSE 'FI' END, 0,
+           :author
+    FROM tareas t JOIN tareas f ON f.id = t.tarea_padre_id
+    JOIN tareas g ON g.proyecto_id = f.proyecto_id AND g.nivel = 1 AND g.posicion = f.posicion - 1
+    JOIN tareas a ON a.tarea_padre_id = g.id
+                 AND a.posicion = CASE WHEN f.posicion % 10 = 0 THEN 1 ELSE t.posicion END
+    WHERE t.proyecto_id = :project
     """,
 )
 
@@ -345,6 +349,7 @@ def add_projects(target: int) -> int:
             "author": admin.id,
             "staff": staff,
             "phases": PHASES,
+            "finished": PHASES * 3 // 4,
             "per_phase": TASKS_PER_PHASE,
             "todo": states["POR_HACER"],
             "doing": states["EN_CURSO"],

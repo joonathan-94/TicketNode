@@ -518,7 +518,7 @@ Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe en
 Al pasar de `v2.0.0` a `v2.1.0` (en desarrollo) conviene saber que:
 
 - **Tres migraciones** (`create_task_dependencies`, `allow_saving_gantt_views` y `add_fixed_dates_to_tasks`): el paso 2 las aplica. Sin ellas fallan todas las pantallas que muestran tareas.
-- **Mover una tarea puede mover otras.** Si alguna depende de ella, antes de guardar se muestra cuáles y se pide confirmarlo.
+- **Mover una tarea puede mover otras.** Si alguna depende de ella, antes de guardar se muestra cuáles y se pide confirmarlo. Ocurre igual al arrastrarla en el Gantt.
 - **Cambia las fechas de las tareas con subtareas:** pasan a ser las de sus subtareas, del primer día al último. Si las habías escrito a mano y quieres conservarlas, anótalas antes o haz un [respaldo](#respaldos).
 - **Los proyectos de demostración ganan dependencias.** Si ya los cargaste, repite `seed-demo-projects`: las agrega y no toca nada más.
 
@@ -640,7 +640,10 @@ python -m flask --app src.workdesk backup-restore NOMBRE
 # Ver rutas
 python -m flask --app src.workdesk routes
 
-# Ejecutar la suite completa en paralelo (si la entrega toca algo compartido y al cerrar una versión)
+# Ejecutar solo las pruebas de lo que cambió respecto de main
+python -m pytest --changed -n 6
+
+# Ejecutar la suite completa en paralelo
 python -m pytest -n 6
 
 # Ejecutar solo un área (por ejemplo, SLA) o los tests sin base de datos

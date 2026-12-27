@@ -19,7 +19,10 @@
                     (['/'], 'Buscar en las tareas'),
                     (['j', 'k'], 'Ir a la tarea siguiente o a la anterior'),
                     (['Enter'], 'Abrir la tarea'),
-                ] + ([] if tab in ('tablero', 'gantt') else [(['x'], 'Seleccionar la tarea')]) + [
+                ] + ([
+                    (['←', '→'], 'Mover un día la tarea elegida; Enter guarda y Esc cancela'),
+                    (['Mayús + ←', 'Mayús + →'], 'Acortarla o alargarla un día'),
+                ] if tab == 'gantt' and chart.can_move else []) + ([] if tab in ('tablero', 'gantt') else [(['x'], 'Seleccionar la tarea')]) + [
                     (['Esc'], 'Cerrar lo que esté abierto'),
                     (['?'], 'Ver esta ayuda'),
                 ] %}

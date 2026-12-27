@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
 from src.workdesk.backups import create_backup
@@ -25,6 +26,13 @@ from tests.ticket_helpers import login
 
 NOW = MOMENT + timedelta(hours=1)
 HEAD = ",".join(sorted(code_heads()))
+
+
+@pytest.fixture(autouse=True)
+def _no_long_waits(monkeypatch):
+    """Medir el tamaño de `workdesk_test` es lento (tiene un esquema por proceso) y solo una de
+    estas pruebas lo mira."""
+    monkeypatch.setattr(status, "SIZE_TIMEOUT_SECONDS", 0.1)
 
 
 def _component(app, name, now=NOW):
@@ -99,14 +107,28 @@ def test_the_database_answers_with_its_version_and_size(app):
     assert component.health is Health.BIEN
     assert "responde en" in component.summary
     assert dict(component.details)["Base"] == "workdesk_test"
+    assert "Tamaño" in dict(component.details)
+
+
+def test_a_size_that_takes_too_long_does_not_mean_the_database_is_down(app, monkeypatch):
+    # Un tiempo máximo que ninguna medición cumple: 1 ms.
+    monkeypatch.setattr(status, "SIZE_TIMEOUT_SECONDS", 0.001)
+    monkeypatch.setattr(
+        status, "text", lambda sql: text(sql.replace("pg_database_size(current_database())", "pg_sleep(5)"))
+    )
+    component = _component(app, "Base de datos")
+
+    assert component.health is Health.BIEN
+    assert dict(component.details)["Tamaño"] == "no se pudo medir a tiempo"
 
 
 def test_when_the_database_does_not_answer_the_rest_is_still_shown(app, monkeypatch):
     def refuse(*args, **kwargs):
         raise OperationalError("SELECT 1", {}, Exception("connection refused"))
 
-    with app.app_context():
-        monkeypatch.setattr(db.engine, "connect", refuse)
+    # Solo mientras se mira: la limpieza de después del test necesita la base.
+    with app.app_context(), monkeypatch.context() as patch:
+        patch.setattr(db.engine, "connect", refuse)
         components = {component.name: component for component in system_status(NOW)}
 
     assert components["Base de datos"].health is Health.FALLO

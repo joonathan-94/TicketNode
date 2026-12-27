@@ -6,14 +6,21 @@
 // Sin JavaScript queda la tabla.
 //
 // Plegar es de task-list.js, que avisa con `wd:rows`; renovar los datos, de live-view.js; abrir una
-// tarea, de task-panel.js. Por dónde va cada flecha lo decide gantt-routes.js. Se carga aquí con la
-// dirección que da el servidor, que lleva la huella de su contenido (`static_assets.py`).
+// tarea, de task-panel.js. Tres archivos más se cargan aquí con la dirección que da el servidor, que
+// lleva la huella de su contenido (`static_assets.py`): gantt-routes.js decide por dónde va cada
+// flecha; gantt-schedule.js cuenta los días laborales y lo que se desplaza; y gantt-edit.js, si el
+// proyecto se puede cambiar, mueve, alarga y une las barras.
 
 const region = document.querySelector("[data-live]");
 const tools = document.querySelector("[data-gantt-tools]");
 
 if (region && tools) {
-    const { routeLinks, arrowPath } = await import(tools.dataset.routesUrl);
+    const [{ routeLinks, arrowPath }, { calendar, schedule, weekday }, editing] = await Promise.all([
+        import(tools.dataset.routesUrl),
+        import(tools.dataset.scheduleUrl),
+        // Sin él, el Gantt se sigue viendo.
+        tools.dataset.editUrl ? import(tools.dataset.editUrl).catch(() => null) : null,
+    ]);
 
     const ROW = 40;
     const BAR = 24;
@@ -23,6 +30,10 @@ if (region && tools) {
     // Cuánto mide un día en cada escala, y hasta dónde se dibuja: más ancho no se puede recorrer.
     const WIDTH = { day: 30, week: 15, month: 5.2 };
     const WIDEST = 60_000;
+    // Mientras se mueve una barra, los días que se agregan a cada lado para poder llevarla más lejos.
+    const AHEAD = 45;
+    // Con más flechas que estas, al arrastrar solo se trazan las que se mueven.
+    const REROUTED = 150;
     const SCALES = Object.keys(WIDTH);
     const ARROWS = ["all", "point", "none"];
     const MONTHS = [
@@ -82,8 +93,6 @@ if (region && tools) {
     const dayOf = (iso) => Date.parse(iso) / DAY;
     const dateOf = (day) => new Date(day * DAY);
     const shortDay = (day) => `${dateOf(day).getUTCDate()} ${MONTHS[dateOf(day).getUTCMonth()].slice(0, 3)}`;
-    // El 1 de enero de 1970 fue jueves. El lunes es 0, como en el servidor.
-    const weekday = (day) => (((day + 3) % 7) + 7) % 7;
 
     const pen = document.createElement("canvas").getContext("2d");
     const font = getComputedStyle(document.body).fontFamily;
@@ -107,22 +116,41 @@ if (region && tools) {
     // Lo que se está señalando, y dónde quedó el desplazamiento: la tabla puede renovarse.
     let pointed = null;
     let place = null;
+    // Lo que se está moviendo y todavía no se guarda: `{ id, spans, link, root }`. La tarea que mueve
+    // la persona, las fechas nuevas de cada una, la dependencia nueva y la tabla a la que pertenece.
+    let plan = null;
+    // Si hay una barra en la mano: entonces no se señala otra.
+    let held = false;
 
     const readTask = (row) => {
-        const { task, parent, kind, tone, start, end, percent } = row.dataset;
+        const { task, parent, kind, tone, start, end, percent, oneDate, stage, version } = row.dataset;
+        const milestone = kind === "hito";
+        const dates = { start: dayOf(start), end: dayOf(end) };
 
         return {
             id: task,
+            // Lo guardado: los días que se dibujan y las fechas que de verdad tiene, que es lo que
+            // entiende gantt-schedule.js.
+            saved: dates,
+            dates: {
+                start: start === undefined || milestone || oneDate === "fin" ? null : dates.start,
+                end: end === undefined || oneDate === "inicio" ? null : dates.end,
+                milestone,
+            },
+            version,
+            started: stage === "empezada",
+            finished: stage === "hecha" || stage === "cancelada",
+            cancelled: stage === "cancelada",
+            fixed: "fixed" in row.dataset,
             row,
             parent,
             tone,
             percent: Number(percent ?? 0),
             group: kind === "grupo",
-            milestone: kind === "hito",
+            milestone,
             dated: start !== undefined,
-            start: dayOf(start),
-            end: dayOf(end),
-            oneDate: "oneDate" in row.dataset,
+            ...dates,
+            oneDate: oneDate !== undefined,
             alert: "late" in row.dataset || "blocked" in row.dataset,
             critical: "critical" in row.dataset,
             title: row.querySelector("[data-title]").textContent.trim(),
@@ -137,6 +165,8 @@ if (region && tools) {
             from: item.dataset.from,
             to: item.closest("tr").dataset.task,
             type: item.dataset.type,
+            wait: Number(item.dataset.wait ?? 0),
+            change: item.querySelector("[data-change-link]"),
             critical: "critical" in item.dataset,
             text: item.querySelector("[data-link-text]").textContent,
             problem: item.querySelector("[data-link-problem]")?.textContent ?? "",
@@ -155,7 +185,8 @@ if (region && tools) {
         root.querySelector("table").classList.remove("table-stack", "is-labelled");
 
         for (const task of tasks.values()) {
-            const cell = task.row.querySelector(".gantt__dates");
+            const dates = task.row.querySelector(".gantt__dates");
+            const cell = dates.querySelector(".field-link") ?? dates;
 
             task.row.querySelector("[data-title]").title = task.title;
 
@@ -171,8 +202,58 @@ if (region && tools) {
             cell.replaceChildren(full, short);
         }
 
+        // Esa columna deja de verse: con el teclado, las dependencias se cambian en la tarea.
+        root.querySelectorAll("[data-change-link]").forEach((link) => {
+            link.tabIndex = -1;
+        });
         root.classList.add("is-ready");
     };
+
+    // --- Lo que se mueve --------------------------------------------------------------------
+
+    // Las fechas de una tarea con subtareas van de la primera a la última de las suyas. Si no están
+    // todas a la vista (`data-partial`), solo se agranda.
+    const wrap = (tasks, whole) => {
+        const inside = new Map();
+
+        // De dentro hacia fuera: las filas vienen en el orden del árbol.
+        for (const task of [...tasks.values()].reverse()) {
+            const kids = inside.get(task.id);
+
+            if (task.group && kids?.moved) {
+                task.start = whole ? kids.start : Math.min(kids.start, task.start);
+                task.end = whole ? kids.end : Math.max(kids.end, task.end);
+            }
+
+            if (!task.dated || task.cancelled || task.parent === undefined) continue;
+
+            const all = inside.get(task.parent) ?? { start: Infinity, end: -Infinity, moved: false };
+
+            all.start = Math.min(all.start, task.start);
+            all.end = Math.max(all.end, task.end);
+            all.moved ||= task.start !== task.saved.start || task.end !== task.saved.end;
+            inside.set(task.parent, all);
+        }
+    };
+
+    // Pone cada tarea donde dice `plan`. Devuelve las que cambiaron de lugar.
+    const settle = (tasks, whole) => {
+        const old = new Map([...tasks.values()].map((task) => [task, [task.start, task.end]]));
+
+        for (const task of tasks.values()) {
+            const span = plan?.spans.get(task.id);
+
+            task.start = span ? (span.start ?? span.end) : task.saved.start;
+            task.end = span ? (span.end ?? span.start) : task.saved.end;
+        }
+
+        if (plan) wrap(tasks, whole);
+
+        return [...old].flatMap(([task, [start, end]]) => (task.start !== start || task.end !== end ? [task] : []));
+    };
+
+    const isShifted = (task) =>
+        plan !== null && !task.group && task.id !== plan.id && (task.start !== task.saved.start || task.end !== task.saved.end);
 
     // --- Medir ------------------------------------------------------------------------------
 
@@ -333,11 +414,18 @@ if (region && tools) {
 
     const drawLink = (link, route) => {
         const problem = link.all.some((item) => item.problem);
+        const kinds = [
+            "gantt-link",
+            problem && "is-problem",
+            link.critical && "is-critical",
+            link.all[0].draft && "is-draft",
+            link.all.length === 1 && link.all[0].change && "is-changeable",
+        ];
         const path = (className, d) => svg("path", { class: className, d });
 
         return svg(
             "g",
-            { class: `gantt-link${problem ? " is-problem" : ""}${link.critical ? " is-critical" : ""}`, "data-arrow": link.id },
+            { class: kinds.filter(Boolean).join(" "), "data-arrow": link.id },
             path("gantt-link__hit", route.d),
             path("gantt-link__line", route.d),
             path("gantt-link__flow", route.d),
@@ -453,12 +541,26 @@ if (region && tools) {
             task.oneDate && "is-one-date",
             task.alert && !task.group && "is-alert",
             task.critical && "is-critical",
+            task.version !== undefined && !task.group && "is-movable",
+            plan?.id === task.id && "is-moving",
+            isShifted(task) && "is-shifted",
         ];
         const bar = svg("g", { class: kinds.filter(Boolean).join(" "), "data-bar": task.id }, move);
 
         bar.style.setProperty("--order", Math.min(index, 18));
 
         return { bar, move };
+    };
+
+    // Dónde estaba la que se mueve.
+    const drawGhost = (task, index) => {
+        const { start, end } = task.saved;
+        const box = boxOf({ ...task, start, end }, index);
+        const [shape] = task.milestone ? drawMilestone(box) : drawTask(box, { percent: 0 });
+
+        shape.setAttribute("class", "gantt-ghost");
+
+        return shape;
     };
 
     // `motion`: "enter" la primera vez, "swap" si algo cambió de lugar.
@@ -470,9 +572,15 @@ if (region && tools) {
         tools.hidden = !root;
         if (!root) return;
 
+        // Llegaron datos nuevos: lo que se movía ya se guardó, o ya no vale.
+        if (plan && plan.root !== root) plan = null;
+
         const { tasks, links } = read(root);
+        const whole = !("partial" in root.dataset);
 
         prepare(root, tasks);
+        settle(tasks, whole);
+        if (plan?.link) links.push({ ...plan.link, id: "draft", draft: true, critical: false, text: "", problem: "" });
 
         const scroll = root.querySelector(".gantt__scroll");
         const list = root.querySelector("table");
@@ -487,27 +595,35 @@ if (region && tools) {
                 ? options.scale
                 : (SCALES.find((name) => fits(name) && length * WIDTH[name] < room * 2) ?? "month");
         const width = WIDTH[scale];
+        const ahead = held ? AHEAD : 0;
         // Aire a los lados, para las flechas y los nombres que van fuera de su barra.
-        const first = range.first - Math.max(3, Math.ceil(70 / width));
-        const last = Math.max(range.last + Math.ceil(190 / width), first + Math.ceil(room / width));
-        const weekdays = new Set(root.dataset.weekdays.split(" ").map(Number));
-        const holidays = new Set(root.dataset.holidays.split(" ").filter(Boolean).map(dayOf));
+        const first = range.first - Math.max(3, Math.ceil(70 / width)) - ahead;
+        const last = Math.max(range.last + Math.ceil(190 / width), first + Math.ceil(room / width)) + ahead;
+        const clock = calendar(
+            root.dataset.weekdays.split(" ").map(Number),
+            root.dataset.holidays.split(" ").filter(Boolean).map(dayOf),
+        );
         const rows = [...tasks.values()].filter((task) => !task.row.hidden);
 
         view = {
-            scale, scroll, list, tasks, links, rows, first, last, today, width,
+            root, scale, scroll, list, tasks, links, rows, first, last, today, width, whole, clock,
             near: range.near,
             start: range.start,
             height: rows.length * ROW,
             x: (day) => (day - first) * width,
-            working: (day) => weekdays.has(weekday(day)) && !holidays.has(day),
+            working: clock.works,
             bars: new Map(),
             arrows: new Map(),
+            // Lo que cambió fuera de la vista mientras se arrastra: se dibuja cuando aparece.
+            stale: new Set(),
         };
         view.boxes = new Map(rows.flatMap((task, index) => (task.dated ? [[task.id, boxOf(task, index)]] : [])));
 
         const drawnLinks = visibleLinks(view);
         const routes = routeLinks(view.boxes, drawnLinks, ROW);
+
+        view.routes = routes;
+
         const crowded = crowdedBy(options.arrows === "all" ? routes : new Map());
         const arrows = svg("g");
         const bars = svg("g");
@@ -528,13 +644,20 @@ if (region && tools) {
             view.bars.set(task.id, drawn);
         });
 
+        const moving = plan?.id ? rows.findIndex((task) => task.id === plan.id) : -1;
+
+        if (moving >= 0) bars.prepend(drawGhost(rows[moving], moving));
+
         const { head, titles } = drawHeader(view);
         const total = view.x(last + 1);
 
         view.titles = titles;
         // La fila que se señala.
         view.band = svg("rect", { class: "gantt-band", x: 0, y: -ROW, width: total, height: ROW });
-        view.canvas = svg("svg", { class: `gantt__canvas is-${motion}`, width: total, height: view.height }, drawGrid(view), arrows, bars);
+        // Donde gantt-edit.js pone las orillas, los círculos y la flecha que se está uniendo.
+        view.over = svg("g");
+        view.canvas = svg("svg", { class: `gantt__canvas is-${motion}`, width: total, height: view.height }, drawGrid(view), arrows, bars, view.over);
+        view.canvas.classList.toggle("is-planning", plan !== null);
         view.go = html("button", "gantt__go", html("i", "bi"));
         view.go.type = "button";
         view.go.tabIndex = -1;
@@ -557,6 +680,79 @@ if (region && tools) {
         stickTitles();
         showOptions(fits);
         if (pointed) point(pointed);
+    };
+
+    // Lleva las barras a donde dice `next` sin dibujar todo de nuevo: es lo que se hace en cada paso de
+    // un arrastre. Solo toca lo que cambió y está a la vista.
+    const move = (next) => {
+        plan = { ...next, root: view.root };
+
+        const { first, last, tasks, boxes, routes, arrows, stale, scroll, canvas } = view;
+        const changed = settle(tasks, view.whole).filter((task) => boxes.has(task.id));
+
+        // Se salió de lo dibujado.
+        if (changed.some((task) => task.start <= first || task.end >= last)) {
+            savePlace();
+            draw("still");
+            return;
+        }
+
+        // Las que se dibujan de nuevo ya estaban: no entran otra vez.
+        canvas.classList.remove("is-enter", "is-swap");
+
+        if (!canvas.matches(".is-planning")) {
+            canvas.classList.add("is-planning");
+            view.bars.get(plan.id).bar.parentNode.prepend(drawGhost(tasks.get(plan.id), boxes.get(plan.id).row));
+        }
+
+        for (const task of changed) {
+            boxes.set(task.id, boxOf(task, boxes.get(task.id).row));
+            stale.add(task.id);
+        }
+
+        const top = Math.floor(scroll.scrollTop / ROW) - 2;
+        const bottom = Math.ceil((scroll.scrollTop + scroll.clientHeight) / ROW) + 1;
+        const visible = (from, to = from) => Math.max(from, to) >= top && Math.min(from, to) <= bottom;
+        const links = [...arrows.values()];
+        const touched = links.filter((link) => stale.has(link.from) || stale.has(link.to));
+
+        routeLinks(boxes, links.length > REROUTED ? touched : links, ROW).forEach((route, id) => {
+            const { from, to, node } = arrows.get(id);
+
+            if (routes.get(id).d === route.d && !stale.has(from) && !stale.has(to)) return;
+
+            routes.set(id, route);
+            if (!visible(boxes.get(from).row, boxes.get(to).row)) return;
+
+            const [hit, line, flow, tip] = node.children;
+
+            for (const path of [hit, line, flow]) path.setAttribute("d", route.d);
+            tip.setAttribute("d", arrowPath(route.arrow));
+        });
+
+        // Las barras después: su nombre se pone donde no pase ninguna flecha.
+        const crowded = crowdedBy(options.arrows === "all" ? routes : new Map());
+
+        for (const id of [...stale]) {
+            const box = boxes.get(id);
+
+            if (!visible(box.row)) continue;
+
+            const old = view.bars.get(id).bar;
+            const drawn = drawBar(tasks.get(id), box, box.row, crowded);
+
+            if (old.classList.contains("is-related")) drawn.bar.classList.add("is-related");
+            old.replaceWith(drawn.bar);
+            view.bars.set(id, drawn);
+            stale.delete(id);
+        }
+    };
+
+    // Lo mismo, pero dibujando todo: las barras se deslizan a su lugar. Sin `next`, vuelven al suyo.
+    const show = (next) => {
+        plan = next && { ...next, root: view.root };
+        savePlace();
+        draw("swap");
     };
 
     // --- Desplazamiento ---------------------------------------------------------------------
@@ -712,6 +908,7 @@ if (region && tools) {
         view.list.querySelector(".is-pointed")?.classList.remove("is-pointed");
         view.band.setAttribute("y", -ROW);
         view.go.hidden = true;
+        edit?.leave();
     };
 
     const point = (id) => {
@@ -730,6 +927,7 @@ if (region && tools) {
         const after = markChain(id, "from", "to", "is-after-it");
 
         view.canvas.classList.toggle("is-pointing", before + after > 0);
+        edit?.reach(id);
 
         return { before, after };
     };
@@ -760,6 +958,7 @@ if (region && tools) {
         const [first, ...others] = arrow.all;
         const lines = [[first.text], ...arrow.all.filter((link) => link.problem).map((link) => [link.problem, "is-problem"])];
 
+        if (event.target.closest(".is-changeable")) lines.push(["Haz clic para cambiarla o quitarla"]);
         if (others.length) lines.push([`Y ${others.length === 1 ? "otra dependencia" : `otras ${others.length} dependencias`} entre las mismas dos`]);
 
         showTip(event, name(first), lines);
@@ -768,7 +967,11 @@ if (region && tools) {
     // --- Eventos ----------------------------------------------------------------------------
 
     const inGantt = (event) => view !== null && event.target.closest("[data-gantt]") !== null;
-    const taskOf = (target) => target.closest("[data-task]")?.dataset.task ?? target.closest("[data-bar]")?.dataset.bar;
+    const taskOf = (target) => {
+        const found = target.closest("[data-task], [data-bar], [data-handles]")?.dataset;
+
+        return found?.task ?? found?.bar ?? found?.handles;
+    };
 
     let waiting = 0;
     const mouse = { x: -1, y: -1, late: false };
@@ -787,13 +990,13 @@ if (region && tools) {
         const arrow = event.target.closest("[data-arrow]");
         const id = taskOf(event.target);
 
-        if (arrow) tellArrow(event, view.arrows.get(arrow.dataset.arrow));
+        if (arrow && !arrow.matches(".is-draft")) tellArrow(event, view.arrows.get(arrow.dataset.arrow));
         if (!id) return;
 
         // Un instante, para no parpadear al cruzar la lista.
         window.clearTimeout(waiting);
         waiting = window.setTimeout(() => {
-            if (!view) return;
+            if (!view || held) return;
 
             const chain = pointed === id ? null : point(id);
 
@@ -804,11 +1007,11 @@ if (region && tools) {
     };
 
     region.addEventListener("pointerover", (event) => {
-        if (inGantt(event) && !event.buttons && !ignores(event)) notice(event);
+        if (inGantt(event) && !held && !event.buttons && !ignores(event)) notice(event);
     });
 
     region.addEventListener("pointerout", (event) => {
-        if (!inGantt(event) || ignores(event)) return;
+        if (!inGantt(event) || held || ignores(event)) return;
 
         window.clearTimeout(waiting);
         hideTip();
@@ -817,7 +1020,7 @@ if (region && tools) {
     });
 
     region.addEventListener("pointermove", (event) => {
-        if (!inGantt(event) || !pointed || isStill(event)) return;
+        if (!inGantt(event) || held || !pointed || isStill(event)) return;
         if (taskOf(event.target) || event.target.closest(".gantt__go")) return;
 
         const top = view.canvas.getBoundingClientRect().top;
@@ -829,7 +1032,7 @@ if (region && tools) {
     document.addEventListener("pointermove", (event) => {
         if (isStill(event)) return;
 
-        if (mouse.late && !event.buttons) {
+        if (mouse.late && !held && !event.buttons) {
             hideTip();
             if (inGantt(event)) notice(event);
             else unpoint();
@@ -863,9 +1066,12 @@ if (region && tools) {
     region.addEventListener("click", (event) => {
         if (!inGantt(event)) return;
 
-        const id = event.target.closest("[data-bar]")?.dataset.bar;
+        const id = event.target.closest("[data-bar]")?.dataset.bar ?? event.target.closest("[data-edge]")?.parentNode.dataset.handles;
+        const arrow = view.arrows.get(event.target.closest(".is-changeable")?.dataset.arrow);
 
         hideTip();
+        // Como el nombre de una tarea: el enlace que ya está en su fila.
+        if (arrow) arrow.all[0].change.click();
         if (event.target.closest(".gantt__go")) showDay(view.tasks.get(pointed).start);
         // El enlace de su fila, así la abre task-panel.js como en las otras vistas.
         else if (id) view.tasks.get(id).row.querySelector("[data-open-task]").click();
@@ -874,7 +1080,7 @@ if (region && tools) {
     // Arrastrar el fondo recorre el cronograma. En una pantalla táctil ya lo hace el navegador.
     region.addEventListener("pointerdown", (event) => {
         if (event.pointerType !== "mouse" || event.button !== 0 || !inGantt(event)) return;
-        if (!event.target.closest(".gantt__chart") || event.target.closest("[data-bar], .gantt__go")) return;
+        if (!event.target.closest(".gantt__chart") || event.target.closest("[data-bar], [data-handles], .gantt__go")) return;
 
         const { scroll } = view;
         const from = { x: event.clientX + scroll.scrollLeft, y: event.clientY + scroll.scrollTop };
@@ -906,7 +1112,7 @@ if (region && tools) {
             hideTip();
             savePlace();
             stickTitles();
-            if (pointed) placeGo();
+            if (pointed && !held) placeGo();
         },
         { capture: true, passive: true },
     );
@@ -968,6 +1174,18 @@ if (region && tools) {
     window.addEventListener("resize", () => {
         window.clearTimeout(resizing);
         resizing = window.setTimeout(() => draw("still"), 120);
+    });
+
+    // Lo que gantt-edit.js necesita de aquí. Las funciones que dibujan reciben el plan.
+    const edit = editing?.startEditing({
+        region, ROW, calm, svg, html, shortDay, dayOf, dateOf,
+        view: () => view,
+        plan: () => plan,
+        hold: (value) => {
+            held = value;
+            region.classList.toggle("is-holding", value);
+        },
+        move, show, point, unpoint, showTip, hideTip, showDay, routeLinks, arrowPath, schedule,
     });
 
     // Las filas cambiaron: se plegó algo o live-view.js trajo los datos nuevos.

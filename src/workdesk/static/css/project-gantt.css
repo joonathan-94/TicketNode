@@ -540,6 +540,249 @@
     --bar-text: var(--wd-text-muted);
 }
 
+/* --- Mover, alargar y unir ------------------------------------------------ */
+
+/* Dónde estaba la que se mueve. */
+.gantt-ghost {
+    fill: none;
+    stroke: var(--wd-border-control);
+    stroke-dasharray: 3 4;
+}
+
+.gantt-bar.is-moving .gantt-bar__box {
+    stroke-width: 2;
+
+    filter: drop-shadow(0 3px 4px var(--wd-border-strong));
+}
+
+/* Lo que se movería con ella y todavía no se guarda. */
+.gantt-bar.is-shifted .gantt-bar__box {
+    stroke-dasharray: 5 3;
+    stroke-width: 2;
+
+    animation: gantt-arrive 0.2s var(--wd-ease-out);
+}
+
+@keyframes gantt-arrive {
+    from {
+        opacity: 0.4;
+    }
+}
+
+/* Se ve entero lo que se mueve, aunque no se esté señalando. */
+.is-planning .gantt-bar:is(.is-moving, .is-shifted) {
+    opacity: 1;
+}
+
+.gantt-edge {
+    fill: transparent;
+}
+
+.gantt-dot {
+    animation: gantt-fade var(--wd-duration-fast) ease;
+}
+
+.gantt-dot__hit {
+    fill: transparent;
+}
+
+.gantt-dot__ring {
+    fill: var(--wd-surface);
+    stroke: var(--wd-primary);
+    stroke-width: 2;
+
+    transition: r var(--wd-duration-fast) ease, fill var(--wd-duration-fast) ease;
+}
+
+.gantt-dot:hover > .gantt-dot__ring,
+.gantt-dot__goal {
+    fill: var(--wd-primary);
+}
+
+.gantt-dot:hover > .gantt-dot__ring {
+    r: 6.5px;
+}
+
+.gantt-draft__line {
+    fill: none;
+    stroke: var(--wd-primary);
+    stroke-dasharray: 6 5;
+    stroke-linecap: round;
+    stroke-width: 2;
+}
+
+.gantt-draft:not(.is-joined) .gantt-draft__line {
+    opacity: 0.7;
+}
+
+.gantt-draft__head {
+    fill: var(--wd-primary);
+}
+
+.gantt-draft,
+.gantt-dot__goal {
+    pointer-events: none;
+}
+
+.gantt-link.is-draft {
+    --link: var(--wd-primary);
+}
+
+.gantt-link.is-draft .gantt-link__line {
+    stroke-dasharray: 6 5;
+    stroke-width: 2;
+}
+
+.gantt-link.is-changeable {
+    cursor: pointer;
+}
+
+.is-linking .gantt-bar.is-target {
+    opacity: 1;
+}
+
+.gantt-bar.is-target .gantt-bar__box {
+    stroke-width: 2.5;
+}
+
+@media (pointer: fine) {
+    .gantt-bar.is-movable {
+        cursor: grab;
+    }
+
+    .gantt-edge {
+        cursor: ew-resize;
+    }
+
+    .gantt-dot {
+        cursor: crosshair;
+    }
+
+    .is-holding .gantt__chart,
+    .is-holding .gantt__chart * {
+        cursor: grabbing;
+    }
+
+    .is-stretching .gantt__chart,
+    .is-stretching .gantt__chart * {
+        cursor: ew-resize;
+    }
+
+    .is-linking .gantt__chart,
+    .is-linking .gantt__chart * {
+        cursor: crosshair;
+    }
+}
+
+/* La barra sigue al puntero: no se desliza hacia él. */
+.is-holding :is(.gantt-bar__move, .gantt-link) {
+    transition: none;
+    animation: none;
+}
+
+/* La vista previa, sobre el cronograma. */
+.gantt-plan {
+    position: sticky;
+    bottom: 16px;
+    z-index: 1020;
+
+    width: fit-content;
+    max-width: min(100%, 640px);
+    margin: 16px auto 0;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-surface);
+    box-shadow: var(--wd-shadow-lg);
+
+    animation: gantt-rise 0.24s var(--wd-ease-out);
+}
+
+@keyframes gantt-rise {
+    from {
+        opacity: 0;
+        translate: 0 12px;
+    }
+}
+
+.gantt-plan .card-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 20px;
+
+    padding: 12px 16px;
+}
+
+.gantt-plan .card-body > * {
+    grid-column: 1 / -1;
+
+    margin: 0;
+}
+
+.gantt-plan .card-body > :is(.gantt-plan__title, .shift-end, .gantt-plan__more) {
+    grid-column: 1;
+}
+
+.gantt-plan__title {
+    font-size: 0.9375rem;
+    font-weight: 650;
+}
+
+.gantt-plan .shift-end {
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+}
+
+.gantt-plan .alert {
+    margin-top: 6px;
+    padding: 8px 12px;
+
+    font-size: 0.8125rem;
+}
+
+.gantt-plan__more {
+    font-size: 0.8125rem;
+}
+
+.gantt-plan__more > summary {
+    width: fit-content;
+    padding: 4px 0;
+
+    color: var(--wd-primary);
+
+    cursor: pointer;
+}
+
+.gantt-plan .card-body > .gantt-plan__more[open] {
+    grid-column: 1 / -1;
+}
+
+.gantt-plan__more .shift-list {
+    max-height: min(240px, 40dvh);
+}
+
+/* Los botones, a la derecha de lo que se lee. */
+.gantt-plan .card-body > .gantt-plan__actions {
+    display: flex;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    flex-direction: row-reverse;
+    gap: 8px;
+}
+
+@media (max-width: 575.98px) {
+    .gantt-plan .card-body > .gantt-plan__actions {
+        grid-column: 1;
+        grid-row: auto;
+        justify-content: flex-end;
+
+        margin-top: 8px;
+    }
+}
+
 /* Solo se sabe cuándo empieza o cuándo termina. */
 .gantt-bar.is-one-date .gantt-bar__box {
     stroke-dasharray: 4 3;
@@ -796,6 +1039,17 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+}
+
+/* Cómo se edita, en su propia línea. Arrastrar es cosa del mouse. */
+.gantt__legend > .gantt__how {
+    flex-basis: 100%;
+}
+
+@media not (any-pointer: fine) {
+    .gantt__legend > .gantt__how {
+        display: none;
+    }
 }
 
 .gantt__legend > .gantt__hint {

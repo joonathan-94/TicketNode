@@ -2108,7 +2108,7 @@ El alcance está en `13`, sección 8 (EVO-25, EVO-26 y EVO-28); las reglas en `0
 | 2. Dependencias ✓ | Los cuatro tipos con sus días de espera, la tarjeta en la tarea y las fechas calculadas de una tarea con subtareas (PR #121) |
 | 3. El Gantt, para ver ✓ | Barras, hitos, flechas, escalas, plegado, la cadena de una tarea, el celular, la tabla sin JavaScript y las dependencias de los proyectos de demostración (PR #122) |
 | 4. Programación ✓ | La vista previa al mover una tarea, las fechas fijas, la holgura y la ruta crítica, con «Deshacer» para todo lo que se movió (PR #123) |
-| 5. El Gantt, para editar | Mover, alargar y unir, con el mouse y el teclado |
+| 5. El Gantt, para editar ✓ | Mover, alargar y unir con el mouse, mover y alargar con el teclado, la vista previa sobre el cronograma y «Deshacer» también para las dependencias (PR #124) |
 | 6. Líneas base | Guardarlas, compararlas y reprogramar cuando cambia el calendario laboral |
 | 7. Calendario | El mes y la semana con las tareas y los hitos |
 | 8. Plantillas | La galería, crear un proyecto desde una y guardar un proyecto como plantilla |

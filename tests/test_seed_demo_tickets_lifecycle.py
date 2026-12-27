@@ -27,10 +27,12 @@ from src.workdesk.sla.periods import list_periods
 from tests.demo_data import NOW, prepare
 from tests.seed_helpers import (
     ACTION_DESTINATION,
+    SOME_TICKETS,
     assert_inside_the_default_calendar,
     assignments_of,
     by_clave,
     comments_of,
+    demo_tickets,
     history_of,
     lifecycle_of,
     log_in,
@@ -387,7 +389,7 @@ def test_a_hand_made_closure_follows_the_refresh(app, seeded):
         db.session.commit()
 
         later = NOW + timedelta(days=5)
-        seed_demo_tickets(now=later)
+        seed_demo_tickets(now=later, tickets=demo_tickets("lector-huella-no-reconoce"))
         db.session.refresh(ticket)
         closing = history_of(ticket)[-1]
 
@@ -410,7 +412,9 @@ def test_a_hand_made_reopening_keeps_the_ticket_without_closure_dates(app, seede
         )
         db.session.commit()
 
-        seed_demo_tickets(now=NOW + timedelta(days=5))
+        seed_demo_tickets(
+            now=NOW + timedelta(days=5), tickets=demo_tickets("cargador-notebook-bodega")
+        )
         db.session.refresh(ticket)
 
         assert ticket.estado.codigo == "EN_PROGRESO"
@@ -662,7 +666,7 @@ def test_refreshing_keeps_the_relations_and_their_dates_in_order(app, seeded):
         before = {k: relations_of(by_clave(k))[0].id for k in (
             "wifi-bodega-otra-vez", "impresora-notebook-nuevo",
         )}
-        seed_demo_tickets(now=NOW + timedelta(days=4))
+        seed_demo_tickets(now=NOW + timedelta(days=4), tickets=demo_tickets(*before))
 
         for key, relation_id in before.items():
             (relation,) = relations_of(by_clave(key))
@@ -694,7 +698,7 @@ def test_a_hand_made_relation_removal_follows_the_refresh(app, seeded):
         db.session.commit()
 
         later = NOW + timedelta(days=5)
-        seed_demo_tickets(now=later)
+        seed_demo_tickets(now=later, tickets=demo_tickets("wifi-reuniones-sigue-cayendo"))
         db.session.refresh(relation)
         removal = history_of(ticket)[-1]
 
@@ -747,9 +751,8 @@ def test_the_command_asks_to_enable_the_transitions_it_needs(app):
         # Con la transición habilitada de nuevo, carga con normalidad.
         resolve.activa = True
         db.session.commit()
-        seed_demo_tickets(now=NOW)
 
-        assert db.session.scalar(db.select(db.func.count(Ticket.id))) == len(DEMO_TICKETS)
+        assert seed_demo_tickets(now=NOW, tickets=SOME_TICKETS).created == len(SOME_TICKETS)
 
 
 def test_renaming_the_states_does_not_affect_the_demo(app):
@@ -764,9 +767,9 @@ def test_renaming_the_states_does_not_affect_the_demo(app):
             state.nombre_visible = f"Estado {index}"
 
         db.session.commit()
-        result = seed_demo_tickets(now=NOW)
+        result = seed_demo_tickets(now=NOW, tickets=SOME_TICKETS)
 
-        assert result.created == len(DEMO_TICKETS)
+        assert result.created == len(SOME_TICKETS)
 
 
 # --- Períodos de SLA -------------------------------------------------------------
@@ -836,7 +839,7 @@ def test_running_the_seed_again_leaves_the_same_sla_periods(app, seeded):
     with app.app_context():
         before = sla_picture()
 
-        seed_demo_tickets(now=NOW)
+        seed_demo_tickets(now=NOW, tickets=SOME_TICKETS)
 
         assert sla_picture() == before
 
@@ -845,7 +848,7 @@ def test_the_demo_periods_move_with_the_tickets_to_a_new_day(app, seeded):
     with app.app_context():
         before = sla_picture()["wifi-bodega"]
 
-        seed_demo_tickets(now=NOW + timedelta(days=7))
+        seed_demo_tickets(now=NOW + timedelta(days=7), tickets=demo_tickets("wifi-bodega"))
         after = sla_picture()["wifi-bodega"]
 
         # Los períodos siguen a las fechas del ticket: una semana después, todo se

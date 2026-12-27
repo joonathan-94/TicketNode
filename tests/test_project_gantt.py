@@ -103,18 +103,38 @@ def test_who_opens_it(client, team, project, plan, key, status):
     assert client.get(f"/projects/{project}/gantt").status_code == status
 
 
-def test_it_only_shows_so_it_offers_no_change(client, app, team, project, plan):
-    login(client, team["tec"])
-    page = text(client.get(f"/projects/{project}/gantt"))
+def test_it_offers_only_what_each_person_can_change(client, app, team, project, plan):
+    """El Responsable mueve y une; un Miembro, solo mueve las suyas; archivado, nadie nada."""
+    url = f"/projects/{project}/gantt"
 
-    assert "/fields/" not in page and 'name="titulo"' not in page
-    assert 'aria-current="page"' in page.split("bar-chart-steps")[0].rsplit("<a", 1)[1]
+    def offered():
+        page = text(client.get(url))
+        found = {title for title, row in rows(page).items() if "version" in row}
+
+        assert ("data-gantt-dates" in page) == ("gantt-keys" in page) == bool(found)
+        assert ("data-gantt-link" in page) == ("data-can-link" in page) == ("data-change-link" in page)
+        # También sin JavaScript: el enlace a cambiar sus fechas.
+        assert page.count("/fields/dates?") == len(found)
+
+        return found, "data-can-link" in page, "data-edit-url" in page
+
+    login(client, team["tec"])
+    # Las fechas de la fase son las de sus subtareas.
+    own = {"Medir", "Cablear", "Entrega", "Pintar", "Avisar"}
+    assert offered() == (own, True, True)
+    assert 'aria-current="page"' in text(client.get(url)).split("bar-chart-steps")[0].rsplit("<a", 1)[1]
+    client.post("/logout")
+
+    login(client, team["tec2"])
+    assert offered() == ({"Medir"}, False, True)
+    client.post("/logout")
 
     with app.app_context():
         set_archived(load_project(project), True, actor=who(team, "tec"))
         db.session.commit()
 
-    assert client.get(f"/projects/{project}/gantt").status_code == 200
+    login(client, team["tec"])
+    assert offered() == (set(), False, False)
 
 
 # --- Las filas --------------------------------------------------------------------------------
@@ -137,7 +157,7 @@ def test_each_row_carries_what_the_chart_draws(client, team, project, plan):
     # Sin fechas no hay barra; con una sola, la barra lo dice.
     assert "start" not in found["Pintar"]
     assert found["Avisar"]["start"] == found["Avisar"]["end"] == "2026-11-10"
-    assert "one-date" in found["Avisar"] and "one-date" not in found["Medir"]
+    assert found["Avisar"]["one-date"] == "inicio" and "one-date" not in found["Medir"]
 
 
 def test_without_javascript_it_is_a_table_with_dates_and_dependencies(client, team, project, plan):

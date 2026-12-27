@@ -2269,7 +2269,7 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * Un **hito** ocurre el mismo día en que termina la última tarea de la que depende. Lo que espera a un hito empieza el día laboral siguiente.
 * Una tarea cancelada no detiene a las que la siguen, y no se le agregan dependencias.
 * **Avisa, pero no impide.** Si las fechas no la cumplen, la tarea dice cuál debería ser. Si alguien empieza o termina una tarea antes de lo que corresponde, WorkDesk se lo dice. Lo que ya pasó cuenta más que las fechas previstas, y sin fechas no se avisa nada.
-* Las agrega, cambia y quita quien gestiona el proyecto; las ve todo el que ve la tarea. Agregar o cambiar una puede mover la tarea que espera (RN-204). Cada cambio queda en el historial, y quitar una conserva el registro.
+* Las agrega, cambia y quita quien gestiona el proyecto; las ve todo el que ve la tarea. Agregar o cambiar una puede mover la tarea que espera (RN-204). Cada cambio queda en el historial, y quitar una conserva el registro. Los tres se pueden deshacer (RN-198).
 
 ## RN-204 — Programación con vista previa (`v2.1.0`)
 
@@ -2294,17 +2294,20 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * Si una dependencia ya no se cumple, las tareas que une no tienen holgura.
 * Los filtros no la cambian: se calcula siempre con todo el proyecto.
 
-## RN-206 — El Gantt (`v2.1.0`, en curso)
-
-> Desde la entrega 3 se puede ver. Mover, alargar y unir llegan en la 5.
+## RN-206 — El Gantt (`v2.1.0`)
 
 * Muestra lo mismo que las otras vistas, con los permisos de siempre: quien no puede editar una tarea la ve, pero no la mueve.
-* Cada gesto (mover, alargar, unir) equivale a un formulario y sigue sus reglas. Si el servidor lo rechaza, la barra vuelve a su lugar y se dice por qué.
+* **Cada gesto equivale a un formulario y sigue sus reglas.** Si el servidor lo rechaza, la barra vuelve a su lugar y se dice por qué.
+* **Mover** una barra cambia sus dos fechas y conserva los días laborales que dura. **Alargarla** desde una orilla cambia una sola, y como mínimo dura un día. Al soltarla, siempre empieza y termina en un día laboral. Si le falta una fecha, moverla cambia la que tiene y alargarla le pone la otra.
+* Una tarea con subtareas no se mueve: sus fechas son las de ellas. Un hito se mueve, pero no se alarga.
+* **Unir** dos barras crea una dependencia sin días de espera. El tipo lo dicen los lados: del que se sale (inicio o término) y al que se llega. Se hace clic en una flecha para cambiarla o quitarla.
+* **Si el gesto mueve otras tareas,** se ven en su nuevo lugar mientras se arrastra, y nada se guarda hasta aplicarlo (RN-204).
+* **Con el teclado** se mueve un día laboral a la vez, y Enter lo guarda. Pasar a otra tarea sin guardar la deja donde estaba.
 * Las tareas sin fechas aparecen en la lista, sin barra. Si a una le falta el inicio o el término, su barra ocupa el día que tiene, con el borde punteado.
 * **«Ruta crítica»** pinta en naranja las tareas sin holgura y las flechas que las unen, y dice cuántas son.
 * **Una flecha en ámbar** es una dependencia que no se cumple, y al señalarla dice qué fecha debería ser. Si dos tareas plegadas tienen varias dependencias entre ellas, se dibuja una sola flecha.
 * Los filtros son los de la Lista. Si la tarea de la que depende otra no está a la vista, no hay flecha, pero la tabla la sigue nombrando.
-* En el celular se mira, no se edita. Sin JavaScript hay una tabla con las tareas, sus fechas y sus dependencias.
+* Con el dedo se mira, no se edita: arrastrar es recorrer el cronograma. Las fechas se cambian desde la tarea. Sin JavaScript hay una tabla con las tareas, sus fechas y sus dependencias, con enlaces para cambiarlas.
 
 ## RN-207 — Líneas base (`v2.1.0`, planificada)
 

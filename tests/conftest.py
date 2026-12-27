@@ -1,10 +1,14 @@
+import copy
 import functools
+import os
 import shutil
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 from argon2 import PasswordHasher
 from flask.testing import FlaskClient
+from jinja2 import FileSystemBytecodeCache
 
 from src.workdesk import create_app
 from src.workdesk.extensions import db
@@ -13,17 +17,21 @@ from src.workdesk.security import hash_password, passwords
 from src.workdesk.seeds import seed_catalogs, seed_demo_tickets, seed_roles
 from src.workdesk.sla import periods
 from tests.areas import AREA_BY_MODULE
+from tests.changes import changed_files, select
 from tests.database import (
     checked_database_url,
     create_schema,
+    drop_leftovers,
     drop_schema,
+    drop_shared_snapshots,
     empty_tables,
-    has_snapshot,
+    ready_snapshot,
+    replay,
     restore_snapshot,
     reusable_engine_options,
-    take_snapshot,
 )
 from tests.demo_data import NOW, prepare
+from tests.seed_helpers import content_snapshot, date_snapshot
 from tests.sla_helpers import FakeClock
 
 TEST_PASSWORD = "WorkDeskTest123!"
@@ -58,11 +66,18 @@ def _app_config(uploads_dir) -> dict:
         "APP_ENV": "testing",
         "SECRET_KEY": "test-secret-key",
         "SQLALCHEMY_DATABASE_URI": database_url,
-        # Cada app tiene su motor, pero las conexiones se reutilizan entre tests (abrir
-        # una cuesta unos 54 ms en Windows; ver `tests/database.py`).
-        "SQLALCHEMY_ENGINE_OPTIONS": reusable_engine_options(database_url),
+        # Las conexiones se reutilizan entre tests y entre aplicaciones (abrir una cuesta
+        # unos 54 ms en Windows; ver `tests/database.py`).
+        # La caché de consultas ya traducidas a SQL es amplia: dura todo el proceso.
+        "SQLALCHEMY_ENGINE_OPTIONS": reusable_engine_options(database_url) | {"query_cache_size": 4000},
         "WTF_CSRF_ENABLED": False,
         "SESSION_COOKIE_SECURE": False,
+    } | _storage_config(uploads_dir)
+
+
+def _storage_config(uploads_dir) -> dict:
+    """Las carpetas de un test: temporales y solo suyas."""
+    return {
         # Los adjuntos de los tests van a un directorio temporal: nunca
         # tocan `instance/uploads`.
         "UPLOADS_DIR": str(uploads_dir),
@@ -103,11 +118,42 @@ def _build_app(uploads_dir, overrides=None):
     return test_app
 
 
-def pytest_collection_modifyitems(items):
+def pytest_addoption(parser):
+    parser.addoption(
+        "--changed",
+        nargs="?",
+        const="main",
+        metavar="RAMA",
+        help="solo las pruebas de lo que cambió respecto de esa rama (main); ver tests/changes.py",
+    )
+
+
+def _selection(config):
+    """Lo que eligió `--changed`, o `None` si no se pidió."""
+    base = config.getoption("--changed")
+
+    return select(changed_files(base)) if base else None
+
+
+def pytest_report_header(config):
+    chosen = _selection(config)
+
+    if chosen is None:
+        return None
+
+    lines = [f"solo lo que cambió: {', '.join(sorted(chosen.areas)) or 'ningún área'}"]
+
+    if chosen.shared:
+        lines.append(f"compartido (lo cubre la suite completa): {', '.join(chosen.shared)}")
+
+    return lines
+
+
+def pytest_collection_modifyitems(config, items):
     """Marca cada test con su área y, si no usa la base de datos, como `unit`.
 
-    Permite ejecutar solo una parte de la suite (`pytest -m sla`, `pytest -m unit`...).
-    Ver `tests/areas.py`.
+    Permite ejecutar solo una parte de la suite (`pytest -m sla`, `pytest -m unit`,
+    `pytest --changed`...). Ver `tests/areas.py` y `tests/changes.py`.
     """
     for item in items:
         module = item.path.stem
@@ -123,6 +169,40 @@ def pytest_collection_modifyitems(items):
 
         if "app" not in item.fixturenames:
             item.add_marker(pytest.mark.unit)
+
+    if (chosen := _selection(config)) is not None:
+        kept = [
+            item
+            for item in items
+            if chosen.includes(item.path.stem, AREA_BY_MODULE[item.path.stem])
+        ]
+        config.hook.pytest_deselected(items=[item for item in items if item not in set(kept)])
+        items[:] = kept
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_cmdline_main(config):
+    """Con `-n`, el proceso que termina le quita trabajo a otro (`--dist worksteal`): hay pruebas de
+    milisegundos y pruebas de varios segundos, y con el reparto normal unos acababan mucho antes."""
+    if config.getoption("numprocesses", None) and config.option.dist == "no":
+        config.option.dist = "worksteal"
+
+
+def _hands_out_the_tests(session) -> bool:
+    """Si este es el proceso que, con `-n`, reparte los tests entre los demás (no prueba nada)."""
+    return bool(session.config.getoption("numprocesses", None)) and (
+        "PYTEST_XDIST_WORKER" not in os.environ and not session.config.option.collectonly
+    )
+
+
+def pytest_sessionstart(session):
+    if _hands_out_the_tests(session):
+        drop_leftovers()
+
+
+def pytest_sessionfinish(session):
+    if _hands_out_the_tests(session):
+        drop_shared_snapshots()
 
 
 @pytest.fixture(scope="session")
@@ -140,9 +220,69 @@ def _schema(tmp_path_factory):
         db.engine.dispose()
 
 
+# La aplicación que comparten los tests de un proceso y su configuración tal como nació.
+#
+# Medido, tres cuartas partes de un test corriente se iban en volver a crear la aplicación
+# (registrar sus más de 200 rutas), a compilar cada plantilla y a traducir cada consulta: cada
+# aplicación nueva empieza con esas cachés vacías. Ahora se crea una por proceso y cada test la
+# recibe como recién creada: con la configuración inicial, sus propias carpetas y la base vacía.
+_SHARED: dict = {}
+_TEMPLATES = Path(__file__).resolve().parent.parent / ".pytest_cache" / "jinja"
+
+
+def _structure(app) -> tuple:
+    """Lo que un test puede añadirle a la aplicación además de su configuración: rutas,
+    ganchos, manejadores de errores, filtros y comandos."""
+    def sizes(groups):
+        # Flask crea una entrada vacía al consultar un ámbito que no tiene nada: no cuenta.
+        return tuple(sorted((str(scope), len(items)) for scope, items in groups.items() if items))
+
+    return (
+        sum(1 for _ in app.url_map.iter_rules()),
+        len(app.blueprints),
+        sizes(app.before_request_funcs),
+        sizes(app.after_request_funcs),
+        sizes(app.teardown_request_funcs),
+        sizes(app.template_context_processors),
+        sizes({key: sizes(codes) for key, codes in app.error_handler_spec.items()}),
+        len(app.teardown_appcontext_funcs),
+        len(app.jinja_env.filters),
+        len(app.jinja_env.globals),
+        len(app.cli.commands),
+        len(app.extensions),
+    )
+
+
+def _shared_app(uploads_dir):
+    """La aplicación compartida, como recién creada. Si el test anterior le añadió algo (una
+    ruta de prueba, un gancho...), se descarta y se crea otra: ninguno hereda nada de otro."""
+    if not _SHARED or _structure(_SHARED["app"]) != _SHARED["structure"]:
+        app = _build_app(uploads_dir)
+        # Las plantillas compiladas las comparten los procesos y las ejecuciones: Jinja comprueba
+        # con una huella de su contenido que siguen siendo las mismas.
+        _TEMPLATES.mkdir(parents=True, exist_ok=True)
+        app.jinja_env.bytecode_cache = FileSystemBytecodeCache(str(_TEMPLATES))
+        _SHARED.update(
+            app=app,
+            config=copy.deepcopy(dict(app.config)),
+            instance_path=app.instance_path,
+            structure=_structure(app),
+        )
+
+    app = _SHARED["app"]
+    app.config.clear()
+    app.config.update(copy.deepcopy(_SHARED["config"]) | _storage_config(uploads_dir))
+    app.instance_path = _SHARED["instance_path"]
+    # Flask no admite rutas nuevas después de la primera petición; para este test aún no hubo
+    # ninguna.
+    app._got_first_request = False
+
+    return app
+
+
 @pytest.fixture()
 def app(tmp_path, _schema):
-    app = _build_app(tmp_path / "uploads")
+    app = _shared_app(tmp_path / "uploads")
 
     yield app
 
@@ -151,10 +291,15 @@ def app(tmp_path, _schema):
         # Cada test empieza con la base vacía (ver `tests/database.py`).
         empty_tables()
 
-        # Cada test crea su propia app y su propio engine. Cerrar su pool devuelve sus
-        # conexiones a la reserva del proceso (`tests/database.py`), limpias, para el
-        # test siguiente; sin esto se acumularían hasta agotar max_connections.
+        # Cerrar el pool devuelve sus conexiones a la reserva del proceso
+        # (`tests/database.py`), limpias, para el test siguiente.
         db.engine.dispose()
+
+
+@pytest.fixture()
+def next_app(app, tmp_path):
+    """`next_app()` es la aplicación que recibiría el test siguiente."""
+    return lambda: _shared_app(tmp_path / "siguiente" / "uploads")
 
 
 @pytest.fixture()
@@ -204,9 +349,10 @@ def seeded_roles(app):
 
 @pytest.fixture()
 def seeded_catalogs(app):
-    """Carga los catálogos iniciales de tickets en la base de pruebas."""
+    """Carga los catálogos iniciales de tickets en la base de pruebas. Son siempre las mismas
+    filas: desde el segundo test se copian."""
     with app.app_context():
-        seed_catalogs()
+        replay("catalogs", seed_catalogs)
 
 
 @pytest.fixture()
@@ -269,13 +415,16 @@ def make_user(app):
             user = User(**values)
 
             db.session.add(user)
-            db.session.commit()
-
-            return {
+            db.session.flush()
+            # Antes de confirmar: después, cada dato se volvería a leer de la base.
+            made = {
                 "id": user.id,
                 "username": user.username,
                 "password": TEST_PASSWORD,
             }
+            db.session.commit()
+
+            return made
 
     return _make_user
 
@@ -340,51 +489,67 @@ def catalog(app, seeded_roles, seeded_catalogs):
 
 # --- Los 108 tickets de demostración (ver `tests/demo_data.py`) ---------------------------
 #
-# Cargarlos cuesta unos 6 s y muchos tests parten de ellos: se cargan una
-# vez por proceso y cada test restaura una copia exacta de la base (ver `tests/database.py`)
-# y de los adjuntos que dejó la carga.
-
-
-@pytest.fixture()
-def prepared(app):
-    """La base como la tendría quien siguió el README hasta antes del seed."""
-    if has_snapshot("demo_prepared"):
-        app.config["APP_TIMEZONE"] = "America/Santiago"
-
-        with app.app_context():
-            restore_snapshot("demo_prepared")
-
-        return
-
-    prepare(app)
-
-    with app.app_context():
-        take_snapshot("demo_prepared")
+# Cargarlos cuesta unos 6 s y muchos tests parten de ellos: se cargan una vez por ejecución (los
+# demás procesos los reciben) y cada test restaura una copia exacta de la base (ver
+# `tests/database.py`) y de los adjuntos que dejó la carga.
 
 
 @pytest.fixture(scope="session")
-def seeded_uploads(tmp_path_factory):
-    """Los adjuntos que deja la carga de los tickets de demostración."""
-    return tmp_path_factory.mktemp("seeded-uploads")
+def shared_dir(tmp_path_factory):
+    """Una carpeta común a todos los procesos de esta ejecución, y solo de ella."""
+    base = tmp_path_factory.getbasetemp()
+
+    return base.parent if "PYTEST_XDIST_WORKER" in os.environ else base
 
 
 @pytest.fixture()
-def seeded(app, prepared, seeded_uploads):
-    uploads = Path(app.config["UPLOADS_DIR"])
-
-    if has_snapshot("demo_seeded"):
+def remember(app, shared_dir):
+    """Deja la base como la deja `build`, que solo se ejecuta la primera vez: los demás tests
+    reciben una copia exacta. `build` devuelve datos simples (números, rutas), nunca filas de la
+    base; solo se recuerda la base, no lo que deje en disco."""
+    def get(name, build):
         with app.app_context():
-            result = restore_snapshot("demo_seeded")
+            ready_snapshot(name, shared_dir, build)
 
-        shutil.copytree(seeded_uploads, uploads, dirs_exist_ok=True)
+            return restore_snapshot(name)
+
+    return get
+
+
+@pytest.fixture()
+def prepared(app, remember):
+    """La base como la tendría quien siguió el README hasta antes del seed."""
+    app.config["APP_TIMEZONE"] = "America/Santiago"
+    remember("demo_prepared", lambda: prepare(app))
+
+
+@pytest.fixture()
+def seeded(app, shared_dir, remember):
+    uploads = Path(app.config["UPLOADS_DIR"])
+    kept = shared_dir / "seeded-uploads"
+    app.config["APP_TIMEZONE"] = "America/Santiago"
+
+    def load():
+        remember("demo_prepared", lambda: prepare(app))
+        result = seed_demo_tickets(now=NOW)
+        shutil.copytree(uploads, kept, dirs_exist_ok=True)
 
         return result
 
-    with app.app_context():
-        result = seed_demo_tickets(now=NOW)
-        take_snapshot("demo_seeded", extra=result)
-
-    if uploads.exists():
-        shutil.copytree(uploads, seeded_uploads, dirs_exist_ok=True)
+    result = remember("demo_seeded", load)
+    shutil.copytree(kept, uploads, dirs_exist_ok=True)
 
     return result
+
+
+@pytest.fixture()
+def refreshed(app, seeded, remember):
+    """Los mismos 108 tickets después de volver a ejecutar el seed tres días más tarde. Devuelve
+    cómo estaban antes: sus fechas (`dates`) y todo lo demás (`content`)."""
+    def refresh():
+        before = {"dates": date_snapshot(), "content": content_snapshot()}
+        seed_demo_tickets(now=NOW + timedelta(days=3))
+
+        return before
+
+    return remember("demo_refreshed", refresh)

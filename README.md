@@ -359,7 +359,7 @@ Cómo se ejecutan y se aíslan las pruebas: [`docs/17_calidad_y_pruebas.md`](doc
 - **Primero se decide, después se programa.** Visión, requisitos, reglas de negocio, casos de uso, modelo de datos, arquitectura y diseño de pantallas se escribieron antes del código y siguen siendo la fuente de verdad: pruebas automáticas comparan la documentación con el código (variables, comandos, rutas, migraciones y enlaces).
 - **Entregas pequeñas y revisables.** Cada versión se partió en entregas con su rama, sus pruebas y su Pull Request, y la última de cada versión es una revisión total del código y de la documentación.
 - **Se mide antes de optimizar.** La suite pasó de unos 34 minutos a unos 4 (con unos 3000 tests) al medir que el 83 % del tiempo se iba en preparar y limpiar datos; el rendimiento de la aplicación se mide con 20 000 tickets, no se supone.
-- **Pruebas escalonadas.** En cada cambio, Ruff y las pruebas del área tocada; la suite completa, cuando se toca algo compartido (modelos, seguridad, rutas, plantillas base) y al cerrar cada versión.
+- **Se prueba lo que cambia.** En cada entrega, Ruff y las pruebas de lo que cambió (`pytest --changed`); la suite completa, al cerrar una etapa.
 - **Cada error se convierte en una prueba.** Los hallazgos de abajo no quedaron en un arreglo: cada uno tiene su prueba, comprobada con una mutación.
 
 El relato de cada entrega, con sus decisiones y errores, está en [`docs/14_historial_de_implementacion.md`](docs/14_historial_de_implementacion.md).

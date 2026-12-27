@@ -23,11 +23,13 @@ el procedimiento de siempre (`flask db ...`), en un esquema propio y desechable 
    planificador) sobre un esquema creado **solo por las migraciones**, y comprueba lo que
    deja en la base de datos.
 
-Corren en un subproceso porque el `env.py` de Alembic reconfigura el logging de todo el
-proceso (`fileConfig`) y eso desactivaría los registros de los demás tests. El subproceso
+Corren en otro proceso porque el `env.py` de Alembic reconfigura el logging de todo el
+proceso (`fileConfig`) y eso desactivaría los registros de los demás tests. Ese proceso
 apunta, con una variable de entorno, al esquema de cada test: nunca a `workdesk_dev`.
 """
 
+import itertools
+import json
 import os
 import re
 import shutil
@@ -37,6 +39,7 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
+from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
@@ -70,8 +73,8 @@ SCHEDULER_LINE = re.compile(
 
 @contextmanager
 def _scratch_schema(suffix, **extra_env):
-    """Un esquema vacío y desechable dentro de `workdesk_test`, y el entorno para que un
-    subproceso de Flask apunte a él. Se elimina al terminar, pase lo que pase."""
+    """Un esquema vacío y desechable dentro de `workdesk_test`, y los comandos de Flask que
+    apuntan a él. Se elimina al terminar, pase lo que pase."""
     base_url = checked_database_url()
     schema = f"{worker_schema() or 'wd_test'}_{suffix}"
     # Lo que el subproceso escribe en disco (adjuntos, respaldos, logs y el latido del
@@ -82,6 +85,7 @@ def _scratch_schema(suffix, **extra_env):
     env = {
         **os.environ,
         "DATABASE_URL": url.render_as_string(hide_password=False),
+        "SCRATCH_SCHEMA": schema,
         "SECRET_KEY": "migrations-test",
         "LOG_LEVEL": "ERROR",
         # Por una tubería, Windows codifica la salida en cp1252: sin esto las tildes de lo
@@ -93,14 +97,17 @@ def _scratch_schema(suffix, **extra_env):
         "SCHEDULER_HEARTBEAT_FILE": str(scratch / "scheduler-heartbeat.json"),
         **extra_env,
     }
+    flask = _Commands(env)
 
     try:
         with engine.begin() as connection:
             connection.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
             connection.execute(text(f'CREATE SCHEMA "{schema}"'))
 
-        yield engine, schema, env
+        yield engine, schema, flask
     finally:
+        flask.close()
+
         with engine.begin() as connection:
             connection.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
 
@@ -108,27 +115,81 @@ def _scratch_schema(suffix, **extra_env):
         shutil.rmtree(scratch, ignore_errors=True)
 
 
-def _flask(env, *args):
-    return subprocess.run(
-        [sys.executable, "-m", "flask", "--app", "src.workdesk", *args],
-        cwd=ROOT,
-        env=env,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=180,
-        check=False,
-    )
+# Un proceso de Flask que ejecuta los comandos que recibe por su entrada, uno por línea, y responde
+# con una línea que empieza por `@@@`. Se niega a empezar si no está en el esquema desechable de
+# `workdesk_test`: un descuido aquí tocaría otra base.
+COMMAND_LOOP = """
+import json, os, sys
+sys.path.insert(0, ".")
+from sqlalchemy import text
+from src.workdesk import create_app
+from src.workdesk.extensions import db
+
+app = create_app()
+
+with app.app_context():
+    where = tuple(db.session.execute(text("SELECT current_database(), current_schema()")).one())
+
+assert where == ("workdesk_test", os.environ["SCRATCH_SCHEMA"]), where
+
+runner = app.test_cli_runner()
+
+for line in sys.stdin:
+    result = runner.invoke(args=json.loads(line))
+    error = "" if result.exception is None else repr(result.exception)
+    print("\\n@@@" + json.dumps([result.exit_code, result.output + error]), flush=True)
+"""
 
 
-def _ok(result, step):
-    """La salida del comando; el test falla con lo que dijo si terminó con error."""
-    assert result.returncode == 0, (
-        f"{step} falló:\n{result.stdout[-800:]}\n{result.stderr[-1500:]}"
-    )
+class _Commands:
+    """`flask("db", "upgrade")` ejecuta el comando y devuelve lo que escribió; el test falla con
+    eso mismo si terminó con error.
 
-    return result.stdout
+    Todos van a un mismo proceso, que arranca con el primero: arrancar Python y la aplicación para
+    cada comando costaba más que el propio comando."""
+
+    def __init__(self, env):
+        self.env = env
+        self.process = None
+
+    def __call__(self, *args):
+        if self.process is None:
+            self.process = subprocess.Popen(
+                [sys.executable, "-c", COMMAND_LOOP],
+                cwd=ROOT,
+                env=self.env,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+
+        self.process.stdin.write(json.dumps(args) + "\n")
+        self.process.stdin.flush()
+        # Alembic escribe directamente en la salida del proceso, antes de la respuesta.
+        lines = []
+
+        for line in self.process.stdout:
+            if line.startswith("@@@"):
+                break
+
+            lines.append(line)
+        else:
+            raise AssertionError(f"{' '.join(args)}: el proceso terminó:\n{''.join(lines)[-2000:]}")
+
+        code, output = json.loads(line[3:])
+        output = "".join(lines).strip() + output
+
+        assert code == 0, f"{' '.join(args)} falló:\n{output[-2000:]}"
+
+        return output
+
+    def close(self):
+        if self.process is not None:
+            self.process.kill()
+            self.process.communicate()
 
 
 def _scalar(engine, schema, sql):
@@ -149,7 +210,7 @@ def _scheduler_counts(output):
 
 
 def test_the_migrations_apply_match_the_models_and_revert():
-    with _scratch_schema("migrations") as (engine, schema, env):
+    with _scratch_schema("migrations") as (engine, schema, flask):
 
         def objects():
             with engine.connect() as connection:
@@ -174,14 +235,13 @@ def test_the_migrations_apply_match_the_models_and_revert():
 
             return tables, sequences
 
-        # 1. Sube y hay una sola cabeza.
-        _ok(_flask(env, "db", "upgrade"), "db upgrade")
-        heads = _ok(_flask(env, "db", "heads"), "db heads").strip().splitlines()
+        # 1. Suben, hay una sola cabeza y dan lo mismo que los modelos.
+        flask("db", "upgrade")
+        flask("db", "check")
+        heads = flask("db", "heads").split("\n")
+        current = flask("db", "current")
 
         assert len(heads) == 1, f"hay más de una cabeza de migraciones: {heads}"
-
-        current = _ok(_flask(env, "db", "current"), "db current")
-
         assert heads[0].split()[0] in current
         assert "(head)" in current
 
@@ -190,19 +250,14 @@ def test_the_migrations_apply_match_the_models_and_revert():
         assert EXPECTED_TABLES <= tables
         assert "tickets_public_id_seq" in sequences
 
-        # 2. Las migraciones dan lo mismo que los modelos.
-        _ok(_flask(env, "db", "check"), "db check (tras subir)")
-
-        # 3. Bajan hasta la base sin dejar nada.
-        _ok(_flask(env, "db", "downgrade", "base"), "db downgrade base")
+        # 2. Bajan hasta la base sin dejar nada.
+        flask("db", "downgrade", "base")
         tables, sequences = objects()
 
         assert tables == {"alembic_version"}, f"quedaron tablas: {tables}"
         assert not sequences, f"quedaron secuencias: {sequences}"
 
-        # 4. Vuelven a subir.
-        _ok(_flask(env, "db", "upgrade"), "db upgrade (segunda vez)")
-        _ok(_flask(env, "db", "check"), "db check (tras volver a subir)")
+        # Que vuelven a subir lo comprueba, una por una, la prueba que las recorre.
 
 
 # Lo que define un esquema, leído del catálogo (sin la tabla de versiones de Alembic).
@@ -244,10 +299,10 @@ def _describe_schema(engine, schema):
 
 def test_the_migrations_build_exactly_the_schema_of_the_models():
     with (
-        _scratch_schema("from_migrations") as (engine, migrated, env),
-        _scratch_schema("from_models") as (_, modeled, _env),
+        _scratch_schema("from_migrations") as (engine, migrated, flask),
+        _scratch_schema("from_models") as (_, modeled, _flask),
     ):
-        _ok(_flask(env, "db", "upgrade"), "db upgrade")
+        flask("db", "upgrade")
         models_engine = create_engine(
             checked_database_url(),
             connect_args={"options": f"-csearch_path={modeled}"},
@@ -282,33 +337,30 @@ def test_a_fresh_install_built_only_from_the_migrations_works(tmp_path):
 
     with _scratch_schema(
         "install", UPLOADS_DIR=str(uploads), WORKDESK_DEMO_PASSWORD=DEMO_PASSWORD
-    ) as (engine, schema, env):
-
-        def run(step, *args):
-            return _ok(_flask(env, *args), step)
+    ) as (engine, schema, flask):
 
         def scalar(sql):
             return _scalar(engine, schema, sql)
 
-        run("db upgrade", "db", "upgrade")
+        flask("db", "upgrade")
 
-        assert "Roles creados: 4" in run("seed-roles", "seed-roles")
+        assert "Roles creados: 4" in flask("seed-roles")
 
-        catalogs = run("seed-catalogs", "seed-catalogs")
+        catalogs = flask("seed-catalogs")
 
         assert "Estados: 6" in catalogs
         assert "prioridades: 4" in catalogs
         assert "políticas de SLA: 4" in catalogs
         assert "tipos de relación: 2" in catalogs
 
-        demo = run("seed-demo", "seed-demo")
+        demo = flask("seed-demo")
 
         assert "Usuarios demo creados: 12" in demo
         assert "Grupos demo creados: 3" in demo
 
         # Sin categorías ni ubicaciones hechas a mano (como recién instalado) el comando
         # crea las de la demostración (cuatro categorías y dos ubicaciones) y las usa.
-        tickets = run("seed-demo-tickets", "seed-demo-tickets")
+        tickets = flask("seed-demo-tickets")
 
         assert f"Tickets demo creados: {len(DEMO_TICKETS)}" in tickets
         assert "Categorías y ubicaciones creadas: 6." in tickets
@@ -316,14 +368,14 @@ def test_a_fresh_install_built_only_from_the_migrations_works(tmp_path):
         assert scalar("SELECT count(*) FROM categorias WHERE codigo IS NULL") == 4
         assert scalar("SELECT count(*) FROM ubicaciones") == 2
 
-        notifications = run("seed-demo-notifications", "seed-demo-notifications")
+        notifications = flask("seed-demo-notifications")
 
         assert re.search(r"Notificaciones demo creadas: [1-9]\d*\.", notifications)
 
         # Los equipos y los proyectos encuentran los tickets que ya están y se unen a ellos.
-        assert "Aviso" not in run("seed-demo-assets", "seed-demo-assets")
+        assert "Aviso" not in flask("seed-demo-assets")
 
-        projects = run("seed-demo-projects", "seed-demo-projects")
+        projects = flask("seed-demo-projects")
 
         assert "Proyectos demo creados: 4" in projects
         assert "Aviso" not in projects
@@ -337,14 +389,14 @@ def test_a_fresh_install_built_only_from_the_migrations_works(tmp_path):
             "(SELECT 1 FROM tickets_sla_periodos p WHERE p.ticket_id = t.id)"
         ) == 0, "hay tickets sin ningún período de SLA"
 
-        status = run("sla-status 1", "sla-status", "1")
+        status = flask("sla-status", "1")
 
         assert "Ticket #1" in status
         assert "SLA:" in status
 
         # Primera pasada del planificador sobre la base recién cargada: los períodos no
         # tienen marcas, así que avisa de lo vencido y no falla en nada.
-        first = _scheduler_counts(run("run-scheduler --once", "run-scheduler", "--once"))
+        first = _scheduler_counts(flask("run-scheduler", "--once"))
 
         assert first["failures"] == 0
         assert first["breaches"] > 0, (
@@ -362,7 +414,7 @@ def test_a_fresh_install_built_only_from_the_migrations_works(tmp_path):
 
         # Repetirlo no falla ni duplica nada: ningún período tiene dos registros de
         # vencimiento.
-        second = _scheduler_counts(run("run-scheduler --once (2)", "run-scheduler", "--once"))
+        second = _scheduler_counts(flask("run-scheduler", "--once"))
 
         assert second["failures"] == 0
         assert scalar(
@@ -390,8 +442,8 @@ def test_the_tone_migration_keeps_the_colours_people_saw_and_can_be_undone():
     ]
     priorities = [("BAJA", 1), ("MEDIA", 2), ("ALTA", 3), ("CRITICA", 4), (None, 5)]
 
-    with _scratch_schema("tones") as (engine, schema, env):
-        _ok(_flask(env, "db", "upgrade", BEFORE_TONES), "db upgrade (antes de los tonos)")
+    with _scratch_schema("tones") as (engine, schema, flask):
+        flask("db", "upgrade", BEFORE_TONES)
 
         with engine.begin() as connection:
             connection.execute(text(f'SET search_path TO "{schema}"'))
@@ -408,7 +460,7 @@ def test_the_tone_migration_keeps_the_colours_people_saw_and_can_be_undone():
                     {"c": code, "n": code or "Sin código", "l": level},
                 )
 
-        _ok(_flask(env, "db", "upgrade"), "db upgrade (con los tonos)")
+        flask("db", "upgrade")
 
         def rows(table, column):
             with engine.connect() as connection:
@@ -432,7 +484,7 @@ def test_the_tone_migration_keeps_the_colours_people_saw_and_can_be_undone():
             None: "gray",
         }
 
-        _ok(_flask(env, "db", "downgrade", BEFORE_TONES), "db downgrade (sin los tonos)")
+        flask("db", "downgrade", BEFORE_TONES)
 
         assert rows("estados", "color")["NUEVO"] == "#64748B"
         assert rows("estados", "color")["CERRADO"] == "#94A3B8"
@@ -445,60 +497,23 @@ def test_the_tone_migration_keeps_the_colours_people_saw_and_can_be_undone():
         ) == 0
 
 
-# Se ejecuta en un subproceso con el entorno del esquema desechable: recorre las migraciones
-# de una en una (sube a una, la baja y la vuelve a subir) y se niega a empezar si no está
-# conectado al esquema desechable de `workdesk_test` (un descuido aquí tocaría otra base).
-WALK_ONE_BY_ONE = """
-import os, sys
-sys.path.insert(0, ".")
-from alembic.script import ScriptDirectory
-from flask_migrate import downgrade, upgrade
-from sqlalchemy import text
-from src.workdesk import create_app
-from src.workdesk.extensions import db
-
-app = create_app()
-
-with app.app_context():
-    database, schema = db.session.execute(
-        text("SELECT current_database(), current_schema()")
-    ).one()
-    db.session.rollback()
-    assert database == "workdesk_test" and schema == os.environ["SCRATCH_SCHEMA"], (database, schema)
-
-    revisions = [r.revision for r in reversed(list(ScriptDirectory("migrations").walk_revisions()))]
-    previous = "base"
-
-    for revision in revisions:
-        upgrade(revision=revision)
-        downgrade(revision=previous)
-        upgrade(revision=revision)
-        print("ok", revision, flush=True)
-        previous = revision
-"""
-
-
 def test_each_migration_can_be_undone_and_redone_on_its_own():
     """Subir hasta el final y bajar hasta el principio (el primer test) no detecta una
     `downgrade` que olvide deshacer algo que una migración anterior borra después: la
     siguiente subida chocaría con lo que quedó. Aquí cada migración se sube, se baja y se
     vuelve a subir, una por una, en una base vacía."""
-    with _scratch_schema("walk") as (_engine, schema, env):
-        result = subprocess.run(
-            [sys.executable, "-c", WALK_ONE_BY_ONE],
-            cwd=ROOT,
-            env={**env, "SCRATCH_SCHEMA": schema},
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=180,
-            check=False,
-        )
-        done = [line for line in result.stdout.splitlines() if line.startswith("ok ")]
+    scripts = ScriptDirectory(str(ROOT / "migrations"))
+    revisions = [script.revision for script in scripts.walk_revisions()][::-1]
 
-        assert result.returncode == 0, f"{result.stdout[-600:]}\n{result.stderr[-1500:]}"
-        assert len(done) == len(list((ROOT / "migrations" / "versions").glob("*.py")))
+    assert len(revisions) == len(list((ROOT / "migrations" / "versions").glob("*.py")))
+
+    with _scratch_schema("walk") as (_engine, _schema, flask):
+        for previous, revision in itertools.pairwise(["base", *revisions]):
+            flask("db", "upgrade", revision)
+            flask("db", "downgrade", previous)
+            flask("db", "upgrade", revision)
+
+        flask("db", "check")
 
 
 # Las dos migraciones de v0.5.0 que reescriben filas que ya existían (períodos de SLA).
@@ -510,8 +525,8 @@ def test_the_sla_migrations_fill_in_the_periods_that_already_existed():
     """Una base con períodos de SLA anteriores a los avisos recibe el umbral de su política
     y la marca de «ya avisado» solo en lo que estaba en marcha y ya vencido: sin esto, la
     primera pasada del planificador avisaría de golpe de todo lo atrasado."""
-    with _scratch_schema("slamarks") as (engine, schema, env):
-        _ok(_flask(env, "db", "upgrade", BEFORE_SLA_MARKS), "db upgrade (antes de los avisos)")
+    with _scratch_schema("slamarks") as (engine, schema, flask):
+        flask("db", "upgrade", BEFORE_SLA_MARKS)
 
         with engine.begin() as connection:
             connection.execute(text(f'SET search_path TO "{schema}"'))
@@ -555,7 +570,7 @@ def test_the_sla_migrations_fill_in_the_periods_that_already_existed():
             period(2, ends=False, due="future", policy=False)  # en marcha, sin política
             period(3, ends=False, due="none")  # en pausa: sin vencimiento
 
-        _ok(_flask(env, "db", "upgrade", AFTER_SLA_MARKS), "db upgrade (con los avisos)")
+        flask("db", "upgrade", AFTER_SLA_MARKS)
 
         with engine.connect() as connection:
             connection.execute(text(f'SET search_path TO "{schema}"'))
@@ -573,7 +588,7 @@ def test_the_sla_migrations_fill_in_the_periods_that_already_existed():
             ("Ticket 3", False, 75, False, False),  # en pausa: sin marca
         ]
 
-        _ok(_flask(env, "db", "downgrade", BEFORE_SLA_MARKS), "db downgrade (sin los avisos)")
+        flask("db", "downgrade", BEFORE_SLA_MARKS)
 
         assert _scalar(engine, schema, "SELECT count(*) FROM tickets_sla_periodos") == 4
         assert _scalar(
@@ -607,8 +622,8 @@ def test_the_dependencies_migration_takes_the_dates_of_the_subtasks():
         (11, 10, 2, 8, None, 1),
     ]
 
-    with _scratch_schema("dependencies") as (engine, schema, env):
-        _ok(_flask(env, "db", "upgrade", BEFORE_DEPENDENCIES), "db upgrade (sin dependencias)")
+    with _scratch_schema("dependencies") as (engine, schema, flask):
+        flask("db", "upgrade", BEFORE_DEPENDENCIES)
 
         with engine.begin() as connection:
             connection.execute(text(f'SET search_path TO "{schema}"'))
@@ -653,11 +668,11 @@ def test_the_dependencies_migration_takes_the_dates_of_the_subtasks():
                     ))
                 }
 
-        _ok(_flask(env, "db", "upgrade", AFTER_DEPENDENCIES), "db upgrade (con dependencias)")
+        flask("db", "upgrade", AFTER_DEPENDENCIES)
 
         written = {number: (start, end) for number, _p, _l, start, end, _s in tasks}
         expected = written | {1: (5, 20), 2: (9, 20), 10: (8, None)}
         assert dates() == expected
 
-        _ok(_flask(env, "db", "downgrade", BEFORE_DEPENDENCIES), "db downgrade")
+        flask("db", "downgrade", BEFORE_DEPENDENCIES)
         assert dates() == expected

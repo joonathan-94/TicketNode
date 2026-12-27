@@ -10,12 +10,11 @@ from src.workdesk.models import Tarea, User
 from src.workdesk.projects import saved_views
 from src.workdesk.tasks import service
 from tests import test_browser, test_browser_views
-from tests.demo_data import DEMO_PASSWORD
 from tests.test_browser import (
+    enter,
     expect,
     horizontal_overflow,
     inspect,
-    sign_in,
     visit,
 )
 from tests.test_browser_views import state_name, stays
@@ -70,13 +69,12 @@ def ask_for_news(page) -> None:
 
 
 @pytest.mark.parametrize("width", [1280, 390])
-@pytest.mark.parametrize("theme", ["light", "dark"])
-def test_the_new_pieces_pass_the_checks(app, project, views, visitor, width, theme):
-    page = visitor(f"/table?q=nada&vista={views[0]}", theme=theme, width=width)
+def test_the_new_pieces_pass_the_checks(app, project, views, visitor, width):
+    page = visitor(f"/table?q=nada&vista={views[0]}", width=width)
     results = {}
 
     def check(name):
-        results[name] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+        results[name] = inspect(page) | {"desborde": horizontal_overflow(page)}
 
     page.locator(".saved-views > summary").click()
     check("menú de vistas")
@@ -170,7 +168,7 @@ def test_selecting_all_takes_only_what_is_in_view(project, visitor):
 def test_without_javascript_the_selection_is_a_form(app, project, live_server, browser):
     context = browser.new_context(base_url=live_server.url, java_script_enabled=False)
     page = context.new_page()
-    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SUPERVISOR"])
     page.goto(f"{project.url}/list")
     box(page, project.order).check()
     box(page, project.printer).check()

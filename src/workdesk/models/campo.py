@@ -29,6 +29,9 @@ MAX_FIELD_TEXT_LENGTH = 300
 MAX_FIELD_LINK_LENGTH = 500
 MAX_FIELD_NUMBER = Decimal("999999999999.9999")
 
+# Con esto empieza el nombre de un campo en los formularios y en las direcciones.
+FIELD_KEY_PREFIX = "custom-"
+
 
 class FieldType(StrEnum):
     """Los tipos de campo: una lista cerrada, sin fórmulas (docs/06, RN-199)."""
@@ -114,7 +117,7 @@ class CampoPersonalizado(db.Model):
     @property
     def clave(self) -> str:
         """Cómo se llama en los formularios y en las direcciones."""
-        return f"custom-{self.id}"
+        return f"{FIELD_KEY_PREFIX}{self.id}"
 
     @property
     def tipo_nombre(self) -> str:

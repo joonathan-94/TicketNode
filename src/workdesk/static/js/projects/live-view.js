@@ -6,8 +6,10 @@
 // permisos son siempre los del servidor. Los avisos de esa página («T-12 pasó a «Hecha».
 // Deshacer») se muestran abajo.
 //
-// Avisa con dos eventos: `wd:content` con cada trozo nuevo de página y `wd:live-failed` cuando
-// algo no se guardó. Si el servidor manda a otro sitio (la sesión terminó), se va allí.
+// Avisa con tres eventos: `wd:content` con cada trozo nuevo de página, `wd:live-failed` cuando
+// algo no se guardó y `wd:form-back` cuando el servidor respondió con otra página, por ejemplo una
+// vista previa (projects/gantt-edit.js la muestra y lo cancela). Si el servidor manda a otro sitio
+// (la sesión terminó), se va allí.
 //
 // Mejora progresiva: sin JavaScript, cada formulario recarga la página.
 
@@ -148,9 +150,13 @@ if (region) {
         } else if (target) {
             window.location.assign(target);
         } else {
-            // El formulario volvió con un error: no se guardó nada, así que se puede repetir de
-            // la forma normal, que lo muestra.
-            HTMLFormElement.prototype.submit.call(form);
+            const page = new DOMParser().parseFromString(await response.text(), "text/html");
+            const back = new CustomEvent("wd:form-back", { cancelable: true, detail: { form, page } });
+
+            // Volvió una página: un error o algo que falta confirmar. No se guardó nada, así que, si
+            // nadie sabe mostrarlo, se repite de la forma normal, que lo muestra.
+            if (document.dispatchEvent(back)) HTMLFormElement.prototype.submit.call(form);
+            else region.removeAttribute("aria-busy");
         }
     };
 

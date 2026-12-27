@@ -3,7 +3,8 @@
 {% from "projects/_macros.html" import day %}
 
 {# Lo que se mueve con un cambio, antes de aplicarlo (`tasks/shift_page.py`). Si el cambio se pidió
-   en un modal, se ve en ese mismo modal. #}
+   en un modal, se ve en ese mismo modal; si fue arrastrando una barra del Gantt, sobre el cronograma,
+   que lee en `data-shifts` a dónde va cada una (projects/gantt-edit.js). #}
 {% set count = plan.shifts|length %}
 {% set heading = "Ya no se mueve ninguna otra tarea" if not count
     else ("También se mueve" if plan.own else "Se mueve") ~ ("n " ~ count ~ " tareas" if count > 1 else " 1 tarea") %}
@@ -31,6 +32,7 @@
     <form
         data-confirm
         data-confirm-wide
+        data-shifts="{% for shift in plan.shifts %}{{ shift.number }}:{{ shift.after.start or '' }}:{{ shift.after.end or '' }}{{ ' ' if not loop.last }}{% endfor %}"
         class="card form-card"
         method="post"
         action="{{ request.full_path if request.query_string else request.path }}"

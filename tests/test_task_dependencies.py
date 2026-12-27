@@ -42,6 +42,7 @@ from tests.task_helpers import (
     move,
     new_task,
 )
+from tests.test_task_scheduling import press
 from tests.test_tasks_screens import send, switch
 from tests.ticket_helpers import login, plain_text, run_in_threads, text
 
@@ -503,6 +504,43 @@ def test_adding_changing_and_removing_from_the_task(client, app, team, pair):
     assert current(app) == []
     assert client.get(remove).status_code == 404
     assert client.get(edit).status_code == 404
+
+
+def test_adding_changing_and_removing_can_be_undone(client, app, team, pair):
+    """Desde el Gantt es fácil unir o quitar sin querer."""
+    buy, install = pair
+    url = f"/tasks/{install}/dependencies"
+    login(client, team["tec"])
+
+    page = text(send(client, f"{url}/add", tipo=FI, otra=f"T-{buy}", dias="1"))
+    assert f"Se deshizo el cambio de T-{install}." in press(client, page, "Deshacer")
+    assert current(app) == []
+
+    send(client, f"{url}/add", tipo=FI, otra=f"T-{buy}", dias="1")
+    first = [(d.tipo, d.dias_espera) for d in current(app)]
+    press(client, text(send(client, f"{url}/{current(app)[0].id}/edit", tipo=II, dias="0")), "Deshacer")
+    assert [(d.tipo, d.dias_espera) for d in current(app)] == first == [(FI, 1)]
+
+    # Quitada desde la otra tarea, vuelve igual.
+    remove = f"/tasks/{buy}/dependencies/{current(app)[0].id}/remove"
+    press(client, text(send(client, remove)), "Deshacer")
+    (again,) = current(app)
+    assert (again.tipo, again.dias_espera) == (FI, 1)
+
+
+def test_undoing_a_removal_respects_what_changed_since(client, app, team, pair):
+    buy, install = pair
+    login(client, team["tec"])
+    send(client, f"/tasks/{install}/dependencies/add", tipo=FI, otra=f"T-{buy}", dias="0")
+    page = text(send(client, f"/tasks/{install}/dependencies/{current(app)[0].id}/remove"))
+
+    # Alguien las unió al revés mientras tanto: volver a ponerla haría un círculo.
+    with app.app_context():
+        add_dependency(load_task(buy), load_task(install), FI, "0", actor=who(team, "tec"))
+        db.session.commit()
+
+    assert "Se deshizo" not in press(client, page, "Deshacer")
+    assert len(current(app)) == 1
 
 
 def test_what_is_wrong_is_told_and_nothing_is_saved(client, app, team, pair):

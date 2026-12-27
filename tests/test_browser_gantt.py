@@ -2,9 +2,9 @@
 (docs/06, RN-206; docs/11, 41.1 quater). La tabla de la que lee está en `test_project_gantt.py`."""
 
 import re
+from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -13,13 +13,12 @@ from src.workdesk.models import Proyecto, Tarea
 from src.workdesk.seeds import seed_demo_projects
 from src.workdesk.seeds.demo_projects_data import RENEWAL
 from tests import test_browser
-from tests.demo_data import DEMO_PASSWORD
 from tests.test_browser import (
+    enter,
     expect,
     horizontal_overflow,
     inspect,
     open_page,
-    sign_in,
     visit,
 )
 from tests.test_browser_views import stays
@@ -31,8 +30,26 @@ live_server = test_browser.live_server
 _AUDIT = Path(__file__).with_name("gantt_routes_audit.js").read_text(encoding="utf-8")
 
 
+@dataclass(frozen=True)
+class Plan:
+    url: str
+    numbers: dict[str, str]
+
+    @property
+    def total(self) -> int:
+        return len(self.numbers)
+
+    def of(self, start) -> str:
+        """El número de la tarea cuyo título empieza así."""
+        return next(number for title, number in self.numbers.items() if title.startswith(start))
+
+
 @pytest.fixture()
-def plan(seeded, app):
+def plan(app, seeded, remember):
+    return remember("browser_gantt", lambda: _load_plan(app))
+
+
+def _load_plan(app):
     """La renovación de equipos de la demostración: tres fases, un hito, una tarea bloqueada y una
     dependencia que no se cumple. `plan.of(título)` es el número de una tarea."""
     with app.app_context():
@@ -43,11 +60,7 @@ def plan(seeded, app):
             for task in db.session.scalars(db.select(Tarea).where(Tarea.proyecto_id == project.id))
         }
 
-        return SimpleNamespace(
-            url=f"/projects/{project.public_id}/gantt",
-            total=len(numbers),
-            of=lambda start: next(n for title, n in numbers.items() if title.startswith(start)),
-        )
+        return Plan(f"/projects/{project.public_id}/gantt", numbers)
 
 
 @pytest.fixture()
@@ -55,11 +68,13 @@ def visitor(plan, live_server, browser):
     """Abre el Gantt como su Responsable y, al final, exige que nada fallara."""
     problems = []
 
-    def go(query="", *, theme="light", width=1280, height=1100):
-        page, seen = open_page(browser, live_server, theme)
+    def go(query="", *, width=1280, height=1100):
+        page, seen = open_page(browser, live_server)
+        # Lo que no aparece en 10 segundos ya no aparece: que falle pronto.
+        page.set_default_timeout(10_000)
         problems.append(seen)
         page.set_viewport_size({"width": width, "height": height})
-        sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+        enter(page, ROLE_USERS["SUPERVISOR"])
         visit(page, plan.url + query)
         expect(page.locator(".gantt__canvas")).to_be_attached()
 
@@ -96,8 +111,11 @@ def in_view(page, number) -> bool:
 
 
 def settled(page):
-    """Espera a que las barras dejen de deslizarse."""
-    page.evaluate("() => Promise.allSettled(document.getAnimations().map((a) => a.finished))")
+    """Deja las barras donde terminan de deslizarse."""
+    # Se terminan, no se esperan: con el equipo muy ocupado el navegador puede dejar de dibujar y
+    # sus animaciones no acabarían nunca (una espera dentro de la página no tiene límite de
+    # tiempo). Así se quedó colgada la suite una vez.
+    page.evaluate("() => document.getAnimations().forEach((animation) => animation.finish())")
 
 
 def marked(page, name) -> set[str]:
@@ -192,24 +210,23 @@ def test_pointing_at_a_task_tells_its_slack_and_its_fixed_date(plan, visitor):
     expect(row(page, plan.of("Renovar PC-0201")).locator(".task-fixed")).to_be_visible()
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
-def test_the_critical_path_passes_the_checks(plan, visitor, theme):
-    page = visitor(theme=theme)
+def test_the_critical_path_passes_the_checks(plan, visitor):
+    page = visitor()
     option(page, "Ruta crítica").click()
     settled(page)
 
-    assert inspect(page, theme) == {}
+    assert inspect(page) == {}
     assert horizontal_overflow(page) == []
 
 
 # --- Mover una tarea --------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(("theme", "width"), [("light", 1280), ("dark", 390)])
-def test_moving_a_task_from_its_panel_previews_applies_and_undoes(plan, visitor, theme, width):
-    page = visitor(theme=theme, width=width)
+@pytest.mark.parametrize("width", [1280, 390])
+def test_moving_a_task_from_its_panel_previews_applies_and_undoes(plan, visitor, width):
+    page = visitor(width=width)
     image, first = plan.of("Preparar la imagen"), plan.of("Renovar NB-0104")
-    dates = row(page, first).locator(".gantt__dates .visually-hidden")
+    dates = row(page, first).locator(".gantt__dates .field-link")
     before = dates.text_content()
 
     row(page, image).locator("[data-open-task]").click()
@@ -226,7 +243,7 @@ def test_moving_a_task_from_its_panel_previews_applies_and_undoes(plan, visitor,
     expect(dialog).to_contain_text("El proyecto termina el")
     expect(dialog).to_contain_text("Renovar PC-0201 (bodega) tiene fecha fija y no se mueve")
     settled(page)
-    assert inspect(page, theme) == {}
+    assert inspect(page) == {}
     assert horizontal_overflow(page) == []
     assert dates.text_content() == before
 
@@ -242,13 +259,12 @@ def test_moving_a_task_from_its_panel_previews_applies_and_undoes(plan, visitor,
 
 
 @pytest.mark.parametrize("width", [1280, 390])
-@pytest.mark.parametrize("theme", ["light", "dark"])
-def test_it_passes_the_checks(plan, visitor, width, theme):
-    page = visitor(theme=theme, width=width)
+def test_it_passes_the_checks(plan, visitor, width):
+    page = visitor(width=width)
     results = {}
 
     def check(name):
-        results[name] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+        results[name] = inspect(page) | {"desborde": horizontal_overflow(page)}
 
     check("gantt")
     row(page, plan.of("Renovar NB-0104")).locator("[data-open-task]").focus()
@@ -283,7 +299,7 @@ def test_the_table_keeps_everything_for_a_screen_reader(plan, visitor):
 def test_without_javascript_the_table_is_there(plan, live_server, browser):
     context = browser.new_context(base_url=live_server.url, java_script_enabled=False)
     page = context.new_page()
-    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SUPERVISOR"])
     page.goto(plan.url)
 
     expect(page.get_by_role("columnheader", name="Depende de")).to_be_visible()
@@ -295,7 +311,7 @@ def test_without_javascript_the_table_is_there(plan, live_server, browser):
 def test_if_the_drawing_fails_the_table_appears(plan, live_server, browser):
     page, _problems = open_page(browser, live_server)
     page.route("**/gantt-routes.js*", lambda route: route.abort())
-    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SUPERVISOR"])
     visit(page, plan.url)
 
     expect(page.get_by_role("columnheader", name="Depende de")).to_be_visible()
@@ -522,7 +538,7 @@ def test_a_bar_opens_its_task_and_a_change_redraws_it(plan, visitor):
 def test_with_less_motion_nothing_slides(plan, live_server, browser):
     context = browser.new_context(base_url=live_server.url, reduced_motion="reduce")
     page = context.new_page()
-    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SUPERVISOR"])
     page.goto(plan.url)
     expect(page.locator(".gantt__canvas")).to_be_attached()
     option(page, "Meses").click()

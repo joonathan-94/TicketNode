@@ -691,7 +691,7 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 ### EVO-26 — Gantt interactivo, calendario y líneas base
 
-> **En curso.** El Gantt se puede ver desde la entrega 3 de `v2.1.0`; editarlo llega en la 5, las líneas base en la 6 y el calendario en la 7. Reglas vigentes: RN-206 a RN-208 de `06`.
+> **En curso.** El Gantt se puede ver desde la entrega 3 de `v2.1.0` y editar desde la 5; las líneas base llegan en la 6 y el calendario en la 7. Reglas vigentes: RN-206 a RN-208 de `06`.
 
 **Qué es.** Ver y ajustar el cronograma de un proyecto.
 

@@ -27,6 +27,7 @@ from ..models import (
     ValorCampo,
 )
 from ..models.campo import (
+    FIELD_KEY_PREFIX,
     MAX_FIELD_LINK_LENGTH,
     MAX_FIELD_NUMBER,
     MAX_FIELD_TEXT_LENGTH,
@@ -53,6 +54,9 @@ CUSTOM_OPTIONS = (
 
 def custom_field(project: Proyecto, key: str) -> CampoPersonalizado | None:
     """El campo en uso del proyecto que se llama `key` («custom-12»), o None."""
+    if not key.startswith(FIELD_KEY_PREFIX):
+        return None
+
     return next((field for field in active_fields(project) if field.clave == key), None)
 
 
@@ -77,6 +81,10 @@ def clean_custom(project: Proyecto, raw: dict[str, str], task: Tarea | None = No
     """
     problems: dict[str, str] = {}
     values = {}
+
+    # Al cambiar otro dato no viene ninguno: no hace falta leer cuáles tiene el proyecto.
+    if not any(key.startswith(FIELD_KEY_PREFIX) for key in raw):
+        return values
 
     for field in active_fields(project):
         if field.clave not in raw:

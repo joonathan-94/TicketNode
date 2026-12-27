@@ -409,7 +409,7 @@ def test_the_database_refuses_to_delete_a_project_with_content(ctx):
     project = new_project(ctx)
     db.session.execute(
         sql(
-            "CREATE TABLE contenido_de_prueba "
+            "CREATE UNLOGGED TABLE contenido_de_prueba "
             "(proyecto_id bigint REFERENCES proyectos (id) ON DELETE RESTRICT)"
         )
     )

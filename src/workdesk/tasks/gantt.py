@@ -9,8 +9,9 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
 
-from ..models import Proyecto, Tarea, User
-from .dependencies import WaitRow, waits_of
+from ..models import Proyecto, Tarea, TaskCategory, User
+from ..security import can_manage_project
+from .dependencies import CHOICES, WaitRow, waits_of
 from .scheduling import load_schedule
 from .views import ListRow, TaskFilters, TaskList, task_list
 from .workdays import Workdays
@@ -39,9 +40,22 @@ class GanttRow:
         return self.task.fecha_fija and not self.item.has_children
 
     @property
-    def one_date(self) -> bool:
-        """Si falta su inicio o su término: se dibuja distinto, porque no se sabe cuánto dura."""
-        return not self.task.es_hito and self.start is not None and self.days is None
+    def one_date(self) -> str | None:
+        """La única fecha que tiene, si le falta la otra: se dibuja distinto, porque no se sabe
+        cuánto dura."""
+        if self.task.es_hito or self.start is None or self.days is not None:
+            return None
+
+        return "inicio" if self.task.fecha_inicio else "fin"
+
+    @property
+    def stage(self) -> str | None:
+        """En qué va, si eso cambia lo que puede moverla (`schedule.py`)."""
+        return {
+            TaskCategory.EN_CURSO: "empezada",
+            TaskCategory.HECHA: "hecha",
+            TaskCategory.CANCELADA: "cancelada",
+        }.get(self.task.estado.categoria)
 
 
 @dataclass(frozen=True)
@@ -55,10 +69,18 @@ class GanttChart:
     # tareas que se ven no pueden atrasarse.
     critical_links: set[int]
     end: date | None
+    # Si la persona puede unir tareas, y las formas de unirlas.
+    can_link: bool
+    link_choices: list[tuple[str, str]]
 
     @property
     def critical_count(self) -> int:
         return sum(row.slack == 0 for row in self.rows)
+
+    @property
+    def can_move(self) -> bool:
+        """Si puede mover alguna de las que se ven."""
+        return any(row.item.can_date for row in self.rows)
 
     @property
     def dated(self) -> bool:
@@ -89,6 +111,8 @@ def load_gantt(
         workdays.holidays,
         schedule.critical_links,
         schedule.end(),
+        editable and can_manage_project(user, project),
+        CHOICES,
     )
 
 
