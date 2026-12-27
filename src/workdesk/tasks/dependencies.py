@@ -118,6 +118,17 @@ def get_dependency(task: Tarea, dependency_id: int) -> TareaDependencia | None:
     return next(iter(_load(TareaDependencia.id == dependency_id, _touching(task))), None)
 
 
+def was_dependency(task: Tarea, dependency_id: int) -> bool:
+    """Si esa tarea tuvo esa dependencia y alguien la cambió o la quitó."""
+    return db.session.scalar(
+        db.select(
+            db.exists().where(
+                TareaDependencia.id == dependency_id, ~is_current(), _touching(task)
+            )
+        )
+    )
+
+
 def wait_text(days: int) -> str:
     if days == 0:
         return ""

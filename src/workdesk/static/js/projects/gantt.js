@@ -354,6 +354,15 @@ if (region && tools) {
         };
         const titles = [];
         const step = scale === "month" ? 3 : 1;
+        const now = x(today) + width / 2;
+        // La fecha que quedaría a medias bajo «Hoy» no se escribe: de «28 dic» se leería «8 dic».
+        const unit = (day, value) => {
+            const left = x(day) + 5;
+
+            if (near && left < now + 19 && left + textWidth(value) > now - 19) return;
+
+            text("gantt-unit", left, 41, value);
+        };
 
         for (let day = first; day <= last; day = months(day, 1)) {
             const date = dateOf(day);
@@ -362,7 +371,7 @@ if (region && tools) {
 
             if (scale === "month" && whole) {
                 head.append(line(day, 30));
-                text("gantt-unit", x(day) + 6, 41, MONTHS[month].slice(0, 3));
+                unit(day, MONTHS[month].slice(0, 3));
             }
 
             const next = months(day, step - (month % step));
@@ -383,15 +392,13 @@ if (region && tools) {
                 text(working(day) ? "gantt-unit is-day" : "gantt-unit is-day is-off", x(day) + width / 2, 41, dateOf(day).getUTCDate());
             } else if (weekday(day) === 0) {
                 head.append(line(day, 30));
-                text("gantt-unit", x(day) + 5, 41, shortDay(day));
+                unit(day, shortDay(day));
             }
         }
 
         if (near) {
-            const center = x(today) + width / 2;
-
-            head.append(svg("rect", { class: "gantt-now", x: center - 17, y: 28, width: 34, height: 18, rx: 9 }));
-            text("gantt-now-text", center, 41, "Hoy");
+            head.append(svg("rect", { class: "gantt-now", x: now - 17, y: 28, width: 34, height: 18, rx: 9 }));
+            text("gantt-now-text", now, 41, "Hoy");
         }
 
         return { head, titles };

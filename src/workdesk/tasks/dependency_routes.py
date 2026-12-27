@@ -22,8 +22,9 @@ from .access import (
 )
 from .bulk_routes import bp
 from .changes import DEPENDENCY
-from .dependencies import CHOICES, get_dependency, told
+from .dependencies import CHOICES, get_dependency, told, was_dependency
 from .dependency_changes import (
+    GONE,
     MATCHES,
     add_dependency,
     clean_terms,
@@ -135,13 +136,17 @@ def dependency_add(public_id: int):
     )
 
 
-def _dependency_or_404(task, dependency_id: int):
+def _dependency_or_abort(task, dependency_id: int):
     dependency = get_dependency(task, dependency_id)
 
-    if dependency is None:
-        abort(404)
+    if dependency is not None:
+        return dependency
 
-    return dependency
+    # La página que la muestra puede llevar un rato abierta: se explica y se vuelve a ella, al día.
+    if was_dependency(task, dependency_id):
+        abort(_stop(task, GONE))
+
+    abort(404)
 
 
 @bp.route(
@@ -150,7 +155,7 @@ def _dependency_or_404(task, dependency_id: int):
 @staff_only
 def dependency_edit(public_id: int, dependency_id: int):
     task = _managed_task(public_id)
-    dependency = _dependency_or_404(task, dependency_id)
+    dependency = _dependency_or_abort(task, dependency_id)
 
     if task.proyecto.solo_lectura:
         return _stop(task, READ_ONLY_MESSAGE)
@@ -189,7 +194,7 @@ def dependency_edit(public_id: int, dependency_id: int):
 @staff_only
 def dependency_remove(public_id: int, dependency_id: int):
     task = _managed_task(public_id)
-    dependency = _dependency_or_404(task, dependency_id)
+    dependency = _dependency_or_abort(task, dependency_id)
     form = FlaskForm()
 
     waiting = dependency.sucesora

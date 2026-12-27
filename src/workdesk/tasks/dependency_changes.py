@@ -37,6 +37,7 @@ MATCHES = 10
 # «T-106 Aprobar la orden de compra», «T-106» o «106».
 _CODE = re.compile(r"t-(\d+)(?:\s.*)?|(\d+)", re.IGNORECASE)
 MAX_TEXT = MAX_TASK_TITLE_LENGTH + 25
+GONE = "Esa dependencia ya no existe: alguien la cambió o la quitó."
 
 
 # --- Elegir la otra tarea --------------------------------------------------------------------
@@ -203,7 +204,7 @@ def _open_again(dependency: TareaDependencia) -> tuple[Tarea, Tarea]:
     db.session.refresh(dependency)
 
     if dependency.fecha_fin is not None:
-        raise ProjectRuleError("Esa dependencia ya no existe: alguien la cambió o la quitó.")
+        raise ProjectRuleError(GONE)
 
     return task, dependency.predecesora
 

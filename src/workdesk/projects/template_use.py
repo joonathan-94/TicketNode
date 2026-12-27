@@ -51,6 +51,12 @@ def create_from_template(
 
     if content.days:
         days = _workdays_from(_start(raw, actor), content.days)
+
+        if days[-1].year > LAST_YEAR:
+            raise ProjectDataError(
+                {"fecha_inicio": f"Desde ese día, el proyecto terminaría después del año {LAST_YEAR}."}
+            )
+
         raw["fecha_fin"] = days[-1].isoformat()
 
     project = create_project(

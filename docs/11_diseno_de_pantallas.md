@@ -3476,7 +3476,7 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 
 > Diseño del 2026-12-26, antes de programar. Las maquetas son las 26 a 36 de la sección 39 y las reglas están en `06`, RN-202 a RN-209. Las del Gantt no son dibujos: son capturas de un prototipo que funciona, con las hojas de estilo reales y datos parecidos a los de la maqueta 17.
 
-**Construido hasta ahora:** la tarjeta «Dependencias» de la tarea (entrega 2). Sigue la maqueta 33, con dos diferencias. Si una dependencia no se cumple, debajo aparece qué fecha debería ser. Y si lo escrito en «Otra tarea» coincide con varias, una pantalla pregunta cuál. En el panel lateral se ven sin cambiarlas, con un enlace a la tarea. Donde las fechas se calculan dice «Se calculan con sus subtareas.» y no se ofrece editarlas.
+**Cómo quedó:** la tarjeta «Dependencias» de la tarea (entrega 2). Sigue la maqueta 33, con dos diferencias. Si una dependencia no se cumple, debajo aparece qué fecha debería ser. Y si lo escrito en «Otra tarea» coincide con varias, una pantalla pregunta cuál. En el panel lateral se ven sin cambiarlas, con un enlace a la tarea. Donde las fechas se calculan dice «Se calculan con sus subtareas.» y no se ofrece editarlas.
 
 Y el Gantt para ver (entrega 3), con lo que describe esta sección salvo editar y la línea base. Al construirlo cambió esto:
 
@@ -3850,6 +3850,7 @@ Accesibilidad                      ✅
 8 wireframes                       ✅
 13 mockups del MVP                 ✅
 12 mockups de proyectos            ✅ (diseño de `v2.0.0`)
+11 mockups de planificación        ✅ (diseño de `v2.1.0`)
 Revisión global de consistencia    ✅
 Identidad visual oficial            ✅
 Branding de Login                    ✅

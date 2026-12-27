@@ -45,7 +45,7 @@ El objetivo del MVP es permitir gestionar de forma estructurada:
 
 A futuro, WorkDesk podrá evolucionar hacia una solución más amplia de gestión del trabajo, tareas y proyectos.
 
-Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está planificada como un módulo de primer nivel, solo para el personal, que se enlaza con los tickets sin cambiar su flujo (`docs/13_evolucion_post_mvp.md`, ola 5; `v2.0.0` a `v2.3.0`). `v2.0.0` ya trajo los proyectos con sus personas y sus tareas, las etiquetas y los campos personalizados, las vistas Lista, Tablero y Tabla con sus vistas guardadas, búsqueda y acciones masivas, «Mis tareas» y el enlace con los tickets y los activos; faltan la planificación, los sprints y los portafolios (`v2.1.0` a `v2.3.0`).
+Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está planificada como un módulo de primer nivel, solo para el personal, que se enlaza con los tickets sin cambiar su flujo (`docs/13_evolucion_post_mvp.md`, ola 5; `v2.0.0` a `v2.3.0`). `v2.0.0` ya trajo los proyectos con sus personas y sus tareas, las etiquetas y los campos personalizados, las vistas Lista, Tablero y Tabla con sus vistas guardadas, búsqueda y acciones masivas, «Mis tareas» y el enlace con los tickets y los activos, y `v2.1.0`, la planificación: dependencias, Gantt, líneas base, calendario y plantillas; faltan los sprints y los portafolios (`v2.2.0` y `v2.3.0`).
 
 ---
 
@@ -54,8 +54,10 @@ Esa evolución futura no debe introducir complejidad prematura en el MVP actual.
 ## Versión estable
 
 ```text
-v2.0.0 — Proyectos I: núcleo, vistas y colaboración
+v2.1.0 — Proyectos II: planificación
 ```
+
+La versión `v2.1.0` está implementada y documentada (PR #120 a #128): las dependencias entre tareas, la programación con ruta crítica, un Gantt propio, las líneas base, el calendario y las plantillas. En cada entrega se ejecutaron las pruebas de lo que cambió; la suite completa se ejecuta al terminar las mejoras previstas después del MVP.
 
 La versión `v2.0.0` está implementada, testeada (6597 tests al cerrarla) y documentada (PR #112 a #119): los proyectos del personal con sus tareas, tres vistas, campos propios y su unión con los tickets y los activos.
 
@@ -71,7 +73,7 @@ La versión `v1.0.0`, el MVP completo, está:
 - comprobada en dos instalaciones limpias reales siguiendo el README;
 - mergeada en `main` (PR #87 a #96).
 
-Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad`, `v1.0.0`, `v1.1.0 — Tema oscuro`, `v1.2.0 — Activos` y `v2.0.0 — Proyectos I` están etiquetadas.
+Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad`, `v1.0.0`, `v1.1.0 — Tema oscuro`, `v1.2.0 — Activos` y `v2.0.0 — Proyectos I` están etiquetadas; `v2.1.0 — Proyectos II` se etiqueta al integrar su cierre.
 
 ## Rama estable
 
@@ -84,10 +86,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v210-templates
+chore/v210-closing
 ```
 
-La octava entrega de `v2.1.0`: las plantillas de proyecto. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La novena y última entrega de `v2.1.0`: el cierre. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -126,6 +128,7 @@ Cada versión se construyó en entregas pequeñas, con su rama, sus tests y su P
 | `v1.1.0` | Tema oscuro: la paleta oscura de los 100 tokens, la marca que cambia con el tema, la auditoría de accesibilidad en los dos temas y la elección de cada persona en su cuenta | 7 | #98 a #104 | 5721 |
 | `v1.2.0` | Activos: la ficha de cada equipo y su asignación con historial, el importador CSV de activos y usuarios, los equipos de un ticket, y su ciclo de vida con «revisar reemplazo» y los avisos de vida útil y de garantía | 5 | #107 a #111 | 5877 |
 | `v2.0.0` | Proyectos: la ficha y sus personas, las tareas con su avance, la Lista, el Tablero y la Tabla, «Mis tareas», los vínculos con tickets y activos, las etiquetas y campos propios, y las vistas guardadas con acciones masivas | 8 | #112 a #119 | 6597 |
+| `v2.1.0` | Planificación: las dependencias, la programación con vista previa y ruta crítica, un Gantt propio que se ve y se edita, las líneas base, el calendario y las plantillas | 9 | #120 a #128 | 6261 (sin ejecutar la suite completa) |
 
 Decisiones de las fases que siguen vigentes (cada una con su detalle en `docs/19_referencia_tecnica.md`):
 
@@ -202,15 +205,31 @@ El módulo de proyectos, solo para el personal. El relato está en `docs/14` (hi
 | 7. Productividad | Vistas guardadas, búsqueda, atajos, novedades y acciones masivas | #118 |
 | 8. El cierre | `seed-demo-projects`, 30 capturas al día, la escala medida con proyectos y la versión `2.0.0` | #119 |
 
+## `v2.1.0`, entrega por entrega
+
+La planificación de los proyectos. El relato está en `docs/14` (hito `v2.1.0`), las reglas en `docs/06`, RN-202 a RN-209, y las pantallas en `docs/11`, sección 41.1 quater.
+
+| Entrega | Qué dejó | Pull Request |
+| --- | --- | --- |
+| 1. Diseño y prototipo | Las reglas, once maquetas y un Gantt de prueba que resolvió el trazado de las flechas | #120 |
+| 2. Dependencias | Cuatro tipos con días de espera, y las fechas calculadas de una tarea con subtareas | #121 |
+| 3. El Gantt, para ver | `/projects/<id>/gantt`: barras, hitos, flechas y tres escalas, también en el celular | #122 |
+| 4. Programación | La vista previa al mover una tarea, las fechas fijas, la holgura y la ruta crítica | #123 |
+| 5. El Gantt, para editar | Mover, alargar y unir con el mouse; mover y alargar con el teclado | #124 |
+| 6. Líneas base | Guardarlas, compararlas y reprogramar cuando cambia el calendario laboral | #125 |
+| 7. Calendario | `/calendar`: el mes y la semana, con las capas de cada persona | #126 |
+| 8. Plantillas | La galería, crear un proyecto con una y guardar uno como plantilla | #127 |
+| 9. El cierre | Tres arreglos, 36 capturas al día, la escala medida y la versión `2.1.0` | #128 |
+
 ## Próximo hito
 
 ```text
-v2.1.0 — Proyectos II: planificación
+v2.2.0 — Proyectos III: ágil y software
 ```
 
-`v2.0.0`, el núcleo del módulo de proyectos, está completa. `v2.1.0` agrega la planificación en nueve entregas: el diseño y un prototipo del Gantt (hecho, PR #120), las dependencias (hecho, PR #121), el Gantt para ver (hecho, PR #122), la programación con ruta crítica (hecho, PR #123), el Gantt para editar (hecho, PR #124), las líneas base (hecho, PR #125), el calendario (hecho, PR #126), las plantillas (en curso, PR #127) y el cierre (`docs/12_roadmap.md`, sección 32; reglas en `docs/06`, RN-202 a RN-209; pantallas en `docs/11`, sección 41.1 quater). De todo esto, en la aplicación existen las dependencias, las fechas calculadas, la programación, el Gantt, que se puede ver y editar, las líneas base, el calendario y las plantillas. De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
+`v2.0.0` y `v2.1.0`, el núcleo y la planificación de los proyectos, están completas. `v2.2.0` agrega el trabajo ágil en cinco entregas: el backlog y los sprints, la estimación y las métricas del sprint, las versiones de software con sus notas y los errores escalados desde un ticket, las métricas de flujo y el cierre (`docs/12_roadmap.md`, sección 32; alcance en `docs/13`, sección 8, EVO-52 a EVO-54). De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
 
-`v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos (hecho, en cinco) y `v2.0.0` a `v2.3.0` el módulo de proyectos (`v2.0.0` hecho, en ocho); después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
+`v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos (hecho, en cinco) y `v2.0.0` a `v2.3.0` el módulo de proyectos (`v2.0.0` hecho, en ocho, y `v2.1.0`, en nueve); después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
 
 La fase 10 de `docs/12_roadmap.md` (sección 23) no agregó funcionalidades grandes. Corrigió, amplió las pruebas, revisó permisos, seguridad, migraciones y logs, comprobó una instalación limpia siguiendo el README, agregó capturas y publicó la versión. Su criterio de salida era que alguien que clonara el repositorio pudiera instalarlo, configurarlo, cargar los datos de demostración y usar el flujo principal sin ayuda. Fueron diez entregas (la revisión previa y la matriz de trazabilidad, los datos de demostración, los permisos y la seguridad, las migraciones, los logs y las dependencias, el código y las pruebas, la instalación limpia real, las capturas, el README, los archivos del release y el cierre; la lista completa está en `docs/12`, fase 10).
 
@@ -438,7 +457,7 @@ WorkDesk/
 │       ├── settings.py
 │       ├── static_assets.py
 │       ├── status_filter.py
-│       ├── version.py         # la versión de WorkDesk (2.0.0), que muestra «Estado del sistema»
+│       ├── version.py         # la versión de WorkDesk (2.1.0), que muestra «Estado del sistema»
 │       └── worktime.py
 ├── tests/
 │   ├── conftest.py            # fixtures: app, client, make_user, instantáneas de datos de demostración
@@ -1307,7 +1326,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-6257 tests (de 4 a 6 min estimados con `-n 6`; falta medir una pasada entera; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los nueve módulos `test_browser*`; varía con la carga del equipo)
+6261 tests (de 4 a 6 min estimados con `-n 6`; falta medir una pasada entera; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los nueve módulos `test_browser*`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).
@@ -1718,7 +1737,7 @@ Nunca presentar como implementada una funcionalidad futura únicamente porque ap
 
 # 30. Fases completadas y siguiente fase
 
-`v0.1.0`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups` y `v0.9.0 — Calidad visual, responsive y accesibilidad` y `v1.0.0 — Estabilización y release del MVP` están completas: el MVP está terminado. Después del MVP, `v1.1.0 — Tema oscuro`, `v1.2.0 — Activos` y `v2.0.0 — Proyectos I` también están completas. Lo que dejó cada una está en «Historial de versiones» y con detalle en `docs/14_historial_de_implementacion.md`; lo siguiente es la evolución posterior al MVP (ver "Próximo hito").
+`v0.1.0`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups` y `v0.9.0 — Calidad visual, responsive y accesibilidad` y `v1.0.0 — Estabilización y release del MVP` están completas: el MVP está terminado. Después del MVP, `v1.1.0 — Tema oscuro`, `v1.2.0 — Activos`, `v2.0.0 — Proyectos I` y `v2.1.0 — Proyectos II` también están completas. Lo que dejó cada una está en «Historial de versiones» y con detalle en `docs/14_historial_de_implementacion.md`; lo siguiente es la evolución posterior al MVP (ver "Próximo hito").
 
 ## Pendiente para la siguiente fase
 
@@ -1727,7 +1746,7 @@ Nada del MVP (`v0.2.0` a `v1.0.0`). Lo que falta pertenece a la evolución poste
 - las opciones de navegación y del hub de administración se añaden cuando existan sus pantallas (`navigation.py` y `admin/hub.py`);
 - las políticas de autorización adicionales se incorporan con cada módulo;
 - el tema oscuro está hecho (`v1.1.0`): todo color sale de un token con su valor en los dos temas, y la auditoría de accesibilidad recorre cada pantalla en los dos;
-- después del MVP, según la hoja de ruta aprobada (`docs/12`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): tema oscuro (`v1.1.0`, hecho), activos (`v1.2.0`, hecho), un módulo de primer nivel de proyectos y tareas, solo para el personal (`v2.0.0`, hecho, a `v2.3.0`), y después productividad de tickets, base de conocimiento, operación, automatización e ITSM (`v2.4.0` a `v2.8.0`); ninguna interfiere con el MVP.
+- después del MVP, según la hoja de ruta aprobada (`docs/12`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): tema oscuro (`v1.1.0`, hecho), activos (`v1.2.0`, hecho), un módulo de primer nivel de proyectos y tareas, solo para el personal (`v2.0.0` y `v2.1.0`, hechos, a `v2.3.0`), y después productividad de tickets, base de conocimiento, operación, automatización e ITSM (`v2.4.0` a `v2.8.0`); ninguna interfiere con el MVP.
 
 El orden propuesto de entregas está en `docs/12_roadmap.md`.
 

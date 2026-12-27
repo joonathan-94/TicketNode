@@ -515,7 +515,7 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
-Al pasar de `v2.0.0` a `v2.1.0` (en desarrollo) conviene saber que:
+Al pasar de `v2.0.0` a `v2.1.0` conviene saber que:
 
 - **Seis migraciones** (`create_task_dependencies`, `allow_saving_gantt_views`, `add_fixed_dates_to_tasks`, `create_project_baselines`, `add_calendar_layers_to_users` y `create_project_templates`): el paso 2 las aplica. Sin ellas no se puede ni iniciar sesión.
 - **Una opción nueva en el menú del personal,** «Calendario». Los Solicitantes no ven ningún cambio.

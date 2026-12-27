@@ -644,6 +644,9 @@ def test_the_form_says_everything_that_is_wrong(client, app, team, template):
         assert "Escribe el nombre del proyecto." in page
         assert "Con la plantilla «Mudanza»" in page
 
+    late = {"plantilla": template, "nombre": "Tarde", "fecha_inicio": "2100-12-30"}
+    assert "terminaría después del año 2100" in plain_text(client.post("/projects/new", data=late))
+
     with app.app_context():
         assert db.session.scalar(db.select(db.func.count(Proyecto.id))) == 1
 

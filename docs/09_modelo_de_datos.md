@@ -298,7 +298,7 @@ El modelo se organiza en los siguientes dominios:
 | Activos (`v1.2.0`) | `activos`, `activos_asignaciones`, `tickets_activos` |
 | Proyectos (`v2.0.0`) | `tipos_proyecto`, `proyectos`, `proyectos_miembros`, `proyectos_favoritos`, `estados_tarea_proyecto` |
 | Tareas (`v2.0.0`) | `tipos_tarea`, `tareas`, `tareas_responsables`, `tareas_verificacion`, `tareas_observadores`, `menciones`, `historial_proyecto` |
-| Planificación (`v2.1.0`) | `tareas_dependencias` |
+| Planificación (`v2.1.0`) | `tareas_dependencias`, `lineas_base`, `lineas_base_tareas`, `plantillas_proyecto` |
 | Vínculos de las tareas (`v2.0.0`) | `tareas_tickets`, `tareas_activos` |
 | Etiquetas y campos (`v2.0.0`) | `etiquetas`, `tareas_etiquetas`, `campos_personalizados`, `opciones_campo`, `valores_campo` |
 | Vistas guardadas (`v2.0.0`) | `vistas_guardadas` |
@@ -1173,7 +1173,7 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 
 **Medido en la entrega 7,** con descripciones de 40 palabras y comentarios de 25: buscar una palabra poco común en un proyecto de 2000 tareas tarda 8 ms, y una que está en casi todas, 55 ms. Estaba previsto un índice GIN en `tareas` y no se creó: la búsqueda siempre es dentro de un proyecto y también mira partes del título, así que PostgreSQL recorre las tareas de ese proyecto y no lo usaría. El buscador global (`v2.4.0`) puede necesitarlo.
 
-## 13 ter.7 Planificación (`v2.1.0`, en curso)
+## 13 ter.7 Planificación (`v2.1.0`)
 
 > Diseño del 2026-12-26. Existe `tareas_dependencias` (migración `create_task_dependencies`, entrega 2), las vistas guardadas admiten el Gantt (`allow_saving_gantt_views`, entrega 3), las tareas tienen `fecha_fija` (`add_fixed_dates_to_tasks`, entrega 4) y están las dos tablas de las líneas base (`create_project_baselines`, entrega 6). El calendario (entrega 7) solo agrega una preferencia a `usuarios` (`add_calendar_layers_to_users`), y las plantillas (entrega 8), su tabla (`create_project_templates`). Reglas en `06`, RN-202 a RN-209.
 

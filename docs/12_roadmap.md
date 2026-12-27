@@ -2112,9 +2112,19 @@ El alcance está en `13`, sección 8 (EVO-25, EVO-26 y EVO-28); las reglas en `0
 | 6. Líneas base ✓ | Guardarlas, compararlas en el Gantt y en la tarea, y reprogramar cuando cambia el calendario laboral (PR #125) |
 | 7. Calendario ✓ | El mes y la semana con las tareas y los hitos, y las capas que elige cada persona (PR #126) |
 | 8. Plantillas ✓ | La galería, crear un proyecto desde una, guardar un proyecto como plantilla y seis plantillas de demostración (PR #127) |
-| 9. Cierre | Lo que falte en los datos de demostración, las capturas, la escala medida y la versión `2.1.0` |
+| 9. Cierre ✓ | La revisión total con tres arreglos, seis capturas nuevas, la escala medida y la versión `2.1.0` (PR #128) |
+
+| | Al empezar (`v2.0.0`) | Al cerrar (`v2.1.0`) |
+| --- | --- | --- |
+| Pruebas | 6597 en 14 min 13 s | 6261 (la suite completa no se ejecutó al cerrar) |
+| Tablas y migraciones | 56 y 39 | 60 y 45 |
+| Respuesta por pantalla, con 20 088 tickets y 20 053 tareas | mediana 48 ms, p95 332 ms (39 pantallas) | mediana 53 ms, p95 249 ms (43 pantallas) |
+
+Hay menos pruebas que al empezar porque la revisión de la suite quitó las que repetían lo mismo. En cada entrega se ejecutaron las de lo que cambió; la suite completa se ejecuta al terminar las mejoras previstas después del MVP (`17`).
 
 Estaban previstas siete entregas. Son nueve porque el prototipo del Gantt pasó a la primera, para resolver el mayor riesgo antes de programar, y porque ver y editar se separaron: así el Gantt se puede usar desde la tercera.
+
+**Cierre de la versión.** `v2.1.0` cumple lo planificado: un proyecto dice qué tarea espera a cuál, qué se mueve si una se atrasa, cuáles no pueden atrasarse y cuánto cambió el plan aprobado. Las metas de escala de `13`, sección 8, se cumplen: el Gantt de un proyecto con 2000 tareas responde en 146 ms y el calendario del mes, en 136 ms. Quedan para `v2.2.0` los sprints, las versiones de software y las métricas ágiles. El relato está en `docs/14` (hito `v2.1.0`).
 
 ### Tiempo real: evaluación posterior al MVP
 
@@ -2136,7 +2146,7 @@ Adoptar cualquiera de las dos cambia una decisión arquitectónica vigente, así
 
 **Decisión (2026-12-05): sigue pospuesto, a evaluar con un caso real.** En su lugar llega el aviso de novedades (`13`, EVO-41): la página abierta pregunta cada 30 segundos si hubo cambios y muestra «Hay novedades — Recargar». Cubre el caso de dos personas con el mismo ticket o el mismo tablero abiertos sin cambiar la arquitectura.
 
-El tiempo real tampoco es la respuesta a la lentitud: una conexión persistente no hace más rápida ninguna consulta y, con muchas personas conectadas, pesa más que preguntar de vez en cuando. Si algo se vuelve lento, se mide y se optimiza: las consultas y sus índices (`EXPLAIN`), las consultas por página (que ya vigila `test_pages_smoke`) y los procesos del servidor. La última medición (`v2.0.0`, entrega 8, con 20 088 tickets, 2016 activos y 20 053 tareas) dio una mediana de 48 ms y un p95 de 332 ms por pantalla.
+El tiempo real tampoco es la respuesta a la lentitud: una conexión persistente no hace más rápida ninguna consulta y, con muchas personas conectadas, pesa más que preguntar de vez en cuando. Si algo se vuelve lento, se mide y se optimiza: las consultas y sus índices (`EXPLAIN`), las consultas por página (que ya vigila `test_pages_smoke`) y los procesos del servidor. La última medición (`v2.1.0`, entrega 9, con 20 088 tickets, 2016 activos y 20 053 tareas) dio una mediana de 53 ms y un p95 de 249 ms por pantalla.
 
 ### Tema oscuro (`v1.1.0`)
 
@@ -2159,7 +2169,7 @@ La regla para el desarrollo de interfaz sigue siendo usar siempre tokens (`docs/
 
 # 33. Próximo paso inmediato
 
-`v0.1.0` a `v2.0.0` están integradas en `main` y etiquetadas:
+`v0.1.0` a `v2.1.0` están integradas en `main` y etiquetadas:
 
 ```text
 main
@@ -2178,6 +2188,7 @@ main
 → v1.1.0 integrado (PR #98 a #104) y etiquetado: el tema oscuro
 → v1.2.0 integrado (PR #107 a #111) y etiquetado: los activos
 → v2.0.0 integrado (PR #112 a #119) y etiquetado: el núcleo de los proyectos
+→ v2.1.0 integrado (PR #120 a #128) y etiquetado: la planificación
 ```
 
 El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). `v2.0.0`, el núcleo de los proyectos, se hizo en ocho: el análisis y las maquetas (`docs/v200-projects-design`, PR #112), los proyectos con sus personas (`feature/v200-projects`, PR #113), las tareas (`feature/v200-tasks`, PR #114), las vistas Lista y Tablero (`feature/v200-views`, PR #115), «Mis tareas» con los vínculos (`feature/v200-my-tasks`, PR #116), las etiquetas, los campos y la vista Tabla (`feature/v200-fields`, PR #117) y las vistas guardadas, la búsqueda y las acciones masivas (`feature/v200-productivity`, PR #118) y el cierre (`chore/v200-closing`, PR #119). `v2.1.0`, la planificación de los proyectos, empezó con su diseño y un prototipo del Gantt (`docs/v210-gantt-design`, PR #120; sección 32). En cada versión se repite lo que funcionó en las diez fases del MVP:
