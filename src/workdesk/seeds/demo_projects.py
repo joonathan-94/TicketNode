@@ -15,6 +15,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+from functools import partial
 
 from sqlalchemy import delete, func, update
 from werkzeug.datastructures import MultiDict
@@ -57,7 +58,13 @@ from ..projects.members import add_member
 from ..projects.saved_views import save_view, view_params
 from ..projects.service import ACTIONS, create_project, set_favorite
 from ..projects.service import change_state as change_project_state
-from ..projects.sprints import close_sprint, create_sprint, list_sprints, start_sprint
+from ..projects.sprints import (
+    close_sprint,
+    create_sprint,
+    list_sprints,
+    start_sprint,
+    unfinished_tasks,
+)
 from ..projects.states import active_states
 from ..security import CLOSED_STATE, RESOLVED_STATE
 from ..sla.periods import current_time
@@ -75,6 +82,7 @@ from .demo_projects_data import (
     DONE,
     MARCELA,
     DemoProject,
+    DemoSprint,
     DemoTask,
 )
 from .demo_templates import seed_demo_templates
@@ -140,12 +148,13 @@ def seed_demo_projects(now: datetime | None = None) -> DemoProjectsResult:
 
             result.tasks += _Story(item, base).tell()
             result.created += 1
+            result.sprints += len(item.sprints)
 
         stored = _stored_tasks()
         result.linked = _link(base.users, now, result, stored)
         result.dependencies = _add_dependencies(base.users, stored)
         result.baselines = _add_baselines(base.users, stored)
-        result.sprints = _add_sprints(base.users, stored)
+        result.sprints += _add_sprints(base.users, stored)
         result.ticket_tasks = _add_ticket_tasks(base, now)
         result.templates = seed_demo_templates(base.users[MARCELA])
         db.session.commit()
@@ -238,6 +247,17 @@ def _stamp(moment: datetime) -> None:
         _write(column.class_, column == func.now(), {column.key: moment})
 
 
+def _stamp_modified(rows, moment: datetime) -> None:
+    """La última modificación: la escribe la aplicación, no `now()`."""
+    for row in rows:
+        model = type(row)
+        _write(
+            model,
+            (model.id == row.id) & model.fecha_modificacion.is_not(None),
+            {"fecha_modificacion": moment},
+        )
+
+
 def _write(model, condition, values: dict) -> None:
     db.session.execute(
         update(model)
@@ -252,11 +272,12 @@ def _write(model, condition, values: dict) -> None:
 
 @dataclass(frozen=True)
 class _Fact:
-    """Algo que ocurrió un día. `order` decide entre los de un mismo día."""
+    """Algo que ocurrió un día. `order` decide entre los de un mismo día, y `run` puede devolver lo
+    que cambió además de su tarea."""
 
     day: int
     order: int
-    run: Callable[[], None]
+    run: Callable[[], list | None]
     task: DemoTask | None = None
 
 
@@ -282,10 +303,11 @@ class _Story:
             opening = start_of_local_day(self.base.days[day]) + DAY_START
 
             for number, fact in enumerate(facts):
-                fact.run()
+                changed = fact.run() or []
                 moment = opening + DAY_LENGTH * number / len(facts)
                 _stamp(moment)
-                self._stamp_change(fact, moment)
+                own = self.project if fact.task is None else self.tasks[id(fact.task)]
+                _stamp_modified([own, *changed], moment)
 
         new_ids = [task.id for task in self.tasks.values()]
         # Son avisos de una historia que ya pasó.
@@ -293,16 +315,6 @@ class _Story:
         db.session.expire_all()
 
         return len(new_ids)
-
-    def _stamp_change(self, fact: _Fact, moment: datetime) -> None:
-        """La última modificación: la escribe la aplicación, no `now()`."""
-        changed = self.project if fact.task is None else self.tasks[id(fact.task)]
-        model = type(changed)
-        _write(
-            model,
-            (model.id == changed.id) & model.fecha_modificacion.is_not(None),
-            {"fecha_modificacion": moment},
-        )
 
     # --- Los hechos ---
 
@@ -313,6 +325,15 @@ class _Story:
 
         for task in item.tasks:
             yield from self._task_facts(task, None, item.created + 1)
+
+        yield from _Sprints(
+            item, self.lead, self.base.days.__getitem__, lambda: self.project, self._find
+        ).facts()
+
+    def _find(self, title: str) -> Tarea | None:
+        return next(
+            (self.tasks[id(t)] for t in _all_tasks(self.item.tasks) if t.title == title), None
+        )
 
     def _task_facts(self, task: DemoTask, parent: DemoTask | None, created: int) -> Iterator[_Fact]:
         created = created if task.created is None else task.created
@@ -615,56 +636,98 @@ def _add_sprints(users: dict[str, User], stored: dict[tuple[str, str], Tarea]) -
     return added
 
 
+class _Sprints:
+    """Los sprints de un proyecto como hechos de su historia: crearlos, iniciarlos y cerrarlos.
+
+    `day` da la fecha de un día de la historia y `find`, la tarea con ese título, si existe. Cada
+    hecho devuelve lo que cambió, para fecharlo."""
+
+    def __init__(
+        self,
+        item: DemoProject,
+        lead: User,
+        day: Callable[[int], date],
+        project: Callable[[], Proyecto],
+        find: Callable[[str], Tarea | None],
+    ) -> None:
+        self.item = item
+        self.lead = lead
+        self.day = day
+        self.project = project
+        self.find = find
+        self.created: list[Sprint] = []
+
+    def facts(self) -> Iterator[_Fact]:
+        """Primero se crea con sus tareas, después se cierra el anterior y al empezar se inicia."""
+        for number, demo in enumerate(self.item.sprints):
+            yield _Fact(demo.created, 10, partial(self._create, demo))
+
+            if demo.start > 0:
+                continue
+
+            if number:
+                yield _Fact(demo.created, 11, partial(self._close, number - 1))
+
+            yield _Fact(demo.start, 2, partial(self._start, number))
+
+            for day, title in demo.late:
+                yield _Fact(day, 4, partial(self._put, number, [title]))
+
+    def _create(self, demo: DemoSprint) -> list:
+        sprint = create_sprint(
+            self.project(),
+            {
+                "nombre": f"Sprint {len(self.created) + 1}",
+                "objetivo": demo.goal,
+                "fecha_inicio": self.day(demo.start).isoformat(),
+                "fecha_fin": self.day(demo.end).isoformat(),
+                "capacidad": demo.capacity,
+            },
+            actor=self.lead,
+        )
+        self.created.append(sprint)
+
+        return self._put(len(self.created) - 1, demo.tasks)
+
+    def _put(self, number: int, titles) -> list:
+        tasks = [task for title in titles if (task := self.find(title)) is not None]
+        put_in_sprint(tasks, self.created[number], actor=self.lead)
+
+        return []
+
+    def _close(self, number: int) -> list:
+        sprint = self.created[number]
+        pending = unfinished_tasks(sprint)
+        close_sprint(sprint, self.created[number + 1].id, actor=self.lead)
+
+        return [sprint, *pending]
+
+    def _start(self, number: int) -> list:
+        sprint = self.created[number]
+        start_sprint(sprint, actor=self.lead, today=self.day(self.item.sprints[number].start))
+
+        return [sprint]
+
+
 def _tell_sprints(
     item: DemoProject, project: Proyecto, tasks: dict[str, Tarea], lead: User
 ) -> None:
-    """Los crea, los inicia y los cierra en el orden en que pasó, y fecha cada hecho."""
+    """Agrega los sprints a un proyecto que ya estaba cargado, en el orden en que pasó."""
     days = _Days(project.fecha_inicio)
     modified = {task.id: task.fecha_modificacion for task in tasks.values()}
-    current = None
-
-    def moment(day: int, hours: int = 9) -> datetime:
-        return start_of_local_day(days[day - item.start]) + timedelta(hours=hours)
 
     # Una demostración cargada antes de los sprints tenía las estimaciones en horas.
     for demo_task in _all_tasks(item.tasks):
         if demo_task.hours is not None and demo_task.title in tasks:
             tasks[demo_task.title].estimacion = Decimal(demo_task.hours)
 
-    def put(sprint: Sprint, titles) -> None:
-        put_in_sprint([tasks[t] for t in titles if t in tasks], sprint, actor=lead)
+    sprints = _Sprints(item, lead, lambda day: days[day - item.start], lambda: project, tasks.get)
 
-    for demo in item.sprints:
-        sprint = create_sprint(
-            project,
-            {
-                "nombre": f"Sprint {len(list_sprints(project)) + 1}",
-                "objetivo": demo.goal,
-                "fecha_inicio": days.text(demo.start - item.start),
-                "fecha_fin": days.text(demo.end - item.start),
-                "capacidad": demo.capacity,
-            },
-            actor=lead,
-        )
-        put(sprint, demo.tasks)
-        _stamp(moment(demo.created, 16))
-
-        if demo.start > 0:
-            continue
-
-        if current is not None:
-            close_sprint(current, sprint.id, actor=lead)
-            _stamp(moment(demo.created, 17))
-
-        start_sprint(sprint, actor=lead, today=days[demo.start - item.start])
-        _stamp(moment(demo.start))
-        current = sprint
-
-        for day, title in demo.late:
-            put(sprint, [title])
-            _stamp(moment(day, 11))
-
-    db.session.flush()
+    for fact in sorted(sprints.facts(), key=lambda fact: (fact.day, fact.order)):
+        moment = start_of_local_day(sprints.day(fact.day)) + timedelta(hours=7 + fact.order)
+        changed = fact.run()
+        _stamp(moment)
+        _stamp_modified([row for row in changed if isinstance(row, Sprint)], moment)
 
     # Ninguna entró antes de existir.
     created = db.select(Tarea.fecha_creacion).where(Tarea.id == TareaSprint.tarea_id)
@@ -674,15 +737,10 @@ def _tell_sprints(
         {"fecha_inicio": func.greatest(TareaSprint.fecha_inicio, created.scalar_subquery())},
     )
 
-    # La última modificación la escribe la aplicación, no `now()`.
+    # Planificar lo que ya pasó no cuenta como un cambio reciente de sus tareas.
     for task_id, before in modified.items():
         _write(Tarea, Tarea.id == task_id, {"fecha_modificacion": before})
 
-    _write(
-        Sprint,
-        Sprint.proyecto_id == project.id,
-        {"fecha_modificacion": func.coalesce(Sprint.fecha_terminado, Sprint.fecha_iniciado)},
-    )
     db.session.expire_all()
 
 

@@ -152,6 +152,12 @@ def record_event(
     return entry
 
 
+def category_context(state) -> dict:
+    """Con qué se anota que una tarea quedó en `state`. Un estado se puede renombrar; su categoría
+    no cambia nunca, y de ella salen las métricas."""
+    return {"categoria": state.categoria}
+
+
 def has_content(project) -> bool:
     """Si el proyecto tuvo alguna vez una tarea o un archivo: todo contenido deja su evento."""
     return db.session.scalar(

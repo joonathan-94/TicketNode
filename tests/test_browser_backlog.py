@@ -145,7 +145,8 @@ def test_closing_and_starting_from_their_modals(app, visitor):
     expect(section(page, "Sprint 3")).to_contain_text("Activo")
 
     with app.app_context():
-        states = {s.nombre: s.estado for s in db.session.scalars(db.select(Sprint))}
+        ours = db.select(Sprint).join(Sprint.proyecto).where(Proyecto.nombre == INVENTORY.name)
+        states = {s.nombre: s.estado for s in db.session.scalars(ours)}
 
     assert states == {"Sprint 1": "CERRADO", "Sprint 2": "CERRADO", "Sprint 3": "ACTIVO"}
 

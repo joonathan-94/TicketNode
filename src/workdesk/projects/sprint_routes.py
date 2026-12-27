@@ -1,4 +1,4 @@
-"""El backlog de un proyecto Scrum y sus sprints (docs/06, RN-210 a RN-213).
+"""El backlog de un proyecto Scrum, sus sprints y sus métricas (docs/06, RN-210 a RN-215).
 
 Los ve quien ve el proyecto y los administra quien lo gestiona. En un proyecto con otra forma de
 trabajo estas páginas no existen.
@@ -11,6 +11,7 @@ from ..formatting import format_number
 from ..models.sprint import MAX_SPRINT_GOAL_LENGTH, MAX_SPRINT_NAME_LENGTH
 from ..models.tarea import MAX_TASK_TITLE_LENGTH
 from ..security import current_actor
+from ..sla.periods import current_time
 from ..tasks.backlog import load_backlog, sprint_tasks
 from ..tasks.sprints import BACKLOG
 from ..tasks.views import ALL, DUE_LABELS, read_filters
@@ -22,11 +23,15 @@ from .forms import ActionForm, SprintForm
 from .labels import active_labels
 from .queries import latest_event_id
 from .routes import page_context
+from .sprint_charts import day_name, done_chart, left_chart, short, velocity_chart
+from .sprint_metrics import outlook, sprint_progress, velocity_of
 from .sprints import (
+    active_sprint,
     close_sprint,
     create_sprint,
     discard_sprint,
     get_sprint,
+    list_sprints,
     open_sprints,
     sprint_load,
     start_blocker,
@@ -47,6 +52,14 @@ def backlog_page(public_id: int):
     # Antes de leer las tareas: lo que cambie mientras tanto se avisará.
     latest_event = latest_event_id(project)
     editable = not project.solo_lectura
+    view = load_backlog(
+        project,
+        filters,
+        user=current_actor(),
+        today=context["today"],
+        editable=editable,
+        show_all=ALL in request.args,
+    )
 
     return render_template(
         "projects/backlog.html",
@@ -57,14 +70,8 @@ def backlog_page(public_id: int):
         people=people_options(project),
         labels=label_options(active_labels(project)),
         due_labels=DUE_LABELS,
-        view=load_backlog(
-            project,
-            filters,
-            user=current_actor(),
-            today=context["today"],
-            editable=editable,
-            show_all=ALL in request.args,
-        ),
+        view=view,
+        velocity=velocity_of(view.closed),
         # Ordenar, y crear y mover los sprints.
         can_plan=editable and context["can_manage"],
         workdays=Workdays(),
@@ -81,16 +88,54 @@ def sprint_page(public_id: int, number: int):
     sprint = _sprint_or_404(project, number)
     context = page_context(project)
     tasks, unfinished = sprint_tasks(sprint)
+    workdays = Workdays()
 
     return render_template(
         "projects/sprint.html",
         **context,
+        **_progress(sprint, workdays),
         sprint=sprint,
         load=sprint_load(sprint),
         tasks=tasks,
         unfinished=unfinished,
-        workdays=Workdays(),
+        workdays=workdays,
         can_plan=context["can_manage"] and not project.solo_lectura,
+    )
+
+
+def _progress(sprint, workdays: Workdays) -> dict:
+    """Lo que necesitan los gráficos del avance de un sprint."""
+    progress = (
+        None
+        if sprint is None
+        else sprint_progress(sprint, now=current_time(), workdays=workdays)
+    )
+
+    return {
+        "progress": progress,
+        "charts": None if progress is None else (left_chart(progress), done_chart(progress)),
+        "day_name": day_name,
+        "short": short,
+    }
+
+
+@bp.get("/<int:public_id>/metrics")
+@staff_only
+def metrics_page(public_id: int):
+    project = _scrum(visible_project(public_id))
+    sprint = active_sprint(project)
+    velocity = velocity_of(s for s in list_sprints(project) if not s.abierto)
+    pending = outlook(project)
+
+    return render_template(
+        "projects/metrics.html",
+        **page_context(project),
+        **_progress(sprint, Workdays()),
+        sprint=sprint,
+        velocity=velocity,
+        velocity_chart=velocity_chart(velocity) if velocity.sprints else None,
+        pending=pending,
+        sprints_left=pending.sprints_left(velocity),
     )
 
 
@@ -149,6 +194,7 @@ def _form_page(project, form: SprintForm, save, sprint=None):
         project=project,
         sprint=sprint,
         form=form,
+        velocity=velocity_of(s for s in list_sprints(project) if not s.abierto),
         back=_back(project),
         max_name=MAX_SPRINT_NAME_LENGTH,
         max_goal=MAX_SPRINT_GOAL_LENGTH,

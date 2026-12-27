@@ -9,7 +9,7 @@ from ..seeds import DemoProjectsError, seed_demo_projects
 def register(app: Flask) -> None:
     @app.cli.command("seed-demo-projects")
     def seed_demo_projects_command() -> None:
-        """Carga cuatro proyectos de ejemplo, uno por cada forma de trabajo, y seis plantillas.
+        """Carga cinco proyectos de ejemplo, de todas las formas de trabajo, y seis plantillas.
 
         Requiere seed-demo (las personas y los grupos). Si están los tickets y los equipos de
         demostración, vincula cada tarea con los suyos. No duplica los proyectos ya cargados: les

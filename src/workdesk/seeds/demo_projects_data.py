@@ -1,9 +1,10 @@
-"""Los proyectos de demostración: uno por cada forma de trabajo.
+"""Los proyectos de demostración: uno por cada forma de trabajo y otro más de Scrum.
 
 Son los mismos equipos, personas y tickets del resto de la demostración: la sucursal que renueva sus
-computadores, la red que falla en la bodega, el sistema que la bodega pidió y una certificación
-personal. Las fechas son **días hábiles contados desde el día de la carga**: -3 es hace tres y 5,
-dentro de cinco. Lo que ya ocurrió (crear, comentar, cambiar de estado) lleva siempre uno negativo.
+computadores, la red que falla en la bodega, el sistema que la bodega pidió, una certificación
+personal y un portal que ya lleva varios sprints. Las fechas son **días hábiles contados desde el
+día de la carga**: -3 es hace tres y 5, dentro de cinco. Lo que ya ocurrió (crear, comentar, cambiar
+de estado) lleva siempre uno negativo.
 """
 
 from dataclasses import dataclass, field
@@ -499,7 +500,130 @@ CERTIFICATION = DemoProject(
     ),
 )
 
-DEMO_PROJECTS = (RENEWAL, NETWORK, INVENTORY, CERTIFICATION)
+PORTAL = DemoProject(
+    name="Portal de trámites internos",
+    goal="Que pedir vacaciones o un certificado tome un minuto, sin formularios en papel.",
+    method="SCRUM",
+    kind="DESARROLLO",
+    lead=FELIPE,
+    members=(FRANCISCA, DIEGO),
+    created=-58,
+    start=-56,
+    end=33,
+    labels=(("Vacaciones", "green"), ("Certificados", "purple"), ("Pantallas", "blue")),
+    # Cinco sprints cerrados, para que la velocidad del equipo tenga qué contar.
+    sprints=(
+        DemoSprint(
+            "Entrar al portal y ver los datos propios.", created=-57, start=-56, end=-47, capacity="16",
+            tasks=(
+                "Entrar al portal con la cuenta de siempre",
+                "Como trabajador, quiero revisar mis datos de contacto",
+                "Página de inicio con los trámites disponibles",
+            ),
+        ),
+        DemoSprint(
+            "Pedir vacaciones sin papel.", created=-47, start=-46, end=-37, capacity="16",
+            tasks=(
+                "Como trabajador, quiero pedir mis vacaciones",
+                "Avisar a la jefatura cuando llega una solicitud",
+            ),
+        ),
+        DemoSprint(
+            "Que cada jefatura responda desde el portal.", created=-37, start=-36, end=-27, capacity="16",
+            tasks=(
+                "Como jefatura, quiero aprobar o rechazar una solicitud",
+                "Calcular los días que le quedan a cada persona",
+            ),
+            late=((-33, "Una solicitud se envía dos veces al pulsar rápido"),),
+        ),
+        DemoSprint(
+            "Certificados y medios días.", created=-27, start=-26, end=-17, capacity="18",
+            tasks=(
+                "Como trabajador, quiero descargar mi certificado de antigüedad",
+                "Cargar los feriados del año",
+                "Solicitudes de medio día",
+            ),
+        ),
+        DemoSprint(
+            "Ver quién falta cada semana.", created=-17, start=-16, end=-7, capacity="18",
+            tasks=("Calendario con las ausencias del equipo",),
+            late=((-12, "Los feriados se descuentan como vacaciones"),),
+        ),
+        DemoSprint(
+            "Que ninguna solicitud quede sin respuesta.", created=-7, start=-6, end=3, capacity="18",
+            tasks=(
+                "Como jefatura, quiero delegar las aprobaciones cuando no estoy",
+                "Pedir un permiso sin goce de sueldo",
+                "Recordar lo que lleva tres días sin respuesta",
+                "Textos de ayuda en cada trámite",
+            ),
+            late=((-3, "El calendario no muestra a quien cambió de equipo"),),
+        ),
+        DemoSprint(
+            "Usar el portal desde el teléfono.", created=-1, start=4, end=13, capacity="18",
+            tasks=(
+                "Como trabajador, quiero seguir mi solicitud desde el teléfono",
+                "Resumen del mes para remuneraciones",
+            ),
+        ),
+    ),
+    tasks=(
+        DemoTask("Entrar al portal con la cuenta de siempre", start=-56, end=-52, hours="5", who=(FELIPE,),
+                 labels=("Pantallas",), moves=((-56, DOING), (-52, DONE))),
+        DemoTask("Como trabajador, quiero revisar mis datos de contacto", kind="HISTORIA", start=-52, end=-49,
+                 hours="3", who=(FRANCISCA,), labels=("Pantallas",), moves=((-52, DOING), (-49, DONE))),
+        DemoTask("Página de inicio con los trámites disponibles", start=-50, end=-44, hours="5", who=(FELIPE,),
+                 labels=("Pantallas",), moves=((-49, DOING), (-44, DONE))),
+        DemoTask("Como trabajador, quiero pedir mis vacaciones", kind="HISTORIA", start=-46, end=-40, hours="8",
+                 who=(FRANCISCA,), priority="ALTA", labels=("Vacaciones",),
+                 moves=((-46, DOING), (-42, "En pruebas"), (-40, DONE))),
+        DemoTask("Avisar a la jefatura cuando llega una solicitud", start=-40, end=-34, hours="3", who=(DIEGO,),
+                 labels=("Vacaciones",), moves=((-39, DOING), (-34, DONE))),
+        DemoTask("Como jefatura, quiero aprobar o rechazar una solicitud", kind="HISTORIA", start=-36, end=-30,
+                 hours="8", who=(FRANCISCA,), priority="ALTA", labels=("Vacaciones",),
+                 moves=((-36, DOING), (-32, "En pruebas"), (-30, DONE))),
+        DemoTask("Calcular los días que le quedan a cada persona", start=-34, end=-28, hours="5", who=(FELIPE,),
+                 labels=("Vacaciones",), moves=((-33, DOING), (-28, DONE))),
+        DemoTask("Una solicitud se envía dos veces al pulsar rápido", kind="ERROR", start=-33, end=-32, hours="2",
+                 who=(DIEGO,), created=-34, priority="ALTA", labels=("Pantallas",),
+                 moves=((-33, DOING), (-32, DONE))),
+        DemoTask("Como trabajador, quiero descargar mi certificado de antigüedad", kind="HISTORIA", start=-26,
+                 end=-22, hours="5", who=(FRANCISCA,), labels=("Certificados",),
+                 moves=((-26, DOING), (-22, DONE))),
+        DemoTask("Cargar los feriados del año", start=-25, end=-24, hours="2", who=(DIEGO,),
+                 labels=("Vacaciones",), moves=((-25, DOING), (-24, DONE))),
+        DemoTask("Solicitudes de medio día", kind="MEJORA", start=-22, end=-14, hours="8", who=(FELIPE,),
+                 labels=("Vacaciones",), moves=((-22, DOING), (-14, DONE)),
+                 comments=((-18, FELIPE, "Cambia el cálculo de días: no alcanza a quedar en este sprint."),)),
+        DemoTask("Calendario con las ausencias del equipo", kind="MEJORA", start=-16, end=-9, hours="8",
+                 who=(FRANCISCA,), labels=("Pantallas",), moves=((-15, DOING), (-11, "En pruebas"), (-9, DONE))),
+        DemoTask("Los feriados se descuentan como vacaciones", kind="ERROR", start=-12, end=-11, hours="3",
+                 who=(FELIPE,), created=-13, priority="CRITICA", labels=("Vacaciones",),
+                 moves=((-12, DOING), (-11, DONE))),
+        DemoTask("Como jefatura, quiero delegar las aprobaciones cuando no estoy", kind="HISTORIA", start=-6,
+                 end=-2, hours="5", who=(FRANCISCA,), labels=("Vacaciones",),
+                 moves=((-6, DOING), (-4, DONE), (-3, DOING), (-2, DONE)),
+                 comments=((-3, FELIPE, "La reabro: al volver, la jefatura seguía sin ver las solicitudes."),)),
+        DemoTask("Pedir un permiso sin goce de sueldo", start=-5, end=-3, hours="3", who=(DIEGO,),
+                 moves=((-5, DOING), (-3, DONE))),
+        DemoTask("Recordar lo que lleva tres días sin respuesta", kind="MEJORA", start=-2, end=1, hours="3",
+                 who=(DIEGO,), labels=("Vacaciones",), progress=(-1, 50), moves=((-2, DOING),)),
+        DemoTask("Textos de ayuda en cada trámite", start=-1, end=3, hours="5", who=(FELIPE,),
+                 labels=("Pantallas",), moves=((-1, DOING),)),
+        DemoTask("El calendario no muestra a quien cambió de equipo", kind="ERROR", start=0, end=2, hours="2",
+                 who=(FRANCISCA,), created=-4, priority="ALTA", labels=("Pantallas",)),
+        DemoTask("Como trabajador, quiero seguir mi solicitud desde el teléfono", kind="HISTORIA", start=4,
+                 end=9, hours="8", labels=("Pantallas",)),
+        DemoTask("Resumen del mes para remuneraciones", kind="MEJORA", start=8, end=13, hours="5",
+                 labels=("Vacaciones",)),
+        DemoTask("Adjuntar un documento a la solicitud", kind="MEJORA", state="Por planificar", hours="3"),
+        DemoTask("Certificado con la firma de la gerencia", state="Por planificar", hours="5",
+                 labels=("Certificados",)),
+        DemoTask("Encuesta para saber qué trámite falta", state="Por planificar"),
+    ),
+)
+
+DEMO_PROJECTS = (RENEWAL, NETWORK, INVENTORY, CERTIFICATION, PORTAL)
 
 DEMO_TICKET_TASKS = (
     DemoTicketTask("switch-piso-2-caido", "Revisar la fuente de poder del switch", VALENTINA, -1, done=True),

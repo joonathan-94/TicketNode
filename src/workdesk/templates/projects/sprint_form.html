@@ -33,7 +33,9 @@
                 <div class="col-sm-6">{{ date_field(form.fecha_inicio) }}</div>
                 <div class="col-sm-6">{{ date_field(form.fecha_fin) }}</div>
             </div>
-            {{ text_field(form.capacidad, maxlength=12, hint="Cuántos puntos caben. Opcional: si se supera, se avisa.") }}
+            {% set average = velocity.average %}
+            {{ text_field(form.capacidad, maxlength=12, hint="Cuántos puntos caben. Opcional: si se supera, se avisa."
+                ~ (" El equipo termina unos " ~ average|number ~ " por sprint." if average else "")) }}
 
             <div class="d-flex gap-2 mt-3">
                 <button class="btn btn-primary" type="submit">{{ 'Guardar' if sprint else 'Crear sprint' }}</button>

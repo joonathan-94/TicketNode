@@ -2371,6 +2371,23 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * Un sprint no se cierra solo cuando pasa su término: se avisa que su plazo ya pasó.
 * **Descartar** es solo para uno que no ha empezado. Sus tareas vuelven al backlog.
 
+## RN-214 — El avance de un sprint (`v2.2.0`)
+
+* **Día a día:** desde que se inicia, se sabe cuánto trabajo tenía el sprint, cuánto se había terminado y cuánto faltaba al final de cada día. Un sprint cerrado conserva su avance hasta el momento del cierre; lo que pase después con sus tareas no lo cambia.
+* **Se reconstruye con lo que ya ocurrió:** cuándo entró y salió cada tarea, cuándo cambió de estado y cuándo cambió su estimación. No se guarda aparte. Coincide con lo comprometido al iniciar y con lo terminado al cerrar.
+* **Cuenta la categoría del estado,** no su nombre: renombrar un estado no cambia el pasado. Una tarea cancelada no cuenta, y una que se reabre vuelve a faltar.
+* **Se mide en puntos.** Si ninguna tarea tiene estimación, se cuentan tareas.
+* **El ritmo parejo** reparte lo que había al iniciar entre los días laborales del sprint, según el calendario de la organización. El sprint **va atrasado** si falta más de lo que tocaba al terminar el día anterior: el día en curso todavía no termina.
+* **Los cambios después de iniciar** se listan: qué tarea entró, salió, se canceló, se retomó o cambió su estimación, qué día y cuántos puntos. Lo que se hizo y se deshizo el mismo día no aparece.
+
+## RN-215 — La velocidad del equipo (`v2.2.0`)
+
+* Es el **promedio de puntos terminados en los últimos tres sprints cerrados**, o en los que haya. Sin puntos terminados no hay velocidad.
+* Se muestra también qué parte de lo comprometido se terminó en esos sprints. Puede pasar del 100 % si se hizo más.
+* **Cuántos sprints faltan** se estima con lo que queda por hacer en todo el proyecto y esa velocidad. Es una referencia: las tareas sin estimar no cuentan, y se dice cuántas son.
+* Al crear un sprint se muestra la velocidad junto a la capacidad. No cambia la capacidad por sí sola.
+* **Son datos del equipo, nunca de una persona.** Los ve quien ve el proyecto. No existe una pantalla, un orden ni una exportación que los separe por persona.
+
 ---
 
 # 24. Auditoría administrativa

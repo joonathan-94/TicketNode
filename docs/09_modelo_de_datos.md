@@ -1199,7 +1199,7 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 
 ## 13 ter.12 Sprints (`v2.2.0`)
 
-> Migración `create_sprints_and_backlog_order` (entrega 1). Reglas en `06`, RN-210 a RN-213.
+> Migración `create_sprints_and_backlog_order` (entrega 1). Reglas en `06`, RN-210 a RN-215.
 
 | Tabla o columna | Contenido |
 | --- | --- |
@@ -1213,6 +1213,8 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 - **`comprometido` y `completado` sí se guardan:** son lo que el equipo vio ese día, y las estimaciones pueden cambiar después.
 - **El orden deja huecos de 1024** entre una tarea y otra: mover una escribe una sola fila. Cuando un hueco se agota, se renumera el proyecto. La migración llenó el orden con el de la Lista.
 - **El orden no sube `tareas.version`,** porque no es un dato de la tarea.
+- **Las métricas no tienen tabla** (entrega 2). Se calculan con `tareas_sprints` y `historial_proyecto`, por el índice que este ya tenía sobre la tarea y la fecha.
+- **`historial_proyecto.contexto` guarda la categoría** (`{"categoria": "HECHA"}`) en `TAREA_CREADA` y en `TAREA_ESTADO_CAMBIADO`. El nombre del estado puede cambiar; la categoría, no. Los eventos anteriores no se tocan: en ellos la categoría se busca por el nombre.
 
 ---
 

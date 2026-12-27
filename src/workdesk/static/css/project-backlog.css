@@ -43,6 +43,10 @@
 }
 
 .backlog-section__title a {
+    display: inline-block;
+
+    padding: 4px 0;
+
     color: var(--wd-text-primary);
 
     text-decoration: none;

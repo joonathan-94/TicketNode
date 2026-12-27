@@ -217,7 +217,8 @@ La fase `v0.2.0` completó:
 
 ## En curso: `v2.2.0`
 
-- el backlog y los sprints de los proyectos Scrum (entrega 1).
+- el backlog y los sprints de los proyectos Scrum (entrega 1);
+- el avance día a día de un sprint y la velocidad del equipo (entrega 2).
 
 ---
 
@@ -886,6 +887,7 @@ v2.2.0 — Proyectos III: ágil y software
 ```
 
 - **Entrega 1, el backlog y los sprints.** Un proyecto Scrum ya existía desde `v2.0.0`, pero solo cambiaba los estados iniciales y la unidad de las estimaciones. Faltaba lo principal: qué va primero y qué cabe en las próximas dos semanas. La decisión de fondo fue qué guardar. Un campo «sprint» en la tarea habría bastado para la pantalla, pero no para responder en la entrega siguiente cuánto se hizo cada día ni qué entró a mitad de camino. Por eso el paso de una tarea por un sprint es una fila con fechas, igual que las personas asignadas a un ticket. Eso trajo una pregunta que no era evidente: a qué sprint pertenece una tarea terminada cuando el sprint se cierra. Al suyo, para siempre, y la fila queda abierta; solo se cierra la de lo que no se terminó. El orden también se pensó dos veces. Con posiciones seguidas, subir una tarea reescribe todas las que están debajo; con huecos de 1024, una sola, y cuando un hueco se agota se reparte de nuevo. Una prueba mueve treinta veces una tarea al mismo lugar para obligar a que ocurra. Ordenar no cuenta como cambiar la tarea: de lo contrario, quien prioriza interrumpiría a quien está escribiendo. Las pruebas encontraron tres errores antes de que alguien abriera la página: la de un sprint sin cerrar fallaba, la última tarea a la vista no ofrecía «Bajar» aunque hubiera más debajo, y al bajar una hasta el final con el teclado se perdía el foco. Las capturas mostraron otro: las tareas hechas, que no tienen botones, quedaban corridas respecto de las demás. Con los datos de demostración apareció el último: sus estimaciones estaban en horas, y un sprint con capacidad para 20 puntos se veía sobrecargado con 42.
+- **Entrega 2, las métricas del sprint.** La pregunta que un equipo se hace a mitad de un sprint no es cuántos puntos lleva, sino si va a llegar. Por eso la página empieza con una frase, «va atrasado: faltan 10 puntos, 3,6 más que a un ritmo parejo», y los gráficos vienen después a explicarla. Nada nuevo se guarda para dibujarlos: la entrega anterior ya había dejado las entradas y salidas con fecha, y el historial tiene el resto. Al revisarlo apareció un problema: guardaba el nombre del estado, y un estado se puede renombrar. Un equipo que cambiara «Hecha» por «Lista» habría perdido sus sprints pasados. Desde ahora cada cambio anota también la categoría, que no cambia nunca; en los eventos antiguos se busca por el nombre. La prueba más importante no mira la pantalla: reconstruye cada sprint de la demostración y exige que coincida con lo que se guardó al iniciarlo y al cerrarlo, por dos caminos distintos. Los colores también se comprobaron en vez de elegirse a ojo, y el azul con morado de los reportes no pasó: con daltonismo son casi el mismo. Quedó azul para lo que importa y gris para la referencia. El primer dibujo usaba un `viewBox`, como los reportes, y en el celular habría dejado letras de 6 píxeles; medir a lo ancho en porcentajes lo resolvió sin JavaScript. La demostración se quedó corta: un solo sprint cerrado no dice nada de la velocidad. Se agregó un proyecto con cinco, y para contarlos hubo que cambiar el cargador, que ponía los sprints al final, cuando todas las tareas ya estaban terminadas. Ahora ocurren en su día, entre lo demás. Las capturas mostraron cuatro detalles: la línea del promedio tapaba una cifra, el punto gris cubría al azul al coincidir, los fines de semana tenían una juntura al medio y la frase de un sprint cerrado repetía la cabecera.
 
 ---
 
@@ -2481,6 +2483,16 @@ Sin migraciones ni dependencias nuevas.
 - **Demostración:** el sistema de inventario trae un sprint cerrado, uno activo y uno planificado. Se agregan también al proyecto ya cargado, y sus estimaciones pasan de horas a puntos.
 - **Medido** con un proyecto de 2000 tareas: el backlog, 81 ms y 20 consultas; con las 437 tareas del backlog a la vista, 109 ms.
 - **Tests:** `test_sprints.py`, `test_backlog_screens.py` y `test_browser_backlog.py`: 68 más, 6329 en total. Se ejecutaron las pruebas de lo que cambió, no la suite completa.
+
+### Métricas del sprint (entrega 2 de `v2.2.0`)
+
+- **Sin migración.** `historial_proyecto.contexto` suma la categoría en `TAREA_CREADA` y `TAREA_ESTADO_CAMBIADO` (`category_context`).
+- **Nuevos:** `projects/sprint_metrics.py` y `sprint_charts.py`; `templates/projects/metrics.html` y `_sprint_charts.html`; `sprint-charts.css` y `js/projects/sprint-charts.js`.
+- **Una ruta:** `GET /projects/<id>/metrics`. La página de un sprint suma los dos gráficos, su tabla y los cambios después de iniciar; el backlog y el formulario de un sprint, la velocidad.
+- **Demostración:** un quinto proyecto, «Portal de trámites internos», con 23 tareas y siete sprints. `_Sprints` (`seeds/demo_projects.py`) los intercala en la historia del proyecto.
+- **`scripts/measure_scale.py`:** el sprint activo de cada proyecto lleva dos semanas y tres cambios de estado por tarea.
+- **Medido:** con 2 000 tickets y 8 000 tareas, la mediana es de 24 ms en `/metrics` (14 consultas) y de 33 ms en la página del sprint (17). No hace falta guardar instantáneas.
+- **Tests:** `test_sprint_metrics.py`, `test_metrics_screens.py` y `test_browser_metrics.py`: 40 más. Con las otras de la entrega, la suite queda en 6372. Se ejecutaron las pruebas de lo que cambió, no la suite completa.
 
 ### Ramas y Pull Requests de cada versión
 

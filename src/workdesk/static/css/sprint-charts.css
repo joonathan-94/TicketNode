@@ -1,0 +1,350 @@
+/* Los gráficos de los sprints y las métricas (docs/11, 41.1 sexies). Solo tokens --wd-*.
+
+   El azul es siempre lo que importa leer y el gris, con qué se compara: ese par se distingue también
+   con daltonismo, en los dos temas. */
+
+.sprint-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.sprint-chart {
+    padding: 16px;
+}
+
+.sprint-chart__title {
+    margin: 0;
+
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.sprint-chart__about {
+    margin: 2px 0 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+}
+
+/* Fuera de una tarjeta, sobre el fondo de la página. */
+.backlog > :is(.sprint-chart__about, .backlog-section__heading) {
+    --wd-text-muted: var(--wd-text-secondary-on-background);
+}
+
+.sprint-chart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+
+    margin: 12px 0 8px;
+    padding: 0;
+
+    font-size: 0.875rem;
+    list-style: none;
+}
+
+.sprint-chart__key {
+    display: inline-block;
+
+    width: 18px;
+    margin-right: 8px;
+
+    border-top: 3px solid var(--wd-primary);
+    border-radius: 2px;
+
+    vertical-align: middle;
+}
+
+.sprint-chart__key--total {
+    border-color: var(--wd-border-control);
+}
+
+.sprint-chart__key--pace {
+    border-top: 2px dashed var(--wd-text-muted);
+    border-radius: 0;
+}
+
+.sprint-chart__key--bar-done,
+.sprint-chart__key--bar-total {
+    width: 12px;
+    height: 12px;
+
+    border: 0;
+    border-radius: 3px;
+
+    background: var(--wd-primary);
+}
+
+.sprint-chart__key--bar-total {
+    background: var(--wd-border-control);
+}
+
+/* --- El dibujo ------------------------------------------------------------ */
+
+.sprint-chart__area {
+    display: flex;
+    gap: 8px;
+}
+
+.sprint-chart__scale {
+    flex: none;
+
+    width: 32px;
+}
+
+.sprint-chart__plot {
+    position: relative;
+
+    flex: 1 1 auto;
+
+    min-width: 0;
+
+    border-radius: var(--wd-radius-sm);
+}
+
+.sprint-chart__plot:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 4px;
+}
+
+.sprint-chart__canvas {
+    display: block;
+
+    width: 100%;
+
+    overflow: visible;
+}
+
+.sprint-chart__text {
+    fill: var(--wd-text-muted);
+
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.sprint-chart__grid {
+    stroke: var(--wd-border);
+    stroke-width: 1;
+}
+
+.sprint-chart__rest {
+    fill: var(--wd-control-hover-bg);
+    fill-opacity: 0.7;
+}
+
+.sprint-chart__wash {
+    fill: var(--wd-primary);
+    fill-opacity: 0.1;
+}
+
+.sprint-chart__line {
+    fill: none;
+    stroke: var(--wd-primary);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    /* El dibujo se estira a lo ancho; el trazo, no. */
+    vector-effect: non-scaling-stroke;
+}
+
+.sprint-chart__line--total {
+    stroke: var(--wd-border-control);
+}
+
+.sprint-chart__line--pace {
+    stroke: var(--wd-text-muted);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+    stroke-linecap: butt;
+}
+
+.sprint-chart__dot {
+    fill: var(--wd-primary);
+    stroke: var(--wd-surface);
+    stroke-width: 2;
+}
+
+.sprint-chart__dot--total {
+    fill: var(--wd-border-control);
+}
+
+.sprint-chart__dot--pace {
+    fill: var(--wd-text-muted);
+}
+
+/* Las dos columnas de un sprint, a cada lado de su centro. */
+.sprint-chart__bar {
+    width: 22px;
+
+    fill: var(--wd-primary);
+
+    transform: translateX(1px);
+}
+
+.sprint-chart__bar--total {
+    fill: var(--wd-border-control);
+
+    transform: translateX(-23px);
+}
+
+.sprint-chart__value {
+    fill: var(--wd-text-primary);
+
+    font-size: 13px;
+    font-weight: 600;
+    text-anchor: middle;
+
+    /* Un borde del color del fondo: se lee aunque la línea del promedio pase por detrás. */
+    stroke: var(--wd-surface);
+    stroke-width: 4;
+    stroke-linejoin: round;
+    paint-order: stroke;
+
+    transform: translateX(12px);
+}
+
+.sprint-chart__area.is-read [data-place]:not(.is-on) {
+    opacity: 0.45;
+}
+
+.sprint-chart__details {
+    margin-top: 12px;
+
+    font-size: 0.875rem;
+}
+
+.sprint-table {
+    padding: 0 16px 12px;
+}
+
+/* --- La lectura de un punto (projects/sprint-charts.js) -------------------- */
+
+.sprint-chart__guide {
+    stroke: var(--wd-border-control);
+    stroke-width: 1;
+}
+
+.sprint-chart__tip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+
+    min-width: 132px;
+    padding: 8px 12px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-surface);
+    color: var(--wd-text-muted);
+    box-shadow: var(--wd-shadow-lg);
+
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.sprint-chart__tip:empty {
+    display: none;
+}
+
+.sprint-chart__tip > span {
+    display: block;
+}
+
+.sprint-chart__tip strong {
+    color: var(--wd-text-primary);
+}
+
+/* --- La frase que resume el sprint ----------------------------------------- */
+
+.sprint-pace {
+    margin: 0;
+}
+
+.sprint-pace__ok {
+    color: var(--wd-success-strong);
+}
+
+.sprint-pace__late {
+    color: var(--wd-tone-amber-text);
+}
+
+.sprint-pace__note {
+    color: var(--wd-text-secondary-on-background);
+}
+
+/* --- Las cifras de «Métricas» ---------------------------------------------- */
+
+.sprint-figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+
+    margin: 0;
+}
+
+.sprint-figure {
+    padding: 16px;
+}
+
+.sprint-figure__label {
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.sprint-figure__value {
+    margin: 4px 0 0;
+
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.sprint-figure__hint {
+    margin: 4px 0 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+}
+
+/* El enlace a cada sprint, con alto suficiente para tocarlo. */
+.sprint-chart__details th a {
+    display: inline-block;
+
+    padding: 4px 0;
+}
+
+@media (max-width: 991.98px) {
+    .sprint-charts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .sprint-figures {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .sprint-chart__bar {
+        width: 13px;
+    }
+
+    .sprint-chart__bar--total {
+        transform: translateX(-14px);
+    }
+
+    .sprint-chart__value {
+        font-size: 12px;
+
+        transform: translateX(7.5px);
+    }
+}

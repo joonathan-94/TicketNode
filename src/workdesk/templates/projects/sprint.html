@@ -1,14 +1,16 @@
 {% extends "layouts/app.html" %}
 {% from "projects/_macros.html" import task_row %}
+{% from "projects/_sprint_charts.html" import sprint_progress %}
 {% from "projects/_sprint_macros.html" import sprint_badge, sprint_dates, sprint_load %}
 
-{# Un sprint: su objetivo, cuánto se comprometió y se terminó, y sus tareas. #}
+{# Un sprint: su objetivo, cuánto se comprometió y se terminó, su avance día a día y sus tareas. #}
 {% block title %}{{ sprint.nombre }} · {{ project.codigo }}{% endblock %}
 
 {% block styles %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/project-backlog.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sprint-charts.css') }}">
 {% endblock %}
 
 {% macro task_section(title, tasks, empty) %}
@@ -46,6 +48,8 @@
             </header>
         </section>
 
+        {% if progress %}{{ sprint_progress(sprint, progress, charts, day_name, short) }}{% endif %}
+
         {% if sprint.completado is not none %}
             {{ task_section("Tareas del sprint", tasks, "No se terminó ninguna.") }}
             {% if unfinished %}{{ task_section("Quedaron sin terminar", unfinished, "") }}{% endif %}
@@ -53,4 +57,8 @@
             {{ task_section("Tareas del sprint", tasks, "Todavía no tiene tareas." if sprint.abierto else "El sprint se descartó antes de empezar.") }}
         {% endif %}
     </div>
+{% endblock %}
+
+{% block scripts %}
+    {% if progress %}<script type="module" src="{{ url_for('static', filename='js/projects/sprint-charts.js') }}"></script>{% endif %}
 {% endblock %}

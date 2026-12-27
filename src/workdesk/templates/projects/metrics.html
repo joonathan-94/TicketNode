@@ -1,0 +1,108 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state %}
+{% from "projects/_macros.html" import day %}
+{% from "projects/_sprint_charts.html" import chart_key, chart_plot, sprint_progress %}
+{% from "projects/_sprint_macros.html" import sprint_badge %}
+
+{# Las métricas de un proyecto Scrum: a qué ritmo avanza el equipo y cómo va el sprint activo
+   (docs/11, 41.1 sexies). Son del equipo, nunca de una persona. #}
+{% block title %}Métricas · {{ project.codigo }} {{ project.nombre }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-backlog.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sprint-charts.css') }}">
+{% endblock %}
+
+{% macro figure(label, value, hint) %}
+    <div class="card sprint-figure">
+        <dt class="sprint-figure__label">{{ label }}</dt>
+        <dd class="sprint-figure__value">{{ value }}</dd>
+        <dd class="sprint-figure__hint">{{ hint }}</dd>
+    </div>
+{% endmacro %}
+
+{% block content %}
+    {% set tab = 'metricas' %}
+    {% include "projects/_header.html" %}
+
+    <div class="backlog">
+        {% if not velocity.sprints and not progress %}
+            {% call empty_state(
+                "Todavía no hay nada que medir",
+                "Las métricas aparecen al iniciar el primer sprint: cuánto falta cada día y, al cerrarlo, cuánto termina el equipo.",
+                icon="graph-up",
+                boxed=True,
+            ) %}
+                <a class="btn btn-primary" href="{{ url_for('projects.backlog_page', public_id=project.public_id) }}">Ir al backlog</a>
+            {% endcall %}
+        {% endif %}
+
+        {% if velocity.sprints %}
+            {% set used = velocity.averaged|length %}
+            {% set period = "en el último sprint" if used == 1 else "en los últimos " ~ used ~ " sprints" %}
+            <dl class="sprint-figures">
+                {{ figure("Velocidad", short(velocity.average) ~ " puntos" if velocity.average else "Sin datos",
+                    "por sprint, " ~ ("según el último" if used == 1 else "promedio de los últimos " ~ used) if velocity.average else "Estima las tareas para poder calcularla.") }}
+                {{ figure("Terminado de lo comprometido", velocity.fulfilled ~ " %" if velocity.fulfilled is not none else "Sin datos", period) }}
+                {{ figure("Lo que queda por hacer", short(pending.amount) ~ (" punto" if pending.amount == 1 else " puntos"),
+                    ("alrededor de " ~ sprints_left ~ (" sprint" if sprints_left == 1 else " sprints") ~ " a esta velocidad" if sprints_left else "en todo el proyecto")
+                    ~ ("; " ~ pending.unestimated ~ (" tarea sin estimar no cuenta" if pending.unestimated == 1 else " tareas sin estimar no cuentan") if pending.unestimated else "")) }}
+            </dl>
+
+            <section class="card sprint-chart" aria-labelledby="chart-velocity">
+                <h2 class="sprint-chart__title" id="chart-velocity">Velocidad del equipo</h2>
+                <p class="sprint-chart__about">Lo que se comprometió y lo que se terminó en cada sprint, con la fecha en que terminaba.</p>
+                <ul class="sprint-chart__legend">
+                    <li>{{ chart_key('bar-total') }}Comprometido</li>
+                    <li>{{ chart_key('bar-done') }}Terminado</li>
+                    {% if velocity.average %}<li>{{ chart_key('pace') }}{{ "Último sprint" if used == 1 else "Promedio de los últimos " ~ used }}: <strong>{{ short(velocity.average) }}</strong></li>{% endif %}
+                </ul>
+                {{ chart_plot(velocity_chart, "chart-velocity", "velocity-table") }}
+
+                <details class="sprint-chart__details" id="velocity-table">
+                    <summary>Ver como tabla</summary>
+                    <div class="table-responsive">
+                        <table class="table table-stack table-sm mb-0 mt-2">
+                            <caption class="visually-hidden">Puntos comprometidos y terminados en cada sprint</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Sprint</th>
+                                    <th scope="col">Fechas</th>
+                                    <th scope="col" class="text-end">Comprometido</th>
+                                    <th scope="col" class="text-end">Terminado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for closed in velocity.sprints|reverse %}
+                                    <tr>
+                                        <th scope="row" class="fw-normal"><a href="{{ url_for('projects.sprint_page', public_id=project.public_id, number=closed.numero) }}">{{ closed.nombre }}</a></th>
+                                        <td>{{ day(closed.fecha_inicio) }} a {{ day(closed.fecha_fin) }}</td>
+                                        <td class="text-end">{{ short(closed.comprometido) }}</td>
+                                        <td class="text-end">{{ short(closed.completado) }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            </section>
+        {% endif %}
+
+        {% if progress %}
+            <div class="backlog-section__heading">
+                <h2 class="backlog-section__title"><a href="{{ url_for('projects.sprint_page', public_id=project.public_id, number=sprint.numero) }}">{{ sprint.nombre }}</a></h2>
+                {{ sprint_badge(sprint) }}
+                <span class="backlog-section__dates">{{ day(sprint.fecha_inicio) }} a {{ day(sprint.fecha_fin) }}</span>
+            </div>
+            {{ sprint_progress(sprint, progress, charts, day_name, short, with_changes=false) }}
+        {% endif %}
+
+        {% if velocity.sprints or progress %}<p class="sprint-chart__about mb-0">Estos datos son del equipo completo. WorkDesk no mide a cada persona.</p>{% endif %}
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {% if velocity.sprints or progress %}<script type="module" src="{{ url_for('static', filename='js/projects/sprint-charts.js') }}"></script>{% endif %}
+{% endblock %}

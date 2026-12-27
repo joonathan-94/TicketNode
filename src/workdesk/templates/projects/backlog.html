@@ -152,6 +152,7 @@
                 <div class="backlog-section__heading">
                     <h2 class="backlog-section__title" id="backlog-title">Backlog</h2>
                     <span class="backlog-section__dates">{{ waiting.total|number }} {{ 'tarea' if waiting.total == 1 else 'tareas' }}, lo más importante primero</span>
+                    {% if velocity.average %}<a class="backlog-section__dates" href="{{ url_for('projects.metrics_page', public_id=project.public_id) }}">El equipo termina unos {{ velocity.average|number }} puntos por sprint</a>{% endif %}
                 </div>
             </header>
 

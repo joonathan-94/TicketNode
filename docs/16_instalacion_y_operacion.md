@@ -252,7 +252,7 @@ Con las bases de datos creadas y el archivo `.env` configurado (secciones anteri
 | 8 | `seed-demo-tickets` (opcional) | Carga 108 tickets de ejemplo, escritos como los escribiría gente real. Necesita los pasos 3 y 5; crea él mismo las categorías y ubicaciones de la demostración (ver [Tickets de demostración](18_guia_de_uso.md#tener-tickets-con-los-que-probar)). |
 | 8 bis | `seed-demo-articles` (opcional) | Carga 11 artículos de ejemplo en la base de conocimiento y vincula cinco con sus tickets (ver [Artículos de demostración](18_guia_de_uso.md#artículos-de-demostración)). |
 | 8 ter | `seed-demo-assets` (opcional) | Carga 32 equipos de ejemplo, con quién tiene cada uno y sus tickets (ver [Activos de demostración](18_guia_de_uso.md#activos-de-demostración)). |
-| 8 quater | `seed-demo-projects` (opcional) | Carga seis plantillas y cuatro proyectos de ejemplo con sus tareas, y las une a los tickets y equipos de la demostración (ver [Proyectos de demostración](18_guia_de_uso.md#proyectos-de-demostración)). |
+| 8 quater | `seed-demo-projects` (opcional) | Carga seis plantillas y cinco proyectos de ejemplo con sus tareas, y las une a los tickets y equipos de la demostración (ver [Proyectos de demostración](18_guia_de_uso.md#proyectos-de-demostración)). |
 | 9 | Desde la interfaz | Crea tu primer ticket. |
 
 Todos los comandos llevan el prefijo `python -m flask --app src.workdesk` (por ejemplo, `python -m flask --app src.workdesk seed-roles`). Cada paso se explica a continuación. Si alguno falla, consulta la [solución de problemas](#solución-de-problemas).
@@ -519,7 +519,8 @@ Al pasar de `v2.1.0` a la versión en curso (`v2.2.0`) conviene saber que:
 
 - **Una migración** (`create_sprints_and_backlog_order`): el paso 2 la aplica. Sin ella fallan los proyectos, las tareas y el detalle de los tickets.
 - **Los proyectos Scrum ganan la pestaña «Backlog».** Sus tareas pendientes ya están ahí, en el orden de la Lista. En los demás proyectos no cambia nada.
-- **Los datos de demostración ganan tres sprints.** Si ya los cargaste, repite `seed-demo-projects`: los agrega a «Sistema de inventario de la bodega» y pasa sus estimaciones de horas a puntos.
+- **Los proyectos Scrum ganan también la pestaña «Métricas»** (sin migración). Se llena al iniciar el primer sprint.
+- **Los datos de demostración ganan tres sprints y un proyecto,** «Portal de trámites internos», con cinco sprints cerrados. Si ya los cargaste, repite `seed-demo-projects`: los agrega a «Sistema de inventario de la bodega» y pasa sus estimaciones de horas a puntos.
 
 Al pasar de `v2.0.0` a `v2.1.0` conviene saber que:
 
@@ -850,6 +851,7 @@ GET POST  /projects/<id>/sprints/<number>/edit
 GET POST  /projects/<id>/sprints/<number>/start
 GET POST  /projects/<id>/sprints/<number>/close
 GET POST  /projects/<id>/sprints/<number>/discard
+GET       /projects/<id>/metrics
 GET       /projects/<id>/list
 GET       /projects/<id>/board
 GET       /projects/<id>/table

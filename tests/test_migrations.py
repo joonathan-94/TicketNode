@@ -377,7 +377,7 @@ def test_a_fresh_install_built_only_from_the_migrations_works(tmp_path):
 
         projects = flask("seed-demo-projects")
 
-        assert "Proyectos demo creados: 4" in projects
+        assert "Proyectos demo creados: 5" in projects
         assert "Aviso" not in projects
         assert scalar("SELECT count(*) FROM tareas_tickets") > 0
 
