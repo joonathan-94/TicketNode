@@ -272,7 +272,7 @@ Son cuatro formas de ver las mismas tareas. Los filtros quedan en la dirección 
 
 ### El Gantt
 
-Cada tarea con fechas es una barra, y las flechas dicen qué depende de qué. Por ahora se mira; las fechas se cambian desde la tarea (ver «Mover una tarea», más abajo).
+Cada tarea con fechas es una barra, y las flechas dicen qué depende de qué.
 
 - **Las barras:** el color es el de su estado y la franja de abajo, su avance. Una barra fina es una tarea con subtareas y un rombo, un hito. La línea vertical marca hoy, y los fines de semana y feriados van sombreados.
 - **Señala una tarea** para ver su cadena: en azul, lo que va antes; en morado, lo que viene después. Las demás se atenúan. Con el teclado ocurre lo mismo al pasar por cada fila.
@@ -281,11 +281,20 @@ Cada tarea con fechas es una barra, y las flechas dicen qué depende de qué. Po
 - **Días, Semanas y Meses** cambian la escala y **Hoy** vuelve a la fecha actual. Para moverte, arrastra el fondo.
 - **Las flechas** se ven todas, solo al señalar una tarea o ninguna. El Gantt recuerda tu elección en cada proyecto.
 - **Haz clic en una barra** para abrir la tarea a un lado.
-- **En el celular,** la lista muestra solo los nombres y el cronograma se desliza con el dedo.
+- **En el celular,** la lista muestra solo los nombres y el cronograma se desliza con el dedo. Ahí las fechas se cambian desde la tarea.
+
+Para cambiar el plan desde el mismo cronograma:
+
+- **Mover:** arrastra una barra. Avanza de día laboral en día laboral y conserva lo que dura. Si otras tareas dependen de ella, las verás moverse con el borde punteado.
+- **Alargar o acortar:** arrastra una de sus orillas.
+- **Unir dos tareas:** señala una, toma uno de los círculos de sus lados y llévalo al inicio o al término de la otra. Una frase te dice qué estás creando, por ejemplo «Empieza cuando termina…». Solo quien gestiona el proyecto puede hacerlo.
+- **Cambiar o quitar una dependencia:** haz clic en su flecha.
+- **Con el teclado:** con el foco en el nombre de una tarea, `←` y `→` la mueven un día y con `Mayús` cambian su término. `Enter` guarda.
+- **¿Te equivocaste?** `Esc` cancela mientras la mueves, y **Deshacer** lo revierte después de guardar.
 
 ### Mover una tarea
 
-Cambia sus fechas desde la Lista, la Tabla, el panel o su página. Si otras dependen de ella, WorkDesk las mueve por ti, pero antes te muestra qué va a pasar:
+Cambia sus fechas desde la Lista, la Tabla, el panel o su página, o arrastra su barra en el Gantt. Si otras dependen de ella, WorkDesk las mueve por ti, pero antes te muestra qué va a pasar:
 
 - **La vista previa** dice qué tareas se mueven, sus fechas de antes y después, y si cambia el término del proyecto. Nada cambia hasta que pulsas **Aplicar**.
 - **Solo las posterga.** Si adelantas una tarea, las demás se quedan donde estaban. Cada una conserva los días laborales que dura.
@@ -652,6 +661,18 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 5. Abre la página de `Preparar la imagen`: **Planificación** dice «Ruta crítica». Más abajo, **Historial** muestra el cambio, y el de `Renovar NB-0104` dice con qué tarea se movió.
 6. Atrasa otra semana la misma tarea y deja abierta la vista previa. En otra ventana, cambia las fechas de `Renovar NB-0104`. Vuelve y pulsa **Aplicar**: no se aplica y se muestra cómo quedaría ahora.
 7. Como `diego.soto`, atrasa `Preparar la imagen`, que es suya: no puede aplicarlo, porque también se mueven tareas de otras personas, y la ventana dice a quién pedírselo.
+
+**Editar en el Gantt** (con los [proyectos de demostración](#proyectos-de-demostración) recién cargados):
+
+1. Como `marcela.rojas`, abre el Gantt de «Renovación de equipos de la sucursal». Arrastra `Comprar bases y monitores` un día a la derecha: se guarda sin preguntar. Pulsa **Deshacer**.
+2. Arrastra `Preparar la imagen` una semana a la derecha, sin soltar: las tareas que dependen de ella se mueven también, con el borde punteado. Pulsa `Esc` y todo vuelve a su lugar.
+3. Repítelo y suelta: una franja dice cuánto se atrasa el proyecto. Abre **Ver cuáles** y pulsa **Aplicar**. Después, **Deshacer**.
+4. Toma la orilla derecha de `Comprar bases y monitores` y alárgala un día.
+5. Señala `Comprar bases y monitores`, toma su círculo derecho y llévalo al inicio de `Acompañar a cada persona`: la frase dice «Empieza cuando termina». Suéltalo y aparece la flecha.
+6. Haz clic en esa flecha, pulsa **Quitar** y confirma. **Deshacer** la devuelve.
+7. Intenta arrastrar la fase «Instalación»: explica que sus fechas son las de sus subtareas.
+8. Llega con `Tab` al nombre de `Comprar bases y monitores`, pulsa `→` dos veces y luego `Enter`: se guarda igual que con el mouse.
+9. Como `diego.soto`, mueves tus tareas, pero no aparecen los círculos para unir.
 
 **La Lista y el Tablero:**
 

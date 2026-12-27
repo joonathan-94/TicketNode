@@ -9,12 +9,13 @@ después, ya no se puede. Nada hace commit.
 from dataclasses import dataclass
 from datetime import date
 
+from ..extensions import db
 from ..models import Tarea, User
 from ..projects.base import ProjectRuleError
 from . import service
 from .custom import custom_field, raw_custom
 from .dependencies import get_dependency
-from .dependency_changes import remove_dependency, update_dependency
+from .dependency_changes import add_dependency, remove_dependency, update_dependency
 from .scheduling import undo_shifts
 from .validation import current_raw
 
@@ -31,7 +32,7 @@ FIELDS = {
 }
 
 
-# Lo que se deshace cuando lo que movió otras tareas fue una dependencia.
+# Lo que se deshace cuando lo que se agregó, se cambió o se quitó fue una dependencia.
 DEPENDENCY = "dependencia"
 
 
@@ -117,6 +118,12 @@ def undo_change(task: Tarea, undo: dict, *, actor: User) -> None:
 
 
 def _undo_dependency(task: Tarea, before: dict, actor: User) -> None:
+    # Se quitó: vuelve igual, y sin mover nada.
+    if "otra" in before:
+        other = db.session.scalar(db.select(Tarea).where(Tarea.public_id == before["otra"]))
+        add_dependency(task, other, before["tipo"], str(before["dias"]), actor=actor)
+        return
+
     dependency = get_dependency(task, before["id"])
 
     if dependency is None:

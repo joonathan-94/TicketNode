@@ -21,7 +21,7 @@
         data-confirm
         class="card form-card"
         method="post"
-        action="{{ url_for('tasks.dependency_edit', public_id=task.public_id, dependency_id=dependency.id) }}"
+        action="{{ request.full_path if request.query_string else request.path }}"
         novalidate
     >
         <div class="card-body">
@@ -32,9 +32,10 @@
             <p class="text-break"><span class="project-code">{{ first.codigo }}</span> {{ first.titulo }}</p>
             {{ number_field(form.dias, min=min_days, max=max_days, hint="Días laborales. Con un número negativo, antes de tiempo.") }}
 
-            <div class="d-flex gap-2 mt-3">
+            <div class="d-flex flex-wrap gap-2 mt-3">
                 <button class="btn btn-primary" type="submit">Guardar</button>
                 <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
+                <a class="btn btn-link text-danger ms-auto" data-confirm-modal href="{{ url_for('tasks.dependency_remove', public_id=task.public_id, dependency_id=dependency.id, volver=request.args.volver) }}">Quitar</a>
             </div>
         </div>
     </form>

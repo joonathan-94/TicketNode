@@ -1,6 +1,6 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import empty_state %}
-{% from "projects/_macros.html" import blocked_badge, day, fixed_mark, progress as progress_bar, task_dates, tone_badge %}
+{% from "projects/_macros.html" import blocked_badge, day, field_link, fixed_mark, progress as progress_bar, task_dates, tone_badge %}
 {% from "projects/_news.html" import news_latest, news_notice %}
 {% from "projects/_task_filters.html" import compact_select, task_filters %}
 
@@ -13,9 +13,13 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/project-gantt.css') }}">
 {% endblock %}
 
+{% macro dates(row) %}
+    {%- if row.start %}{{ task_dates(row.task, today) }}{% else %}<span class="field-empty">Sin fecha</span>{% endif -%}
+{% endmacro %}
+
 {# Una fila de la tabla. Sus `data-` son lo que projects/gantt.js necesita para dibujar la barra.
    Con `{%-` para no enviar sangría de más: un proyecto grande tiene miles de filas. #}
-{% macro gantt_row(row, critical_links) %}
+{% macro gantt_row(row, chart) %}
     {%- set task = row.task %}
     {%- set kind = 'grupo' if row.item.has_children else 'hito' if task.es_hito else 'tarea' %}
     <tr
@@ -27,7 +31,9 @@
         data-tone="{{ task.estado.tono }}"
         {%- if row.start %} data-start="{{ row.start.isoformat() }}" data-end="{{ row.end.isoformat() }}"{% endif %}
         {%- if row.item.percent is not none %} data-percent="{{ row.item.percent }}"{% endif %}
-        {%- if row.one_date %} data-one-date{% endif %}
+        {%- if row.one_date %} data-one-date="{{ row.one_date }}"{% endif %}
+        {%- if row.stage %} data-stage="{{ row.stage }}"{% endif %}
+        {%- if row.item.can_date %} data-version="{{ task.version }}"{% endif %}
         {%- if row.late %} data-late{% endif %}
         {%- if task.bloqueada %} data-blocked{% endif %}
         {%- if row.slack == 0 %} data-critical{% endif %}
@@ -40,13 +46,16 @@
                 <span class="gantt__dot wd-fill-{{ task.estado.tono }}" aria-hidden="true"></span>
             {%- endif %}
             <span class="project-code">{{ task.codigo }}</span>
-            <a class="task-table__link" href="{{ url_for('tasks.detail', public_id=task.public_id) }}" data-open-task="{{ task.public_id }}" data-title>{{ task.titulo }}</a>
+            <a class="task-table__link" href="{{ url_for('tasks.detail', public_id=task.public_id) }}" data-open-task="{{ task.public_id }}" data-focus-key="{{ task.public_id }}-title" data-title>{{ task.titulo }}</a>
             {%- if row.fixed %} {{ fixed_mark() }}{% endif %}
             {%- if task.bloqueada %}{{ blocked_badge(task) }}{% endif %}
         </span></th>
         <td data-people>{% for link in task.responsables_vigentes %}{{ link.usuario.nombre }} {{ link.usuario.apellido }}{{ ", " if not loop.last }}{% else %}<span class="field-empty">Sin responsable</span>{% endfor %}</td>
         <td data-state>{{ tone_badge(task.estado) }}</td>
-        <td class="gantt__dates">{% if row.start %}{{ task_dates(task, today) }}{% else %}<span class="field-empty">Sin fecha</span>{% endif %}</td>
+        <td class="gantt__dates">
+            {%- if row.item.can_date %}{% call field_link(task, 'dates', 'Cambiar las fechas', here) %}{{ dates(row) }}{% endcall %}
+            {%- else %}{{ dates(row) }}{% endif %}
+        </td>
         <td class="gantt__days">{% if row.days is not none %}{{ row.days }}{% endif %}</td>
         <td class="gantt__slack" data-slack>{% if row.slack == 0 %}Ruta crítica{% elif row.slack is not none %}{{ row.slack }} {{ 'día' if row.slack == 1 else 'días' }}{% endif %}</td>
         <td class="task-table__progress">
@@ -56,7 +65,8 @@
         <td>
             {%- if row.waits %}<ul class="gantt__waits">
                 {%- for wait in row.waits %}
-                    <li data-link="{{ wait.dependency.id }}" data-from="{{ wait.dependency.predecesora.public_id }}" data-type="{{ wait.dependency.tipo }}"{% if wait.dependency.id in critical_links %} data-critical{% endif %}><span data-link-text>{{ wait.text }}</span>
+                    <li data-link="{{ wait.dependency.id }}" data-from="{{ wait.dependency.predecesora.public_id }}" data-type="{{ wait.dependency.tipo }}"{% if wait.dependency.dias_espera %} data-wait="{{ wait.dependency.dias_espera }}"{% endif %}{% if wait.dependency.id in chart.critical_links %} data-critical{% endif %}><span data-link-text>{{ wait.text }}</span>
+                        {%- if chart.can_link %} <a class="field-link gantt__change" href="{{ url_for('tasks.dependency_edit', public_id=task.public_id, dependency_id=wait.dependency.id, volver=here) }}" data-confirm-modal data-change-link>Cambiar<span class="visually-hidden"> la dependencia de {{ task.codigo }}</span></a>{% endif %}
                         {%- if wait.problem %} <span class="gantt__problem" data-link-problem>{{ wait.problem }}</span>{% endif %}</li>
                 {%- endfor %}
             </ul>{% endif %}
@@ -92,7 +102,7 @@
     </div>
 
     {# Las opciones del dibujo. Las muestra projects/gantt.js y quedan fuera de lo que se renueva. #}
-    <div class="gantt-tools" data-gantt-tools data-routes-url="{{ url_for('static', filename='js/projects/gantt-routes.js') }}" hidden>
+    <div class="gantt-tools" data-gantt-tools data-routes-url="{{ url_for('static', filename='js/projects/gantt-routes.js') }}" data-schedule-url="{{ url_for('static', filename='js/projects/gantt-schedule.js') }}"{% if not project.solo_lectura %} data-edit-url="{{ url_for('static', filename='js/projects/gantt-edit.js') }}"{% endif %} hidden>
         {{ options("scale", "Escala", [("day", "Días"), ("week", "Semanas"), ("month", "Meses")]) }}
         <button class="btn btn-outline-secondary btn-sm" type="button" data-gantt-today>
             <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>Hoy
@@ -135,8 +145,10 @@
                     data-today="{{ today.isoformat() }}"
                     data-weekdays="{{ chart.weekdays|join(' ') }}"
                     data-holidays="{{ chart.holidays|join(' ') }}"
+                    {% if filters.narrowed or tasks.cut %}data-partial{% endif %}
+                    {% if chart.can_link %}data-can-link{% endif %}
                 >
-                    <div class="gantt__scroll" tabindex="0" role="group" aria-label="Cronograma de las tareas">
+                    <div class="gantt__scroll" tabindex="0" role="group" aria-label="Cronograma de las tareas"{% if chart.can_move %} aria-describedby="gantt-keys"{% endif %}>
                         <div class="gantt__body">
                             <table class="table table-stack align-middle mb-0 task-table gantt__table">
                                 <thead>
@@ -153,13 +165,17 @@
                                 </thead>
                                 <tbody>
                                     {% for row in chart.rows %}
-                                        {{- gantt_row(row, chart.critical_links) }}
+                                        {{- gantt_row(row, chart) }}
                                     {% endfor %}
                                 </tbody>
                             </table>
                         </div>
                     </div>
+                    {% if chart.can_move %}
+                        <p class="visually-hidden" id="gantt-keys">Con el foco en el nombre de una tarea, las flechas izquierda y derecha la mueven un día laboral y con Mayúsculas cambian su término. Enter lo guarda y Escape lo cancela.</p>
+                    {% endif %}
                     <div class="gantt__legend">
+                        {% if chart.can_move %}<span class="gantt__how"><i class="bi bi-arrows-move" aria-hidden="true"></i> Arrastra una barra para moverla o una de sus orillas para alargarla{% if chart.can_link %}, y uno de sus círculos hasta otra tarea para unirlas{% endif %}.</span>{% endif %}
                         <span class="gantt__hint"><i class="bi bi-hand-index" aria-hidden="true"></i> Señala una tarea para ver su cadena:</span>
                         <span><i class="gantt-key gantt-key--before" aria-hidden="true"></i> lo que va antes</span>
                         <span><i class="gantt-key gantt-key--after" aria-hidden="true"></i> lo que depende de ella</span>
@@ -179,6 +195,28 @@
                     "Con sus fechas, aquí se verán como barras en el tiempo.",
                     icon="bar-chart-steps",
                 ) %}{% endcall %}
+            {% endif %}
+
+            {# Lo que envía projects/gantt-edit.js al soltar una barra o al unir dos: los mismos
+               formularios de siempre. El 0 es el número de la tarea. #}
+            {% if chart.can_move %}
+                <form method="post" action="{{ url_for('tasks.change_task_field', public_id=0, field='dates') }}" data-gantt-dates hidden>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="volver" value="{{ here }}">
+                    <input type="hidden" name="version">
+                    <input type="hidden" name="fecha_inicio">
+                    <input type="hidden" name="fecha_fin">
+                    <input type="hidden" name="fecha_fija" value="1">
+                </form>
+            {% endif %}
+            {% if chart.can_link %}
+                <form method="post" action="{{ url_for('tasks.dependency_add', public_id=0) }}" data-gantt-link hidden>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="volver" value="{{ here }}">
+                    <input type="hidden" name="otra">
+                    <input type="hidden" name="dias" value="0">
+                    <select name="tipo" aria-label="Cómo se relacionan">{% for value, phrase in chart.link_choices %}<option value="{{ value }}">{{ phrase }}</option>{% endfor %}</select>
+                </form>
             {% endif %}
 
             {% if tasks.cut %}

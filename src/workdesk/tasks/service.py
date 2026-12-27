@@ -200,12 +200,14 @@ def update_task(
             "revisa los datos actuales y vuelve a intentarlo."
         )
 
-    if has_calculated_dates(task):
+    with_subtasks = has_subtasks(task)
+
+    if with_subtasks and has_calculated_dates(task):
         raw = {**raw, **_own_dates(task)}
 
     dates = (task.fecha_inicio, task.fecha_fin)
     values, labels, custom_values = _all_valid(
-        lambda: clean_task_data(raw, current=task, has_subtasks=has_subtasks(task)),
+        lambda: clean_task_data(raw, current=task, has_subtasks=with_subtasks),
         lambda: None if label_ids is None else clean_labels(task.proyecto, label_ids),
         lambda: clean_custom(task.proyecto, custom or {}, task),
     )

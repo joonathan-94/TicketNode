@@ -242,7 +242,9 @@ const open = async (link) => {
     const href = address(link);
 
     dialog ??= build();
-    opener = link;
+    // Desde dentro del cuadro («Quitar», al cambiar una dependencia) se reemplaza lo que muestra y,
+    // al cerrarlo, el foco vuelve a quien lo abrió.
+    if (!dialog.open) opener = link;
     link.setAttribute("aria-busy", "true");
 
     // Un menú «Más acciones» abierto se cierra: la acción elegida pasa al modal.
@@ -308,7 +310,7 @@ document.addEventListener("click", (event) => {
 
     if (!link || event.defaultPrevented || event.button !== 0) return;
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    if (dialog?.open || link.hasAttribute("aria-busy")) {
+    if ((dialog?.open && !dialog.contains(link)) || link.hasAttribute("aria-busy")) {
         event.preventDefault();
         return;
     }

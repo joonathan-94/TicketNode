@@ -84,10 +84,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/v210-scheduling
+feature/v210-gantt-editing
 ```
 
-La cuarta entrega de `v2.1.0`: la programación con vista previa, la holgura y la ruta crítica. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La quinta entrega de `v2.1.0`: el Gantt para editar (mover, alargar y unir). La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual (integrada en `main`)
 
@@ -208,7 +208,7 @@ El módulo de proyectos, solo para el personal. El relato está en `docs/14` (hi
 v2.1.0 — Proyectos II: planificación
 ```
 
-`v2.0.0`, el núcleo del módulo de proyectos, está completa. `v2.1.0` agrega la planificación en nueve entregas: el diseño y un prototipo del Gantt (hecho, PR #120), las dependencias (hecho, PR #121), el Gantt para ver (hecho, PR #122), la programación con ruta crítica (en curso, PR #123), el Gantt para editar, las líneas base, el calendario, las plantillas y el cierre (`docs/12_roadmap.md`, sección 32; reglas en `docs/06`, RN-202 a RN-209; pantallas en `docs/11`, sección 41.1 quater). De todo esto, en la aplicación existen las dependencias, las fechas calculadas, el Gantt para ver y la programación. De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
+`v2.0.0`, el núcleo del módulo de proyectos, está completa. `v2.1.0` agrega la planificación en nueve entregas: el diseño y un prototipo del Gantt (hecho, PR #120), las dependencias (hecho, PR #121), el Gantt para ver (hecho, PR #122), la programación con ruta crítica (hecho, PR #123), el Gantt para editar (en curso, PR #124), las líneas base, el calendario, las plantillas y el cierre (`docs/12_roadmap.md`, sección 32; reglas en `docs/06`, RN-202 a RN-209; pantallas en `docs/11`, sección 41.1 quater). De todo esto, en la aplicación existen las dependencias, las fechas calculadas, la programación y el Gantt, que se puede ver y editar. De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
 
 `v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos (hecho, en cinco) y `v2.0.0` a `v2.3.0` el módulo de proyectos (`v2.0.0` hecho, en ocho); después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
 
@@ -444,6 +444,7 @@ WorkDesk/
 │   ├── conftest.py            # fixtures: app, client, make_user, instantáneas de datos de demostración
 │   ├── database.py            # protección de workdesk_test, esquemas por proceso, limpieza e instantáneas
 │   ├── areas.py               # qué módulo de tests pertenece a qué área (marcadores de pytest)
+│   ├── changes.py             # qué pruebas corresponden a lo que cambió (`pytest --changed`)
 │   ├── demo_data.py           # los 108 tickets de demostración compartidos por los tests
 │   ├── seed_helpers.py, sla_helpers.py, ticket_helpers.py   # ayudantes compartidos
 │   ├── resolution_helpers.py, group_helpers.py, relation_helpers.py   # ayudantes de los módulos partidos por tema
@@ -723,7 +724,7 @@ Lo esencial de cada área; su funcionamiento completo (modelos, reglas, rutas y 
 - **Tiempo laboral y SLA:** un solo motor (`worktime.py`), un calendario versionado y administrable, una política por prioridad y períodos que continúan el consumo (nunca se reinicia el reloj). El estado del SLA tiene su equivalente SQL probado. Ver «Tiempo laboral» a «Indicadores de SLA».
 - **Notificaciones internas:** solo para usuarios activos, sin copiar contenido, con quién recibe qué decidido en `notifications/events.py`. Ver «Notificaciones internas».
 - **Proyectos** (`proyectos`, solo el personal, `v2.0.0`): privados o de equipo, con Responsables y Miembros, estados de tarea, etiquetas y campos personalizados propios, y un único camino que cambia su estado. Uno terminado o archivado es de solo lectura, y solo se elimina si nunca tuvo contenido. Las vistas se guardan, para uno o para el proyecto. Ver «Proyectos», «Etiquetas, campos y Tabla» y «Vistas guardadas, búsqueda, selección y novedades».
-- **Tareas** (`tareas`, `v2.0.0`): hasta tres niveles, avance que se calcula y no se guarda, y un historial de solo añadir común con el proyecto. Los comentarios y archivos son las mismas tablas de los tickets, con un solo dueño por fila. Cada dato se cambia en su lugar desde la Lista, el Tablero y la Tabla, y el último cambio propio se puede deshacer; también se cambian hasta 100 a la vez, cada una con su permiso y su versión. También las hay de un ticket: solo pendientes o hechas, invisibles para el Solicitante, y con alguna pendiente el ticket no se resuelve. Una tarea de proyecto se vincula con tickets y activos. Desde `v2.1.0`, una puede esperar a otra (avisa, no impide), las fechas de una con subtareas se calculan y el Gantt las dibuja con sus flechas. Al mover una, una vista previa muestra cuáles se desplazan antes de aplicarlo; cada una tiene su holgura, y las que no tienen forman la ruta crítica. Ver «Tareas», «Dependencias y fechas calculadas», «Programación, holgura y ruta crítica», «El Gantt», «Lista y Tablero» y «Mis tareas, tickets y activos».
+- **Tareas** (`tareas`, `v2.0.0`): hasta tres niveles, avance que se calcula y no se guarda, y un historial de solo añadir común con el proyecto. Los comentarios y archivos son las mismas tablas de los tickets, con un solo dueño por fila. Cada dato se cambia en su lugar desde la Lista, el Tablero y la Tabla, y el último cambio propio se puede deshacer; también se cambian hasta 100 a la vez, cada una con su permiso y su versión. También las hay de un ticket: solo pendientes o hechas, invisibles para el Solicitante, y con alguna pendiente el ticket no se resuelve. Una tarea de proyecto se vincula con tickets y activos. Desde `v2.1.0`, una puede esperar a otra (avisa, no impide), las fechas de una con subtareas se calculan y el Gantt las dibuja con sus flechas. Al mover una, una vista previa muestra cuáles se desplazan antes de aplicarlo; cada una tiene su holgura, y las que no tienen forman la ruta crítica. En el Gantt se mueven, se alargan y se unen con el mouse, y se mueven y alargan con el teclado: cada gesto envía el formulario de siempre. Ver «Tareas», «Dependencias y fechas calculadas», «Programación, holgura y ruta crítica», «El Gantt», «Lista y Tablero» y «Mis tareas, tickets y activos».
 - **Planificador** (`run-scheduler`): avisos de SLA, de activos y de tareas, cierre automático y retención, cada elemento en su transacción y sin duplicar nada. Ver «Planificador».
 
 ---
@@ -1287,12 +1288,13 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 - **Hash de la contraseña de prueba:** se calcula una vez por proceso (hash real de Argon2id con los parámetros de producción).
 - **Datos de demostración compartidos** (`tests/demo_data.py` y los fixtures `prepared` y `seeded` de `conftest.py`): los 108 tickets de `seed-demo-tickets` sirven de datos realistas para probar cualquier pantalla. `clock` (la hora de las pruebas de SLA) también vive en `conftest.py`.
 - **Migraciones** (`tests/test_migrations.py`): como el esquema de la suite sale de los modelos (`db.create_all()`), ninguna otra prueba comprobaba las migraciones. Esta las sube, las compara con los modelos (`db check`), las baja y las vuelve a subir en un esquema desechable de `workdesk_test`, en un subproceso (el `env.py` de Alembic reconfigura el logging de todo el proceso).
-- **Regla escalonada** (2026-12-06, detalle en `docs/17`): en cada commit, Ruff y los tests del área tocada (solo documentación: `test_docs_coherence`); **la suite completa** cuando la entrega toca algo compartido (modelos o migraciones, seguridad, rutas o permisos, plantillas base, tokens, infraestructura de tests) y al cerrar cada versión.
+- **Una aplicación por proceso, tablas `UNLOGGED` y vaciado en un solo viaje** (2026-12-26): junto con las instantáneas compartidas entre procesos, bajaron la suite de 17 min a unos 5 estimados.
+- **Qué se ejecuta** (regla del 2026-12-26, detalle en `docs/17`): en cada entrega, Ruff y las pruebas de lo que cambió (`python -m pytest --changed -n 6`, `tests/changes.py`; solo documentación: `test_docs_coherence`). **La suite completa**, al terminar las mejoras previstas después del MVP.
 
 ## Estado actual de la suite
 
 ```text
-6859 tests (unos 15 min con `-n 6`; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los cinco módulos `test_browser*`; varía con la carga del equipo)
+6084 tests (de 4 a 6 min estimados con `-n 6`; falta medir una pasada entera; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los seis módulos `test_browser*`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).
@@ -1384,7 +1386,10 @@ python -m flask --app src.workdesk create-admin
 ## Tests
 
 ```bash
-# La suite completa, en paralelo (si la entrega toca algo compartido y al cerrar una versión)
+# Solo las pruebas de lo que cambió respecto de main (lo normal al desarrollar)
+python -m pytest --changed -n 6
+
+# La suite completa, en paralelo (al terminar las mejoras previstas)
 python -m pytest -n 6
 
 # Solo un área, o solo los tests que no usan la base de datos
