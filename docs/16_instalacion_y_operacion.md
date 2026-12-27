@@ -517,7 +517,8 @@ Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe en
 
 Al pasar de `v2.0.0` a `v2.1.0` (en desarrollo) conviene saber que:
 
-- **Cuatro migraciones** (`create_task_dependencies`, `allow_saving_gantt_views`, `add_fixed_dates_to_tasks` y `create_project_baselines`): el paso 2 las aplica. Sin ellas fallan todas las pantallas que muestran tareas.
+- **Cinco migraciones** (`create_task_dependencies`, `allow_saving_gantt_views`, `add_fixed_dates_to_tasks`, `create_project_baselines` y `add_calendar_layers_to_users`): el paso 2 las aplica. Sin ellas no se puede ni iniciar sesión.
+- **Una opción nueva en el menú del personal,** «Calendario». Los Solicitantes no ven ningún cambio.
 - **Mover una tarea puede mover otras.** Si alguna depende de ella, antes de guardar se muestra cuáles y se pide confirmarlo. Ocurre igual al arrastrarla en el Gantt.
 - **Cambia las fechas de las tareas con subtareas:** pasan a ser las de sus subtareas, del primer día al último. Si las habías escrito a mano y quieres conservarlas, anótalas antes o haz un [respaldo](#respaldos).
 - **Agregar un feriado no mueve ninguna tarea.** Cada proyecto avisa cuáles quedaron en un día no laboral, y quien lo gestiona las reprograma.
@@ -863,6 +864,8 @@ POST      /tasks/<id>/dependencies/add
 GET POST  /tasks/<id>/dependencies/<dependency_id>/edit
 GET POST  /tasks/<id>/dependencies/<dependency_id>/remove
 GET       /my-tasks
+GET       /calendar
+POST      /calendar/layers
 GET       /reports
 GET       /reports/export
 GET       /tickets/export

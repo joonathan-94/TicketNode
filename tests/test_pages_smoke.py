@@ -84,6 +84,8 @@ STAFF_PAGES = [
     "/my-tasks",
     "/my-tasks?ver=tickets",
     "/my-tasks?ver=hechas",
+    "/calendar",
+    "/calendar?vista=semana&fecha=2026-11-18",
     "/knowledge/manage",
     "/knowledge/new",
     "/workload",

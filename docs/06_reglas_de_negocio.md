@@ -2321,10 +2321,13 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
     * Las que están en curso o tienen fecha fija se avisan, pero no se mueven solas. De una en curso solo importa su término.
     * Una fecha fija en un día de la semana en que nunca se trabaja (un corte de red un sábado) es una decisión de la persona: no se avisa.
 
-## RN-208 — Calendario (`v2.1.0`, planificada)
+## RN-208 — Calendario (`v2.1.0`)
 
 * Reúne, por mes o por semana, las tareas y los hitos de los proyectos que la persona puede ver. Es el único calendario de WorkDesk: lo que venga después se suma como otra capa.
-* Los días no laborales salen del calendario laboral.
+* **Qué aparece:** las tareas con al menos una fecha; con una sola, ese día. No aparecen las canceladas, las de un proyecto cancelado o archivado, ni las que toman sus fechas de sus subtareas, porque ya se ven ellas. Las tareas de un ticket están en «Mis tareas».
+* **Capas:** Tareas, Hitos, Solo las mías, Tareas hechas y cada proyecto. Cada persona elige las suyas y se guardan en su cuenta. Al principio se ve todo, también lo de otras personas. Un proyecto nuevo siempre se ve, hasta que alguien lo oculte.
+* Los días no laborales salen del calendario laboral. Una tarea que sigue la semana siguiente no se dibuja sobre ellos; una que empieza o termina en uno, sí.
+* El calendario no cambia fechas por sí mismo: al abrir una tarea se cambia con las reglas de siempre (RN-204).
 
 ## RN-209 — Plantillas de proyecto (`v2.1.0`, planificada)
 

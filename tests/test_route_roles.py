@@ -71,6 +71,7 @@ ROLES_BY_AREA = {
     "projects": {STAFF, frozenset({ADMIN})},
     "tasks": {STAFF},
     "my_tasks": {STAFF},
+    "calendar": {STAFF},
 }
 
 # Las rutas de un ticket y los roles que, como mínimo, pueden usarlas. «Todos» y «personal»

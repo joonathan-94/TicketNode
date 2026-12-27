@@ -3517,6 +3517,16 @@ Y las líneas base (entrega 6), con la maqueta 32:
 - **La tarjeta «Planificación»** de la tarea muestra las fechas de la última línea base y su desviación, con un enlace al Gantt.
 - **El aviso de los días no laborales** aparece en el Resumen y en el Gantt, en ámbar, con las primeras tareas y el botón «Reprogramar», que abre la vista previa de siempre.
 
+Y el calendario (entrega 7), con la maqueta 34:
+
+- **Tiene su propia opción en el menú,** después de «Mis tareas». En la maqueta seguía marcado «Proyectos».
+- **Cada tarea es una barra** del color de su estado que ocupa sus días. Si sigue la semana siguiente, ese lado llega hasta el borde y no se redondea. Al señalar un trozo se destacan todos los de esa tarea.
+- **Las atrasadas y las bloqueadas** llevan su icono delante, y los hitos, una bandera. El color nunca es lo único que lo dice.
+- **En el mes caben cuatro filas por semana.** Si hacen falta más, la última dice «+3 más» en cada día y lleva a esa semana, donde se ven todas, con su proyecto y sus personas.
+- **Las capas se aplican al marcarlas.** Sin JavaScript hay un botón «Aplicar». Solo se listan los proyectos con algo en los días que se miran.
+- **Al hacer clic en una tarea** se abre el panel lateral de siempre, y lo que se cambie ahí se ve al instante.
+- **En el celular,** siete columnas no se leen: cada semana es una lista con sus tareas, sus fechas y sus personas.
+
 ### Qué se tomó de otras herramientas
 
 | Lo que hacen | Dónde se ve | En WorkDesk |

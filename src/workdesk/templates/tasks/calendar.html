@@ -1,0 +1,152 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header %}
+{% from "projects/_macros.html" import avatar_group, task_dates %}
+{% from "tasks/_macros.html" import return_field %}
+
+{# El calendario (docs/11, 41.1 quater, maqueta 34). Es la misma página para el mes y la semana; en
+   el celular, `calendar.css` la convierte en una lista por semana. #}
+{% block title %}Calendario · {{ span.title }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-views.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calendar.css') }}">
+{% endblock %}
+
+{% macro arrow(url, icon, label) %}
+    {% if url %}<a class="btn btn-outline-secondary" href="{{ url }}" aria-label="{{ label }}" title="{{ label }}"><i class="bi bi-chevron-{{ icon }}" aria-hidden="true"></i></a>{% endif %}
+{% endmacro %}
+
+{# El trozo de una tarea en una semana. Lo que no cabe en el mes (el proyecto, las personas y las
+   fechas) está en el `title`, y se ve en la semana o en el celular. #}
+{% macro bar_item(bar) %}
+    {%- set task = bar.task %}
+    {%- set people = task.responsables_vigentes|map(attribute='usuario')|list %}
+    <li class="cal-c{{ bar.column }} cal-s{{ bar.days }}{{ ' is-extra' if bar.extra }}">
+        <a
+            class="cal-bar badge-tone-{{ task.estado.tono }}{{ ' is-before' if bar.before }}{{ ' is-after' if bar.after }}"
+            href="{{ url_for('tasks.detail', public_id=task.public_id) }}"
+            title="{{ task.codigo }} {{ task.titulo }} · {{ task.proyecto.nombre }} · {{ task.estado.nombre }} · {{ task_dates(task, today)|striptags }}{% if people %} · {% for person in people %}{{ person.nombre }} {{ person.apellido }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}"
+            data-open-task="{{ task.public_id }}"
+            data-task="{{ task.public_id }}"
+            data-focus-key="{{ task.public_id }}"
+        >
+            <span class="cal-bar__title">
+                {%- if task.es_hito %}<i class="bi bi-flag-fill" aria-hidden="true"></i><span class="visually-hidden">Hito </span>
+                {%- endif %}
+                {%- if bar.late %}<i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i><span class="visually-hidden">Atrasada: </span>
+                {%- elif task.bloqueada %}<i class="bi bi-slash-circle" aria-hidden="true"></i><span class="visually-hidden">Bloqueada: </span>
+                {%- endif %}
+                <span class="cal-bar__code">{{ task.codigo }}</span> {{ task.titulo }}</span>
+            <span class="cal-bar__more">
+                <span>{{ task.proyecto.codigo }} {{ task.proyecto.nombre }}</span>
+                <span class="cal-bar__dates">{{ task_dates(task, today)|striptags }}</span>
+                {% if people %}{{ avatar_group(people) }}{% endif %}
+            </span>
+        </a>
+    </li>
+{%- endmacro %}
+
+{% macro check(name, value, label, checked) %}
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="{{ name }}-{{ value }}" name="{{ name }}" value="{{ value }}" data-focus-key="{{ name }}-{{ value }}"{% if checked %} checked{% endif %}>
+        <label class="form-check-label" for="{{ name }}-{{ value }}">{{ label }}</label>
+    </div>
+{% endmacro %}
+
+{% block content %}
+    {{ page_header("Calendario", "Las tareas y los hitos de tus proyectos.") }}
+
+    <div class="cal-tools">
+        <h2 class="cal-tools__title">{{ span.title }}</h2>
+        <div class="cal-tools__move">
+            {% set unit = "Mes" if span.period == "mes" else "Semana" %}
+            {{ arrow(previous_url, "left", unit ~ " anterior") }}
+            <a class="btn btn-outline-secondary" href="{{ today_url }}">Hoy</a>
+            {{ arrow(next_url, "right", unit ~ " siguiente") }}
+        </div>
+        <nav class="cal-tools__period" aria-label="Mes o semana">
+            {% for label, url, current in period_urls %}
+                <a class="btn btn-{{ 'primary' if current else 'outline-secondary' }}" href="{{ url }}"{% if current %} aria-current="true"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </nav>
+    </div>
+
+    {# Lo que projects/live-view.js reemplaza después de cada cambio. #}
+    <div class="cal-layout" data-live data-panel-url="{{ url_for('tasks.panel', public_id=0, volver=here) }}">
+        <div class="cal-main">
+            {% if calendar.empty %}
+                <p class="cal-note" role="status">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    {% if calendar.projects %}Lo que elegiste mostrar no tiene nada en estos días.
+                    {% else %}Ninguna tarea de tus proyectos tiene fechas en estos días.{% endif %}
+                </p>
+            {% elif calendar.cut %}
+                <p class="cal-note" role="status">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    Hay más de {{ max_shown }} tareas y no se muestran todas. Elige menos proyectos o mira solo una semana.
+                </p>
+            {% endif %}
+
+            <section class="cal cal--{{ span.period }}" aria-label="{{ span.title }}">
+                <div class="cal-head" aria-hidden="true">
+                    {% for name in ("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo") %}
+                        <span>{{ name[:3] }}<span class="cal-head__rest">{{ name[3:] }}</span></span>
+                    {% endfor %}
+                </div>
+
+                {% for week in calendar.weeks %}
+                    <div class="cal-week{{ ' cal-week--empty' if not week.bars }}{{ ' is-crowded' if week.crowded }}">
+                        <h3 class="cal-week__label">{{ week.label }}</h3>
+                        <ol class="cal-days">
+                            {% for day in week.days %}
+                                <li class="cal-day{{ ' is-off' if not day.works }}{{ ' is-outside' if day.outside }}{{ ' is-today' if day.today }}">
+                                    <span class="cal-day__top">
+                                        <time class="cal-day__number" datetime="{{ day.date.isoformat() }}"{% if day.today %} aria-current="date"{% endif %}>{{ day.date.day }}</time>
+                                        {% if day.holiday %}<span class="cal-day__holiday" title="{{ day.holiday }}">{{ day.holiday }}</span>{% endif %}
+                                    </span>
+                                    {% if day.more %}<a class="cal-day__more" href="{{ week_url(day.date) }}">+{{ day.more }} más<span class="visually-hidden"> el {{ day.date.day }}: ver la semana</span></a>{% endif %}
+                                </li>
+                            {% endfor %}
+                        </ol>
+                        {% if week.bars %}<ul class="cal-bars">{% for bar in week.bars %}{{ bar_item(bar) }}{% endfor %}</ul>{% endif %}
+                    </div>
+                {% endfor %}
+            </section>
+        </div>
+
+        <form class="cal-layers" method="post" action="{{ url_for('calendar.layers') }}" data-cal-layers>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {{ return_field(here) }}
+
+            <fieldset class="card">
+                <div class="card-body">
+                    <legend class="h6">Mostrar</legend>
+                    {% for key, label in layer_labels.items() %}{{ check("capa", key, label, calendar.layers[key]) }}{% endfor %}
+                </div>
+            </fieldset>
+
+            <fieldset class="card">
+                <div class="card-body">
+                    <legend class="h6">Proyectos</legend>
+                    {% for project in calendar.projects %}
+                        <input type="hidden" name="listado" value="{{ project.public_id }}">
+                        {{ check("proyecto", project.public_id, project.codigo ~ " " ~ project.nombre, project.public_id not in calendar.layers.ocultos) }}
+                    {% else %}
+                        <p class="small text-secondary">Aquí aparecen los que tienen tareas en estos días.</p>
+                    {% endfor %}
+                    <p class="small text-secondary mb-0 mt-3">Los fines de semana y los feriados salen del calendario laboral.</p>
+                </div>
+            </fieldset>
+
+            <noscript><button class="btn btn-primary" type="submit">Aplicar</button></noscript>
+        </form>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/projects/live-view.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/task-panel.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/calendar.js') }}"></script>
+{% endblock %}

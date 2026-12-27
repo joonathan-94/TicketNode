@@ -56,6 +56,7 @@ from .sla import bp as sla_bp
 from .sla.periods import sla_enabled
 from .static_assets import register_static_caching
 from .system import bp as system_bp
+from .tasks.calendar_routes import bp as calendar_bp
 from .tasks.dependency_routes import bp as tasks_bp
 from .tasks.mine_routes import bp as my_tasks_bp
 from .tickets import bp as tickets_bp
@@ -125,6 +126,7 @@ def create_app(
         account_bp,
         admin_bp,
         assets_bp,
+        calendar_bp,
         catalogs_bp,
         groups_bp,
         knowledge_bp,

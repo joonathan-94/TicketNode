@@ -13,8 +13,10 @@ from sqlalchemy import (
     String,
     false,
     func,
+    text,
     true,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..extensions import db
@@ -44,6 +46,10 @@ class User(UserMixin, ModificationMixin, db.Model):
         CheckConstraint(
             "preferencia_tema IN ('SISTEMA', 'CLARO', 'OSCURO')",
             name="ck_usuarios_preferencia_tema",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(capas_calendario) = 'object'",
+            name="ck_usuarios_capas_calendario",
         ),
     )
 
@@ -141,6 +147,11 @@ class User(UserMixin, ModificationMixin, db.Model):
     # Igual: si las vistas de un proyecto responden a los atajos de teclado (RN-201).
     atajos_teclado: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=True, server_default=true()
+    )
+    # Igual: lo que eligió ver en el calendario (`tasks/calendar.py`, `Layers`). Vacío, lo que se
+    # ve al principio.
+    capas_calendario: Mapped[dict] = mapped_column(
+        JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb")
     )
 
     activo: Mapped[bool] = mapped_column(
