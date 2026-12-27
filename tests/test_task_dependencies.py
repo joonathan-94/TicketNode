@@ -502,8 +502,13 @@ def test_adding_changing_and_removing_from_the_task(client, app, team, pair):
     assert "Las fechas no cambian" in text(client.get(remove))
     assert "La dependencia se quitó." in text(send(client, remove))
     assert current(app) == []
-    assert client.get(remove).status_code == 404
-    assert client.get(edit).status_code == 404
+
+    # Quien tenía la página abierta la ve como estaba: se le explica en vez de un «no encontrada».
+    for path in (edit, remove):
+        assert "alguien la cambió o la quitó" in plain_text(client.get(path, follow_redirects=True))
+        assert "alguien la cambió o la quitó" in plain_text(send(client, path, tipo=FI, dias="3"))
+
+    assert current(app) == []
 
 
 def test_adding_changing_and_removing_can_be_undone(client, app, team, pair):

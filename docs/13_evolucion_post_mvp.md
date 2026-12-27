@@ -691,7 +691,7 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 ### EVO-26 — Gantt interactivo, calendario y líneas base
 
-> **En curso.** El Gantt se puede ver desde la entrega 3 de `v2.1.0` y editar desde la 5, las líneas base están desde la 6 y el calendario, desde la 7. Reglas vigentes: RN-206 a RN-208 de `06`.
+> **Implementada** en `v2.1.0`: el Gantt para ver (entrega 3) y para editar (5), las líneas base (6) y el calendario (7). Las reglas vigentes son RN-206 a RN-208 de `06`.
 
 **Qué es.** Ver y ajustar el cronograma de un proyecto.
 
@@ -845,7 +845,7 @@ La ola se reparte en cuatro versiones, cada una utilizable por sí sola. Cada en
 
 ### Entidades previstas (orientativo)
 
-Las de `v2.0.0` ya están diseñadas en `09_modelo_de_datos.md`, sección 13 ter. Las demás no se incorporan hasta abordar cada versión.
+Las de `v2.0.0` y `v2.1.0` ya existen y están en `09_modelo_de_datos.md`, sección 13 ter. Las demás no se incorporan hasta abordar cada versión.
 
 | Entidad | Para qué |
 | --- | --- |
@@ -869,7 +869,7 @@ Las de `v2.0.0` ya están diseñadas en `09_modelo_de_datos.md`, sección 13 ter
 
 ### Escala y seguridad
 
-- **Metas de escala:** 2 000 tareas en un proyecto, un tablero con 500 tarjetas y un Gantt con 500 tareas, con un p95 por debajo de 300 ms por pantalla, medido con `scripts/measure_scale.py` ampliado y `EXPLAIN` sobre las consultas nuevas. Al cerrar `v2.0.0`, con 2000 tareas por proyecto, ninguna pantalla del módulo pasa de 240 ms; el Gantt se medirá en `v2.1.0`. La jerarquía se lee con consultas recursivas (CTE) y cada vista tiene su presupuesto de consultas, como las pantallas de tickets.
+- **Metas de escala:** 2 000 tareas en un proyecto, un tablero con 500 tarjetas y un Gantt con 500 tareas, con un p95 por debajo de 300 ms por pantalla, medido con `scripts/measure_scale.py` ampliado y `EXPLAIN` sobre las consultas nuevas. Al cerrar `v2.0.0`, con 2000 tareas por proyecto, ninguna pantalla del módulo pasa de 240 ms; al cerrar `v2.1.0`, el Gantt de un proyecto así responde en 146 ms. La jerarquía se lee con consultas recursivas (CTE) y cada vista tiene su presupuesto de consultas, como las pantallas de tickets.
 - **Seguridad:** cada condición de visibilidad tiene su versión SQL y su política Python, con un test que comprueba que coinciden (la misma regla que en los tickets); 404 si no se puede ver y 403 si no se puede actuar; CSRF en cada petición de JavaScript; la política de contenido sin nada en línea; los valores de los campos personalizados se validan por tipo; y lo administrativo va a la auditoría.
 
 ### Puntos de diseño que quedan abiertos
@@ -931,6 +931,7 @@ Las de `v2.0.0` ya están diseñadas en `09_modelo_de_datos.md`, sección 13 ter
 | 2026-12-26 | `v2.1.0` empieza por el diseño y un prototipo del Gantt, y pasa de siete a nueve entregas: ver y editar el Gantt van por separado. |
 | 2026-12-26 | El Gantt propio se confirma, sin librería. Las flechas salen y entran por el lado que indica su tipo, evitan las barras y comparten línea cuando comparten origen o destino. |
 | 2026-12-26 | Una tarea con subtareas toma sus fechas de ellas y no lleva dependencias propias. La programación solo posterga y nunca cambia una fecha sin confirmarlo. |
+| 2026-12-27 | `v2.1.0` cerrada en nueve entregas. La suite completa de pruebas se ejecuta una vez, al terminar las mejoras previstas después del MVP; mientras tanto, en cada entrega se prueba lo que cambió. |
 
 ---
 

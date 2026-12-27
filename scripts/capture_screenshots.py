@@ -422,6 +422,46 @@ def capture_projects(cap: Capture, password: str, shots: dict[str, Path]) -> Non
     shots["phone_board"] = cap.take(phone, "phone-board")
 
 
+def show_gantt(page) -> None:
+    """Sube el dibujo hasta el borde de la ventana: las barras y sus flechas son lo que se muestra."""
+    page.locator(".gantt-bar__box").first.wait_for()
+    page.locator("[data-gantt-tools]").evaluate(
+        "(tools) => window.scrollBy(0, tools.getBoundingClientRect().top - 16)"
+    )
+
+
+def capture_planning(cap: Capture, password: str, shots: dict[str, Path]) -> None:
+    """La planificación (`v2.1.0`): el Gantt, su línea base y su ruta crítica, el calendario y las
+    plantillas."""
+    supervisor = cap.login(SUPERVISOR, password)
+    open_project(supervisor, cap.base, CLASSIC_PROJECT, "gantt")
+    show_gantt(supervisor)
+    shots["gantt"] = cap.take(supervisor, "gantt")
+
+    open_project(supervisor, cap.base, CLASSIC_PROJECT, "gantt?linea=1")
+    show_gantt(supervisor)
+    shots["gantt_baseline"] = cap.take(supervisor, "gantt-baseline")
+
+    supervisor.goto(f"{cap.base}/calendar")
+    shots["calendar"] = cap.take(supervisor, "calendar")
+
+    supervisor.goto(f"{cap.base}/projects/templates")
+    shots["templates"] = cap.take(supervisor, "templates")
+
+    dark = cap.login(SUPERVISOR, password, scheme="dark")
+    open_project(dark, cap.base, CLASSIC_PROJECT, "gantt")
+    dark.get_by_role("button", name="Ruta crítica").click()
+    show_gantt(dark)
+    shots["dark_gantt"] = cap.take(dark, "dark-gantt")
+
+    phone = cap.login(SUPERVISOR, password, PHONE, mobile=True)
+    open_project(phone, cap.base, CLASSIC_PROJECT, "gantt")
+    show_gantt(phone)
+    shots["phone_gantt"] = cap.take(phone, "phone-gantt")
+    phone.goto(f"{cap.base}/calendar")
+    shots["phone_calendar"] = cap.take(phone, "phone-calendar")
+
+
 def capture_admin(cap: Capture, username: str, password: str, shots: dict[str, Path]) -> None:
     base = cap.base
     admin = cap.login(username, password)
@@ -470,6 +510,7 @@ def capture(cap: Capture, args) -> dict[str, Path]:
     capture_technician(cap, args.demo_password, shots)
     capture_assets(cap, args.demo_password, shots)
     capture_projects(cap, args.demo_password, shots)
+    capture_planning(cap, args.demo_password, shots)
     capture_admin(cap, args.admin, args.admin_password, shots)
     capture_phone(cap, args.demo_password, shots)
     capture_dark(cap, args.demo_password, shots)
@@ -505,6 +546,11 @@ FRAMED = (
     ("27-tabla-con-campos", "task_table", "/projects/1/table"),
     ("28-mis-tareas", "my_tasks", "/my-tasks"),
     ("29-tablero-oscuro", "dark_board", "/projects/3/board"),
+    ("31-gantt", "gantt", "/projects/1/gantt"),
+    ("32-gantt-linea-base", "gantt_baseline", "/projects/1/gantt"),
+    ("33-gantt-ruta-critica-oscuro", "dark_gantt", "/projects/1/gantt"),
+    ("34-calendario", "calendar", "/calendar"),
+    ("35-plantillas", "templates", "/projects/templates"),
 )
 
 
@@ -536,12 +582,14 @@ def present(cap: Capture, s: dict[str, Path]) -> None:
         "17-movil.jpg",
     )
 
-    # Dos celulares: en oscuro, el dashboard y un ticket de la Solicitante; y los proyectos.
+    # Dos celulares: en oscuro, el dashboard y un ticket de la Solicitante; los proyectos y
+    # la planificación.
     stage_w = 1060
 
     for name, keys in (
         ("20-movil-oscuro", ("dark_phone_dashboard", "dark_phone_ticket")),
         ("30-proyectos-en-el-celular", ("phone_my_tasks", "phone_board")),
+        ("36-planificacion-en-el-celular", ("phone_gantt", "phone_calendar")),
     ):
         phones = "".join(
             phone_html(s[key], 390, 844, f"margin:0 26px;transform:translateY({shift}px)")

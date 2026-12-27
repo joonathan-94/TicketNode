@@ -464,6 +464,7 @@ def pick_users() -> dict[str, tuple[str, list[str]]]:
                 "/calendar",
                 "/calendar?vista=semana",
                 "/projects",
+                "/projects/templates",
                 f"/projects/{project}",
                 f"/projects/{project}/list",
                 f"/projects/{project}/list?q=impresora",

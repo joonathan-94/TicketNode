@@ -974,7 +974,7 @@ Reglas en `docs/06` (RN-202 y RN-203) y tabla en `docs/09` (13 ter.7).
 - **`workdays.py`:** `Workdays` cuenta, mueve y mide en días laborales con el calendario vigente, que lee una sola vez y solo si hace falta. Trabaja con momentos: el comienzo de cada día.
 - **`dependencies.py`** (leer): `list_dependencies` devuelve lo que va antes y lo que va después, con su frase y su problema. `problem_of` compara las fechas previstas, salvo que la tarea ya haya empezado o terminado; entonces manda lo que pasó. `order_warning` es el aviso al cambiar de estado.
 - **`dependency_changes.py`** (escribir): agregar, cambiar y quitar, con el proyecto bloqueado. Cambiar cierra la fila y abre otra. Un círculo se busca recorriendo las dependencias vigentes del proyecto, y el mensaje nombra las tareas por las que pasa. `find_tasks` encuentra la otra tarea por su código o por su título.
-- **`dependency_routes.py`:** exige gestionar el proyecto (403). Agregar, cambiar y quitar se pueden deshacer (`undo_change`), y vuelven a la vista desde la que se pidieron. Si el texto coincide con varias tareas, `dependency_choose.html` pregunta cuál.
+- **`dependency_routes.py`:** exige gestionar el proyecto (403). Agregar, cambiar y quitar se pueden deshacer (`undo_change`), y vuelven a la vista desde la que se pidieron. Si el texto coincide con varias tareas, `dependency_choose.html` pregunta cuál. Si la dependencia ya la cambió o quitó otra persona (`was_dependency`), se vuelve a la tarea con la explicación; una que nunca fue de esa tarea es un 404.
 - **Es aditivo:** una dependencia no sube la `version` de ninguna de las dos tareas, salvo que mueva a la que espera (ver «Programación»). Queda en el historial de la que espera.
 
 ### Programación, holgura y ruta crítica (`v2.1.0`)

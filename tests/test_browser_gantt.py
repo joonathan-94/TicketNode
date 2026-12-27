@@ -340,6 +340,27 @@ def test_every_task_with_dates_has_its_bar_in_its_row(plan, visitor):
     expect(page.locator(".gantt-now-text")).to_be_visible()
 
 
+@pytest.mark.parametrize("today", ["2026-12-27", "2026-12-28", "2026-12-31", "2027-01-01"])
+def test_the_today_mark_never_covers_half_a_date(plan, visitor, today):
+    """Un domingo tapaba el «2» de «28 dic» y se leía «8 dic»."""
+    page = visitor()
+    page.locator("[data-today]").evaluate("(root, day) => { root.dataset.today = day; }", today)
+
+    for scale in ("Meses", "Semanas"):
+        option(page, scale).click()
+        covered = page.evaluate(
+            """() => {
+                const mark = document.querySelector(".gantt-now").getBoundingClientRect();
+                return [...document.querySelectorAll(".gantt-unit")].filter((unit) => {
+                    const box = unit.getBoundingClientRect();
+                    return box.left < mark.right && box.right > mark.left;
+                }).map((unit) => unit.textContent);
+            }"""
+        )
+        assert covered == [], scale
+        assert page.locator(".gantt-unit").count() > 1
+
+
 def test_pointing_at_a_task_shows_its_whole_chain(plan, visitor):
     page = visitor()
     option(page, "Semanas").click()
