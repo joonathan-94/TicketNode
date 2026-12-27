@@ -34,3 +34,45 @@
     height: 0.75rem;
     border-radius: 50%;
 }
+
+/* La carga por semana: el tono de cada celda es una clase `badge-tone-<tono>` (theme.css). */
+
+.week-load {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 5rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: var(--wd-radius-sm);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+}
+
+.week-load__level {
+    font-weight: 600;
+}
+
+@media (min-width: 768px) {
+    .week-table {
+        table-layout: fixed;
+    }
+
+    .week-table th:first-child {
+        width: 20%;
+    }
+
+    .week-table th,
+    .week-table td {
+        padding-right: 0.35rem;
+        padding-left: 0.35rem;
+    }
+
+    .week-table th:first-child {
+        padding-left: 1rem;
+    }
+
+    .week-load {
+        display: flex;
+        min-width: 0;
+    }
+}

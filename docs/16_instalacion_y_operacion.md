@@ -226,6 +226,7 @@ Solo `SECRET_KEY` y `DATABASE_URL` son obligatorias para arrancar la aplicación
 | `SCHEDULER_INTERVAL_SECONDS` | `60` | Cada cuántos segundos revisa el planificador (`run-scheduler`) los avisos de SLA y los cierres automáticos cuando se deja en marcha. Debe ser mayor que cero. |
 | `INACTIVE_TICKET_DAYS` | `7` | Días sin ninguna acción del personal para contar un ticket en trabajo como «sin actividad reciente» en la carga de trabajo (los comentarios del solicitante no cuentan). Solo informa. `0` lo desactiva. |
 | `WORKLOAD_HIGH_ACTIVE_TICKETS` | `10` | A partir de cuántos tickets activos (ni Resueltos ni Cerrados) se marca a un técnico con «carga alta» en la carga de trabajo. Solo informa: nunca bloquea una asignación. `0` desactiva la marca. Debe ser un entero mayor o igual que cero. |
+| `WORKLOAD_HOURS_PER_TICKET` | `2` | Cuántas horas suma cada ticket activo en la carga por semana, de 0 a 40. Es un promedio: un ticket no tiene estimación propia. Con `0` los tickets se cuentan, pero no suman horas. |
 | `EDIT_LOCK_TTL_SECONDS` | `120` | Segundos que dura el bloqueo de edición de un ticket sin renovarse. Debe ser mayor que cero. |
 | `EDIT_LOCK_HEARTBEAT_SECONDS` | `45` | Cada cuántos segundos renueva el bloqueo la pantalla de edición mientras está abierta. Debe ser mayor que cero y menor que `EDIT_LOCK_TTL_SECONDS`. |
 | `LOG_LEVEL` | `DEBUG` en desarrollo, `INFO` en otro entorno | Nivel de detalle del registro técnico. |
@@ -522,6 +523,8 @@ Al pasar de `v2.2.0` a la versión en desarrollo (`v2.3.0`) conviene saber que:
 - **Una migración** (`create_absences`): el paso 2 la aplica y crea una tabla vacía. Sin ella fallan las ausencias, la reasignación y los sprints.
 - **El personal gana la opción «Ausencias»** en el menú. No cambia ningún ticket ni ningún proyecto.
 - **Hay una quinta política de retención,** la de las ausencias antiguas. Empieza apagada.
+- **La carga de trabajo gana la pestaña «Por semana»,** que suma tickets y tareas en horas. Cada ticket activo cuenta 2 horas: se cambia en **Administración → Carga y planificador**.
+- **Los datos de demostración ganan estimaciones en horas.** Si ya los cargaste, repite `seed-demo-projects`: las agrega a las tareas que no tienen y no toca nada más.
 
 Al pasar de `v2.1.0` a `v2.2.0` conviene saber que:
 
@@ -993,6 +996,8 @@ GET POST  /tickets/<public_id>/duplicate
 POST      /tickets/<public_id>/lock/renew
 POST      /tickets/<public_id>/lock/release
 GET       /workload
+GET       /workload/weekly
+GET       /workload/people/<person_id>
 GET       /reassign
 POST      /reassign/review
 POST      /reassign/confirm
@@ -1010,7 +1015,7 @@ El detalle de un ticket (`/tickets/<public_id>`) lo ve el personal en todos los 
 
 Si el usuario tiene una contraseña temporal pendiente de cambio, el sistema solo le permite acceder a `/account/password` y cerrar sesión hasta que la cambie.
 
-`/dashboard` muestra un resumen distinto según el rol (el Solicitante, el del personal con «Mi trabajo» para el Técnico y un bloque más para el Administrador). `/workload` es solo del personal y `/reassign`, solo del Supervisor y el Administrador: los demás roles reciben un 403.
+`/dashboard` muestra un resumen distinto según el rol (el Solicitante, el del personal con «Mi trabajo» para el Técnico y un bloque más para el Administrador). `/workload` es solo del personal; en `/workload/weekly` y `/workload/people/<person_id>` cada persona ve su carga, Supervisión la de su equipo y el Administrador la de todos (la de otra persona responde 404). `/reassign` es, solo del Supervisor y el Administrador: los demás roles reciben un 403.
 
 ---
 

@@ -2150,12 +2150,12 @@ Las dos mediciones son del mismo día y del mismo equipo, una después de la otr
 
 ### Proyectos IV (`v2.3.0`)
 
-En desarrollo. El alcance está en `13`, sección 8 (EVO-08, EVO-27, EVO-29 y EVO-55 a EVO-57); las reglas en `06`, desde RN-225; y los permisos en `03`, sección 17 ter.
+En desarrollo. El alcance está en `13`, sección 8 (EVO-08, EVO-27, EVO-29 y EVO-55 a EVO-57); las reglas en `06`, desde RN-225; y los permisos en `03`, secciones 17 ter y 17 quater.
 
 | Entrega | Qué deja |
 | --- | --- |
 | 1. Ausencias ✓ | Registrar los días en que falta cada persona, con el motivo reservado, y tenerlos a la vista al reasignar tickets y al planificar un sprint (PR #134) |
-| 2. Carga combinada | Tickets y tareas de cada persona en una sola vista, y el aviso al asignar una tarea a quien está ausente |
+| 2. Carga combinada ✓ | Las horas de tickets y tareas de cada persona por semana, frente a las que tiene, y el aviso al asignar una tarea a quien está ausente o ya no tiene espacio (PR #135) |
 | 3. Salud e informes | La salud de un proyecto, sus actualizaciones de estado, el panel y los informes |
 | 4. Portafolios | Agrupar proyectos y verlos en una hoja de ruta |
 | 5. Documentos y registro RAID | Los documentos de un proyecto y sus riesgos, supuestos, problemas y decisiones |

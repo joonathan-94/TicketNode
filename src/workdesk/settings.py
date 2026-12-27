@@ -199,6 +199,12 @@ DUPLICATE_MIN_WORDS = IntSetting(
     "DUPLICATE_MIN_WORDS", "duplicados.palabras_en_comun", 2, maximum=5
 )
 
+# Cuántas horas suma cada ticket activo en la carga por semana (RN-230): los tickets no tienen
+# una estimación propia. Con 0 solo se cuentan.
+WORKLOAD_HOURS_PER_TICKET = IntSetting(
+    "WORKLOAD_HOURS_PER_TICKET", "carga.horas_por_ticket", 2, minimum=0, maximum=40
+)
+
 # Activos (RN-189): con cuántos tickets en los últimos 12 meses se sugiere revisar el reemplazo
 # de un equipo y cuántos días antes se avisa del fin de su garantía. 0 desactiva cada uno.
 ASSET_REVIEW_TICKETS = IntSetting(
@@ -320,6 +326,7 @@ INT_SETTINGS: tuple[IntSetting, ...] = (
     EDIT_LOCK_HEARTBEAT_SECONDS,
     SCHEDULER_INTERVAL_SECONDS,
     WORKLOAD_HIGH_ACTIVE_TICKETS,
+    WORKLOAD_HOURS_PER_TICKET,
     INACTIVE_TICKET_DAYS,
     UPLOAD_MAX_BYTES,
     UPLOAD_MAX_FILES_PER_TICKET,

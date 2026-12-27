@@ -7,6 +7,7 @@ cero días laborales uno del otro.
 
 from bisect import bisect_left
 from datetime import date, timedelta
+from decimal import Decimal
 from functools import cached_property
 
 from ..sla.work_calendar import resolve_work_calendar
@@ -40,6 +41,9 @@ class Workdays:
 
     def works(self, day: date) -> bool:
         return self._clock.is_workday(day)
+
+    def hours(self, day: date) -> Decimal:
+        return self._clock.working_hours(day)
 
     def between(self, start: date, end: date) -> int:
         """Los días laborales de un momento a otro; negativo si `end` es anterior. Cuenta por

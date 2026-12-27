@@ -3650,6 +3650,22 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 
 ---
 
+## 41.1 decies. La carga por semana (`v2.3.0`)
+
+> Reglas en `06`, RN-230 a RN-233.
+
+- **Dos páginas en «Carga de trabajo»,** con dos pestañas: **Tickets**, la de siempre, y **Por semana** (`/workload/weekly`). En la primera, quien está ausente o lo estará pronto lo dice bajo su nombre.
+- **El mapa de calor** es una tabla de personas y seis semanas. Cada celda dice su nivel y las horas, «13 de 45 h»: el color acompaña, nunca es lo único. Tonos: gris (libre), verde (con espacio), ámbar (completa), rojo (excedida, o ausente con trabajo) y pizarra (ausente). Si falta solo unos días, «Con ausencia».
+- **«Excedida» y no «Sobrecargada»:** habla de la semana y no de la persona, y cabe en la celda de una tablet.
+- **Bajo cada nombre,** cuántos tickets y tareas tiene, cuántas tareas no tienen horas y cuántas horas no tienen fecha. Es lo que la tabla no puede mostrar.
+- **«Es una estimación: cómo se calcula»** está plegado sobre la tabla, en las dos páginas.
+- **La página de una persona** (`/workload/people/<id>`) separa las horas de tickets, de tareas y de «Otros proyectos», y lista sus tareas abiertas. Supervisión tiene ahí el botón «Reasignar tickets».
+- **Un proyecto** enlaza con la carga de sus personas desde la tarjeta de miembros, para Supervisión.
+- **Los avisos al asignar** son los amarillos de siempre, en la página a la que se vuelve. Con más de cuatro, los demás se resumen.
+- **En el celular,** tarjetas: una por persona, con una línea por semana.
+
+---
+
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)
 
 Una pasada sobre todo el sistema para que se sienta como un producto terminado: serio, sobrio y sutil. Sin fuentes nuevas (se mantiene la del sistema), sin librerías y sin nada externo: HTML, CSS, el Bootstrap que ya estaba y JavaScript propio, todo como mejora progresiva.

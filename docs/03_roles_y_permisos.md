@@ -325,7 +325,8 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Escalar un error a un proyecto desde un ticket | ❌ | ✅ | ✅ | ✅ |
 | Aceptar o rechazar los errores escalados a un proyecto | ❌ | ✅ (4) | ✅ (4) | ✅ |
 | Registrar las ausencias propias y saber cuándo falta cada compañero | ❌ | ✅ | ✅ | ✅ |
-| Registrar, corregir y anular las ausencias de otra persona, y ver su motivo | ❌ | ❌ | ✅ (6) | ✅ |
+| Registrar, corregir y anular las ausencias de otra persona, y ver su motivo | ❌ | ❌ | ✅ (8) | ✅ |
+| Ver la carga por semana, de tickets y tareas | ❌ | ⚠️ La suya | ✅ (8) | ✅ |
 
 > **Nota:** La matriz representa la autorización general. Las condiciones exactas bajo las cuales una acción puede ejecutarse serán especificadas posteriormente en los requisitos funcionales.
 >
@@ -339,11 +340,11 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 >
 > **(5)** El Técnico, como Responsable de un proyecto privado. El Supervisor, como Responsable o, si es de equipo, si supervisa su grupo.
 >
-> **(6)** Las de las personas de los grupos activos en los que figura como supervisor responsable.
->
 > **(6)** Si la creó, si la tiene asignada o si gestiona el proyecto. En un proyecto terminado, cancelado o archivado, nadie.
 >
 > **(7)** Si puede editar esa tarea y todas las que se desplazan. Si no, ve cuáles son y a quién pedírselo.
+>
+> **(8)** Las de las personas de los grupos activos en los que figura como supervisor responsable.
 
 ---
 
@@ -711,6 +712,21 @@ Un ticket vinculado a un proyecto privado lo ve todo el personal, pero el proyec
 | Ver cuántos tickets quedan por repartir | ❌ | ✅ | ✅ |
 
 El equipo de un Supervisor son las personas de los grupos activos en los que figura como responsable. El Solicitante no accede a las ausencias.
+
+---
+
+# 17 quater. Carga por semana (`v2.3.0`)
+
+> Reglas en `06_reglas_de_negocio.md`, RN-230 a RN-233.
+
+| Acción | Técnico | Supervisor | Administrador |
+| --- | --- | --- | --- |
+| Ver las horas de cada semana | Las suyas | Las suyas y las de su equipo | Las de todo el personal |
+| Ver a qué tareas corresponden | Solo las de proyectos que ve | Solo las de proyectos que ve | Solo las de proyectos que ve |
+| Saber, al asignar una tarea, que la persona estará ausente | ✅ | ✅ | ✅ |
+| Saber, al asignar una tarea, que la persona queda con demasiadas horas | Solo si se la asigna a sí mismo | De su equipo | De todos |
+
+Son las mismas personas cuyas ausencias puede gestionar cada uno. La carga de los tickets (`/workload`) no cambia: la ve todo el personal desde `v0.6.0`.
 
 ---
 

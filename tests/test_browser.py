@@ -267,6 +267,7 @@ DIFFERENT_BY_ROLE = [
     "/my-tasks",
     "/knowledge",
     "/workload",
+    "/workload/weekly",
     "/reports",
     "/account",
 ]

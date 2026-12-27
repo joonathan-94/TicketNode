@@ -94,6 +94,8 @@ STAFF_PAGES = [
     "/knowledge/manage",
     "/knowledge/new",
     "/workload",
+    "/workload/weekly",
+    "/workload/weekly?q=a&grupo=1&proyecto=1",
     "/workload?grupo=1&prioridad=1&estado=1",
     "/workload?q=a&orden=nombre",
     "/reports",

@@ -176,6 +176,9 @@
                             </li>
                         {% endfor %}
                     </ul>
+                    {% if can_see_load %}
+                        <a class="d-inline-block small mt-2" href="{{ url_for('workload.weekly_page', proyecto=project.public_id) }}">Ver su carga por semana</a>
+                    {% endif %}
                 </div>
             </section>
         </div>

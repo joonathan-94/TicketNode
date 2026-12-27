@@ -52,6 +52,7 @@ from ..security import (
 )
 from ..sla.periods import current_time
 from ..tickets.service import get_ticket_by_public_id
+from ..workload.notices import warn_assigned, with_absences
 from . import service
 from .access import (
     READ_ONLY_MESSAGE,
@@ -375,6 +376,7 @@ def new_task(public_id: int):
             return redirect(back)
         else:
             flash(f"La tarea {task.codigo} fue creada.", "success")
+            warn_assigned(task)
 
             if "otra" in request.form:
                 return redirect(
@@ -424,6 +426,7 @@ def _parent_or_404(project):
 def edit_task(public_id: int):
     task = editable_task(public_id)
     assigned = [assignment.usuario_id for assignment in task.responsables_vigentes]
+    dates = (task.fecha_inicio, task.fecha_fin)
 
     if task.proyecto.solo_lectura:
         flash(READ_ONLY_MESSAGE, "error")
@@ -490,6 +493,10 @@ def edit_task(public_id: int):
             if applied.warning:
                 flash(applied.warning, "warning")
 
+            # Con otras fechas, también quienes ya la tenían pueden estar ausentes.
+            moved = (task.fecha_inicio, task.fecha_fin) != dates
+            warn_assigned(task, known=() if moved else assigned)
+
             return redirect(back_url(task))
 
     return _form_page(form, task.proyecto, back_url(task), task=task)
@@ -546,7 +553,8 @@ def custom_inputs(fields, task=None) -> dict:
 
 def assignable_people(project, task=None) -> list[tuple[int, str]]:
     """Quienes participan; para quien gestiona el proyecto, también el resto del personal; y
-    quien ya la tiene, aunque su cuenta esté inactiva: guardar no debe quitarlo sin querer."""
+    quien ya la tiene, aunque su cuenta esté inactiva: guardar no debe quitarlo sin querer. Dice
+    quién falta en las fechas de la tarea o, sin ellas, en los próximos días."""
     people = {
         member.usuario_id: full_name(member.usuario)
         for member in project.miembros_vigentes
@@ -563,7 +571,7 @@ def assignable_people(project, task=None) -> list[tuple[int, str]]:
         if not user.activo:
             people[user.id] = f"{full_name(user)} (cuenta inactiva)"
 
-    return list(people.items())
+    return with_absences(people, task)
 
 
 # --- Bloqueo y seguimiento -------------------------------------------------------------------

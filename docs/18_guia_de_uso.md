@@ -87,6 +87,18 @@ El personal (Técnico, Supervisor y Administrador) tiene la opción **Carga de t
 
 Con los datos de demostración, Valentina Pizarro aparece con carga alta. Un Solicitante que abre `/workload` recibe un error 403.
 
+### La carga por semana
+
+La pestaña **Por semana** suma los tickets y las tareas de cada persona, en horas, y los compara con las que tiene en las próximas seis semanas. Tú ves la tuya; un Supervisor, además, la de su equipo; y el Administrador, la de todos.
+
+- **Cada celda** dice las horas de trabajo y las disponibles, por ejemplo «13 de 45 h», y un nivel: *Libre*, *Con espacio*, *Completa*, *Excedida* o *Ausente*.
+- **Es una estimación.** De cada tarea cuenta lo que le queda, repartido entre sus responsables y sus días. Cada ticket activo suma 2 horas (`WORKLOAD_HOURS_PER_TICKET`, en **Administración → Carga y planificador**).
+- **Para que sirva, estima tus tareas en horas y ponles fechas.** Las que no las tienen, y las que están en puntos, aparecen contadas bajo el nombre, pero no suman.
+- **Pulsa un nombre** para ver de qué se compone. «Otros proyectos» son horas de proyectos que no puedes ver: no se dice cuáles.
+- **Desde un proyecto,** Supervisión abre la carga de sus personas con **Ver su carga por semana**.
+
+**Al asignar una tarea,** WorkDesk avisa si la persona estará ausente en esas fechas o si queda con más horas de las que tiene. La tarea se guarda igual: tú decides.
+
 ---
 
 ## La reasignación masiva
@@ -554,7 +566,7 @@ Carga cinco proyectos con 82 tareas, de todas las formas de trabajar. Las fechas
 | Portal de trámites internos | Scrum, privado | Cinco sprints cerrados, uno en curso y uno planificado, para ver las **Métricas**, y cuatro versiones con sus notas |
 | Certificación de redes | Personal, privado | El plan de una sola persona, `valentina.pizarro` |
 
-Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las dependencias y los sprints a los proyectos que cargaste con una versión anterior. Carga además seis plantillas, para tener la galería con contenido. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
+Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las estimaciones en horas, las dependencias y los sprints a los proyectos que cargaste con una versión anterior. Carga además seis plantillas, para tener la galería con contenido. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
 
 ### Ausencias de demostración
 
@@ -687,6 +699,7 @@ Un Técnico o un Solicitante que abre `/groups` recibe **Acceso denegado**: pert
 4. **Reportes.** Como `marcela.rojas`, abre **Reportes** y elige «Últimos 90 días»: las cuatro cifras, los gráficos y la tabla por técnico. Haz clic en cualquier número: el listado se abre filtrado y su pestaña «Todos» muestra esa cifra. Despliega «Ver como tabla» bajo el gráfico semanal. Pulsa **Excel**: el archivo trae las mismas cifras, una hoja por sección. En **Tickets**, filtra por una prioridad y pulsa **CSV**: el archivo trae exactamente esas filas, en ese orden. Como `diego.soto`, la tabla muestra solo su fila; un solicitante que abre `/reports` recibe **Acceso denegado**.
 5. **Reasignación masiva.** Como `marcela.rojas`, abre **Reasignación**, elige a Valentina Pizarro, marca como destino a Diego Soto y a Felipe Araya, escribe un motivo y pulsa **Revisar la reasignación**: ves quién recibe cuántos tickets y todavía no cambió nada. **Confirmar** ejecuta (esto sí modifica tus datos de demostración) y muestra lo reasignado y lo omitido. Un técnico que abre `/reassign` recibe **Acceso denegado**.
 6. **Ausencias.** Como `marcela.rojas`, abre **Ausencias**: ves el motivo de Diego y de Valentina, que son de su grupo, y «Reservado» en el de Felipe. Pulsa **10 por repartir** junto a Valentina: la reasignación se abre con ella elegida y el motivo ya escrito. Entra como `valentina.pizarro`: ve los días de todos, pero solo su propio motivo.
+7. **Carga por semana.** Con los proyectos y las ausencias de demostración cargados, abre **Carga de trabajo → Por semana** como `marcela.rojas`: ves a Diego, a Francisca y a Valentina, además de a ti. Valentina tiene una semana en la que falta y le quedó trabajo. Pulsa su nombre para ver de dónde salen las horas. Como `diego.soto` ves solo la tuya.
 
 ### 6. Configuración y base de conocimiento
 

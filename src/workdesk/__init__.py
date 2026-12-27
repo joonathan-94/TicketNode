@@ -67,6 +67,7 @@ from .workload import bp as workload_bp
 # Al final a propósito: usa las tareas y el SLA, que se importan entre sí y necesitan que los
 # tickets ya estén cargados.
 from .absences.routes import bp as absences_bp  # isort: skip
+from .workload import weekly_routes as weekly_routes  # isort: skip
 
 
 def create_app(

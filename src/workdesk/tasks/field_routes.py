@@ -17,6 +17,7 @@ from ..projects.releases import planned_releases
 from ..projects.sprints import open_sprints
 from ..projects.states import active_states
 from ..security import can_edit_task, can_manage_project, current_actor
+from ..workload.notices import warn_assigned
 from . import service
 from .access import (
     READ_ONLY_MESSAGE,
@@ -137,6 +138,7 @@ def _save(task, field: str, custom, form: FieldForm):
     """Guarda el dato. None si hay que volver a mostrar el formulario con lo que está mal."""
 
     values = {name: form[name].data for name in _FIELD_INPUTS.get(field, (field,))}
+    assigned = [assignment.usuario_id for assignment in task.responsables_vigentes]
 
     if field in ("sprint", "release"):
         values["valor"] = chosen_number(request.form.get("valor"))
@@ -185,6 +187,9 @@ def _save(task, field: str, custom, form: FieldForm):
 
         if warning := change.warning or applied.warning:
             flash(warning, "warning")
+
+        if change and field in ("assignees", "dates"):
+            warn_assigned(task, known=assigned if field == "assignees" else ())
 
         return redirect(back_url(task))
 

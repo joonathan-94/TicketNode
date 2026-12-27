@@ -786,6 +786,8 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 **Dependencias.** EVO-23, EVO-08 (que se adelanta a esta versión) y la carga de trabajo (`v0.6.0`). **Esfuerzo:** medio. **Versión:** `v2.3.0`.
 
+**Estado.** Hecha en la entrega 2 de `v2.3.0` (reglas en `06`, RN-230 a RN-233). Lo que estaba sin decidir: cada ticket activo suma las mismas horas, 2 al inicio y configurables; las tareas de un proyecto que quien mira no puede ver suman como «Otros proyectos», sin nombrarlas; y lo que está en puntos no se convierte a horas. El turno de guardia se sumará con EVO-11.
+
 ### EVO-29 — Salud, actualizaciones de estado, panel e informes
 
 **Qué es.** Saber cómo va cada proyecto y contarlo.
@@ -951,6 +953,7 @@ Las de `v2.0.0` a `v2.2.0` ya existen y están en `09_modelo_de_datos.md`, secci
 | 2026-12-27 | Las versiones existen en los proyectos Scrum y Kanban. Un error escalado desde un ticket se vuelve tarea solo cuando el proyecto lo acepta, y cada proyecto elige si los recibe. |
 | 2026-12-27 | Las métricas de flujo dicen cuánto tarda la mitad de las tareas y cuánto casi todas, en lugar de un promedio. `v2.2.0` cerrada en cinco entregas. |
 | 2026-12-27 | Las ausencias las registra cada persona, sin aprobación, y también su Supervisor. El personal ve los días; el motivo, solo quien la gestiona, y nunca llega a la auditoría, a los avisos ni al historial de un ticket. No cambian solas ni la asignación ni la capacidad de un sprint. |
+| 2026-12-27 | La carga por semana suma lo que queda de cada tarea en horas y 2 horas por ticket activo (configurable), frente a las horas del calendario laboral sin las ausencias. Un proyecto que no se puede ver aporta solo sus horas. Cada persona ve la suya; Supervisión, la de su equipo. Los avisos al asignar nunca impiden asignar. |
 
 ---
 
