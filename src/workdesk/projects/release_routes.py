@@ -19,7 +19,7 @@ from ..models.version_proyecto import (
 from ..security import current_actor
 from . import bp
 from .access import managed_project, return_url, staff_only, visible_project
-from .base import ProjectDataError, ProjectRuleError
+from .base import ProjectDataError, ProjectRuleError, count_tasks
 from .forms import NotesForm, ReleaseForm
 from .releases import (
     create_release,
@@ -97,6 +97,15 @@ def release_new(public_id: int):
 def release_edit(public_id: int, number: int):
     project = _with_releases(managed_project(public_id))
     release = _release_or_404(project, number)
+
+    if request.method == "GET" and not release.planificada:
+        flash(
+            f"La versión {release.nombre} ya está {release.estado_nombre.lower()}: sus datos ya no "
+            "cambian.",
+            "error",
+        )
+
+        return redirect(_back(project, release))
 
     def save(form) -> str:
         changed = update_release(
@@ -282,9 +291,9 @@ def release_publish(public_id: int, number: int):
         choice=choice,
         heading=f"Publicar la versión {release.nombre}",
         message=(
-            f"Sale con {_count(load.done)}. Sus notas quedan guardadas y ya no cambian, y se avisa "
+            f"Sale con {count_tasks(load.done)}. Sus notas quedan guardadas y ya no cambian, y se avisa "
             "a quienes atienden los tickets que esperaban algo de ella."
-            + (f" {_count(len(pending)).capitalize()} sin terminar:" if pending else "")
+            + (f" {count_tasks(len(pending)).capitalize()} sin terminar:" if pending else "")
         ),
         button="Publicar",
     )
@@ -361,7 +370,3 @@ def _stop(back: str, error: ProjectRuleError):
     flash(str(error), "error")
 
     return redirect(back)
-
-
-def _count(tasks: int) -> str:
-    return "una tarea" if tasks == 1 else f"{tasks} tareas"

@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from src.workdesk.extensions import db
 from src.workdesk.models import (
     ReleaseState,
+    Tarea,
     TareaTicket,
     TaskCategory,
     TipoTarea,
@@ -367,6 +368,34 @@ def test_two_people_publishing_at_once_publish_it_only_once(app, team, scrum):
     )
 
     assert sorted(outcomes) == sorted(["ok", "La versión 1.0 ya está publicada."])
+
+
+def test_publishing_decides_with_what_others_changed_while_it_waited(app, team, scrum):
+    """La página ya leyó las tareas y las versiones: lo que otra persona cambie antes de publicar
+    vale igual."""
+    release, following = new_release(team, scrum), new_release(team, scrum, "1.1")
+    done_task(team, scrum, "Lista", release)
+    done_task(team, scrum, "Otra", following)
+    reopened = done_task(team, scrum, "Reabierta", release)
+    project_id, reopened_id, following_id = scrum.id, reopened.id, following.id
+    doing = state_of(scrum, TaskCategory.EN_CURSO)
+    seen = releases.release_tasks(release), releases.planned_releases(scrum)
+    assert all(task.terminada for task in seen[0])
+
+    def meanwhile():
+        actor = who(team, "admin")
+        service.change_state(db.session.get(Tarea, reopened_id), doing, actor=actor)
+        project = db.session.get(type(scrum), project_id)
+        releases.publish_release(releases.get_release(project, 2), 0, actor=actor)
+
+    assert run_in_threads(app, [meanwhile], (ProjectRuleError,)) == ["ok"]
+
+    with pytest.raises(ProjectRuleError, match="Elige a dónde pasa"):
+        releases.publish_release(release, following_id, actor=who(team, "tec"))
+
+    db.session.rollback()
+    assert publish(team, release) == 1
+    assert reopened.version_proyecto is None
 
 
 def test_a_read_only_project_does_not_change_its_releases(team, scrum):

@@ -1041,7 +1041,7 @@ Reglas en `docs/06` (RN-210 a RN-213), tablas en `docs/09` (13 ter.12) y pantall
 - **`Proyecto.usa_sprints`** es verdadero solo en Scrum. Todo lo demás pregunta por él: las páginas responden 404, y el filtro, la columna y el campo no se ofrecen.
 - **`tasks/sprints.py`** (`put_in_sprint`) es lo único que escribe `tareas_sprints`: cierra la fila vigente, abre otra y anota el evento. `Tarea.sprint` es una relación de solo lectura a la fila vigente.
 - **`tasks/service.py`:** `set_sprint` comprueba las reglas. `create_task` pasa el sprint a la primera subtarea, y reabrir una tarea de un sprint cerrado la devuelve al backlog. «Deshacer» restaura el sprint y el lugar.
-- **`projects/sprints.py`:** crear, editar, iniciar, cerrar y descartar, siempre con el proyecto bloqueado. `sprint_loads` calcula la carga de todos con una sola consulta. `start_blocker` dice por qué no se puede iniciar uno, y lo usan la pantalla y el servicio.
+- **`projects/sprints.py`:** crear, editar, iniciar, cerrar y descartar, siempre con el proyecto bloqueado. `list_sprints` y `unfinished_tasks` releen lo que la sesión ya tenía en memoria (`populate_existing`): lo que se decide después de esperar el bloqueo usa los datos de ese momento. `sprint_loads` calcula la carga de todos con una sola consulta. `start_blocker` dice por qué no se puede iniciar uno, y lo usan la pantalla y el servicio.
 - **`tasks/backlog.py`:** `move_task` pone una tarea antes o después de otra, y en otro sprint si se pide. Busca un número libre entre las dos vecinas; si no queda, `_renumber` reparte otra vez los huecos. `load_backlog` lee la página: hasta 200 tareas del backlog y, con `?todas=1`, el resto.
 - **`js/projects/backlog.js`** solo arrastra: al soltar llena el mismo formulario que usan «Subir» y «Bajar» y lo envía `live-view.js`. Si no se pudo guardar, la fila vuelve a su lugar.
 
@@ -1061,7 +1061,7 @@ Reglas en `docs/06` (RN-214 y RN-215) y pantallas en `docs/11` (41.1 sexies).
 
 Reglas en `docs/06` (RN-216 a RN-220), tablas en `docs/09` (13 ter.13) y pantallas en `docs/11` (41.1 septies).
 
-- **`projects/releases.py`:** crear, editar, publicar y descartar, siempre con el proyecto bloqueado. `release_loads` cuenta lo hecho y lo que falta de todas con una sola consulta.
+- **`projects/releases.py`:** crear, editar, publicar y descartar, siempre con el proyecto bloqueado y, como en los sprints, releyendo las versiones y sus tareas. `release_loads` cuenta lo hecho y lo que falta de todas con una sola consulta.
 - **Las notas:** `generated_notes` las arma con las tareas hechas; `release_notes` devuelve las escritas o, si no hay, las generadas. `note_blocks` separa apartados, listas y texto, y la plantilla los muestra escapados: nunca se interpreta HTML. Publicar guarda el texto de ese momento.
 - **`tasks/releases.py`** pone una tarea en una versión y dice cuándo no se puede cambiar. `tasks/service.py` la quita de una publicada al reabrirla, y «Deshacer» la devuelve.
 - **En las direcciones,** el filtro se llama `version` y el dato que se cambia, `release`: `version` ya es, en los formularios, la del control de ediciones.

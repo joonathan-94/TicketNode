@@ -16,7 +16,7 @@ from ..security import current_actor
 from ..tasks.upkeep import tasks_per_state, unfinished_tasks_of
 from . import bp, queries
 from .access import managed_project, staff_only
-from .base import ProjectDataError, ProjectRuleError, full_name
+from .base import ProjectDataError, ProjectRuleError, count_tasks, full_name
 from .fields import tasks_per_field
 from .forms import MemberForm, RowForm, StateForm
 from .labels import tasks_per_label
@@ -150,8 +150,9 @@ def member_remove(public_id: int, member_id: int):
     choice = None
 
     if tasks:
-        count = "una tarea" if len(tasks) == 1 else f"{len(tasks)} tareas"
-        message += f" Tiene {count} sin terminar: elige quién sigue con ese trabajo."
+        message += (
+            f" Tiene {count_tasks(len(tasks))} sin terminar: elige quién sigue con ese trabajo."
+        )
         choice = {
             "label": "Pasar sus tareas a",
             "options": [(user.id, full_name(user)) for user in successors(project, member)],
@@ -297,8 +298,9 @@ def state_deactivate(public_id: int, state_id: int):
     choice = None
 
     if tasks and options:
-        count = "Tiene una tarea" if tasks == 1 else f"Tiene {tasks} tareas"
-        message += f" {count}: elige a qué estado de la misma categoría pasan."
+        message += (
+            f" Tiene {count_tasks(tasks)}: elige a qué estado de la misma categoría pasan."
+        )
         choice = {"label": "Pasar sus tareas a", "options": options}
 
     return confirm_page(

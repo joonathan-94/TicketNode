@@ -16,7 +16,8 @@ Solo comprueban lo que se puede verificar sin interpretar prosa:
 - la matriz de trazabilidad (`docs/15_trazabilidad_del_mvp.md`) tiene exactamente una fila por
   cada RF, RNF, CU y UI que definen los documentos, con un estado conocido, sin citar módulos
   de tests ni archivos que no existan, y su resumen es la cuenta real de sus filas; desde la
-  versión 1.0.0, ninguna fila queda pendiente.
+  versión 1.0.0, ninguna fila queda pendiente;
+- las tablas y las migraciones que dice el README son las reales.
 
 Si una falla, no se arregla el test: se actualiza el documento (o, si la variable, el
 comando o la ruta de verdad ya no existen, se quita de ellos).
@@ -27,6 +28,7 @@ from pathlib import Path
 
 import pytest
 
+from src.workdesk.extensions import db
 from src.workdesk.version import VERSION
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -144,6 +146,15 @@ def test_the_route_list_is_the_real_route_map(app, document):
     assert not missing, f"{document} no lista las rutas: {missing}"
     assert not unknown, f"{document} lista rutas que no existen: {unknown}"
     assert not different, f"{document} se equivoca de métodos en: {different}"
+
+
+def test_the_readme_counts_the_real_tables_and_migrations(app):
+    readme = _read("README.md")
+    tables = re.findall(r"(\d+) tablas|<h3>(\d+)</h3><strong>Tablas", readme)
+    migrations = list((ROOT / "migrations" / "versions").glob("*.py"))
+
+    assert {int(a or b) for a, b in tables} == {len(db.metadata.tables)}
+    assert re.findall(r"(\d+) migraciones", readme) == [str(len(migrations))]
 
 
 def test_every_migration_is_listed_in_the_project_context():

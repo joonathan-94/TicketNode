@@ -31,7 +31,6 @@ from ..models.sprint import (
     MAX_SPRINT_DAYS,
     MAX_SPRINT_GOAL_LENGTH,
     MAX_SPRINT_NAME_LENGTH,
-    OPEN_SPRINT_STATES,
 )
 from ..models.tarea import FINISHED_CATEGORIES
 from ..models.tipo_tarea import MILESTONE_CODE
@@ -39,7 +38,7 @@ from ..sla.periods import current_time
 from ..tasks.sprints import BACKLOG, put_in_sprint
 from ..tasks.validation import clean_amount, clean_day
 from ..tasks.workdays import Workdays
-from .base import ProjectDataError, ProjectRuleError, lock_editable
+from .base import ProjectDataError, ProjectRuleError, count_tasks, lock_editable
 from .history import record_event
 
 E = ProjectEvent
@@ -50,7 +49,6 @@ MAX_PLANNED = 10
 # El largo que se propone para el primero; los demás copian el del anterior.
 USUAL_DAYS = 14
 
-_OPEN = [state.value for state in OPEN_SPRINT_STATES]
 _FINISHED = [category.value for category in FINISHED_CATEGORIES]
 
 
@@ -73,6 +71,8 @@ def list_sprints(project: Proyecto) -> list[Sprint]:
                 Sprint.fecha_terminado.desc().nulls_last(),
                 Sprint.numero,
             )
+            # Lo que la página ya había leído pudo cambiar mientras se esperaba el bloqueo.
+            .execution_options(populate_existing=True)
         )
     )
 
@@ -170,6 +170,8 @@ def unfinished_tasks(sprint: Sprint) -> list[Tarea]:
                 EstadoTareaProyecto.categoria.not_in(_FINISHED),
             )
             .order_by(Tarea.orden_backlog, Tarea.id)
+            # Lo que la página ya había leído pudo cambiar mientras se esperaba el bloqueo.
+            .execution_options(populate_existing=True)
         )
     )
 
@@ -413,6 +415,7 @@ def discard_sprint(sprint: Sprint, *, actor: User) -> int:
         db.select(Tarea)
         .join(TareaSprint, TareaSprint.tarea_id == Tarea.id)
         .where(TareaSprint.sprint_id == sprint.id, TareaSprint.fecha_fin.is_(None))
+        .execution_options(populate_existing=True)
     ).all()
     _move_out(tasks, None, actor)
     sprint.estado = SprintState.DESCARTADO.value
@@ -503,6 +506,4 @@ def _shown(values: dict) -> dict:
 
 
 def _amounts(tasks: int, amount: Decimal, name: str) -> dict:
-    counted = "1 tarea" if tasks == 1 else f"{tasks} tareas"
-
-    return {name: f"{counted}, {format_number(Decimal(amount))} puntos"}
+    return {name: f"{count_tasks(tasks, one='1')}, {format_number(Decimal(amount))} puntos"}
