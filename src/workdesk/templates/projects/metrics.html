@@ -1,6 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import empty_state %}
 {% from "projects/_macros.html" import day %}
+{% from "projects/_metrics.html" import figure, metrics_pages, team_note %}
 {% from "projects/_sprint_charts.html" import chart_key, chart_plot, sprint_progress %}
 {% from "projects/_sprint_macros.html" import sprint_badge %}
 
@@ -15,19 +16,13 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/sprint-charts.css') }}">
 {% endblock %}
 
-{% macro figure(label, value, hint) %}
-    <div class="card sprint-figure">
-        <dt class="sprint-figure__label">{{ label }}</dt>
-        <dd class="sprint-figure__value">{{ value }}</dd>
-        <dd class="sprint-figure__hint">{{ hint }}</dd>
-    </div>
-{% endmacro %}
-
 {% block content %}
     {% set tab = 'metricas' %}
     {% include "projects/_header.html" %}
 
     <div class="backlog">
+        {{ metrics_pages(project, 'sprints') }}
+
         {% if not velocity.sprints and not progress %}
             {% call empty_state(
                 "Todavía no hay nada que medir",
@@ -99,7 +94,7 @@
             {{ sprint_progress(sprint, progress, charts, day_name, short, with_changes=false) }}
         {% endif %}
 
-        {% if velocity.sprints or progress %}<p class="sprint-chart__about mb-0">Estos datos son del equipo completo. WorkDesk no mide a cada persona.</p>{% endif %}
+        {% if velocity.sprints or progress %}{{ team_note() }}{% endif %}
     </div>
 {% endblock %}
 

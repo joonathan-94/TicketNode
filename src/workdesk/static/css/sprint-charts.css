@@ -1,4 +1,5 @@
-/* Los gráficos de los sprints y las métricas (docs/11, 41.1 sexies). Solo tokens --wd-*.
+/* Los gráficos de los sprints, el flujo y las métricas (docs/11, 41.1 sexies y octies). Solo
+   tokens --wd-*.
 
    El azul es siempre lo que importa leer y el gris, con qué se compara: ese par se distingue también
    con daltonismo, en los dos temas. */
@@ -59,6 +60,14 @@
 
 .sprint-chart__key--total {
     border-color: var(--wd-border-control);
+}
+
+.sprint-chart__key--waiting {
+    border-color: var(--wd-border-control);
+}
+
+.sprint-chart__key--running {
+    border-color: var(--wd-tone-amber-strong);
 }
 
 .sprint-chart__key--pace {
@@ -154,6 +163,30 @@
     stroke: var(--wd-border-control);
 }
 
+/* Las etapas del flujo, una sobre otra: relleno suave y su borde superior a todo color. */
+.sprint-chart__layer {
+    fill: var(--wd-primary);
+    fill-opacity: 0.22;
+}
+
+.sprint-chart__layer--waiting {
+    fill: var(--wd-border-control);
+    fill-opacity: 0.14;
+}
+
+.sprint-chart__layer--running {
+    fill: var(--wd-tone-amber-strong);
+    fill-opacity: 0.3;
+}
+
+.sprint-chart__line--waiting {
+    stroke: var(--wd-border-control);
+}
+
+.sprint-chart__line--running {
+    stroke: var(--wd-tone-amber-strong);
+}
+
 .sprint-chart__line--pace {
     stroke: var(--wd-text-muted);
     stroke-width: 1.5;
@@ -169,6 +202,14 @@
 
 .sprint-chart__dot--total {
     fill: var(--wd-border-control);
+}
+
+.sprint-chart__dot--waiting {
+    fill: var(--wd-border-control);
+}
+
+.sprint-chart__dot--running {
+    fill: var(--wd-tone-amber-strong);
 }
 
 .sprint-chart__dot--pace {
@@ -204,6 +245,17 @@
     paint-order: stroke;
 
     transform: translateX(12px);
+}
+
+/* Una columna sola, sobre su centro. */
+.sprint-chart__bar--alone {
+    width: 36px;
+
+    transform: translateX(-18px);
+}
+
+.sprint-chart__value--alone {
+    transform: none;
 }
 
 .sprint-chart__area.is-read [data-place]:not(.is-on) {
@@ -315,6 +367,39 @@
     font-size: 0.8125rem;
 }
 
+/* --- El flujo -------------------------------------------------------------- */
+
+.flow-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+}
+
+.flow-toolbar__period {
+    margin-left: auto;
+}
+
+.flow-figures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.flow-slow {
+    margin-right: 12px;
+
+    color: var(--wd-tone-amber-text);
+}
+
+.flow-blocked {
+    color: var(--wd-text-muted);
+}
+
+.flow-age {
+    min-width: 96px;
+
+    text-align: right;
+}
+
 /* El enlace a cada sprint, con alto suficiente para tocarlo. */
 .sprint-chart__details th a {
     display: inline-block;
@@ -323,6 +408,10 @@
 }
 
 @media (max-width: 991.98px) {
+    .flow-figures {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .sprint-charts {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -332,6 +421,17 @@
     .sprint-figures {
         grid-template-columns: minmax(0, 1fr);
         gap: 12px;
+    }
+
+    .flow-toolbar__period {
+        margin-left: 0;
+    }
+
+    /* Debajo de su tarea, alineado con ella. */
+    .flow-age {
+        flex-basis: 100%;
+
+        text-align: left;
     }
 
     .sprint-chart__bar {
@@ -346,5 +446,15 @@
         font-size: 12px;
 
         transform: translateX(7.5px);
+    }
+
+    .sprint-chart__bar--alone {
+        width: 24px;
+
+        transform: translateX(-12px);
+    }
+
+    .sprint-chart__value--alone {
+        transform: none;
     }
 }

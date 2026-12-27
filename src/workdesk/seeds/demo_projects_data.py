@@ -338,6 +338,34 @@ RENEWAL = DemoProject(
     ),
 )
 
+# Lo que el equipo de redes ya terminó: de aquí salen sus métricas de flujo. Casi todo toma de uno a
+# cinco días; lo que se alargó fue lo que dependía de otros.
+NETWORK_HISTORY = (
+    DemoTask("Reemplazar los cables sueltos del mesón de ventas", start=-30, end=-29, who=(DIEGO,), created=-31,
+             labels=("Cableado",), moves=((-30, DOING), (-29, DONE))),
+    DemoTask("Actualizar el firmware de los puntos de acceso", start=-28, end=-26, who=(DIEGO,), created=-31,
+             labels=("Wifi", "Seguridad"), moves=((-28, DOING), (-26, DONE))),
+    DemoTask("Cambiar las claves de fábrica del switch de ventas", start=-25, end=-25, who=(DIEGO,), created=-27,
+             priority="ALTA", labels=("Seguridad",), moves=((-25, DOING), (-25, DONE))),
+    DemoTask("Pedir al proveedor el detalle de los cortes de Internet", start=-26, end=-16, who=(MARCELA,), created=-28,
+             moves=((-26, DOING), (-16, DONE)),
+             comments=((-20, MARCELA, "Insistí por segunda vez. Prometen el informe para esta semana."),)),
+    DemoTask("Mover el punto de acceso de la entrada", start=-23, end=-20, who=(VALENTINA,), created=-25,
+             labels=("Wifi",), moves=((-23, DOING), (-20, DONE))),
+    DemoTask("Etiquetar las bocas de red de las oficinas", start=-17, end=-13, who=(DIEGO,), created=-24,
+             labels=("Cableado",), moves=((-17, DOING), (-13, DONE))),
+    DemoTask("Quitar del wifi los equipos que ya no se usan", start=-16, end=-15, who=(VALENTINA,), created=-18,
+             labels=("Wifi", "Seguridad"), moves=((-16, DOING), (-15, DONE))),
+    DemoTask("Cambiar el cable del reloj control", start=-14, end=-14, who=(VALENTINA,), created=-15,
+             priority="ALTA", labels=("Cableado",), moves=((-14, DOING), (-14, DONE))),
+    DemoTask("Separar los canales del wifi de la sucursal", start=-13, end=-11, who=(VALENTINA,), created=-19,
+             labels=("Wifi",), moves=((-13, DOING), (-11, DONE))),
+    DemoTask("Guardar una copia de la configuración de cada equipo", start=-12, end=-7, who=(DIEGO,), created=-20,
+             labels=("Seguridad",), moves=((-12, DOING), (-7, DONE))),
+    DemoTask("Bloquear los puertos de red sin uso", start=-6, end=-5, who=(DIEGO,), created=-14,
+             labels=("Seguridad", "Cableado"), moves=((-6, DOING), (-5, DONE))),
+)
+
 NETWORK = DemoProject(
     name="Mejoras de la red y el wifi",
     goal="Terminar con los cortes de la bodega y la sala de reuniones, un problema a la vez.",
@@ -353,6 +381,7 @@ NETWORK = DemoProject(
     labels=(("Wifi", "blue"), ("Cableado", "slate"), ("Seguridad", "purple")),
     fields=(("Sede", "LISTA", "Lo Marcoleta\nManuel Antonio Matta"),),
     tasks=(
+        *NETWORK_HISTORY,
         DemoTask("Medir la señal en las dos sucursales", start=-29, end=-25, who=(VALENTINA,), created=-30,
                  labels=("Wifi",), moves=((-29, DOING), (-25, DONE))),
         DemoTask("Ordenar y rotular el gabinete de la bodega", start=-22, end=-18, who=(DIEGO,), created=-26,

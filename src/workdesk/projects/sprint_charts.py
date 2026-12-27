@@ -44,6 +44,26 @@ class Column:
 
 
 @dataclass(frozen=True)
+class Layer:
+    """Una de las franjas apiladas del flujo: su relleno y el trazo de su borde superior."""
+
+    key: str
+    name: str
+    area: str
+    edge: str
+    value: str
+
+
+@dataclass(frozen=True)
+class Bar:
+    """Una columna sola, con su cifra encima."""
+
+    x: float
+    y: float
+    label: str
+
+
+@dataclass(frozen=True)
 class Chart:
     height: int
     y_ticks: list[tuple[float, str]]
@@ -55,6 +75,8 @@ class Chart:
     rests: list[tuple[float, float]] = ()
     columns: list[Column] = ()
     average: float | None = None
+    layers: list[Layer] = ()
+    bars: list[Bar] = ()
 
 
 def day_name(day) -> str:
@@ -88,7 +110,7 @@ def _progress_chart(
     days = progress.days
     count = len(days) - 1
     reached = progress.reached
-    y_of, ticks = _scale(
+    y_of, ticks = scale(
         value for _, _, read, _ in series for day in days if (value := read(day)) is not None
     )
 
@@ -159,7 +181,7 @@ def _rests(days: list[DayProgress]) -> list[tuple[int, int]]:
 def velocity_chart(velocity: Velocity) -> Chart:
     """Lo comprometido y lo terminado en cada sprint, con el promedio de los últimos."""
     sprints = velocity.sprints
-    y_of, ticks = _scale(value for s in sprints for value in (s.comprometido, s.completado))
+    y_of, ticks = scale(value for s in sprints for value in (s.comprometido, s.completado))
     places = [round(100 * (n + 0.5) / len(sprints), 3) for n in range(len(sprints))]
 
     def bar(value: Decimal) -> tuple[float, float]:
@@ -195,7 +217,7 @@ def short(value: Decimal) -> str:
     return format_number(round(Decimal(value), 1))
 
 
-def _scale(values) -> tuple[Callable[[Decimal], float], list[tuple[float, str]]]:
+def scale(values) -> tuple[Callable[[Decimal], float], list[tuple[float, str]]]:
     """Cómo pasa un valor a su altura, y las marcas del eje, en números redondos."""
     largest = max(values, default=Decimal(0)) or Decimal(1)
     step = _step(largest)

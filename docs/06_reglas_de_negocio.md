@@ -2430,6 +2430,34 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * Quien lo escaló recibe el resultado.
 * Con errores por revisar no se puede completar, cancelar ni archivar el proyecto, ni cambiar a una forma de trabajo sin versiones: nadie debe quedarse sin respuesta. Dejar de recibir errores no toca los que ya esperan.
 
+## RN-221 — Métricas de flujo (`v2.2.0`)
+
+* Las tienen los proyectos **Kanban y Scrum**. Un proyecto clásico se sigue con su plan, y uno personal no se mide: sería medir a una persona.
+* Las ve quien ve el proyecto. **Son del equipo, nunca de una persona**, igual que la velocidad (RN-215).
+* **No se guardan:** se calculan desde el historial, por la categoría de cada estado. Renombrar una columna no cambia los números.
+* Se miran los últimos **30, 90 o 180 días corridos**, o desde la primera tarea si el proyecto es más nuevo. Uno terminado se mide hasta el día en que terminó.
+* Una tarea con subtareas no cuenta: cuentan las suyas. Un hito tampoco, porque es una fecha y no un trabajo. Una cancelada sale de la cuenta.
+
+## RN-222 — Tiempo de ciclo y tiempo de entrega (`v2.2.0`)
+
+* **Tiempo de ciclo:** desde la primera vez que la tarea entró en *En curso* hasta que quedó *Hecha*. Devolverla a *Por hacer* no reinicia la cuenta.
+* **Tiempo de entrega:** desde que se creó hasta que quedó *Hecha*.
+* Se cuentan en **días laborales** y el primer día cuenta: lo que se empieza y se termina el mismo día tomó uno.
+* Si una tarea se reabre, vale la última vez que se terminó. Mientras está reabierta no cuenta como terminada.
+* La que pasa directo a *Hecha* no tiene tiempo de ciclo. La página dice cuántas son.
+* Se muestra **el tiempo de la mitad** de las tareas y, con cinco terminadas o más, **el de 85 de cada 100**, que es lo habitual. No se usa el promedio: una sola tarea muy larga lo cambia todo.
+
+## RN-223 — Flujo acumulado (`v2.2.0`)
+
+* Dice cuántas tareas había en cada etapa **al terminar cada día**: por empezar (*Sin empezar* y *Por hacer*), en curso y hechas.
+* Las hechas se cuentan desde el comienzo del período. Con todas las anteriores, las otras dos etapas quedarían aplastadas y no se leerían.
+
+## RN-224 — Cuánto lleva una tarea en curso (`v2.2.0`)
+
+* En el Tablero, cada tarjeta **en curso** dice cuántos días laborales lleva en su columna, desde el segundo. Vale para todas las formas de trabajo. Las que no se han empezado no lo dicen: esperar es su estado normal, y esa espera ya está en el tiempo de entrega.
+* En las métricas se listan las diez que se empezaron hace más tiempo. Se marcan las que superan lo habitual; con menos de cinco terminadas no se marca ninguna.
+* Es un aviso para el equipo: no envía notificaciones ni impide nada.
+
 ---
 
 # 24. Auditoría administrativa

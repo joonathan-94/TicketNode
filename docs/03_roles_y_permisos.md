@@ -675,7 +675,7 @@ Como en los tickets, el servidor responde 404 si la persona no puede ver el proy
 
 | Acción | Técnico | Supervisor | Administrador |
 | --- | --- | --- | --- |
-| Ver el backlog, los sprints y las métricas del equipo | Si ve el proyecto | Si ve el proyecto | ✅ |
+| Ver el backlog, los sprints y las métricas del equipo, también las de flujo | Si ve el proyecto | Si ve el proyecto | ✅ |
 | Poner una tarea en un sprint o devolverla al backlog | Si puede editarla | Si puede editarla | ✅ |
 | Ordenar el backlog; crear, editar, iniciar, cerrar y descartar sprints | Si gestiona el proyecto | Si gestiona el proyecto | ✅ |
 

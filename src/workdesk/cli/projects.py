@@ -13,8 +13,9 @@ def register(app: Flask) -> None:
 
         Requiere seed-demo (las personas y los grupos). Si están los tickets y los equipos de
         demostración, vincula cada tarea con los suyos. No duplica los proyectos ya cargados: les
-        agrega los vínculos, las dependencias, la línea base, los sprints, las versiones,
-        los errores que escalaron los tickets y las plantillas que falten. No se ejecuta con APP_ENV=production.
+        agrega lo terminado, los vínculos, las dependencias, la línea base, los sprints, las
+        versiones, los errores que escalaron los tickets y las plantillas que falten. No se ejecuta
+        con APP_ENV=production.
         """
 
         if current_app.config["APP_ENV"] == "production":
@@ -28,7 +29,7 @@ def register(app: Flask) -> None:
             raise click.ClickException(str(error)) from error
 
         click.echo(
-            f"Proyectos demo creados: {result.created} (con {result.tasks} tareas). "
+            f"Proyectos demo creados: {result.created}. Tareas nuevas: {result.tasks}. "
             f"Omitidos (ya existían): {result.skipped}. "
             f"Vínculos con tickets y equipos demo: {result.linked}. "
             f"Dependencias entre tareas: {result.dependencies}. "

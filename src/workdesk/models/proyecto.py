@@ -314,6 +314,12 @@ class Proyecto(ModificationMixin, db.Model):
         return not any(m.es_responsable and m.usuario.activo for m in self.miembros_vigentes)
 
     @property
+    def usa_flujo(self) -> bool:
+        """Si muestra sus métricas de flujo (RN-221). Un proyecto clásico se sigue con su plan y uno
+        personal no se mide: sería medir a una persona."""
+        return self.metodologia in (ProjectMethod.SCRUM, ProjectMethod.KANBAN)
+
+    @property
     def solo_lectura(self) -> bool:
         """Completado, cancelado o archivado: hay que reabrirlo para cambiarlo (RN-190)."""
         return self.terminado or self.archivado

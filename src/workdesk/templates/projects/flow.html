@@ -1,0 +1,157 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state %}
+{% from "projects/_macros.html" import tone_badge %}
+{% from "projects/_metrics.html" import figure, metrics_pages, pills, team_note %}
+{% from "projects/_sprint_charts.html" import chart_key, chart_plot %}
+
+{# El flujo de un proyecto Kanban o Scrum: cuánto tarda el trabajo y dónde se junta (docs/11, 41.1
+   octies). Es del equipo, nunca de una persona. #}
+{% block title %}Flujo · {{ project.codigo }} {{ project.nombre }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-backlog.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sprint-charts.css') }}">
+{% endblock %}
+
+{% macro days(amount) %}{{ amount }} {{ 'día' if amount == 1 else 'días' }}{% endmacro %}
+{% macro tasks(amount) %}{{ amount }} {{ 'tarea' if amount == 1 else 'tareas' }}{% endmacro %}
+
+{# Una cifra de tiempo: lo que tarda la mitad y, si hay cómo saberlo, casi todas. #}
+{% macro time_figure(label, durations, about) %}
+    {{ figure(label, days(durations.half) if durations.half else "Sin datos",
+        about ~ (". La mitad tarda eso o menos" ~ ("; 85 de cada 100, hasta " ~ days(durations.usual) if durations.usual else "") if durations.half else "")) }}
+{% endmacro %}
+
+{% block content %}
+    {% set tab = 'metricas' %}
+    {% include "projects/_header.html" %}
+
+    <div class="backlog">
+        {% if project.usa_sprints or flow %}
+        <div class="flow-toolbar">
+            {{ metrics_pages(project, 'flujo') }}
+            {% if flow %}
+                {% set links = namespace(items=[]) %}
+                {% for option in periods %}
+                    {% set links.items = links.items + [(url_for('projects.flow_page', public_id=project.public_id, periodo=option), option ~ ' días', option == period)] %}
+                {% endfor %}
+                <div class="flow-toolbar__period">{{ pills(links.items, 'Período') }}</div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if not flow %}
+            {% call empty_state(
+                "Todavía no hay nada que medir",
+                "Las métricas aparecen cuando el proyecto tiene tareas: cuántas hay en cada etapa y cuánto tardan en terminarse.",
+                icon="graph-up",
+                boxed=True,
+            ) %}
+                <a class="btn btn-primary" href="{{ url_for('projects.board_page', public_id=project.public_id) }}">Ir al tablero</a>
+            {% endcall %}
+        {% else %}
+            <dl class="sprint-figures flow-figures">
+                {{ time_figure("Tiempo de ciclo", flow.cycle, "Desde que se empieza hasta que se termina") }}
+                {{ time_figure("Tiempo de entrega", flow.delivery, "Desde que se crea hasta que se termina") }}
+                {{ figure("Terminadas", tasks(flow.finished),
+                    ("unas " ~ short(flow.per_week) ~ " por semana, " if flow.per_week else "") ~ "del " ~ day_name(flow.days[0].day) ~ " al " ~ day_name(flow.days[-1].day)) }}
+                {{ figure("En curso", tasks(flow.running_total),
+                    ("1 lleva" if flow.slow_total == 1 else flow.slow_total ~ " llevan") ~ " más de lo habitual" if flow.slow_total
+                    else ("ninguna lleva más de lo habitual" if flow.running_total and flow.cycle.usual else "en este momento")) }}
+            </dl>
+
+            <section class="card sprint-chart" aria-labelledby="chart-flow">
+                <h2 class="sprint-chart__title" id="chart-flow">Cuántas hay en cada etapa</h2>
+                <p class="sprint-chart__about">Al terminar cada día. Si la franja «En curso» se ensancha, se empieza más de lo que se termina. Se conoce como diagrama de flujo acumulado.</p>
+                {% if diagram %}
+                    <ul class="sprint-chart__legend">
+                        {% for layer in diagram.layers %}<li>{{ chart_key(layer.key) }}{{ layer.name }}: <strong>{{ layer.value }}</strong></li>{% endfor %}
+                    </ul>
+                    {{ chart_plot(diagram, "chart-flow", "flow-table") }}
+
+                    <details class="sprint-chart__details" id="flow-table">
+                        <summary>Ver como tabla</summary>
+                        <div class="table-responsive">
+                            <table class="table table-stack table-sm mb-0 mt-2">
+                                <caption class="visually-hidden">Cuántas tareas había en cada etapa al terminar el día{{ ', una vez por semana' if table_days|length < flow.days|length }}</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Día</th>
+                                        {% for name in stage_names.values() %}<th scope="col" class="text-end">{{ name }}</th>{% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in table_days %}
+                                        <tr>
+                                            <th scope="row" class="fw-normal">{{ day_name(item.day) }}</th>
+                                            {% for stage in stage_names %}<td class="text-end">{{ item[stage] }}</td>{% endfor %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                {% else %}
+                    <p class="mt-3 mb-0">El gráfico aparece desde el segundo día.</p>
+                {% endif %}
+            </section>
+
+            {% if cycle_chart %}
+                <section class="card sprint-chart" aria-labelledby="chart-cycle">
+                    <h2 class="sprint-chart__title" id="chart-cycle">Cuánto tardan en hacerse</h2>
+                    <p class="sprint-chart__about">Cuántas tareas tomó cada cantidad de días laborales, desde que se empezaron. Las columnas de la derecha son las que se alargaron.{% if flow.skipped %} {{ '1 pasó' if flow.skipped == 1 else flow.skipped ~ ' pasaron' }} directo a «Hecha» y no {{ 'cuenta' if flow.skipped == 1 else 'cuentan' }} aquí.{% endif %}</p>
+                    <div class="mt-3">{{ chart_plot(cycle_chart, "chart-cycle", "cycle-table") }}</div>
+
+                    <details class="sprint-chart__details" id="cycle-table">
+                        <summary>Ver como tabla</summary>
+                        <div class="table-responsive">
+                            <table class="table table-stack table-sm mb-0 mt-2">
+                                <caption class="visually-hidden">Cuántas tareas se terminaron en cada cantidad de días laborales</caption>
+                                <thead><tr><th scope="col">Tiempo de ciclo</th><th scope="col" class="text-end">Tareas</th></tr></thead>
+                                <tbody>
+                                    {% for start, end, amount in flow.cycle.groups %}
+                                        <tr><th scope="row" class="fw-normal">{{ group_name(start, end) }}</th><td class="text-end">{{ amount }}</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                </section>
+            {% endif %}
+
+            {% if flow.running %}
+                <section class="card sprint-chart" aria-labelledby="flow-running">
+                    <h2 class="sprint-chart__title" id="flow-running">Lo que lleva más tiempo en curso</h2>
+                    <p class="sprint-chart__about">En días laborales, contando el día en que se empezó.{% if flow.cycle.usual %} Lo habitual es terminarlas en {{ days(flow.cycle.usual) }} o menos.{% endif %}</p>
+                    <ul class="row-list">
+                        {% for item in flow.running %}
+                            <li>
+                                <span class="row-list__main">
+                                    <span class="project-code">{{ item.task.codigo }}</span>
+                                    <a href="{{ url_for('tasks.detail', public_id=item.task.public_id) }}">{{ item.task.titulo }}</a>
+                                    {% if item.slow or item.task.bloqueada %}
+                                        <span class="d-block small">
+                                            {% if item.slow %}<span class="flow-slow"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Más de lo habitual</span>{% endif %}
+                                            {% if item.task.bloqueada %}<span class="flow-blocked"><i class="bi bi-slash-circle" aria-hidden="true"></i> Bloqueada: {{ item.task.motivo_bloqueo }}</span>{% endif %}
+                                        </span>
+                                    {% endif %}
+                                </span>
+                                {{ tone_badge(item.task.estado) }}
+                                <span class="flow-age"><strong>{{ days(item.days) }}</strong>{% if item.in_state != item.days %}<span class="d-block small text-secondary">{{ days(item.in_state) }} en esta columna</span>{% endif %}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    {% if flow.running_total > flow.running|length %}<a class="btn btn-link btn-sm" href="{{ url_for('projects.board_page', public_id=project.public_id) }}">Ver las {{ flow.running_total }} en el Tablero</a>{% endif %}
+                </section>
+            {% endif %}
+
+            {{ team_note() }}
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {% if diagram or cycle_chart %}<script type="module" src="{{ url_for('static', filename='js/projects/sprint-charts.js') }}"></script>{% endif %}
+{% endblock %}

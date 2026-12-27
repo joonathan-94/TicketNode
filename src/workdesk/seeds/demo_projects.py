@@ -93,6 +93,8 @@ from .demo_projects_data import (
     DEMO_TICKET_TASKS,
     DONE,
     MARCELA,
+    NETWORK,
+    NETWORK_HISTORY,
     DemoProject,
     DemoSprint,
     DemoTask,
@@ -169,6 +171,11 @@ def seed_demo_projects(now: datetime | None = None) -> DemoProjectsResult:
             result.sprints += len(item.sprints)
 
         stored = _stored_tasks()
+
+        if finished := _add_finished(base, stored):
+            result.tasks += finished
+            stored = _stored_tasks()
+
         result.linked = _link(base.users, now, result, stored)
         result.dependencies = _add_dependencies(base.users, stored)
         result.baselines = _add_baselines(base.users, stored)
@@ -231,6 +238,16 @@ class _Days:
     def text(self, offset: int | None) -> str | None:
         """Como llega de un formulario."""
         return None if offset is None else self[offset].isoformat()
+
+
+class _Shifted(_Days):
+    """Los días de una historia que no se cuenta desde hoy: `shift` es cuánto antes empezó."""
+
+    def __init__(self, days: _Days, shift: int) -> None:
+        self._clock, self._first, self._shift = days._clock, days._first, shift
+
+    def __getitem__(self, offset: int) -> date:
+        return super().__getitem__(offset + self._shift)
 
 
 class _Base:
@@ -417,12 +434,17 @@ class _Story:
 
         db.session.flush()
         db.session.expire(project)
-        self.labels = {label.nombre: label.id for label in active_labels(project)}
-        self.fields = {campo.nombre: campo for campo in active_fields(project)}
-        self.states = {state.nombre: state.id for state in active_states(project)}
+        self._read(project)
 
         for view in item.views:
             self._save_view(view)
+
+    def _read(self, project: Proyecto) -> None:
+        """Lo que el proyecto tiene, por su nombre."""
+        self.project = project
+        self.labels = {label.nombre: label.id for label in active_labels(project)}
+        self.fields = {campo.nombre: campo for campo in active_fields(project)}
+        self.states = {state.nombre: state.id for state in active_states(project)}
 
     def _save_view(self, view) -> None:
         kind = ViewKind(view.kind)
@@ -586,6 +608,43 @@ def _add_dependencies(users: dict[str, User], stored: dict[tuple[str, str], Tare
                 added += 1
 
     return added
+
+
+class _Finished(_Story):
+    """Agrega lo que el equipo de redes ya terminó a un proyecto que estaba cargado de antes."""
+
+    def __init__(self, base: _Base, project: Proyecto) -> None:
+        super().__init__(NETWORK, base)
+        # Los días se cuentan desde el inicio del proyecto: pudo cargarse hace semanas.
+        days = _Days(project.fecha_inicio)
+        self.base = _Base(base.users, _Shifted(days, -NETWORK.start))
+        self._read(project)
+
+    def _facts(self) -> Iterator[_Fact]:
+        for task in NETWORK_HISTORY:
+            yield from self._task_facts(task, None, NETWORK.created + 1)
+
+
+def _add_finished(base: _Base, stored: dict[tuple[str, str], Tarea]) -> int:
+    """Devuelve cuántas tareas agregó: ninguna si el proyecto ya tiene alguna de ellas."""
+    project = next((t.proyecto for (name, _title), t in stored.items() if name == NETWORK.name), None)
+
+    if project is None or project.solo_lectura or project.fecha_inicio is None:
+        return 0
+
+    if project.fecha_inicio > base.days[NETWORK.start]:
+        # Alguien atrasó su inicio: esto quedaría terminado en el futuro.
+        return 0
+
+    if any((NETWORK.name, task.title) in stored for task in NETWORK_HISTORY):
+        return 0
+
+    try:
+        with db.session.begin_nested():
+            return _Finished(base, project).tell()
+    except (KeyError, ProjectDataError, ProjectRuleError):
+        # Alguien cambió los estados, las etiquetas o las personas del proyecto.
+        return 0
 
 
 def _add_baselines(users: dict[str, User], stored: dict[tuple[str, str], Tarea]) -> int:
