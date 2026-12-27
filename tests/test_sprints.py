@@ -29,6 +29,7 @@ from src.workdesk.tasks.changes import change_field, undo_change
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, raw, who
 from tests.task_helpers import milestone_type, move, new_task, update
+from tests.ticket_helpers import run_in_threads
 
 people = group_helpers.people
 team = project_helpers.team
@@ -368,6 +369,22 @@ def test_closing_carries_what_is_pending_and_keeps_what_was_done(team, scrum, ru
     update(team, done, estimacion="13")
     db.session.refresh(sprint)
     assert sprint.completado == 3
+
+
+def test_a_sprint_closed_meanwhile_does_not_take_more_tasks(app, team, scrum, running):
+    sprint, late = running[0], new_task(team, scrum, "Tarde")
+    sprint_id = sprint.id
+    # La página ya leyó a qué sprints puede ir.
+    assert sprints.open_sprints(scrum) == [sprint]
+
+    def meanwhile():
+        actor = who(team, "admin")
+        sprints.close_sprint(db.session.get(Sprint, sprint_id), 0, actor=actor)
+
+    assert run_in_threads(app, [meanwhile], (ProjectRuleError,)) == ["ok"]
+
+    with pytest.raises(ProjectRuleError, match="ya no admite tareas"):
+        service.set_sprint(late, sprint_id, actor=who(team, "tec"))
 
 
 def test_closing_asks_where_the_pending_ones_go(team, scrum, running):

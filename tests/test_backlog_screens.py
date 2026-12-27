@@ -357,6 +357,8 @@ def test_what_cannot_be_done_says_so_and_returns(client, app, team, data):
         client.post(data["url"] + path, data={"destino": "0"})
 
     client.post(data["url"] + "/sprints/2/discard")
+    page = client.get(data["url"] + "/sprints/2/edit", follow_redirects=True)
+    assert "ya terminó: no se puede cambiar" in plain_text(page)
 
     with app.app_context():
         project = load_project(data["project"])

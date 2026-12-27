@@ -168,8 +168,8 @@ def test_publishing_asks_where_the_rest_goes_and_freezes_the_notes(client, app, 
         assert load_task(data["tasks"][1]).version_proyecto.nombre == "1.1"
         assert "Hecha" in release(data).notas
 
-    # Ya no se corrige ni se vuelve a publicar.
-    for path in ("/notes", "/publish", "/discard"):
+    # Ya no se edita, ni se corrige, ni se vuelve a publicar.
+    for path in ("/edit", "/notes", "/publish", "/discard"):
         assert client.get(data["url"] + "/releases/1" + path).status_code == 302
 
 

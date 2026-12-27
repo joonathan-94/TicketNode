@@ -165,6 +165,16 @@ def test_a_title_and_enter_add_a_task_to_the_sprint(app, visitor):
 
 
 @pytest.mark.parametrize("width", [1280, 390])
+def test_the_points_line_up_whatever_buttons_each_row_has(visitor, width):
+    page = visitor(width=width)
+    edges = page.locator(".backlog-row__points").evaluate_all(
+        "(all) => all.map((points) => Math.round(points.getBoundingClientRect().right))"
+    )
+
+    assert len(edges) > 4 and len(set(edges)) == 1, edges
+
+
+@pytest.mark.parametrize("width", [1280, 390])
 def test_it_passes_the_checks(visitor, width):
     page = visitor(width=width)
     results = {}

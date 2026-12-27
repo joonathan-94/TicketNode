@@ -320,6 +320,10 @@
         width: 36px;
         height: 36px;
     }
+
+    .backlog-row__space:not(.backlog-row__space--points) {
+        width: 36px;
+    }
 }
 
 /* --- Las notas de una versión y los errores escalados ---------------------- */

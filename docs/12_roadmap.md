@@ -2136,7 +2136,17 @@ El alcance está en `13`, sección 8 (EVO-52 a EVO-54); las reglas en `06`, desd
 | 2. Estimación y métricas del sprint ✓ | El avance día a día del sprint, la velocidad del equipo, la pestaña «Métricas» y un proyecto de demostración con cinco sprints cerrados (PR #130) |
 | 3. Versiones y errores desde tickets ✓ | Las versiones con sus notas, «Escalar a desarrollo», la revisión de los errores escalados y la sugerencia de resolver el ticket al publicar (PR #131) |
 | 4. Métricas de flujo ✓ | El flujo acumulado, los tiempos de ciclo y de entrega, lo que lleva más tiempo en curso y la antigüedad de cada tarjeta en el Tablero (PR #132) |
-| 5. Cierre | La revisión total, las capturas, la escala medida y la versión `2.2.0` |
+| 5. Cierre ✓ | La revisión total con un fallo entre dos personas corregido, seis capturas nuevas, la escala medida y la versión `2.2.0` (PR #133) |
+
+| | Al empezar (`v2.1.0`) | Al cerrar (`v2.2.0`) |
+| --- | --- | --- |
+| Pruebas | 6261 | 6521 (la suite completa no se ejecutó al cerrar) |
+| Tablas y migraciones | 60 y 45 | 64 y 47 |
+| Respuesta por pantalla, con 20 088 tickets y unas 20 000 tareas | mediana 83 ms, p95 464 ms (43 pantallas) | mediana 84 ms, p95 417 ms (52 pantallas) |
+
+Las dos mediciones son del mismo día y del mismo equipo, una después de la otra. Al cerrar `v2.1.0` se habían anotado 53 y 249 ms: el equipo estaba menos ocupado, y por eso se volvió a medir el código anterior antes de comparar.
+
+**Cierre de la versión.** `v2.2.0` cumple lo planificado: un equipo ordena lo que viene, trabaja por sprints o en flujo continuo, sabe si va a llegar y publica versiones con sus notas. Un error que encuentra soporte llega al equipo que lo corrige y, al publicarse, el aviso vuelve a quien atiende el ticket. Quedan para `v2.3.0` las ausencias, la carga combinada, los portafolios y las automatizaciones. El relato está en `docs/14` (hito `v2.2.0`).
 
 ### Tiempo real: evaluación posterior al MVP
 
@@ -2158,7 +2168,7 @@ Adoptar cualquiera de las dos cambia una decisión arquitectónica vigente, así
 
 **Decisión (2026-12-05): sigue pospuesto, a evaluar con un caso real.** En su lugar llega el aviso de novedades (`13`, EVO-41): la página abierta pregunta cada 30 segundos si hubo cambios y muestra «Hay novedades — Recargar». Cubre el caso de dos personas con el mismo ticket o el mismo tablero abiertos sin cambiar la arquitectura.
 
-El tiempo real tampoco es la respuesta a la lentitud: una conexión persistente no hace más rápida ninguna consulta y, con muchas personas conectadas, pesa más que preguntar de vez en cuando. Si algo se vuelve lento, se mide y se optimiza: las consultas y sus índices (`EXPLAIN`), las consultas por página (que ya vigila `test_pages_smoke`) y los procesos del servidor. La última medición (`v2.1.0`, entrega 9, con 20 088 tickets, 2016 activos y 20 053 tareas) dio una mediana de 53 ms y un p95 de 249 ms por pantalla.
+El tiempo real tampoco es la respuesta a la lentitud: una conexión persistente no hace más rápida ninguna consulta y, con muchas personas conectadas, pesa más que preguntar de vez en cuando. Si algo se vuelve lento, se mide y se optimiza: las consultas y sus índices (`EXPLAIN`), las consultas por página (que ya vigila `test_pages_smoke`) y los procesos del servidor. La última medición (`v2.2.0`, entrega 5, con 20 088 tickets, 2016 activos y 20 087 tareas) dio una mediana de 84 ms y un p95 de 417 ms por pantalla, igual que la versión anterior medida el mismo día.
 
 ### Tema oscuro (`v1.1.0`)
 
@@ -2181,7 +2191,7 @@ La regla para el desarrollo de interfaz sigue siendo usar siempre tokens (`docs/
 
 # 33. Próximo paso inmediato
 
-`v0.1.0` a `v2.1.0` están integradas en `main` y etiquetadas:
+`v0.1.0` a `v2.2.0` están integradas en `main` y etiquetadas:
 
 ```text
 main
@@ -2201,6 +2211,7 @@ main
 → v1.2.0 integrado (PR #107 a #111) y etiquetado: los activos
 → v2.0.0 integrado (PR #112 a #119) y etiquetado: el núcleo de los proyectos
 → v2.1.0 integrado (PR #120 a #128) y etiquetado: la planificación
+→ v2.2.0 integrado (PR #129 a #133) y etiquetado: el trabajo ágil
 ```
 
 El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). `v2.0.0`, el núcleo de los proyectos, se hizo en ocho: el análisis y las maquetas (`docs/v200-projects-design`, PR #112), los proyectos con sus personas (`feature/v200-projects`, PR #113), las tareas (`feature/v200-tasks`, PR #114), las vistas Lista y Tablero (`feature/v200-views`, PR #115), «Mis tareas» con los vínculos (`feature/v200-my-tasks`, PR #116), las etiquetas, los campos y la vista Tabla (`feature/v200-fields`, PR #117) y las vistas guardadas, la búsqueda y las acciones masivas (`feature/v200-productivity`, PR #118) y el cierre (`chore/v200-closing`, PR #119). `v2.1.0`, la planificación de los proyectos, empezó con su diseño y un prototipo del Gantt (`docs/v210-gantt-design`, PR #120; sección 32). En cada versión se repite lo que funcionó en las diez fases del MVP:

@@ -49,6 +49,8 @@ BASE_LABEL = "localhost:5000"
 # Las personas de la demostración (`seed-demo`) y el ticket que se usa de ejemplo.
 SUPERVISOR = "marcela.rojas"
 TECHNICIAN = "valentina.pizarro"
+SCRUM_LEAD = "francisca.munoz"  # gestiona SCRUM_PROJECT
+SPRINTS_LEAD = "felipe.araya"  # gestiona SPRINTS_PROJECT
 REQUESTER = "lorena.torres"
 EXAMPLE_TICKET = "64"  # conversación, nota interna, archivos y un historial completo
 ATTACHMENT_NAME = "captura-error-contabilidad.png"
@@ -57,6 +59,7 @@ EXAMPLE_ASSET = "IMP-0401"  # acumuló tres fallas: «Revisar reemplazo» (`seed
 CLASSIC_PROJECT = "Renovación de equipos de la sucursal"
 KANBAN_PROJECT = "Mejoras de la red y el wifi"
 SCRUM_PROJECT = "Sistema de inventario de la bodega"
+SPRINTS_PROJECT = "Portal de trámites internos"  # el que tiene más sprints cerrados
 SAVED_VIEW = "Compras y entregas"
 EXAMPLE_TASK = "Comprar los notebooks de Ventas y Bodega"
 
@@ -462,6 +465,45 @@ def capture_planning(cap: Capture, password: str, shots: dict[str, Path]) -> Non
     shots["phone_calendar"] = cap.take(phone, "phone-calendar")
 
 
+def show(page, text: str) -> None:
+    """Sube la tarjeta con ese título hasta el borde de la ventana."""
+    page.get_by_role("heading", name=text, exact=True).first.evaluate(
+        "(title) => window.scrollBy(0, title.closest('.card').getBoundingClientRect().top - 16)"
+    )
+
+
+def capture_agile(cap: Capture, password: str, shots: dict[str, Path]) -> None:
+    """El trabajo ágil (`v2.2.0`): el backlog, los sprints, una versión, los errores escalados y las
+    métricas."""
+    lead = cap.login(SCRUM_LEAD, password)
+    open_project(lead, cap.base, SCRUM_PROJECT, "backlog")
+    shots["backlog"] = cap.take(lead, "backlog")
+    open_project(lead, cap.base, SCRUM_PROJECT, "releases/2")
+    shots["release"] = cap.take(lead, "release")
+    open_project(lead, cap.base, SCRUM_PROJECT, "triage")
+    shots["triage"] = cap.take(lead, "triage")
+
+    velocity = "Velocidad del equipo"
+    sprints = cap.login(SPRINTS_LEAD, password)
+    open_project(sprints, cap.base, SPRINTS_PROJECT, "metrics")
+    show(sprints, velocity)
+    shots["sprints"] = cap.take(sprints, "sprints")
+
+    dark = cap.login(SUPERVISOR, password, scheme="dark")
+    open_project(dark, cap.base, KANBAN_PROJECT, "flow")
+    shots["dark_flow"] = cap.take(dark, "dark-flow")
+
+    phone = cap.login(SPRINTS_LEAD, password, PHONE, mobile=True)
+    open_project(phone, cap.base, SPRINTS_PROJECT, "backlog")
+    phone.locator(".backlog-section").first.evaluate(
+        "(card) => window.scrollBy(0, card.getBoundingClientRect().top - 16)"
+    )
+    shots["phone_backlog"] = cap.take(phone, "phone-backlog")
+    open_project(phone, cap.base, SPRINTS_PROJECT, "metrics")
+    show(phone, velocity)
+    shots["phone_sprints"] = cap.take(phone, "phone-sprints")
+
+
 def capture_admin(cap: Capture, username: str, password: str, shots: dict[str, Path]) -> None:
     base = cap.base
     admin = cap.login(username, password)
@@ -511,6 +553,7 @@ def capture(cap: Capture, args) -> dict[str, Path]:
     capture_assets(cap, args.demo_password, shots)
     capture_projects(cap, args.demo_password, shots)
     capture_planning(cap, args.demo_password, shots)
+    capture_agile(cap, args.demo_password, shots)
     capture_admin(cap, args.admin, args.admin_password, shots)
     capture_phone(cap, args.demo_password, shots)
     capture_dark(cap, args.demo_password, shots)
@@ -551,6 +594,11 @@ FRAMED = (
     ("33-gantt-ruta-critica-oscuro", "dark_gantt", "/projects/1/gantt"),
     ("34-calendario", "calendar", "/calendar"),
     ("35-plantillas", "templates", "/projects/templates"),
+    ("37-backlog", "backlog", "/projects/3/backlog"),
+    ("38-avance-de-los-sprints", "sprints", "/projects/5/metrics"),
+    ("39-version-y-sus-notas", "release", "/projects/3/releases/2"),
+    ("40-errores-por-revisar", "triage", "/projects/3/triage"),
+    ("41-metricas-de-flujo-oscuro", "dark_flow", "/projects/2/flow"),
 )
 
 
@@ -582,14 +630,15 @@ def present(cap: Capture, s: dict[str, Path]) -> None:
         "17-movil.jpg",
     )
 
-    # Dos celulares: en oscuro, el dashboard y un ticket de la Solicitante; los proyectos y
-    # la planificación.
+    # Dos celulares: en oscuro, el dashboard y un ticket de la Solicitante; los proyectos, la
+    # planificación y el trabajo ágil.
     stage_w = 1060
 
     for name, keys in (
         ("20-movil-oscuro", ("dark_phone_dashboard", "dark_phone_ticket")),
         ("30-proyectos-en-el-celular", ("phone_my_tasks", "phone_board")),
         ("36-planificacion-en-el-celular", ("phone_gantt", "phone_calendar")),
+        ("42-agil-en-el-celular", ("phone_backlog", "phone_sprints")),
     ):
         phones = "".join(
             phone_html(s[key], 390, 844, f"margin:0 26px;transform:translateY({shift}px)")

@@ -28,7 +28,6 @@ from ._modification import ModificationMixin
 MAX_SPRINT_NAME_LENGTH = 60
 MAX_SPRINT_GOAL_LENGTH = 500
 MAX_SPRINT_DAYS = 60
-MAX_CAPACITY = Decimal("999999.99")
 
 
 class SprintState(StrEnum):

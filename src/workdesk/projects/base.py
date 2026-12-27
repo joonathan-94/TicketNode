@@ -33,6 +33,11 @@ class ProjectDataError(ProjectRuleError):
         super().__init__(" ".join(problems.values()))
 
 
+def count_tasks(tasks: int, one: str = "una") -> str:
+    """«una tarea» o «3 tareas»."""
+    return f"{one} tarea" if tasks == 1 else f"{tasks} tareas"
+
+
 def lock_project(project: Proyecto) -> Proyecto:
     """Bloquea la fila y la relee: lo que se decide a partir de aquí es sobre lo actual.
 

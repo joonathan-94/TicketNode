@@ -8,7 +8,7 @@ from flask import abort, flash, redirect, render_template, request, url_for
 
 from ..extensions import db
 from ..formatting import format_number
-from ..models.sprint import MAX_SPRINT_GOAL_LENGTH, MAX_SPRINT_NAME_LENGTH
+from ..models.sprint import MAX_SPRINT_GOAL_LENGTH, MAX_SPRINT_NAME_LENGTH, Sprint
 from ..models.tarea import MAX_TASK_TITLE_LENGTH
 from ..security import current_actor
 from ..sla.periods import current_time
@@ -18,7 +18,7 @@ from ..tasks.views import ALL, DUE_LABELS, read_filters
 from ..tasks.workdays import Workdays
 from . import bp
 from .access import managed_project, return_url, staff_only, visible_project
-from .base import ProjectDataError, ProjectRuleError
+from .base import ProjectDataError, ProjectRuleError, count_tasks
 from .forms import SprintForm
 from .labels import active_labels
 from .queries import latest_event_id
@@ -26,7 +26,6 @@ from .routes import confirm_operation, page_context
 from .sprint_charts import day_name, done_chart, left_chart, short, velocity_chart
 from .sprint_metrics import outlook, sprint_progress, velocity_of
 from .sprints import (
-    active_sprint,
     close_sprint,
     create_sprint,
     discard_sprint,
@@ -123,8 +122,9 @@ def _progress(sprint, workdays: Workdays) -> dict:
 @staff_only
 def metrics_page(public_id: int):
     project = _scrum(visible_project(public_id))
-    sprint = active_sprint(project)
-    velocity = velocity_of(s for s in list_sprints(project) if not s.abierto)
+    sprints = list_sprints(project)
+    sprint = next((s for s in sprints if s.activo), None)
+    velocity = velocity_of(s for s in sprints if not s.abierto)
     pending = outlook(project)
 
     return render_template(
@@ -160,6 +160,11 @@ def sprint_edit(public_id: int, number: int):
     form = SprintForm(obj=sprint)
 
     if request.method == "GET":
+        if not sprint.abierto:
+            flash(f"{sprint.nombre} ya terminó: no se puede cambiar.", "error")
+
+            return redirect(_back(project))
+
         form.capacidad.data = (
             "" if sprint.capacidad is None else format_number(sprint.capacidad)
         )
@@ -228,7 +233,7 @@ def sprint_start(public_id: int, number: int):
         operation,
         heading=f"Iniciar {sprint.nombre}",
         message=(
-            f"Se comprometen {_count(load.tasks)}, {_points(load.amount)}"
+            f"Se comprometen {count_tasks(load.tasks)}, {_points(load.amount)}"
             + (
                 f", del {sprint.fecha_inicio:%d-%m-%Y} al {sprint.fecha_fin:%d-%m-%Y}."
                 if sprint.fecha_inicio
@@ -253,7 +258,7 @@ def _start_warnings(sprint, load) -> list[str]:
 
     if load.unestimated:
         found.append(
-            f"{_count(load.unestimated).capitalize()} sin estimar: no "
+            f"{count_tasks(load.unestimated).capitalize()} sin estimar: no "
             f"{'suma' if load.unestimated == 1 else 'suman'} al total."
         )
 
@@ -291,10 +296,11 @@ def sprint_close(public_id: int, number: int):
         if not moved:
             return f"{sprint.nombre} quedó cerrado."
 
-        where = dict(choice["options"])[form.destino.data]
+        # Se lee otra vez: las opciones son de antes de bloquear el proyecto.
+        where = db.session.get(Sprint, form.destino.data).nombre if form.destino.data else BACKLOG
 
         return (
-            f"{sprint.nombre} quedó cerrado. {_count(moved).capitalize()} "
+            f"{sprint.nombre} quedó cerrado. {count_tasks(moved).capitalize()} "
             f"{'pasó' if moved == 1 else 'pasaron'} a «{where}»."
         )
 
@@ -303,10 +309,10 @@ def sprint_close(public_id: int, number: int):
         operation,
         heading=f"Cerrar {sprint.nombre}",
         message=(
-            f"Terminado: {load.done} de {_count(load.tasks)}, "
+            f"Terminado: {load.done} de {count_tasks(load.tasks)}, "
             f"{format_number(load.done_amount)} de {_points(load.amount)}. "
             + (
-                f"{_count(len(pending)).capitalize()} sin terminar:"
+                f"{count_tasks(len(pending)).capitalize()} sin terminar:"
                 if pending
                 else "No quedó nada pendiente."
             )
@@ -374,10 +380,6 @@ def _stop(project, error: ProjectRuleError):
     flash(str(error), "error")
 
     return redirect(_back(project))
-
-
-def _count(tasks: int) -> str:
-    return "una tarea" if tasks == 1 else f"{tasks} tareas"
 
 
 def _points(amount) -> str:

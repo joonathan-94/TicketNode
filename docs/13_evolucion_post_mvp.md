@@ -857,7 +857,7 @@ La ola se reparte en cuatro versiones, cada una utilizable por sí sola. Cada en
 
 ### Entidades previstas (orientativo)
 
-Las de `v2.0.0` y `v2.1.0`, y `sprints`, ya existen y están en `09_modelo_de_datos.md`, sección 13 ter. Las demás no se incorporan hasta abordar cada versión.
+Las de `v2.0.0` a `v2.2.0` ya existen y están en `09_modelo_de_datos.md`, sección 13 ter. Las demás no se incorporan hasta abordar cada versión.
 
 | Entidad | Para qué |
 | --- | --- |
@@ -881,7 +881,7 @@ Las de `v2.0.0` y `v2.1.0`, y `sprints`, ya existen y están en `09_modelo_de_da
 
 ### Escala y seguridad
 
-- **Metas de escala:** 2 000 tareas en un proyecto, un tablero con 500 tarjetas y un Gantt con 500 tareas, con un p95 por debajo de 300 ms por pantalla, medido con `scripts/measure_scale.py` ampliado y `EXPLAIN` sobre las consultas nuevas. Al cerrar `v2.0.0`, con 2000 tareas por proyecto, ninguna pantalla del módulo pasa de 240 ms; al cerrar `v2.1.0`, el Gantt de un proyecto así responde en 146 ms. La jerarquía se lee con consultas recursivas (CTE) y cada vista tiene su presupuesto de consultas, como las pantallas de tickets.
+- **Metas de escala:** 2 000 tareas en un proyecto, un tablero con 500 tarjetas y un Gantt con 500 tareas, con un p95 por debajo de 300 ms por pantalla, medido con `scripts/measure_scale.py` ampliado y `EXPLAIN` sobre las consultas nuevas. Al cerrar `v2.0.0`, con 2000 tareas por proyecto, ninguna pantalla del módulo pasa de 240 ms; al cerrar `v2.1.0`, el Gantt de un proyecto así responde en 146 ms; y al cerrar `v2.2.0`, su backlog en 126 ms y sus métricas de flujo de medio año en 146 ms, con el equipo más ocupado. La jerarquía se lee con consultas recursivas (CTE) y cada vista tiene su presupuesto de consultas, como las pantallas de tickets.
 - **Seguridad:** cada condición de visibilidad tiene su versión SQL y su política Python, con un test que comprueba que coinciden (la misma regla que en los tickets); 404 si no se puede ver y 403 si no se puede actuar; CSRF en cada petición de JavaScript; la política de contenido sin nada en línea; los valores de los campos personalizados se validan por tipo; y lo administrativo va a la auditoría.
 
 ### Puntos de diseño que quedan abiertos
@@ -947,6 +947,7 @@ Las de `v2.0.0` y `v2.1.0`, y `sprints`, ya existen y están en `09_modelo_de_da
 | 2026-12-27 | Al implementar los sprints: solo existen en los proyectos Scrum; el orden del backlog es uno para todo el proyecto y lo decide quien lo gestiona; una tarea dividida se planifica por sus partes; y superar la capacidad avisa, pero no impide. |
 | 2026-12-27 | Las métricas del sprint se reconstruyen desde el historial, que ahora guarda la categoría de cada cambio de estado. La velocidad es el promedio de los últimos tres sprints cerrados, y siempre es del equipo. |
 | 2026-12-27 | Las versiones existen en los proyectos Scrum y Kanban. Un error escalado desde un ticket se vuelve tarea solo cuando el proyecto lo acepta, y cada proyecto elige si los recibe. |
+| 2026-12-27 | Las métricas de flujo dicen cuánto tarda la mitad de las tareas y cuánto casi todas, en lugar de un promedio. `v2.2.0` cerrada en cinco entregas. |
 
 ---
 

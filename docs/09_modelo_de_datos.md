@@ -300,6 +300,7 @@ El modelo se organiza en los siguientes dominios:
 | Tareas (`v2.0.0`) | `tipos_tarea`, `tareas`, `tareas_responsables`, `tareas_verificacion`, `tareas_observadores`, `menciones`, `historial_proyecto` |
 | Planificación (`v2.1.0`) | `tareas_dependencias`, `lineas_base`, `lineas_base_tareas`, `plantillas_proyecto` |
 | Sprints (`v2.2.0`) | `sprints`, `tareas_sprints` |
+| Versiones y errores escalados (`v2.2.0`) | `versiones`, `errores_escalados` |
 | Vínculos de las tareas (`v2.0.0`) | `tareas_tickets`, `tareas_activos` |
 | Etiquetas y campos (`v2.0.0`) | `etiquetas`, `tareas_etiquetas`, `campos_personalizados`, `opciones_campo`, `valores_campo` |
 | Vistas guardadas (`v2.0.0`) | `vistas_guardadas` |

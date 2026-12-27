@@ -515,7 +515,7 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
-Al pasar de `v2.1.0` a la versión en curso (`v2.2.0`) conviene saber que:
+Al pasar de `v2.1.0` a `v2.2.0` conviene saber que:
 
 - **Dos migraciones** (`create_sprints_and_backlog_order` y `create_releases_and_reported_errors`): el paso 2 las aplica. Sin ellas fallan los proyectos, las tareas y el detalle de los tickets.
 - **Los proyectos Scrum ganan la pestaña «Backlog».** Sus tareas pendientes ya están ahí, en el orden de la Lista. En los demás proyectos no cambia nada.

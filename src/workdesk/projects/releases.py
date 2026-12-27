@@ -38,7 +38,13 @@ from ..notifications.events import notify_fix_released
 from ..tasks.queries import ROW_OPTIONS
 from ..tasks.releases import put_in_release
 from ..tasks.validation import clean_day
-from .base import ProjectDataError, ProjectRuleError, flush_unique, lock_editable
+from .base import (
+    ProjectDataError,
+    ProjectRuleError,
+    count_tasks,
+    flush_unique,
+    lock_editable,
+)
 from .history import record_event
 
 E = ProjectEvent
@@ -80,6 +86,8 @@ def list_releases(project: Proyecto) -> list[VersionProyecto]:
                 VersionProyecto.fecha_prevista.asc().nulls_last(),
                 VersionProyecto.numero,
             )
+            # Lo que la página ya había leído pudo cambiar mientras se esperaba el bloqueo.
+            .execution_options(populate_existing=True)
         )
     )
 
@@ -103,10 +111,6 @@ class ReleaseLoad:
 
     tasks: int = 0
     done: int = 0
-
-    @property
-    def pending(self) -> int:
-        return self.tasks - self.done
 
     @property
     def percent(self) -> int:
@@ -148,6 +152,8 @@ def release_tasks(release: VersionProyecto) -> list[Tarea]:
             .where(Tarea.version_proyecto_id == release.id)
             .options(*ROW_OPTIONS)
             .order_by(finished, Tarea.orden_backlog, Tarea.id)
+            # Lo que la página ya había leído pudo cambiar mientras se esperaba el bloqueo.
+            .execution_options(populate_existing=True)
         )
     )
 
@@ -399,7 +405,11 @@ def publish_release(release: VersionProyecto, target_id: int | None, *, actor: U
         E.VERSION_PUBLICADA,
         release,
         actor,
-        new={"completado": _count(sum(t.estado.categoria == TaskCategory.HECHA for t in tasks))}
+        new={
+            "completado": count_tasks(
+                sum(t.estado.categoria == TaskCategory.HECHA for t in tasks), one="1"
+            )
+        }
         | (
             {
                 "sin_terminar": [task.codigo for task in pending],
@@ -541,7 +551,3 @@ def _shown(values: dict) -> dict:
         for field, value in values.items()
         if field != "nombre"
     }
-
-
-def _count(tasks: int) -> str:
-    return "1 tarea" if tasks == 1 else f"{tasks} tareas"

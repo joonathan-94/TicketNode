@@ -19,6 +19,7 @@ from src.workdesk.seeds.demo_projects_data import (
     DEMO_PROJECTS,
     INVENTORY,
     NETWORK,
+    PORTAL,
     RENEWAL,
 )
 
@@ -29,8 +30,9 @@ JPEG = b"\xff\xd8\xff"
 
 # El tamaño máximo de todas las capturas juntas y de cada una (una imagen de más de 1 MB casi
 # siempre es una foto o un degradado que conviene guardar como JPEG). El total subió de 3 a 4 MB
-# con las tres capturas del tema oscuro (`v1.1.0`) y a 5 con las seis de la planificación (`v2.1.0`).
-MAX_TOTAL_BYTES = 5 * 1024 * 1024
+# con las tres capturas del tema oscuro (`v1.1.0`), a 5 con las seis de la planificación (`v2.1.0`) y
+# a 6 con las seis del trabajo ágil (`v2.2.0`).
+MAX_TOTAL_BYTES = 6 * 1024 * 1024
 MAX_EACH_BYTES = 1024 * 1024
 
 
@@ -84,6 +86,8 @@ def test_the_projects_the_script_opens_exist_in_the_demonstration():
     assert capture.CLASSIC_PROJECT == RENEWAL.name
     assert capture.KANBAN_PROJECT == NETWORK.name
     assert capture.SCRUM_PROJECT == INVENTORY.name
+    assert capture.SPRINTS_PROJECT == PORTAL.name
+    assert (capture.SCRUM_LEAD, capture.SPRINTS_LEAD) == (INVENTORY.lead, PORTAL.lead)
     assert capture.SAVED_VIEW in {view.name for view in RENEWAL.views}
     assert capture.EXAMPLE_TASK in tasks
 
