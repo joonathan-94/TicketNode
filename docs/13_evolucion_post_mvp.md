@@ -210,6 +210,8 @@ Al llegar `v2.5.0` la ayuda cubre también los activos y los proyectos.
 
 **Se adelanta a `v2.3.0` (2026-12-05),** con la ola 5: la carga combinada de los proyectos (EVO-27) y la capacidad de los sprints (EVO-52) la necesitan. La regla de no recibir asignaciones automáticas se aplica al llegar EVO-09.
 
+**Estado.** Hecha en la entrega 1 de `v2.3.0` (reglas en `06`, RN-225 a RN-229). Lo que estaba sin decidir: la registra cada persona, sin aprobación, o su Supervisor; todo el personal ve los días, y el motivo solo quien la gestiona; hay medios días en las de un día; y la capacidad de un sprint no se descuenta sola, sino que se avisa cuántos días faltarán.
+
 ### EVO-09 — Balanceo automático por menor carga
 
 **Qué es.** Una opción por grupo para asignar los tickets entrantes al técnico disponible con menos tickets activos (o por turnos rotativos).
@@ -857,7 +859,7 @@ La ola se reparte en cuatro versiones, cada una utilizable por sí sola. Cada en
 
 ### Entidades previstas (orientativo)
 
-Las de `v2.0.0` a `v2.2.0` ya existen y están en `09_modelo_de_datos.md`, sección 13 ter. Las demás no se incorporan hasta abordar cada versión.
+Las de `v2.0.0` a `v2.2.0` ya existen y están en `09_modelo_de_datos.md`, sección 13 ter, y `ausencias`, en la 10.4. Las demás no se incorporan hasta abordar cada versión.
 
 | Entidad | Para qué |
 | --- | --- |
@@ -948,6 +950,7 @@ Las de `v2.0.0` a `v2.2.0` ya existen y están en `09_modelo_de_datos.md`, secci
 | 2026-12-27 | Las métricas del sprint se reconstruyen desde el historial, que ahora guarda la categoría de cada cambio de estado. La velocidad es el promedio de los últimos tres sprints cerrados, y siempre es del equipo. |
 | 2026-12-27 | Las versiones existen en los proyectos Scrum y Kanban. Un error escalado desde un ticket se vuelve tarea solo cuando el proyecto lo acepta, y cada proyecto elige si los recibe. |
 | 2026-12-27 | Las métricas de flujo dicen cuánto tarda la mitad de las tareas y cuánto casi todas, en lugar de un promedio. `v2.2.0` cerrada en cinco entregas. |
+| 2026-12-27 | Las ausencias las registra cada persona, sin aprobación, y también su Supervisor. El personal ve los días; el motivo, solo quien la gestiona, y nunca llega a la auditoría, a los avisos ni al historial de un ticket. No cambian solas ni la asignación ni la capacidad de un sprint. |
 
 ---
 

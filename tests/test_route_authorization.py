@@ -247,6 +247,13 @@ def test_the_assets_area_is_closed_to_requesters(client, app, make_user, catalog
     assert area_violations(client, app, ("assets.",), "SOLICITANTE") == []
 
 
+def test_the_absences_area_is_closed_to_requesters(client, app, make_user, catalog):
+    """Quién del equipo falta es información del personal (RN-226)."""
+    login(client, make_user("SOLICITANTE", username="persona"))
+
+    assert area_violations(client, app, ("absences.",), "SOLICITANTE") == []
+
+
 def test_the_projects_area_is_closed_to_requesters(client, app, make_user, catalog):
     """Los proyectos son del personal (docs/03, sección 17 bis)."""
     login(client, make_user("SOLICITANTE", username="persona"))

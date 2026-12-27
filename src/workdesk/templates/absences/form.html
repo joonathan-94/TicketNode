@@ -1,0 +1,44 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+{% from "_form_macros.html" import date_field, select_field, textarea_field %}
+
+{% set heading = "Editar ausencia" if absence else "Registrar ausencia" %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([("Ausencias", url_for('absences.index')), (heading, None)]) }}
+
+    {{ page_header(
+        heading,
+        absence.usuario.nombre ~ " " ~ absence.usuario.apellido if absence
+        else "Queda registrada de inmediato: no necesita aprobación.",
+    ) }}
+
+    <form
+        class="card form-card"
+        method="post"
+        action="{{ request.path }}"
+        novalidate
+    >
+        <div class="card-body">
+            {{ form.csrf_token }}
+            {% if absence %}<input type="hidden" name="version" value="{{ form.version.data or '' }}">{% endif %}
+
+            {% if people %}{{ select_field(form.usuario_id, people, placeholder="Elige una persona", required=True) }}{% endif %}
+
+            <div class="row">
+                <div class="col-sm-6">{{ date_field(form.fecha_inicio) }}</div>
+                <div class="col-sm-6">{{ date_field(form.fecha_fin, hint="Déjalo vacío si es un solo día.") }}</div>
+            </div>
+
+            {{ select_field(form.jornada, parts, required=True, hint="Medio día solo sirve para una ausencia de un día.") }}
+            {{ select_field(form.motivo, reasons, placeholder="Elige un motivo", required=True, hint="Solo lo ven la persona, su Supervisor y el Administrador.") }}
+            {{ textarea_field(form.detalle, maxlength=max_detail, rows=2, counter=True, hint="Opcional, y también reservado. No escribas diagnósticos ni datos de salud.") }}
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if absence else 'Registrar' }}</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('absences.index') }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

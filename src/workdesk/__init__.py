@@ -64,6 +64,10 @@ from .tickets.storage import MAX_FILES_PER_REQUEST
 from .users import bp as users_bp
 from .workload import bp as workload_bp
 
+# Al final a propósito: usa las tareas y el SLA, que se importan entre sí y necesitan que los
+# tickets ya estén cargados.
+from .absences.routes import bp as absences_bp  # isort: skip
+
 
 def create_app(
     config_overrides: dict[str, object] | None = None,
@@ -122,6 +126,7 @@ def create_app(
     register_static_caching(app)
 
     for blueprint in (
+        absences_bp,
         auth_bp,
         account_bp,
         admin_bp,

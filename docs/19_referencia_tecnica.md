@@ -933,6 +933,19 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 - **Cada área** declara un `ImportSpec` con sus columnas y cómo se crea una fila: `assets/importer.py` y `users/importer.py`. Para importar otra cosa basta con otro.
 - **Contraseñas:** la vista previa no calcula ningún hash (son lentos a propósito) y al confirmar se calculan antes de abrir la transacción (`password_hash` de `create_user`). Con 200 cuentas son unos 10 s.
 
+### Ausencias (`v2.3.0`)
+
+Reglas en `docs/06` (RN-225 a RN-229), permisos en `docs/03` (17 ter), tabla en `docs/09` (10.4) y pantallas en `docs/11` (41.1 nonies).
+
+- **`models/ausencia.py`:** `Ausencia` y `AwayPeriod`, que es solo cuándo falta alguien (los días y la jornada). Las demás pantallas reciben `AwayPeriod`, así que el motivo no puede llegar a ellas por descuido. También sabe si se pisa con otro y cuántos días laborales son.
+- **`absences/service.py`:** `create_absence`, `update_absence` y `cancel_absence`. Cada una bloquea primero a la persona ausente (`FOR NO KEY UPDATE`, que no frena a quien le asigna un ticket) y relee la ausencia y los grupos: así no se registran dos a la vez y se decide con los permisos de ese momento.
+- **`absences/queries.py`:** `managed_people_condition` y `visible_absences_condition` son el equivalente en SQL de `can_manage_absences_of` y `can_view_absence`, y una prueba compara cada persona con cada ausencia. `list_absences` devuelve filas sin motivo para quien no lo puede ver: la plantilla no tiene que esconder nada.
+- **Lo que usan otras pantallas:** `away_people` (ausente ahora o en los próximos 14 días), en la reasignación, y `periods_between`, en `projects/availability.py`, que calcula los días que pierde un sprint.
+- **Avisos:** un solo evento, `AUSENCIA`, con dos destinatarios (`Audience.SUPERVISORES` y `Audience.AUSENTE`), que se apagan por separado. Abre el listado. En la configuración de notificaciones, `AUSENTE` comparte con `PROYECTO` la columna «Personas implicadas»: nunca coinciden en un evento, y una columna más no cabía en una tablet.
+- **El blueprint** está en `absences/routes.py` y se importa al final en `create_app`: depende de las tareas y del SLA, que se importan entre sí.
+
+---
+
 ### Proyectos (`v2.0.0`)
 
 `src/workdesk/projects/`, reglas en `docs/06` (RN-190 a RN-193) y tablas en `docs/09` (13 ter).
@@ -1285,6 +1298,8 @@ WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /noti
 `seed-demo-assets` (`seeds/demo_assets.py` y `demo_assets_data.py`, entrega 5 de `v1.2.0`) carga 32 activos con los servicios reales (alta, entregas, devoluciones, condición y baja) y, si están los tickets de `seed-demo-tickets`, los vincula (también en activos ya cargados). Las fechas de las entregas son relativas al día en que se ejecuta y se escriben aparte, porque los servicios sellan la hora actual. Necesita `seed-demo`; sin las ubicaciones de la demostración, los activos quedan sin ubicación y lo avisa. No repite un activo con el mismo código y no se ejecuta en producción.
 
 `seed-demo-projects` (`seeds/demo_projects.py` y `demo_projects_data.py`, entrega 8 de `v2.0.0`) carga cinco proyectos con 82 tareas y cinco tareas de tickets. Los hechos de cada proyecto se ejecutan en el orden en que ocurrieron, con los servicios reales; como estos anotan la hora actual, `_stamp` fecha cada uno en cuanto ocurre. Las fechas son días hábiles desde el día de la carga, según el calendario laboral. No deja avisos: serían de hechos pasados. Reconoce un proyecto por su nombre y no lo toca, pero completa los vínculos con los tickets y equipos que se hayan cargado después, salvo si está terminado o archivado. Desde `v2.1.0` carga también las dependencias (`DemoTask.waits`) y las agrega a los proyectos ya cargados; una que alguien quitó no vuelve. Una tarea tiene fecha fija (`DemoTask.fixed`), solo al crear el proyecto. La renovación trae su plan aprobado como línea base (`DemoBaseline`), que se agrega también a la ya cargada si no tiene ninguna. Desde `v2.2.0`, el inventario tiene tres sprints (`DemoSprint`) y el portal, siete. `_Sprints` los convierte en hechos de la misma historia: se crean, se inician y se cierran entre los demás, así que lo comprometido y lo terminado son los de ese día. Al inventario ya cargado se le agregan si no tiene ninguno, y sus estimaciones pasan a puntos. Lo que el equipo de redes ya terminó (`NETWORK_HISTORY`) se agrega igual a su proyecto, con los días contados desde que empezó. Las versiones (`DemoRelease`) y los errores escalados (`DemoReport`) se agregan al final, con su propia fecha, a los proyectos que no tienen; solo queda el aviso del error que espera. Carga además seis plantillas (`seeds/demo_templates.py`), que reconoce por su nombre. Necesita `seed-demo` y `seed-catalogs`, y no se ejecuta en producción.
+
+`seed-demo-absences` (`seeds/demo_absences.py`, entrega 1 de `v2.3.0`) carga cinco ausencias con el servicio real, contadas en días laborales desde el día de la carga. No toca a quien ya tiene alguna, y borra los avisos que se acaban de crear: la campana de la demostración la llena `seed-demo-notifications`.
 
 `sla-rebuild` y `sla-status` calculan y muestran los períodos de SLA de los tickets (ver "Períodos de SLA").
 

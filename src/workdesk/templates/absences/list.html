@@ -1,0 +1,139 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, empty_state, pagination_nav %}
+{% from "_form_macros.html" import filter_select %}
+
+{# El período, sin que una fecha se corte al final de la línea. #}
+{% macro period_text(period) %}
+    {%- if period.first != period.last -%}
+        Del <span class="text-nowrap">{{ period.first.strftime('%d-%m-%Y') }}</span> al <span class="text-nowrap">{{ period.last.strftime('%d-%m-%Y') }}</span>
+    {%- else %}{{ period.text|capitalize }}{% endif -%}
+{% endmacro %}
+
+{% block title %}Ausencias{% endblock %}
+
+{% block content %}
+    {% call page_header("Ausencias", "Quién del equipo no está y hasta cuándo.") %}
+        <a class="btn btn-primary" href="{{ url_for('absences.new_absence') }}">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+            Registrar ausencia
+        </a>
+    {% endcall %}
+
+    <form
+        class="card card-body mb-3"
+        method="get"
+        action="{{ url_for('absences.index') }}"
+        role="search"
+    >
+        <div class="row g-3 align-items-end">
+            <div class="col-sm-6 col-lg">
+                <label class="form-label" for="q">Persona</label>
+                <input
+                    class="form-control"
+                    id="q"
+                    name="q"
+                    type="search"
+                    value="{{ filters.text }}"
+                    maxlength="100"
+                    placeholder="Nombre o usuario"
+                >
+            </div>
+
+            {{ filter_select("quien", "Quiénes", who_options, filters.who, all="Todo el personal") }}
+            {{ filter_select("cuando", "Cuándo", [("anteriores", "Anteriores")], filters.when, all="En curso y próximas") }}
+
+            <div class="col-12 d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit">Filtrar</button>
+                <a class="btn btn-link" href="{{ url_for('absences.index') }}">Limpiar</a>
+            </div>
+        </div>
+    </form>
+
+    {% if past %}
+        <p class="small text-secondary mb-2">De las anteriores solo ves las tuyas y las de las personas a tu cargo.</p>
+    {% endif %}
+
+    {% if rows %}
+        <p class="small text-secondary mb-2" aria-live="polite">
+            {{ pagination.total }} {{ 'ausencia' if pagination.total == 1 else 'ausencias' }}
+        </p>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-stack table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Persona</th>
+                            <th scope="col">Cuándo</th>
+                            <th scope="col">Duración</th>
+                            <th scope="col">Motivo</th>
+                            {% if can_reassign %}<th scope="col">Tickets en trabajo</th>{% endif %}
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            {% set name = row.person.nombre ~ " " ~ row.person.apellido %}
+                            {% set days = row.period.days_off(workdays) %}
+                            <tr>
+                                <td class="fw-semibold text-break">{{ name }}</td>
+                                <td>
+                                    {{ period_text(row.period) }}
+                                    {% if row.period.includes(today) %}
+                                        <span class="badge badge-soft badge-soft-warning">Ausente hoy</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if row.period.half %}Medio día
+                                    {% elif days %}{{ days|number }} {{ 'día laboral' if days == 1 else 'días laborales' }}
+                                    {% else %}<span class="text-secondary">Sin días laborales</span>{% endif %}
+                                </td>
+                                <td class="text-break">
+                                    {% if row.managed %}
+                                        {{ row.reason }}
+                                        {% if row.detail %}<span class="d-block small text-secondary">{{ row.detail }}</span>{% endif %}
+                                    {% else %}
+                                        <span class="text-secondary">Reservado</span>
+                                    {% endif %}
+                                </td>
+                                {% if can_reassign %}
+                                    {% set pending = tickets.get(row.person.id, 0) %}
+                                    <td>
+                                        {% if pending %}
+                                            <a
+                                                href="{{ url_for('reassignment.select_page', origen=row.person.id) }}"
+                                                aria-label="Repartir los tickets de {{ name }}: {{ pending }} en trabajo"
+                                            >{{ pending }} por repartir</a>
+                                        {% else %}
+                                            <span class="text-secondary">Ninguno</span>
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                                <td>
+                                    {% if row.managed %}
+                                        <span class="d-flex flex-wrap gap-2">
+                                            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('absences.edit_absence', absence_id=row.id) }}" aria-label="Editar la ausencia de {{ name }} {{ row.period.text }}">Editar</a>
+                                            <a class="btn btn-outline-danger btn-sm" data-confirm-modal href="{{ url_for('absences.cancel', absence_id=row.id) }}" aria-label="Anular la ausencia de {{ name }} {{ row.period.text }}">Anular</a>
+                                        </span>
+                                    {% else %}
+                                        <span class="text-secondary">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {{ pagination_nav(pagination, 'absences.index', filters.params()) }}
+    {% elif filtered %}
+        {% call empty_state("No hay ausencias con esos criterios.", "Prueba con otro nombre o quita algún filtro.", icon="search", boxed=True) %}
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('absences.index') }}">Limpiar filtros</a>
+        {% endcall %}
+    {% else %}
+        {% call empty_state("Nadie está ausente ni tiene una ausencia próxima.", "Registra la tuya para que el equipo sepa cuándo no cuenta contigo.", icon="person-dash", boxed=True) %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('absences.new_absence') }}">Registrar ausencia</a>
+        {% endcall %}
+    {% endif %}
+{% endblock %}

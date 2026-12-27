@@ -29,6 +29,7 @@ from .authorization import can_edit_task as can_edit_task
 from .authorization import can_edit_ticket as can_edit_ticket
 from .authorization import can_lead_team_projects as can_lead_team_projects
 from .authorization import can_link_articles as can_link_articles
+from .authorization import can_manage_absences_of as can_manage_absences_of
 from .authorization import can_manage_assets as can_manage_assets
 from .authorization import can_manage_assignments as can_manage_assignments
 from .authorization import can_manage_group_members as can_manage_group_members
@@ -46,8 +47,10 @@ from .authorization import can_resolve_ticket as can_resolve_ticket
 from .authorization import can_retire_assets as can_retire_assets
 from .authorization import can_revoke_edit_lock as can_revoke_edit_lock
 from .authorization import can_save_as_template as can_save_as_template
+from .authorization import can_use_absences as can_use_absences
 from .authorization import can_use_projects as can_use_projects
 from .authorization import can_validate_resolution as can_validate_resolution
+from .authorization import can_view_absence as can_view_absence
 from .authorization import can_view_article as can_view_article
 from .authorization import can_view_attachment as can_view_attachment
 from .authorization import can_view_audit as can_view_audit

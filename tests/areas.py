@@ -98,6 +98,12 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_asset_lifecycle",
         "test_seed_demo_assets",
     ),
+    # Las ausencias del personal (v2.3.0).
+    "absences": (
+        "test_absences_service",
+        "test_absences_screens",
+        "test_seed_demo_absences",
+    ),
     # Los proyectos del personal (v2.0.0).
     "projects": (
         "test_projects_service",
@@ -222,6 +228,7 @@ AREAS: dict[str, tuple[str, ...]] = {
     # WorkDesk en un navegador de verdad: JavaScript, política de contenido y caché.
     "browser": (
         "test_browser",
+        "test_browser_absences",
         "test_browser_views",
         "test_browser_work",
         "test_browser_productivity",

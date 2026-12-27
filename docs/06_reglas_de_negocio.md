@@ -2028,10 +2028,11 @@ Aplica RF-128, RNF-041 y RNF-042 (`v0.8.0`, entrega 9).
 
 Aplica RF-110 a RF-112, RF-123, RNF-044, RNF-045 y RN-105 a RN-110 (`v0.8.0`, entrega 10).
 
-* **Cuatro políticas, todas apagadas de inicio** (RN-106):
+* **Cinco políticas, todas apagadas de inicio** (RN-106):
   * las notificaciones **leídas** de más de N días (90 sugeridos). Una sin leer no se borra nunca;
   * el registro de accesos de más de N días (365 sugeridos, al menos 30: es la evidencia de un intento de intrusión reciente);
   * el **archivo físico** de los adjuntos eliminados hace más de N días (90 sugeridos). El registro del adjunto se conserva y anota cuándo se borró el archivo;
+  * las ausencias del personal que terminaron, o se anularon, hace más de N días (RN-229, desde `v2.3.0`);
   * los respaldos más antiguos de la carpeta de respaldos, conservando los N más recientes (14 sugeridos, al menos uno).
 * **Se conservan siempre** (acción «Mantener», fija): los tickets, su historial y la auditoría (RN-141). Los logs tienen su propio límite, la rotación por tamaño. La acción «Archivar» queda para después del MVP.
 * **Sin referencias rotas** (RN-110): ninguna política borra una fila que otra tabla referencie. Del adjunto se borra el archivo, no la fila.
@@ -2457,6 +2458,47 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * En el Tablero, cada tarjeta **en curso** dice cuántos días laborales lleva en su columna, desde el segundo. Vale para todas las formas de trabajo. Las que no se han empezado no lo dicen: esperar es su estado normal, y esa espera ya está en el tiempo de entrega.
 * En las métricas se listan las diez que se empezaron hace más tiempo. Se marcan las que superan lo habitual; con menos de cinco terminadas no se marca ninguna.
 * Es un aviso para el equipo: no envía notificaciones ni impide nada.
+
+---
+
+# 23 ter. Ausencias del personal (`v2.3.0`)
+
+Las reglas de EVO-08. Una ausencia dice qué días falta alguien del personal. Informa a los demás y no cambia nada por su cuenta: ni los tickets, ni las tareas, ni la capacidad de un sprint.
+
+## RN-225 — Registrar una ausencia (`v2.3.0`)
+
+* Es de una persona del personal activa (Técnico, Supervisor o Administrador). Tiene un motivo (vacaciones, licencia médica, permiso u otro), el primer día, el último y un detalle opcional de hasta 300 caracteres. Sin último día, es de un solo día.
+* **La registra la propia persona**, y rige de inmediato: no hay aprobación. También puede hacerlo **un Supervisor de su grupo** o el Administrador, por ejemplo cuando alguien avisa por teléfono.
+* **Medio día**, por la mañana o por la tarde, solo en una ausencia de un día.
+* **Una persona no tiene dos ausencias a la vez.** La mañana y la tarde del mismo día sí se pueden registrar por separado.
+* Empieza como mucho un año atrás, termina como mucho en dos años y no dura más de un año. Fuera de eso, lo más probable es un año mal escrito.
+* Se cuentan **días laborales**, con el calendario vigente (RN-203). Medio día cuenta como 0,5.
+
+## RN-226 — Quién ve una ausencia y quién la cambia (`v2.3.0`)
+
+* **Todo el personal** ve quién falta y qué días, en las ausencias en curso y próximas. Sirve para no contar con esa persona.
+* **El motivo y el detalle son reservados.** Los ve solo quien puede cambiarla: la propia persona, los Supervisores de los grupos activos a los que pertenece y el Administrador. Los demás leen «Reservado».
+* **Las que ya pasaron** las ve solo quien las gestiona: no hacen falta para trabajar.
+* Las de un Supervisor, y las de quien no tiene grupo, las gestionan esa persona y el Administrador.
+* El Solicitante no ve ninguna.
+
+## RN-227 — Corregir, anular y dejar rastro (`v2.3.0`)
+
+* Una ausencia no se elimina: **se anula**, y entonces nadie la ve y sus días quedan libres.
+* Si otra persona la cambió mientras tanto, el cambio no se guarda y se explica.
+* **La auditoría** guarda quién la registró, cambió o anuló y los días. Del motivo y del detalle dice solo que cambiaron, porque la auditoría se conserva siempre y pueden ser datos de salud.
+* **Los avisos** no dicen el motivo. Los Supervisores de la persona saben cuándo se registra, cambia de días o se anula una ausencia que no ha pasado; y la persona, cuando otra lo hace por ella.
+
+## RN-228 — Qué cambia para los tickets y los sprints (`v2.3.0`)
+
+* **Los tickets siguen asignados.** Al registrar la ausencia se dice cuántos hay en trabajo, y quien puede repartirlos los abre en la reasignación desde el listado de ausencias (RN-137).
+* **La reasignación** marca a quien está ausente o lo estará en los próximos 14 días, tanto en el origen como en los destinos. No impide elegirlo. Propone como motivo «Ausencia» y sus fechas, sin el porqué: ese texto lo lee todo el personal en el historial del ticket.
+* **Un sprint abierto** dice cuántos días de trabajo perderá el equipo y quién falta, en su página, al editarlo y al iniciarlo. La capacidad no cambia sola: se escribe en puntos y la decide el equipo.
+* No recibir asignaciones automáticas se aplicará cuando existan (EVO-09).
+
+## RN-229 — Cuánto se conservan (`v2.3.0`)
+
+* Una política de retención propia elimina las que terminaron, o se anularon, hace más de N días (365 sugeridos, al menos 30). Empieza apagada, como las demás (RN-183).
 
 ---
 

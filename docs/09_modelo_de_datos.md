@@ -282,6 +282,7 @@ El modelo se organiza en los siguientes dominios:
 | --- | --- |
 | Identidad y seguridad | `roles`, `usuarios`, `eventos_autenticacion` |
 | Organización operativa | `grupos`, `usuarios_grupos`, `grupos_supervisores` |
+| Ausencias (`v2.3.0`) | `ausencias` |
 | Clasificación | `categorias`, `prioridades`, `impactos`, `urgencias`, `ubicaciones` |
 | Flujo | `estados`, `transiciones_estados`, `motivos_espera`, `motivos_cierre` |
 | Ticket | `tickets`, `tickets_solicitantes`, `tickets_tecnicos` |
@@ -599,6 +600,28 @@ fecha_fin IS NULL OR fecha_fin >= fecha_inicio
 - Las designaciones y sus cambios se registran en `auditoria_administrativa`.
 
 **Implementación (`v0.4.0`, entrega 4).** Las tres tablas (`grupos`, `usuarios_grupos` y `grupos_supervisores`) se crean con las columnas de este apartado. `grupos` reutiliza las columnas de vigencia y trazabilidad de los catálogos (`CatalogAuditMixin`) más `fecha_desactivacion` y `usuario_desactivacion_id`, y su nombre es único sin distinguir mayúsculas (índice sobre `lower(nombre)`). `usuarios_grupos` y `grupos_supervisores` tienen el índice único parcial sobre la vigencia (`WHERE fecha_fin IS NULL`), el `CHECK` `fecha_fin IS NULL OR fecha_fin >= fecha_inicio` e índices por grupo y por persona. La hora de cierre la pone la base de datos (`now()`), igual que la de inicio, para que el cierre nunca quede antes del inicio. Todas las claves foráneas son `ON DELETE RESTRICT`. `tickets.grupo_id` se añadió después, con la asignación (entrega 5), porque hasta entonces ninguna pantalla lo usaba.
+
+## 10.4 `ausencias` (`v2.3.0`)
+
+> Migración `create_absences`. Reglas en `06`, RN-225 a RN-229.
+
+| Campo | Tipo | Nulo | Descripción |
+| --- | --- | --- | --- |
+| `id` | BIGINT | No | PK. |
+| `usuario_id` | BIGINT | No | FK a `usuarios`: quién falta. |
+| `motivo` | VARCHAR(20) | No | `VACACIONES`, `LICENCIA`, `PERMISO` u `OTRO`. Reservado. |
+| `detalle` | VARCHAR(300) | Sí | Texto libre. Reservado. |
+| `fecha_inicio`, `fecha_fin` | DATE | No | El primer y el último día, ambos incluidos. |
+| `jornada` | VARCHAR(10) | No | `COMPLETA`, `MANANA` o `TARDE`. |
+| `version` | INTEGER | No | Sube con cada cambio. |
+| `fecha_creacion`, `usuario_creacion_id` | TIMESTAMPTZ, BIGINT | No | Cuándo y quién la registró. |
+| `fecha_modificacion`, `usuario_modificacion_id` | TIMESTAMPTZ, BIGINT | Sí | El último cambio. |
+| `fecha_anulacion`, `usuario_anulacion_id` | TIMESTAMPTZ, BIGINT | Sí | Van siempre juntos. Con valor, la ausencia está anulada. |
+
+- **`CHECK`:** el último día no es anterior al primero; medio día exige un solo día; el detalle no está en blanco; los dos datos de la anulación van juntos.
+- **Índice parcial** por `usuario_id` y `fecha_fin`, solo de las que no están anuladas: es lo que preguntan todas las pantallas.
+- **Que no se pisen dos ausencias de una persona** lo garantiza el servicio, que bloquea a esa persona antes de comprobarlo. Una restricción de exclusión necesitaría la extensión `btree_gist`, que obliga a tener permisos de administrador en PostgreSQL para instalar WorkDesk.
+- **No es un registro de solo añadir:** se corrige y se anula. Quién hizo qué queda en `auditoria_administrativa`, sin el motivo.
 
 ---
 
@@ -2132,6 +2155,8 @@ La definición de cada parámetro numérico (su clave, su variable de entorno, s
 | `retencion.accesos_dias` | `RETENTION_AUTH_EVENTS_DAYS` | 365 | 30 a 3650 |
 | `retencion.archivos_eliminados_habilitada` | `RETENTION_DELETED_FILES_ENABLED` | `false` | `true` o `false` |
 | `retencion.archivos_eliminados_dias` | `RETENTION_DELETED_FILES_DAYS` | 90 | 1 a 3650 |
+| `retencion.ausencias_habilitada` | `RETENTION_ABSENCES_ENABLED` | `false` | `true` o `false` |
+| `retencion.ausencias_dias` | `RETENTION_ABSENCES_DAYS` | 365 | 30 a 3650 |
 | `retencion.respaldos_habilitada` | `RETENTION_BACKUPS_ENABLED` | `false` | `true` o `false` |
 | `retencion.respaldos_conservados` | `RETENTION_BACKUPS_KEEP` | 14 | 1 a 1000 |
 

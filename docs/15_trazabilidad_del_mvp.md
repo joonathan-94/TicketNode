@@ -233,7 +233,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RF-107 | Información del evento histórico | Hecho | cada evento guarda quién, cuándo, valor anterior y nuevo, y contexto | `test_ticket_history` |
 | RF-108 | Auditoría administrativa | Hecho | `audit/`, `AuditAction`: cada acción tiene su nombre legible | `test_audit` |
 | RF-109 | Consulta de auditoría | Hecho | `/admin/audit`: tres registros, filtros validados y exportación; solo el Administrador | `test_audit_screen` |
-| RF-110 | Configuración de retención | Hecho | cuatro políticas en `configuracion`, todas apagadas al inicio (`retention.py`) | `test_retention` |
+| RF-110 | Configuración de retención | Hecho | cuatro políticas en `configuracion`, todas apagadas al inicio (`retention.py`); desde `v2.3.0`, también las ausencias | `test_retention` |
 | RF-111 | Acción posterior a la retención | **Acotado** | «Mantener» fijo para tickets, historial y auditoría; **«Archivar» queda para después del MVP** | `test_retention` |
 | RF-112 | Protección de relaciones históricas | Hecho | la retención nunca borra la fila de un adjunto ni rompe una relación histórica | `test_retention` |
 
@@ -334,7 +334,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RNF-041 | Restauración | Hecho | `backup-restore`, probada con un respaldo real | `test_restore` |
 | RNF-042 | Control de restauración | Hecho | pide escribir el nombre de la base, rechaza otras conexiones y hace un respaldo previo | `test_restore` |
 | RNF-043 | Protección de respaldos | Hecho | el paquete es `0600` y no puede quedar dentro de `static` | `test_backups`, `test_startup_safety` |
-| RNF-044 | Políticas de retención | Hecho | cuatro políticas, todas apagadas al inicio | `test_retention` |
+| RNF-044 | Políticas de retención | Hecho | cuatro políticas, todas apagadas al inicio; desde `v2.3.0`, también la de las ausencias | `test_retention` |
 | RNF-045 | Configuración administrativa de retención | Hecho | `/admin/settings/retencion`, con auditoría de cada cambio | `test_retention`, `test_settings_screens` |
 | RNF-046 | Acciones de retención | **Acotado** | se eliminan notificaciones leídas, accesos, archivos de adjuntos eliminados y respaldos. **«Archivar» queda para después del MVP** (RF-111) | `test_retention` |
 | RNF-047 | Integridad durante la retención | Hecho | borra por tandas, cada política en su transacción; lo anunciado es lo borrado | `test_retention` |

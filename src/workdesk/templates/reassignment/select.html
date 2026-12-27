@@ -34,6 +34,7 @@
                             {{ row.user.apellido }}, {{ row.user.nombre }}
                             {%- if not row.user.activo %} (inactivo){% endif %}
                             — {{ row.active }} activos
+                            {%- if row.user.id in away %} · ausente {{ away[row.user.id].text }}{% endif %}
                         </option>
                     {% endfor %}
                 </select>
@@ -139,6 +140,13 @@
             >
                 {{ who.nombre }} {{ who.apellido }} está desactivado: sus tickets activos
                 siguen asignados a su nombre hasta que los pases a otros técnicos.
+            </div>
+        {% endif %}
+
+        {% if who.id in away %}
+            <div class="alert alert-info">
+                {{ who.nombre }} {{ who.apellido }} tiene una ausencia {{ away[who.id].text }}. Sus
+                tickets siguen asignados a su nombre: pasa los que no puedan esperar.
             </div>
         {% endif %}
 
@@ -277,6 +285,7 @@
                                     <span class="text-secondary small">
                                         — {{ load.active if load else 0 }} activos
                                         {%- if load and load.high %} · carga alta{% endif %}
+                                        {%- if user.id in away %} · ausente {{ away[user.id].text }}{% endif %}
                                     </span>
                                 </label>
                             </div>
@@ -298,10 +307,10 @@
                             name="motivo"
                             rows="2"
                             maxlength="{{ max_reason }}"
-                            placeholder="Por ejemplo: vacaciones, licencia, desvinculación…"
+                            placeholder="Por ejemplo: ausencia, cambio de funciones…"
                             required
                         >{{ reason }}</textarea>
-                        <div class="form-text">Queda registrado en el historial de cada ticket y en la auditoría.</div>
+                        <div class="form-text">Lo lee todo el personal en el historial de cada ticket. No escribas motivos de salud.</div>
                     </div>
                 </section>
 

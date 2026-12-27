@@ -36,14 +36,18 @@ class Audience(StrEnum):
     SUPERVISORES = "SUPERVISORES"
     ADMINISTRADORES = "ADMINISTRADORES"
     PROYECTO = "PROYECTO"
+    AUSENTE = "AUSENTE"
 
 
+# La cabecera de la columna de cada destinatario en la pantalla de configuración. Los dos últimos
+# comparten columna: nunca coinciden en un mismo evento.
 AUDIENCE_LABELS = {
     Audience.SOLICITANTES: "Solicitantes",
     Audience.TECNICOS: "Técnicos asignados",
     Audience.SUPERVISORES: "Supervisores",
     Audience.ADMINISTRADORES: "Administradores",
-    Audience.PROYECTO: "Personas del proyecto",
+    Audience.PROYECTO: "Personas implicadas",
+    Audience.AUSENTE: "Personas implicadas",
 }
 
 S, T, V = Audience.SOLICITANTES, Audience.TECNICOS, Audience.SUPERVISORES
@@ -129,6 +133,10 @@ RULES: tuple[NotificationRule, ...] = (
     NotificationRule(E.ERROR_REVISADO, P, "Se acepta o se rechaza un error que escaló."),
     NotificationRule(
         E.VERSION_PUBLICADA, T, "Se publica la versión que corrige algo de un ticket suyo."
+    ),
+    NotificationRule(E.AUSENCIA, V, "Cambian los días en que alguien de su equipo no estará."),
+    NotificationRule(
+        E.AUSENCIA, Audience.AUSENTE, "Otra persona registra, cambia o anula su ausencia."
     ),
 )
 

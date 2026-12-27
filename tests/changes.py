@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # El área (o áreas) de cada carpeta de la aplicación, con el mismo nombre en `src/workdesk`,
 # `templates` y `static/js`.
 FOLDERS: dict[str, tuple[str, ...]] = {
+    "absences": ("absences",),
     "account": ("auth",),
     "admin": ("platform",),
     "assets": ("assets",),
@@ -69,6 +70,7 @@ _PROJECT_MODELS = (
 MODELS: dict[str, tuple[str, ...]] = {
     "activo": ("assets",),
     "article": ("knowledge",),
+    "ausencia": ("absences",),
     "grupo": ("groups",),
     "notificacion": ("notifications",),
     "periodo_sla": ("sla",),
@@ -96,7 +98,12 @@ ALWAYS = (
     "test_route_protection",
     "test_route_roles",
 )
-_PROJECT_BROWSERS = tuple(name for name in AREAS["browser"] if name != "test_browser")
+# Los recorridos de cada área en el navegador; las demás usan los de todas las pantallas.
+_ABSENCE_BROWSERS = ("test_browser", "test_browser_absences")
+_BROWSERS = {
+    ("projects",): tuple(name for name in AREAS["browser"] if name not in _ABSENCE_BROWSERS),
+    ("absences",): _ABSENCE_BROWSERS,
+}
 
 
 @dataclass
@@ -159,7 +166,7 @@ def _select_source(selection: Selection, path: str) -> None:
 
     # Lo que se ve se comprueba además en el navegador.
     if "/templates/" in path or "/static/" in path:
-        selection.modules.update(_PROJECT_BROWSERS if areas == ("projects",) else ("test_browser",))
+        selection.modules.update(_BROWSERS.get(areas, ("test_browser",)))
 
 
 def _areas_of(path: str) -> tuple[str, ...]:

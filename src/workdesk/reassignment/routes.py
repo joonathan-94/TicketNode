@@ -16,13 +16,15 @@ Administrador entran (403 al resto).
 
 from flask import abort, flash, redirect, render_template, request, url_for
 
+from ..absences.queries import away_people
 from ..catalogs.service import list_priorities, list_states
 from ..cleaning import MAX_REASON_LENGTH, parse_int
 from ..extensions import db
+from ..formatting import local_day
 from ..models import Estado, Ticket, TicketTechnician, User
 from ..query_params import choice_arg, int_arg
 from ..security import RoleCode, current_actor, roles_required
-from ..sla.periods import STOPPING_STATES
+from ..sla.periods import STOPPING_STATES, current_time
 from ..tickets.assignment import list_escalation_technicians
 from ..tickets.queries import (
     SORT_RECENT,
@@ -52,7 +54,7 @@ def select_page():
     return _select(int_arg("origen"))
 
 
-def _select(origin_id, *, tickets_chosen=None, destinations_chosen=None, reason=""):
+def _select(origin_id, *, tickets_chosen=None, destinations_chosen=None, reason=None):
     actor = current_actor()
     overview = workload_overview(actor)
     loads = {row.user.id: row for row in overview.technicians}
@@ -90,6 +92,13 @@ def _select(origin_id, *, tickets_chosen=None, destinations_chosen=None, reason=
         for user in list_escalation_technicians()
         if origin is None or user.id != origin.user.id
     ]
+    # Quién está ausente o lo estará pronto (RN-228): informa, no impide elegir a nadie.
+    away = away_people({*loads, *(user.id for user in destinations)}, local_day(current_time()))
+
+    if reason is None:
+        # Con sus fechas y sin el porqué: lo lee todo el personal en cada ticket.
+        absence = None if origin is None else away.get(origin.user.id)
+        reason = "" if absence is None else f"Ausencia {absence.text}"
 
     return render_template(
         "reassignment/select.html",
@@ -100,6 +109,7 @@ def _select(origin_id, *, tickets_chosen=None, destinations_chosen=None, reason=
         truncated=total > len(tickets),
         destinations=destinations,
         loads=loads,
+        away=away,
         states=states,
         priorities=priorities,
         groups=groups,
@@ -238,7 +248,7 @@ def _problems(ticket_ids, destination_ids, candidates, reason) -> list[str]:
         problems.append("Elige técnicos de destino activos de la lista.")
 
     if not reason:
-        problems.append("Indica el motivo de la reasignación (por ejemplo, vacaciones).")
+        problems.append("Indica el motivo de la reasignación (por ejemplo, ausencia).")
     elif len(reason) > MAX_REASON_LENGTH:
         problems.append(f"El motivo no puede superar los {MAX_REASON_LENGTH} caracteres.")
 

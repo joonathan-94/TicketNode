@@ -10,6 +10,7 @@ from ..extensions import db
 from ..formatting import format_number
 from ..models.sprint import MAX_SPRINT_GOAL_LENGTH, MAX_SPRINT_NAME_LENGTH, Sprint
 from ..models.tarea import MAX_TASK_TITLE_LENGTH
+from ..query_params import parse_date
 from ..security import current_actor
 from ..sla.periods import current_time
 from ..tasks.backlog import load_backlog, sprint_tasks
@@ -18,7 +19,8 @@ from ..tasks.views import ALL, DUE_LABELS, read_filters
 from ..tasks.workdays import Workdays
 from . import bp
 from .access import managed_project, return_url, staff_only, visible_project
-from .base import ProjectDataError, ProjectRuleError, count_tasks
+from .availability import team_availability
+from .base import ProjectDataError, ProjectRuleError, count_tasks, full_name
 from .forms import SprintForm
 from .labels import active_labels
 from .queries import latest_event_id
@@ -98,6 +100,11 @@ def sprint_page(public_id: int, number: int):
         tasks=tasks,
         unfinished=unfinished,
         workdays=workdays,
+        availability=(
+            team_availability(project, sprint.fecha_inicio, sprint.fecha_fin, workdays)
+            if sprint.abierto
+            else None
+        ),
         can_plan=context["can_manage"] and not project.solo_lectura,
     )
 
@@ -200,6 +207,13 @@ def _form_page(project, form: SprintForm, save, sprint=None):
         sprint=sprint,
         form=form,
         velocity=velocity_of(s for s in list_sprints(project) if not s.abierto),
+        # Con las fechas que se ven en el formulario.
+        availability=team_availability(
+            project,
+            parse_date(str(form.fecha_inicio.data or "")),
+            parse_date(str(form.fecha_fin.data or "")),
+            Workdays(),
+        ),
         back=_back(project),
         max_name=MAX_SPRINT_NAME_LENGTH,
         max_goal=MAX_SPRINT_GOAL_LENGTH,
@@ -261,6 +275,16 @@ def _start_warnings(sprint, load) -> list[str]:
             f"{count_tasks(load.unestimated).capitalize()} sin estimar: no "
             f"{'suma' if load.unestimated == 1 else 'suman'} al total."
         )
+
+    availability = team_availability(
+        sprint.proyecto, sprint.fecha_inicio, sprint.fecha_fin, Workdays()
+    )
+
+    if availability is not None:
+        found += [
+            f"{full_name(member.person)} tiene una ausencia {member.text}."
+            for member in availability.away
+        ]
 
     return found
 

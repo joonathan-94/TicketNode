@@ -125,6 +125,12 @@ class AuditAction(StrEnum):
     PLANTILLA_ARCHIVADA = "PLANTILLA_ARCHIVADA"
     PLANTILLA_RESTAURADA = "PLANTILLA_RESTAURADA"
 
+    # Ausencias del personal (`entidad_tipo` es "ausencia"; `detalle`, de quién). Guardan las
+    # fechas y nunca el motivo: la auditoría se conserva siempre y puede ser un dato de salud.
+    AUSENCIA_REGISTRADA = "AUSENCIA_REGISTRADA"
+    AUSENCIA_MODIFICADA = "AUSENCIA_MODIFICADA"
+    AUSENCIA_ANULADA = "AUSENCIA_ANULADA"
+
     # Reasignación masiva de los tickets de un técnico a otros (`entidad_tipo` es
     # "tecnico"; `entidad_id`, el técnico de origen). Una sola entrada por operación,
     # con los tickets movidos y omitidos; el rastro de cada ticket va en su historial.

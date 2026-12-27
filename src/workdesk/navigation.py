@@ -144,6 +144,14 @@ MAIN_NAVIGATION = (
         roles=STAFF_ROLES,
         active_prefixes=("workload.",),
     ),
+    # Quién no está y hasta cuándo: el personal. El motivo solo lo ve quien gestiona cada una.
+    NavItem(
+        label="Ausencias",
+        endpoint="absences.index",
+        icon="person-dash",
+        roles=STAFF_ROLES,
+        active_prefixes=("absences.",),
+    ),
     # Pasar los tickets de un técnico a otros: Supervisor y Administrador.
     NavItem(
         label="Reasignación",

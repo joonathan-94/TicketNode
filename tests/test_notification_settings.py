@@ -25,6 +25,7 @@ from src.workdesk.models import (
 )
 from src.workdesk.notifications import events as dispatch
 from src.workdesk.notifications.preferences import (
+    AUDIENCE_LABELS,
     RULES,
     TABLE_KEY,
     Audience,
@@ -88,6 +89,14 @@ def test_every_key_is_unique_and_the_mandatory_ones_are_locked():
 
     assert len(keys) == len(set(keys))
     assert locked == {"VALIDACION_PENDIENTE:SOLICITANTES", "TICKET_REABIERTO:TECNICOS"}
+
+
+def test_two_notices_of_the_same_event_never_share_a_column():
+    """Dos destinatarios pueden compartir columna en la pantalla; si coincidieran en un evento,
+    una casilla taparía a la otra y no se podría cambiar."""
+    cells = [(rule.event, AUDIENCE_LABELS[rule.audience]) for rule in RULES]
+
+    assert len(cells) == len(set(cells))
 
 
 def test_asking_about_a_notice_that_is_not_in_the_catalogue_is_a_programming_error(app):

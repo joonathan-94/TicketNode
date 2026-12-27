@@ -40,6 +40,7 @@ COLUMNS = (
 # Fila (el comienzo de su texto) -> la política que la aplica.
 ROLE_POLICIES = {
     "Crear ticket": security.can_create_ticket,
+    "Registrar las ausencias propias": security.can_use_absences,
     "Asignarse un ticket": security.can_assign_self,
     "Asignar técnicos": security.can_manage_assignments,
     "Reasignar técnicos": security.can_manage_assignments,
@@ -115,6 +116,7 @@ OBJECT_ROWS = {
     "Crear, editar, publicar y descartar versiones": "tests/test_release_screens.py",
     "Escalar un error a un proyecto": "tests/test_release_screens.py",
     "Aceptar o rechazar los errores": "tests/test_release_screens.py",
+    "Registrar, corregir y anular las ausencias": "tests/test_absences_service.py",
 }
 
 

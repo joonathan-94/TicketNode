@@ -229,8 +229,20 @@
     opacity: 1;
 }
 
-.sidebar-toggle {
+/* Siempre a la vista: si las opciones no caben en el alto de la ventana, pasan por debajo. La
+   sombra, del color de la barra, tapa el margen que queda bajo el botón. */
+.sidebar-toggle,
+.sidebar-toggle:hover {
+    position: sticky;
+    bottom: 16px;
+    z-index: 1;
+
     margin-top: auto;
+
+    background: var(--wd-sidebar-bg);
+    box-shadow:
+        0 8px 0 var(--wd-sidebar-bg),
+        0 16px 0 var(--wd-sidebar-bg);
 }
 
 @media (min-width: 992px) {
@@ -263,6 +275,11 @@
 
     .sidebar-panel {
         flex: 1 1 auto;
+    }
+
+    /* Con el teclado, la opción con el foco nunca queda detrás de «Contraer». */
+    .sidebar-nav .sidebar-link {
+        scroll-margin-bottom: 72px;
     }
 
     .sidebar-panel .sidebar-body {

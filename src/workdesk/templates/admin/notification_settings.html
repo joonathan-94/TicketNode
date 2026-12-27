@@ -29,7 +29,7 @@
                     <thead>
                         <tr>
                             <th scope="col">Evento</th>
-                            {% for audience, label in audiences %}
+                            {% for label in audiences %}
                                 <th scope="col">{{ label }}</th>
                             {% endfor %}
                         </tr>
@@ -39,8 +39,8 @@
                             <tr>
                                 <th scope="row">{{ row.label }}</th>
 
-                                {% for audience, label in audiences %}
-                                    {% set cell = row.cells.get(audience) %}
+                                {% for label in audiences %}
+                                    {% set cell = row.cells.get(label) %}
                                     <td>
                                         {% if cell %}
                                             {% set rule = cell.rule %}

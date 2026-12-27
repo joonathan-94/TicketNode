@@ -1,6 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import breadcrumb, page_header %}
 {% from "_form_macros.html" import date_field, text_field, textarea_field %}
+{% from "projects/_availability.html" import availability_note %}
 
 {# Crear o editar un sprint. Con JavaScript se abre en un modal (common/confirm-modal.js). #}
 {% set heading = "Editar " ~ sprint.nombre if sprint else "Nuevo sprint" %}
@@ -33,6 +34,7 @@
                 <div class="col-sm-6">{{ date_field(form.fecha_inicio) }}</div>
                 <div class="col-sm-6">{{ date_field(form.fecha_fin) }}</div>
             </div>
+            {% if availability %}{{ availability_note(availability) }}{% endif %}
             {% set average = velocity.average %}
             {{ text_field(form.capacidad, maxlength=12, hint="Cuántos puntos caben. Opcional: si se supera, se avisa."
                 ~ (" El equipo termina unos " ~ average|number ~ " por sprint." if average else "")) }}

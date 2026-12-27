@@ -1,6 +1,8 @@
 from .catalogs import seed_catalogs as seed_catalogs
 from .demo import seed_demo_groups as seed_demo_groups
 from .demo import seed_demo_users as seed_demo_users
+from .demo_absences import DemoAbsencesError as DemoAbsencesError
+from .demo_absences import seed_demo_absences as seed_demo_absences
 from .demo_articles import DemoArticlesError as DemoArticlesError
 from .demo_articles import seed_demo_articles as seed_demo_articles
 from .demo_assets import DemoAssetsError as DemoAssetsError

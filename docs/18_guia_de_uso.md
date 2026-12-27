@@ -99,6 +99,21 @@ Cuando un técnico no está disponible (vacaciones, licencia, renuncia...), el *
 
 Con varios destinos, los tickets se reparten por turnos. La asignación anterior queda registrada (no se sobrescribe), cada ticket anota en su historial el cambio de técnico y hay una única entrada de auditoría con el resumen. Los solicitantes reciben un aviso por ticket y cada técnico un resumen; ninguno incluye el motivo. Todo funciona sin JavaScript.
 
+Si alguien está [ausente](#las-ausencias) o lo estará en los próximos 14 días, se ve junto a su nombre, y el motivo llega escrito con sus fechas.
+
+---
+
+## Las ausencias
+
+El personal tiene la opción **Ausencias** del menú (`/absences`): quién no está y hasta cuándo.
+
+- **Registrar la tuya:** pulsa **Registrar ausencia**, elige los días y el motivo. Queda registrada de inmediato. Si es un solo día, deja vacío el último; ahí también puedes elegir solo la mañana o solo la tarde.
+- **Registrar la de otra persona:** un Supervisor puede hacerlo con las de su equipo, y el Administrador, con las de todos. La persona recibe un aviso.
+- **El motivo es reservado.** Lo ven tú, tu Supervisor y el Administrador. Los demás ven tus días y la palabra «Reservado». Aun así, no escribas diagnósticos ni datos de salud en el detalle.
+- **Si cambian los planes,** usa **Editar** o **Anular**. Tu Supervisor recibe un aviso si cambian los días.
+- **Tus tickets siguen asignados a ti.** Al registrar la ausencia, WorkDesk te dice cuántos tienes en trabajo. Tu Supervisor ve ese número en el listado, con un enlace para repartirlos.
+- **En un sprint** aparece cuántos días de trabajo perderá el equipo y quién falta. La capacidad la sigues decidiendo tú.
+
 ---
 
 ## Los reportes
@@ -133,13 +148,14 @@ El listado de tickets, los reportes y la auditoría tienen dos botones, **CSV** 
 
 ## La retención
 
-**Administración → Retención** decide cuánto se conserva de lo que no forma parte de la historia de un ticket. Las cuatro políticas **empiezan apagadas**: nada se borra hasta que las enciendes.
+**Administración → Retención** decide cuánto se conserva de lo que no forma parte de la historia de un ticket. Las cinco políticas **empiezan apagadas**: nada se borra hasta que las enciendes.
 
 | Política | Qué borra | Plazo sugerido |
 | --- | --- | --- |
 | Notificaciones leídas | Las ya leídas, contadas desde que se crearon. Una sin leer no se borra nunca. | 90 días |
 | Registro de accesos | Los inicios de sesión, intentos fallidos y cierres de sesión. | 365 días (al menos 30) |
 | Archivos de adjuntos eliminados | Solo el archivo en disco: el ticket conserva que existió y quién lo eliminó. | 90 días |
+| Ausencias antiguas | Las que ya terminaron o se anularon, con su motivo. La auditoría conserva los días. | 365 días (al menos 30) |
 | Respaldos | Los más antiguos de la carpeta de respaldos, conservando los más recientes. | 14 respaldos |
 
 - **Antes de encender una, la pantalla te dice cuánto borraría hoy** con el plazo que tiene.
@@ -540,6 +556,14 @@ Carga cinco proyectos con 82 tareas, de todas las formas de trabajar. Las fechas
 
 Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las dependencias y los sprints a los proyectos que cargaste con una versión anterior. Carga además seis plantillas, para tener la galería con contenido. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
 
+### Ausencias de demostración
+
+```bash
+python -m flask --app src.workdesk seed-demo-absences
+```
+
+Carga cinco ausencias, contadas desde el día en que lo ejecutas: la de `felipe.araya`, en curso y registrada por su Supervisor; medio día de `diego.soto`; las vacaciones de `valentina.pizarro`; dos días de `marcela.rojas`; y unas vacaciones de `francisca.munoz` que ya pasaron. No toca a quien ya tiene alguna ausencia registrada. Necesita `seed-demo` y no se ejecuta en producción.
+
 ### Usuarios de demostración
 
 `seed-demo` crea estas cuentas, todas con la contraseña que escribiste al ejecutarlo. El username es lo que se escribe en el login.
@@ -662,6 +686,7 @@ Un Técnico o un Solicitante que abre `/groups` recibe **Acceso denegado**: pert
 3. **Carga de trabajo.** Abre **Carga de trabajo** (técnicos, supervisores y administradores): por técnico y por grupo, con una barra de distribución por prioridad y la insignia **Carga alta** (Valentina Pizarro con los datos de demostración). Filtra por grupo o prioridad: las cifras y los enlaces siguen coincidiendo con el listado. Un solicitante que abre `/workload` recibe **Acceso denegado**.
 4. **Reportes.** Como `marcela.rojas`, abre **Reportes** y elige «Últimos 90 días»: las cuatro cifras, los gráficos y la tabla por técnico. Haz clic en cualquier número: el listado se abre filtrado y su pestaña «Todos» muestra esa cifra. Despliega «Ver como tabla» bajo el gráfico semanal. Pulsa **Excel**: el archivo trae las mismas cifras, una hoja por sección. En **Tickets**, filtra por una prioridad y pulsa **CSV**: el archivo trae exactamente esas filas, en ese orden. Como `diego.soto`, la tabla muestra solo su fila; un solicitante que abre `/reports` recibe **Acceso denegado**.
 5. **Reasignación masiva.** Como `marcela.rojas`, abre **Reasignación**, elige a Valentina Pizarro, marca como destino a Diego Soto y a Felipe Araya, escribe un motivo y pulsa **Revisar la reasignación**: ves quién recibe cuántos tickets y todavía no cambió nada. **Confirmar** ejecuta (esto sí modifica tus datos de demostración) y muestra lo reasignado y lo omitido. Un técnico que abre `/reassign` recibe **Acceso denegado**.
+6. **Ausencias.** Como `marcela.rojas`, abre **Ausencias**: ves el motivo de Diego y de Valentina, que son de su grupo, y «Reservado» en el de Felipe. Pulsa **10 por repartir** junto a Valentina: la reasignación se abre con ella elegida y el motivo ya escrito. Entra como `valentina.pizarro`: ve los días de todos, pero solo su propio motivo.
 
 ### 6. Configuración y base de conocimiento
 

@@ -9,6 +9,7 @@ Application Factory:
 - `knowledge`: `seed-demo-articles`;
 - `assets`: `seed-demo-assets`;
 - `projects`: `seed-demo-projects`;
+- `absences`: `seed-demo-absences`;
 - `sla`: `sla-rebuild` y `sla-status`;
 - `scheduling`: `run-scheduler`;
 - `backups`: `backup-create`, `backup-verify` y `backup-list`;
@@ -20,6 +21,7 @@ Los comandos solo orquestan: la lógica vive en los servicios que llaman.
 from flask import Flask
 
 from . import (
+    absences,
     assets,
     backups,
     demo,
@@ -39,6 +41,7 @@ def register_commands(app: Flask) -> None:
         knowledge,
         assets,
         projects,
+        absences,
         sla,
         scheduling,
         backups,

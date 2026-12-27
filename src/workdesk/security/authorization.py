@@ -642,6 +642,46 @@ def can_manage_group_members(user, group) -> bool:
     return can_view_group(user, group)
 
 
+# --- Ausencias del personal (docs/06, RN-225 y RN-226) ----------------------------------
+
+
+def can_use_absences(user) -> bool:
+    """Registrar las propias y saber cuándo falta cada compañero, sin el motivo: el personal."""
+    return has_any_role(user, *STAFF_ROLES)
+
+
+def can_manage_absences_of(user, person) -> bool:
+    """Registrar, corregir y anular las ausencias de `person`, y ver su motivo: ella misma, el
+    Supervisor de un grupo activo al que pertenece y el Administrador.
+
+    `managed_people_condition` (`absences/queries.py`) es su equivalente en SQL y un test
+    comprueba que coinciden.
+    """
+    if not (can_use_absences(user) and can_use_absences(person)):
+        return False
+
+    return (
+        user.id == person.id
+        or has_any_role(user, RoleCode.ADMINISTRADOR)
+        or any(
+            membership.grupo.activo and is_responsible_supervisor(user, membership.grupo)
+            for membership in person.membresias_vigentes
+        )
+    )
+
+
+def can_view_absence(user, absence, today) -> bool:
+    """Una vigente o próxima la ve todo el personal, sin el motivo (`can_manage_absences_of`).
+    Una que ya pasó, solo quien la gestiona, y una anulada, nadie.
+
+    `visible_absences_condition` (`absences/queries.py`) es su equivalente en SQL.
+    """
+    if absence.anulada or not (can_use_absences(user) and can_use_absences(absence.usuario)):
+        return False
+
+    return absence.fecha_fin >= today or can_manage_absences_of(user, absence.usuario)
+
+
 def can_view_audit(user) -> bool:
     return has_any_role(user, RoleCode.ADMINISTRADOR)
 

@@ -14,6 +14,7 @@ from src.workdesk.extensions import db
 from src.workdesk.models import (
     AdminAuditLog,
     Attachment,
+    Ausencia,
     AuthEvent,
     Notificacion,
     Ticket,
@@ -30,6 +31,7 @@ ALL_SWITCHES = (
     settings.RETENTION_NOTIFICATIONS_ENABLED,
     settings.RETENTION_AUTH_EVENTS_ENABLED,
     settings.RETENTION_DELETED_FILES_ENABLED,
+    settings.RETENTION_ABSENCES_ENABLED,
     settings.RETENTION_BACKUPS_ENABLED,
 )
 
@@ -295,11 +297,40 @@ def test_each_pass_that_deletes_is_audited_as_a_system_action(app, person):
     (event,) = _audits(app)
 
     assert event.actor_usuario_id is None
-    assert event.valor_nuevo == {"notificaciones": 1, "accesos": 1, "archivos": 0, "respaldos": 0}
+    assert event.valor_nuevo == {
+        "notificaciones": 1, "accesos": 1, "archivos": 0, "ausencias": 0, "respaldos": 0,
+    }
 
     _run(app)
 
     assert len(_audits(app)) == 1
+
+
+def _absences(app, person):
+    """Una que terminó hace mucho, una anulada hace mucho y dos que se conservan."""
+    rows = [(OLD, None), (NOW, OLD), (RECENT, None), (NOW, RECENT)]
+
+    with app.app_context():
+        db.session.execute(
+            insert(Ausencia.__table__),
+            [
+                {
+                    "usuario_id": person, "usuario_creacion_id": person, "motivo": "PERMISO",
+                    "fecha_inicio": end.date(), "fecha_fin": end.date(),
+                    "fecha_anulacion": cancelled,
+                    "usuario_anulacion_id": person if cancelled else None,
+                }
+                for end, cancelled in rows
+            ],
+        )
+        db.session.commit()
+
+
+def test_old_absences_are_deleted_and_recent_ones_kept(app, person):
+    _absences(app, person)
+    _enable(app, settings.RETENTION_ABSENCES_ENABLED)
+
+    assert (_run(app).absences, _count(app, Ausencia)) == (2, 2)
 
 
 def test_a_failing_policy_does_not_stop_the_others(app, person, monkeypatch):
@@ -329,6 +360,7 @@ def test_what_the_screen_announces_is_what_a_pass_deletes(app, person, deleted_a
     _notification(app, person, created=OLD, read=False)
     _auth_event(app, person, OLD)
     _auth_event(app, person, RECENT)
+    _absences(app, person)
     _backup_files(app, 3)
     app.config[settings.RETENTION_BACKUPS_KEEP.key] = 1
 
@@ -342,8 +374,9 @@ def test_what_the_screen_announces_is_what_a_pass_deletes(app, person, deleted_a
         "notificaciones": result.notifications,
         "accesos": result.auth_events,
         "archivos": result.files,
+        "ausencias": result.absences,
         "respaldos": result.backups,
-    } == {"notificaciones": 1, "accesos": 1, "archivos": 1, "respaldos": 2}
+    } == {"notificaciones": 1, "accesos": 1, "archivos": 1, "ausencias": 2, "respaldos": 2}
 
 
 def test_tickets_history_and_audit_are_never_touched(app, seeded, person):
@@ -413,6 +446,7 @@ def test_switching_a_policy_on_is_audited(app, admin):
         settings.RETENTION_NOTIFICATIONS_DAYS.key: "60",
         settings.RETENTION_AUTH_EVENTS_DAYS.key: "365",
         settings.RETENTION_DELETED_FILES_DAYS.key: "90",
+        settings.RETENTION_ABSENCES_DAYS.key: "365",
         settings.RETENTION_BACKUPS_KEEP.key: "14",
         "motivo": "Limpieza trimestral",
     }
