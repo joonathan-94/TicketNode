@@ -1,0 +1,25 @@
+{% from "projects/_macros.html" import method_icon %}
+
+{# La miniatura del cronograma. Es un adorno: las cifras dicen lo mismo con palabras. #}
+{% macro thumbnail(view) %}
+    <svg class="template-thumb" viewBox="0 0 390 86" aria-hidden="true" focusable="false">
+        {% for bar in view.thumbnail %}
+            {% if bar.milestone %}
+                <path class="template-bar template-bar--{{ bar.tone }}" d="M{{ bar.x }} {{ bar.y - 2 }}l6 6-6 6-6-6z"/>
+            {% else %}
+                <rect class="template-bar template-bar--{{ bar.tone }}" x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar.width }}" height="8" rx="4"/>
+            {% endif %}
+        {% endfor %}
+    </svg>
+{% endmacro %}
+
+{% macro count(number, one, many) %}{{ number }} {{ one if number == 1 else many }}{% endmacro %}
+
+{# Lo que trae, en cifras. #}
+{% macro figures(view) %}
+    <span>{{ method_icon(view.template.metodologia) }} {{ view.template.metodologia_nombre }}</span>
+    <span>{% if view.tasks %}{{ count(view.tasks, 'tarea', 'tareas') }}{% else %}Sin tareas{% endif %}</span>
+    {% if view.milestones %}<span>{{ count(view.milestones, 'hito', 'hitos') }}</span>{% endif %}
+    {% if not view.tasks %}<span>{{ count(view.content.estados|length, 'estado', 'estados') }}</span>{% endif %}
+    <span>{% if view.days %}{{ count(view.days, 'día laboral', 'días laborales') }}{% else %}Sin fechas{% endif %}</span>
+{% endmacro %}

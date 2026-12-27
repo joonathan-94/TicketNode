@@ -9,12 +9,12 @@ from ..seeds import DemoProjectsError, seed_demo_projects
 def register(app: Flask) -> None:
     @app.cli.command("seed-demo-projects")
     def seed_demo_projects_command() -> None:
-        """Carga cuatro proyectos de ejemplo, uno por cada forma de trabajo.
+        """Carga cuatro proyectos de ejemplo, uno por cada forma de trabajo, y seis plantillas.
 
         Requiere seed-demo (las personas y los grupos). Si están los tickets y los equipos de
         demostración, vincula cada tarea con los suyos. No duplica los proyectos ya cargados: les
-        agrega los vínculos, las dependencias y la línea base que les falten. No se ejecuta con
-        APP_ENV=production.
+        agrega los vínculos, las dependencias, la línea base y las plantillas que falten. No se
+        ejecuta con APP_ENV=production.
         """
 
         if current_app.config["APP_ENV"] == "production":
@@ -33,6 +33,7 @@ def register(app: Flask) -> None:
             f"Vínculos con tickets y equipos demo: {result.linked}. "
             f"Dependencias entre tareas: {result.dependencies}. "
             f"Líneas base: {result.baselines}. "
+            f"Plantillas: {result.templates}. "
             f"Tareas de tickets: {result.ticket_tasks}."
         )
 

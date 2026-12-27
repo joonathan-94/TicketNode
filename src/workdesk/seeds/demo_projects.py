@@ -7,7 +7,7 @@ las suyas). Como los servicios anotan la hora actual, cada hecho se fecha en cua
 
 Un proyecto se reconoce por su nombre: volver a ejecutarla no duplica ni toca lo que ya existe. Solo
 completa lo que se pudo cargar después: los vínculos con los tickets y los equipos de demostración,
-las dependencias entre las tareas y la línea base.
+las dependencias entre las tareas, la línea base y las plantillas.
 """
 
 from collections import defaultdict
@@ -68,9 +68,11 @@ from .demo_projects_data import (
     DEMO_PROJECTS,
     DEMO_TICKET_TASKS,
     DONE,
+    MARCELA,
     DemoProject,
     DemoTask,
 )
+from .demo_templates import seed_demo_templates
 from .demo_tickets.loader import find_demo_tickets
 
 # La jornada en la que se reparten los hechos de un mismo día.
@@ -107,6 +109,7 @@ class DemoProjectsResult:
     linked: int = 0
     dependencies: int = 0
     baselines: int = 0
+    templates: int = 0
     warnings: list[str] = field(default_factory=list)
 
 
@@ -132,6 +135,7 @@ def seed_demo_projects(now: datetime | None = None) -> DemoProjectsResult:
         result.dependencies = _add_dependencies(base.users, stored)
         result.baselines = _add_baselines(base.users, stored)
         result.ticket_tasks = _add_ticket_tasks(base, now)
+        result.templates = seed_demo_templates(base.users[MARCELA])
         db.session.commit()
     except (ProjectDataError, ProjectRuleError, TicketRuleError) as error:
         db.session.rollback()

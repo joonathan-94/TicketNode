@@ -1175,7 +1175,7 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 
 ## 13 ter.7 Planificación (`v2.1.0`, en curso)
 
-> Diseño del 2026-12-26. Existe `tareas_dependencias` (migración `create_task_dependencies`, entrega 2), las vistas guardadas admiten el Gantt (`allow_saving_gantt_views`, entrega 3), las tareas tienen `fecha_fija` (`add_fixed_dates_to_tasks`, entrega 4) y están las dos tablas de las líneas base (`create_project_baselines`, entrega 6). El calendario (entrega 7) solo agrega una preferencia a `usuarios` (`add_calendar_layers_to_users`); lo demás llega con su entrega. Reglas en `06`, RN-202 a RN-209.
+> Diseño del 2026-12-26. Existe `tareas_dependencias` (migración `create_task_dependencies`, entrega 2), las vistas guardadas admiten el Gantt (`allow_saving_gantt_views`, entrega 3), las tareas tienen `fecha_fija` (`add_fixed_dates_to_tasks`, entrega 4) y están las dos tablas de las líneas base (`create_project_baselines`, entrega 6). El calendario (entrega 7) solo agrega una preferencia a `usuarios` (`add_calendar_layers_to_users`), y las plantillas (entrega 8), su tabla (`create_project_templates`). Reglas en `06`, RN-202 a RN-209.
 
 | Tabla o columna | Contenido |
 | --- | --- |
@@ -1183,7 +1183,7 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 | `tareas.fecha_fija` | Si está marcada, la programación no la mueve. Falsa por defecto, y un CHECK impide marcarla en la tarea de un ticket. |
 | `lineas_base` | Proyecto, `numero` correlativo (de 1 a 20, único en el proyecto), `nota` opcional, autor, `fecha_hora` y las fechas previstas del proyecto. Solo añadir. |
 | `lineas_base_tareas` | Las fechas de cada tarea en esa línea base, con la clave (`linea_base_id`, `tarea_id`). Solo añadir. |
-| `plantillas_proyecto` | Nombre, descripción, metodología, `estructura` (JSONB), autor, vigencia y `version`. |
+| `plantillas_proyecto` | Nombre (hasta 100, único entre las que están en uso), descripción (hasta 300), metodología, `estructura` (JSONB), `activo`, quién la creó y quién la cambió, y `version`. |
 
 - **Mismo proyecto:** `tareas_dependencias` repite `proyecto_id`, y sus dos claves foráneas compuestas impiden unir tareas de proyectos distintos. Un CHECK rechaza unir una tarea consigo misma y un índice único parcial, el mismo par dos veces a la vez.
 - **Índices** parciales, solo de las vigentes: por `sucesora_id` y por `proyecto_id`. El único ya sirve para buscar por `predecesora_id`.
@@ -1193,6 +1193,7 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 - **`lineas_base_tareas`** también repite `proyecto_id`: la línea base y la tarea son siempre del mismo proyecto.
 - **Lo que se movió junto** se reconoce en el historial: el evento de cada tarea guarda en `valor_nuevo` con cuál se movió (`movida_con`) y en `contexto`, la `version` en que quedó. «Deshacer» lee de ahí, y la sesión solo recuerda el primer y el último evento.
 - **La estructura de una plantilla va en JSONB,** como las vistas guardadas: se lee y se copia entera, y nunca se consulta por partes. El servicio la valida al guardarla y al usarla.
+- **Dentro de la estructura** no hay fechas ni identificadores del proyecto de origen: cada tarea guarda su primer y su último día laboral, contados desde 0, y se refiere a las demás por su posición. Los tipos y las prioridades sí son del catálogo; uno que ya no esté activo se ignora al usarla.
 
 ---
 

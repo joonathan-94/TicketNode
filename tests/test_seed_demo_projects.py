@@ -12,6 +12,7 @@ from src.workdesk.models import (
     Comment,
     Mencion,
     Notificacion,
+    PlantillaProyecto,
     ProjectHistory,
     Proyecto,
     Tarea,
@@ -25,6 +26,8 @@ from src.workdesk.models import (
 )
 from src.workdesk.projects.baselines import compare, list_baselines
 from src.workdesk.projects.service import ACTIONS, change_state
+from src.workdesk.projects.template_use import create_from_template
+from src.workdesk.projects.template_view import views_of
 from src.workdesk.seeds import (
     DemoProjectsError,
     seed_demo_assets,
@@ -45,6 +48,7 @@ from src.workdesk.seeds.demo_projects_data import (
     NETWORK,
     RENEWAL,
 )
+from src.workdesk.seeds.demo_templates_data import DEMO_TEMPLATES
 from src.workdesk.seeds.demo_tickets_data import DEMO_TICKETS
 from src.workdesk.sla.work_calendar import resolve_work_calendar
 from src.workdesk.tasks.dependencies import problem_of
@@ -377,3 +381,49 @@ def test_the_command_reports_and_refuses_production(app, seeded_catalogs):
 
     assert result.exit_code != 0
     assert "producción" in result.output
+
+
+# --- Las plantillas ---------------------------------------------------------------------------
+
+
+def stored_templates() -> list[PlantillaProyecto]:
+    return list(db.session.scalars(db.select(PlantillaProyecto).order_by(PlantillaProyecto.id)))
+
+
+def test_the_demo_templates_are_loaded_once(loaded):
+    assert loaded.templates == len(DEMO_TEMPLATES) == 6
+    views = {view.template.nombre: view for view in views_of(stored_templates())}
+
+    assert {name: (v.tasks, v.milestones, v.days) for name, v in views.items()} == {
+        "Renovación de equipos": (13, 2, 20),
+        "Migración de un servidor": (11, 3, 12),
+        "Apertura de una sucursal": (16, 4, 35),
+        "Mudanza de oficina": (12, 1, 15),
+        "Desarrollo de software": (9, 0, 0),
+        "Mejora continua": (0, 0, 0),
+    }
+
+    # Una que alguien archivó no vuelve.
+    stored_templates()[0].activo = False
+    db.session.commit()
+
+    assert seed_demo_projects(NOW).templates == 0
+
+
+def test_each_demo_template_gives_a_plan_that_holds(loaded):
+    """Ninguna dependencia nace sin cumplirse, y la programación no movería nada."""
+    author = db.session.scalar(db.select(User).where(User.username == "marcela.rojas"))
+    workdays = Workdays()
+
+    for template in stored_templates():
+        project = create_from_template(
+            template,
+            {"nombre": f"Con {template.nombre}", "fecha_inicio": "2027-03-01"},
+            actor=author,
+            member_ids=[],
+        )
+        links = db.session.scalars(
+            db.select(TareaDependencia).where(TareaDependencia.proyecto_id == project.id)
+        ).all()
+
+        assert [problem for item in links if (problem := problem_of(item, workdays))] == []

@@ -119,6 +119,11 @@ class AuditAction(StrEnum):
     # Lo mismo, con una etiqueta o un campo personalizado.
     PROYECTO_ETIQUETAS_MODIFICADAS = "PROYECTO_ETIQUETAS_MODIFICADAS"
     PROYECTO_CAMPOS_MODIFICADOS = "PROYECTO_CAMPOS_MODIFICADOS"
+    # Plantillas de proyecto (`entidad_tipo` es "plantilla_proyecto"; `detalle`, su nombre).
+    PLANTILLA_CREADA = "PLANTILLA_CREADA"
+    PLANTILLA_MODIFICADA = "PLANTILLA_MODIFICADA"
+    PLANTILLA_ARCHIVADA = "PLANTILLA_ARCHIVADA"
+    PLANTILLA_RESTAURADA = "PLANTILLA_RESTAURADA"
 
     # Reasignación masiva de los tickets de un técnico a otros (`entidad_tipo` es
     # "tecnico"; `entidad_id`, el técnico de origen). Una sola entrada por operación,

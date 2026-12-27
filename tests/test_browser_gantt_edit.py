@@ -563,6 +563,18 @@ def test_an_arrow_opens_its_dependency_to_change_or_remove_it(plan, visitor, app
     arrow = page.locator(f'[data-arrow="{image}-{first}-FI"]')
     dialog = page.locator(".confirm-modal")
 
+    with app.app_context():
+        before = db.session.scalar(
+            db.select(TareaDependencia.id)
+            .join(Tarea, Tarea.id == TareaDependencia.sucesora_id)
+            .where(
+                Tarea.public_id == int(first),
+                TareaDependencia.predecesora.has(Tarea.public_id == int(image)),
+            )
+        )
+
+    assert before is not None
+
     page.mouse.move(*middle_of(arrow))
     expect(page.locator(TIP)).to_contain_text("Haz clic para cambiarla o quitarla")
     page.mouse.down()
@@ -572,6 +584,8 @@ def test_an_arrow_opens_its_dependency_to_change_or_remove_it(plan, visitor, app
     expect(dialog).to_be_hidden()
     assert links_of(app, first)[image] == ("FI", -1)
 
+    # Cambiarla cierra una y abre otra: hasta que la página trae la nueva, la flecha es la anterior.
+    expect(page.locator(f'a[href*="/dependencies/{before}/"]')).to_have_count(0)
     settled(page)
     page.mouse.move(1, 1)
     page.mouse.click(*middle_of(arrow))

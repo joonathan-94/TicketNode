@@ -1024,6 +1024,16 @@ Reglas en `docs/06` (RN-208) y pantalla en `docs/11` (41.1 quater). Es del perso
 - **`Layers`** es lo que cada persona eligió ver (`usuarios.capas_calendario`). `POST /calendar/layers` recibe las capas y los proyectos marcados, y también los que estaban en la lista: sobre los demás no decide nada.
 - **`projects/calendar.js`** envía las capas al marcarlas y destaca los trozos de una misma tarea. Lo demás son `live-view.js` y `task-panel.js`.
 
+### Plantillas (`v2.1.0`)
+
+Reglas en `docs/06` (RN-209), tabla en `docs/09` (13 ter.7) y pantallas en `docs/11` (41.1 quater).
+
+- **`template_content.py`** es lo que hay dentro de una: `content_of_project` lo lee de un proyecto y `parse`, de la base. `parse` comprueba todo (estados, niveles, posiciones, días y que las dependencias no formen un círculo); si algo no cuadra, `BrokenTemplateError`.
+- **`templates.py`:** el listado, `save_as_template`, `update_template` y `set_archived`. Un nombre en uso lanza `TemplateNameTakenError`, y solo se reemplaza la plantilla que la persona aceptó: el formulario devuelve su número, no un «sí».
+- **`template_use.py`** (`create_from_template`) crea el proyecto con `create_project` y escribe sus tareas juntas, nivel por nivel. Con `create_task`, una por una, serían miles de consultas. Cada tarea queda con su evento en el historial y nadie recibe avisos.
+- **`template_view.py`:** las cifras, las filas del detalle y la miniatura, que es un SVG escrito por el servidor.
+- **`template_routes.py`:** las pantallas. `can_manage_templates` y `can_save_as_template` deciden quién cambia. Se usa una con `/projects/new?plantilla=<id>`.
+
 ### Lista y Tablero (`v2.0.0`)
 
 Reglas en `docs/06` (RN-198) y pantallas en `docs/11` (41.1 ter).
@@ -1227,7 +1237,7 @@ WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /noti
 
 `seed-demo-assets` (`seeds/demo_assets.py` y `demo_assets_data.py`, entrega 5 de `v1.2.0`) carga 32 activos con los servicios reales (alta, entregas, devoluciones, condición y baja) y, si están los tickets de `seed-demo-tickets`, los vincula (también en activos ya cargados). Las fechas de las entregas son relativas al día en que se ejecuta y se escriben aparte, porque los servicios sellan la hora actual. Necesita `seed-demo`; sin las ubicaciones de la demostración, los activos quedan sin ubicación y lo avisa. No repite un activo con el mismo código y no se ejecuta en producción.
 
-`seed-demo-projects` (`seeds/demo_projects.py` y `demo_projects_data.py`, entrega 8 de `v2.0.0`) carga cuatro proyectos con 48 tareas y cinco tareas de tickets. Los hechos de cada proyecto se ejecutan en el orden en que ocurrieron, con los servicios reales; como estos anotan la hora actual, `_stamp` fecha cada uno en cuanto ocurre. Las fechas son días hábiles desde el día de la carga, según el calendario laboral. No deja avisos: serían de hechos pasados. Reconoce un proyecto por su nombre y no lo toca, pero completa los vínculos con los tickets y equipos que se hayan cargado después, salvo si está terminado o archivado. Desde `v2.1.0` carga también las dependencias (`DemoTask.waits`) y las agrega a los proyectos ya cargados; una que alguien quitó no vuelve. Una tarea tiene fecha fija (`DemoTask.fixed`), solo al crear el proyecto. La renovación trae su plan aprobado como línea base (`DemoBaseline`), que se agrega también a la ya cargada si no tiene ninguna. Necesita `seed-demo` y `seed-catalogs`, y no se ejecuta en producción.
+`seed-demo-projects` (`seeds/demo_projects.py` y `demo_projects_data.py`, entrega 8 de `v2.0.0`) carga cuatro proyectos con 48 tareas y cinco tareas de tickets. Los hechos de cada proyecto se ejecutan en el orden en que ocurrieron, con los servicios reales; como estos anotan la hora actual, `_stamp` fecha cada uno en cuanto ocurre. Las fechas son días hábiles desde el día de la carga, según el calendario laboral. No deja avisos: serían de hechos pasados. Reconoce un proyecto por su nombre y no lo toca, pero completa los vínculos con los tickets y equipos que se hayan cargado después, salvo si está terminado o archivado. Desde `v2.1.0` carga también las dependencias (`DemoTask.waits`) y las agrega a los proyectos ya cargados; una que alguien quitó no vuelve. Una tarea tiene fecha fija (`DemoTask.fixed`), solo al crear el proyecto. La renovación trae su plan aprobado como línea base (`DemoBaseline`), que se agrega también a la ya cargada si no tiene ninguna. Carga además seis plantillas (`seeds/demo_templates.py`), que reconoce por su nombre. Necesita `seed-demo` y `seed-catalogs`, y no se ejecuta en producción.
 
 `sla-rebuild` y `sla-status` calculan y muestran los períodos de SLA de los tickets (ver "Períodos de SLA").
 

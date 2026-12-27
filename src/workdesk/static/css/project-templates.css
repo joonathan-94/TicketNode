@@ -1,0 +1,129 @@
+/* Plantillas de proyecto (docs/11, 41.1 quater). Solo tokens --wd-*. */
+
+.template-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+
+.template-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+
+    min-width: 0;
+    padding: 20px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-surface);
+    box-shadow: var(--wd-shadow-sm);
+}
+
+.template-card__name {
+    margin: 4px 0 0;
+
+    font-size: 1.0625rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.template-card__name a {
+    color: var(--wd-text-primary);
+
+    text-decoration: none;
+}
+
+.template-card__name a:hover {
+    color: var(--wd-primary);
+
+    text-decoration: underline;
+}
+
+.template-card__text {
+    margin: 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+/* El botón queda abajo aunque la tarjeta vecina sea más alta. */
+.template-card .btn {
+    margin-top: auto;
+}
+
+.template-figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+
+    margin: 0 0 6px;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+}
+
+/* --- Dibujos --------------------------------------------------------------- */
+
+.template-thumb {
+    display: block;
+
+    width: 100%;
+    max-width: 26rem;
+    height: auto;
+
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-background);
+}
+
+.template-bar--gray { fill: var(--wd-tone-gray-strong); }
+.template-bar--slate { fill: var(--wd-tone-slate-strong); }
+.template-bar--blue { fill: var(--wd-tone-blue-strong); }
+.template-bar--purple { fill: var(--wd-tone-purple-strong); }
+.template-bar--amber { fill: var(--wd-tone-amber-strong); }
+.template-bar--orange { fill: var(--wd-tone-orange-strong); }
+.template-bar--green { fill: var(--wd-tone-green-strong); }
+
+/* --- Detalle ---------------------------------------------------------------- */
+
+.template-task {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.template-task--2 {
+    padding-left: 24px;
+}
+
+.template-task--3 {
+    padding-left: 48px;
+}
+
+.template-when {
+    width: 34%;
+}
+
+.template-lane {
+    display: block;
+
+    width: 100%;
+    height: 8px;
+    margin-top: 4px;
+
+    border-radius: var(--wd-radius-pill);
+
+    background: var(--wd-background);
+}
+
+.template-setup {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}

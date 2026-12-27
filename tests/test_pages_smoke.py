@@ -81,6 +81,8 @@ STAFF_PAGES = [
     "/projects",
     "/projects?vista=todos&q=a&estado=EN_CURSO&metodologia=KANBAN&visibilidad=PRIVADO&tipo=1",
     "/projects/new",
+    "/projects/templates",
+    "/projects/templates?metodologia=KANBAN&vista=archivadas",
     "/my-tasks",
     "/my-tasks?ver=tickets",
     "/my-tasks?ver=hechas",

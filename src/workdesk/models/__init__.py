@@ -40,6 +40,7 @@ from .motivo_espera import MotivoEspera as MotivoEspera
 from .notificacion import Notificacion as Notificacion
 from .notificacion import NotificationEvent as NotificationEvent
 from .periodo_sla import PeriodoSla as PeriodoSla
+from .plantilla import PlantillaProyecto as PlantillaProyecto
 from .politica_sla import PoliticaSla as PoliticaSla
 from .prioridad import Prioridad as Prioridad
 from .proyecto import EstadoTareaProyecto as EstadoTareaProyecto

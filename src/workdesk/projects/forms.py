@@ -85,6 +85,17 @@ class BaselineForm(RuledForm):
     nota = StringField("Nota")
 
 
+class TemplateForm(RuledForm):
+    nombre = StringField("Nombre")
+    descripcion = TextAreaField("Descripción")
+    # La plantilla de ese nombre que la persona aceptó reemplazar.
+    reemplazar = OptionalIntegerField("Reemplazar")
+    version = OptionalIntegerField("Versión")
+
+    def raw(self) -> dict:
+        return {"nombre": self.nombre.data, "descripcion": self.descripcion.data}
+
+
 class MemberForm(FlaskForm):
     usuario = OptionalIntegerField("Persona")
     papel = StringField("Papel")

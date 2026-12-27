@@ -2329,11 +2329,14 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * Los días no laborales salen del calendario laboral. Una tarea que sigue la semana siguiente no se dibuja sobre ellos; una que empieza o termina en uno, sí.
 * El calendario no cambia fechas por sí mismo: al abrir una tarea se cambia con las reglas de siempre (RN-204).
 
-## RN-209 — Plantillas de proyecto (`v2.1.0`, planificada)
+## RN-209 — Plantillas de proyecto (`v2.1.0`)
 
-* Guardan la metodología, los estados, las etiquetas, los campos y las tareas con sus dependencias, duraciones y estimaciones. **Nunca** personas, fechas, avance, comentarios, archivos ni vínculos.
-* Al usarla se elige la fecha de inicio y las demás se calculan. El proyecto es una copia: cambiar la plantilla después no lo toca.
-* Las crean, cambian y archivan el Supervisor y el Administrador; las ve y las usa todo el personal, según el tipo de proyecto que cada uno puede crear (RN-190).
+* Guardan la metodología, los estados, las etiquetas, los campos y las tareas con sus descripciones, pasos, dependencias, duraciones y estimaciones. **Nunca** personas, fechas, avance, valores de los campos, comentarios, archivos, vistas ni vínculos. Las tareas canceladas y lo archivado no se guardan.
+* **Los días son laborales y se cuentan desde el inicio.** Al usarla se elige la fecha de inicio y las demás se calculan con el calendario laboral, también el término del proyecto. Si ninguna tarea tiene días, las fechas son opcionales, como en cualquier proyecto.
+* El proyecto es una copia: cambiar la plantilla después no lo toca. Sus tareas nacen sin responsable y en el primer estado «Por hacer».
+* Las crean, cambian y archivan el Supervisor y el Administrador; las ve y las usa todo el personal, según el tipo de proyecto que cada uno puede crear (RN-190). Para guardar un proyecto como plantilla hace falta, además, gestionarlo, y la pantalla recuerda que la verá todo el personal.
+* **Cambiar lo que trae** es guardar un proyecto con el mismo nombre y aceptar reemplazarla. El nombre y la descripción se editan aparte. Dos plantillas en uso no comparten nombre.
+* **No se eliminan:** se archivan y se restauran. Hasta 500 tareas por plantilla. Todo queda en la auditoría.
 
 ---
 

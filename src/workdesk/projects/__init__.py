@@ -13,4 +13,5 @@ from . import planning_routes as planning_routes
 from . import routes as routes
 from . import saved_view_routes as saved_view_routes
 from . import settings_routes as settings_routes
+from . import template_routes as template_routes
 from . import view_routes as view_routes

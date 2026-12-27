@@ -1,0 +1,40 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import text_field, textarea_field %}
+
+{% block title %}Editar plantilla{% endblock %}
+
+{% block content %}
+    {% set back = url_for('projects.template_detail', template_id=template.id) %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        ("Plantillas", url_for('projects.templates')),
+        (template.nombre, back),
+        ("Editar", None),
+    ]) }}
+
+    {{ page_header("Editar plantilla", "Cambiarla no toca los proyectos que ya se crearon con ella.") }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            <input type="hidden" name="version" value="{{ form.version.data }}">
+            {{ text_field(form.nombre, required=True, maxlength=max_name, autofocus=True) }}
+            {{ textarea_field(form.descripcion, maxlength=max_description, counter=True, hint="Para qué sirve y qué trae.") }}
+
+            <p class="small text-secondary">
+                Para cambiar sus tareas, crea un proyecto con ella, déjalo como quieras y guárdalo
+                como plantilla con este mismo nombre.
+            </p>
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">Guardar cambios</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/char-counter.js') }}"></script>
+{% endblock %}

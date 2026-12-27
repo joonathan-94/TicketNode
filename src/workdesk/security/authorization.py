@@ -166,6 +166,18 @@ def can_lead_team_projects(user) -> bool:
     return has_any_role(user, RoleCode.SUPERVISOR, RoleCode.ADMINISTRADOR)
 
 
+def can_manage_templates(user) -> bool:
+    """Crear, cambiar y archivar plantillas de proyecto: Supervisor y Administrador. Usarlas,
+    todo el personal (docs/06, RN-209)."""
+    return has_any_role(user, RoleCode.SUPERVISOR, RoleCode.ADMINISTRADOR)
+
+
+def can_save_as_template(user, project) -> bool:
+    """La plantilla la ve todo el personal, así que además hay que gestionar el proyecto: sus
+    tareas podrían ser privadas."""
+    return can_manage_templates(user) and can_manage_project(user, project)
+
+
 def can_delete_projects(user) -> bool:
     """Eliminar un proyecto que nunca tuvo contenido: solo el Administrador."""
     return has_any_role(user, RoleCode.ADMINISTRADOR)

@@ -147,6 +147,16 @@ def load_demo_data() -> int:
     return db.session.scalar(text("SELECT count(*) FROM tickets"))
 
 
+def update_statistics() -> None:
+    """`ANALYZE` de las tablas de este esquema. Sin decir cuáles, PostgreSQL recorre la base entera
+    y retiene hasta el final las de las pruebas que se ejecuten a la vez."""
+    tables = db.session.scalars(
+        text("SELECT quote_ident(tablename) FROM pg_tables WHERE schemaname = current_schema()")
+    ).all()
+    db.session.execute(text(f"ANALYZE {', '.join(tables)}"))
+    db.session.commit()
+
+
 def columns_of(table: str, *, skip: tuple[str, ...]) -> list[str]:
     """Las columnas que se pueden copiar (sin las que genera la base ni las de `skip`)."""
     rows = db.session.execute(
@@ -198,8 +208,7 @@ def multiply_tickets(target: int) -> int:
         )
 
     db.session.commit()
-    db.session.execute(text("ANALYZE"))
-    db.session.commit()
+    update_statistics()
 
     return db.session.scalar(text("SELECT count(*) FROM tickets"))
 
@@ -238,8 +247,7 @@ def multiply_assets(target: int) -> int:
         )
     )
     db.session.commit()
-    db.session.execute(text("ANALYZE"))
-    db.session.commit()
+    update_statistics()
 
     return db.session.scalar(text("SELECT count(*) FROM activos"))
 
@@ -360,8 +368,7 @@ def add_projects(target: int) -> int:
             db.session.execute(text(statement), values)
 
     db.session.commit()
-    db.session.execute(text("ANALYZE"))
-    db.session.commit()
+    update_statistics()
 
     return db.session.scalar(count)
 

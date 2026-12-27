@@ -1,5 +1,6 @@
 """Alta, edición, estado, archivo y eliminación de un proyecto (docs/06, RN-190 y RN-192)."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from sqlalchemy import delete
@@ -36,7 +37,7 @@ from .base import (
 )
 from .history import has_content
 from .members import TEAM_LEAD_MESSAGE, check_team_leads, open_membership
-from .states import add_default_states
+from .states import add_states
 from .validation import clean_project_data, shown_value
 
 
@@ -133,8 +134,16 @@ def available_actions(project: Proyecto) -> list[ProjectAction]:
 # --- Alta y edición -------------------------------------------------------------------------
 
 
-def create_project(raw: dict, *, actor: User, member_ids: list[int]) -> Proyecto:
-    """Crea un proyecto con los textos de `raw`. Quien lo crea queda como Responsable."""
+def create_project(
+    raw: dict,
+    *,
+    actor: User,
+    member_ids: list[int],
+    states: Iterable[tuple] | None = None,
+    template: str | None = None,
+) -> Proyecto:
+    """Crea un proyecto con los textos de `raw`. Quien lo crea queda como Responsable. `states` y
+    `template` son los estados y el nombre de su plantilla (`template_use.py`)."""
     values = clean_project_data(raw, actor=actor)
     invited = set(member_ids) - {actor.id}
     people = lock_staff(invited)
@@ -145,7 +154,7 @@ def create_project(raw: dict, *, actor: User, member_ids: list[int]) -> Proyecto
     project = Proyecto(**values, usuario_creacion_id=actor.id)
     db.session.add(project)
     db.session.flush()
-    add_default_states(project)
+    add_states(project, states)
     open_membership(project, actor, ProjectRole.RESPONSABLE.value, actor=actor)
 
     for user in people.values():
@@ -159,6 +168,7 @@ def create_project(raw: dict, *, actor: User, member_ids: list[int]) -> Proyecto
         new={
             **{k: shown_value(k, v) for k, v in values.items() if v is not None},
             "miembros": sorted(user.username for user in people.values()),
+            **({"plantilla": template} if template else {}),
         },
     )
 

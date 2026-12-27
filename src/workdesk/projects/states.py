@@ -4,6 +4,8 @@ Cada proyecto pone nombre, tono y orden a sus estados; la categoría es fija des
 porque de ella salen el avance y los avisos. Un estado no se borra: se desactiva.
 """
 
+from collections.abc import Iterable
+
 from ..audit import AuditAction
 from ..cleaning import single_line
 from ..extensions import db
@@ -60,18 +62,20 @@ DEFAULT_STATES = {
 }
 
 
-def add_default_states(project: Proyecto) -> None:
+def add_states(project: Proyecto, states: Iterable[tuple] | None = None) -> None:
+    """Los estados de un proyecto nuevo: los de su plantilla o, sin ella, los de su forma de
+    trabajo."""
     db.session.add_all(
         EstadoTareaProyecto(
             proyecto_id=project.id,
             nombre=name,
-            categoria=category.value,
-            tono=tone.value,
+            categoria=TaskCategory(category).value,
+            tono=Tone(tone).value,
             limite_en_curso=limit,
             orden=order,
         )
         for order, (name, category, tone, limit) in enumerate(
-            DEFAULT_STATES[ProjectMethod(project.metodologia)], start=1
+            states or DEFAULT_STATES[ProjectMethod(project.metodologia)], start=1
         )
     )
 

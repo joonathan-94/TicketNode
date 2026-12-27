@@ -1,0 +1,76 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, empty_state, page_header, pagination_nav %}
+{% from "projects/templates/_macros.html" import figures, thumbnail %}
+
+{% block title %}Plantillas de proyecto{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-templates.css') }}">
+{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([("Proyectos", url_for('projects.index')), ("Plantillas", None)]) }}
+
+    {% call page_header(
+        "Plantillas de proyecto",
+        "Empieza con las tareas, las dependencias y las duraciones ya puestas. Solo eliges la fecha de inicio.",
+    ) %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('projects.new_project') }}">Empezar desde cero</a>
+    {% endcall %}
+
+    <nav class="chip-group mb-3" aria-label="Plantillas por forma de trabajo">
+        <a class="chip" href="{{ url_for('projects.templates') }}" {% if not method and not archived %}aria-current="true"{% endif %}>Todas</a>
+        {% for code, label in methods.items() %}
+            <a class="chip" href="{{ url_for('projects.templates', metodologia=code) }}" {% if code == method and not archived %}aria-current="true"{% endif %}>{{ label }}</a>
+        {% endfor %}
+        {% if can_manage %}
+            <a class="chip" href="{{ url_for('projects.templates', vista='archivadas') }}" {% if archived %}aria-current="true"{% endif %}>Archivadas</a>
+        {% endif %}
+    </nav>
+
+    {% if views %}
+        <div class="template-grid">
+            {% for view in views %}
+                {% set template = view.template %}
+                <article class="template-card" aria-labelledby="template-{{ template.id }}">
+                    {{ thumbnail(view) }}
+
+                    <h2 class="template-card__name" id="template-{{ template.id }}">
+                        <a href="{{ url_for('projects.template_detail', template_id=template.id) }}">{{ template.nombre }}</a>
+                    </h2>
+
+                    {% if template.descripcion %}<p class="template-card__text">{{ template.descripcion }}</p>{% endif %}
+
+                    <p class="template-figures">{{ figures(view) }}</p>
+
+                    {% if archived %}
+                        <a class="btn btn-outline-secondary" href="{{ url_for('projects.template_detail', template_id=template.id) }}">Ver<span class="visually-hidden"> {{ template.nombre }}</span></a>
+                    {% else %}
+                        <a class="btn btn-outline-secondary" href="{{ url_for('projects.new_project', plantilla=template.id) }}">Usar esta plantilla<span class="visually-hidden">: {{ template.nombre }}</span></a>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+
+        {{ pagination_nav(pagination, 'projects.templates', dict(metodologia=method or none, vista='archivadas' if archived else none)) }}
+    {% elif archived %}
+        {% call empty_state("No hay plantillas archivadas.", icon="archive", boxed=True) %}
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.templates') }}">Ver las que están en uso</a>
+        {% endcall %}
+    {% elif method %}
+        {% call empty_state("No hay plantillas para esta forma de trabajo.", icon="files", boxed=True) %}
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.templates') }}">Ver todas</a>
+        {% endcall %}
+    {% else %}
+        {% call empty_state(
+            "Todavía no hay plantillas.",
+            "Abre un proyecto que haya funcionado bien y elige «Más acciones → Guardar como plantilla»." if can_manage
+            else "Las crean los Supervisores y los Administradores a partir de un proyecto.",
+            icon="files",
+            boxed=True,
+        ) %}
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.new_project') }}">Empezar desde cero</a>
+        {% endcall %}
+    {% endif %}
+{% endblock %}

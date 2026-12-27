@@ -63,8 +63,8 @@ FILES: dict[str, tuple[str, ...]] = {
     "src/workdesk/attached_files.py": ("tickets", "projects"),
 }
 _PROJECT_MODELS = (
-    "campo", "dependencia", "etiqueta", "historial_proyecto", "proyecto", "tarea",
-    "tipo_proyecto", "tipo_tarea", "vista_guardada",
+    "campo", "dependencia", "etiqueta", "historial_proyecto", "linea_base", "plantilla",
+    "proyecto", "tarea", "tipo_proyecto", "tipo_tarea", "vista_guardada",
 )
 MODELS: dict[str, tuple[str, ...]] = {
     "activo": ("assets",),
@@ -87,10 +87,12 @@ STYLES: dict[str, tuple[str, ...]] = {
 }
 
 ALWAYS = (
+    "test_confirm_modals",
     "test_contrast",
     "test_data_integrity",
     "test_docs_coherence",
     "test_frontend_conventions",
+    "test_permission_matrix",
     "test_route_protection",
     "test_route_roles",
 )
