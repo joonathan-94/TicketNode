@@ -26,6 +26,7 @@ from tests.task_helpers import (
     state_of,
     update,
 )
+from tests.test_pages_smoke import QueryCounter
 from tests.test_project_views import switch
 from tests.ticket_helpers import login, plain_text, text
 
@@ -69,6 +70,21 @@ def loaded(data):
 
 
 # --- El servicio ------------------------------------------------------------------------------
+
+
+def test_each_task_costs_few_queries(app, team, data):
+    with app.app_context():
+        project, tasks = loaded(data)
+        level = db.session.scalar(db.select(Prioridad.id).order_by(Prioridad.nivel))
+
+        with QueryCounter() as one:
+            change(team, project, tasks[:1], "priority", str(level))
+
+        with QueryCounter() as three:
+            change(team, *loaded(data), "priority", "")
+
+        # Los campos personalizados y las fechas calculadas solo se leen si hacen falta.
+        assert (three.count - one.count) / 2 <= 13
 
 
 def test_the_state_of_several_tasks(app, team, data):

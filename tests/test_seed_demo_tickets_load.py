@@ -4,6 +4,8 @@ import re
 from dataclasses import replace
 from datetime import datetime, timedelta
 
+import pytest
+
 from src.workdesk.extensions import db
 from src.workdesk.models import (
     AdminAuditLog,
@@ -26,13 +28,13 @@ from src.workdesk.seeds.demo_tickets_data import (
     MATTA,
 )
 from src.workdesk.tickets.service import create_ticket
-from tests.database import empty_tables
 from tests.demo_data import DEMO_PASSWORD, NOW, ZONE, prepare
 from tests.seed_helpers import (
     by_clave,
     content_snapshot,
     count,
     date_snapshot,
+    demo_tickets,
     edit_by_hand,
     final_requesters,
     final_state,
@@ -165,23 +167,20 @@ def test_the_marker_is_not_shown_in_the_interface(app, seeded):
 # --- Volver a ejecutarlo ------------------------------------------------
 
 
-def test_running_it_again_creates_nothing_and_refreshes_the_existing(app, prepared):
-    first = run_command(app)
-
+def test_running_it_again_creates_nothing_and_refreshes_the_existing(app, seeded):
     with app.app_context():
-        tickets_after_first = count(Ticket)
         events_after_first = count(TicketHistory)
 
     second = run_command(app)
 
-    assert first.exit_code == 0 and second.exit_code == 0
+    assert second.exit_code == 0
     assert (
         f"Tickets demo creados: 0. Actualizados (ya existían): {len(DEMO_TICKETS)}."
         in second.output
     )
 
     with app.app_context():
-        assert count(Ticket) == tickets_after_first == len(DEMO_TICKETS)
+        assert count(Ticket) == len(DEMO_TICKETS)
         assert count(TicketHistory) == events_after_first
 
 
@@ -195,43 +194,33 @@ def test_refreshing_leaves_the_same_dates_when_run_on_the_same_day(app, seeded):
         assert date_snapshot() == before
 
 
-def test_refreshing_never_touches_the_content_nor_the_versions(app, seeded):
-    later = NOW + timedelta(days=20)
-
+def test_refreshing_never_touches_the_content_nor_the_versions(app, refreshed):
+    # Ni los datos, ni el estado, ni el grupo, ni quién está asignado, ni los comentarios.
     with app.app_context():
-        before = content_snapshot()
-
-        seed_demo_tickets(now=later)
-
-        assert content_snapshot() == before
+        assert content_snapshot() == refreshed["content"]
 
 
-def test_refreshing_gives_the_same_dates_as_a_fresh_load_on_the_new_day(app, prepared):
+def test_refreshing_gives_the_same_dates_as_a_fresh_load_on_the_new_day(app, seeded, remember):
     # Cae en domingo: cambian los fines de semana que hay que esquivar.
     later = NOW + timedelta(days=11)
 
     with app.app_context():
         seed_demo_tickets(now=later)
-        fresh = date_snapshot()
+        after_refreshing = date_snapshot()
 
-        db.session.remove()
-        empty_tables()
-
-    prepare(app)
+    remember("demo_prepared", lambda: prepare(app))
 
     with app.app_context():
-        seed_demo_tickets(now=NOW)
         seed_demo_tickets(now=later)
-        refreshed = date_snapshot()
 
-    assert refreshed == fresh
+        assert date_snapshot() == after_refreshing
 
 
 def test_the_refresh_moves_the_tickets_to_the_new_day(app, seeded):
     later = NOW + timedelta(days=7)  # miércoles siguiente
 
     with app.app_context():
-        seed_demo_tickets(now=later)
+        seed_demo_tickets(now=later, tickets=demo_tickets("wifi-sala-reuniones", "mouse-malo"))
 
         assert local(by_clave("wifi-sala-reuniones").fecha_creacion) == datetime(
             2026, 11, 25, 10, 40, tzinfo=ZONE
@@ -251,7 +240,7 @@ def test_manual_edits_follow_the_ticket_and_stay_in_order(app, seeded):
         manual = edit_by_hand(ticket, "mouse malo (cambiado a mano)", NOW - timedelta(hours=1))
 
         later = NOW + timedelta(days=5)  # lunes siguiente
-        seed_demo_tickets(now=later)
+        seed_demo_tickets(now=later, tickets=demo_tickets("mouse-malo"))
 
         events = history_of(ticket)
         times = [event.fecha_hora for event in events]
@@ -275,7 +264,7 @@ def test_a_manual_edit_is_never_left_in_the_future(app, seeded):
         edit_by_hand(ticket, "excel bloqueado (a mano)", NOW - timedelta(minutes=1))
 
         later = NOW + timedelta(days=1)
-        seed_demo_tickets(now=later)
+        seed_demo_tickets(now=later, tickets=demo_tickets("excel-bloqueado"))
 
         events = history_of(ticket)
         times = [event.fecha_hora for event in events]
@@ -290,18 +279,13 @@ def test_a_manual_edit_is_never_left_in_the_future(app, seeded):
 
 
 def test_improving_a_title_in_the_list_does_not_duplicate_the_ticket(app, seeded):
-    improved = tuple(
-        replace(demo, titulo="El mouse se queda pegado y el cursor se mueve solo")
-        if demo.clave == "mouse-malo"
-        else demo
-        for demo in DEMO_TICKETS
-    )
+    (original,) = demo_tickets("mouse-malo")
+    improved = replace(original, titulo="El mouse se queda pegado y el cursor se mueve solo")
 
     with app.app_context():
-        result = seed_demo_tickets(now=NOW, tickets=improved)
+        result = seed_demo_tickets(now=NOW, tickets=(improved,))
 
-        assert result.created == 0
-        assert result.refreshed == len(DEMO_TICKETS)
+        assert (result.created, result.refreshed) == (0, 1)
         assert count(Ticket) == len(DEMO_TICKETS)
 
         # El contenido ya cargado no se sobrescribe al volver a ejecutar.
@@ -316,10 +300,9 @@ def test_adding_a_ticket_to_the_list_creates_only_the_new_one(app, seeded):
     )
 
     with app.app_context():
-        result = seed_demo_tickets(now=NOW, tickets=(*DEMO_TICKETS, extra))
+        result = seed_demo_tickets(now=NOW, tickets=(DEMO_TICKETS[0], extra))
 
-        assert result.created == 1
-        assert result.refreshed == len(DEMO_TICKETS)
+        assert (result.created, result.refreshed) == (1, 1)
         assert count(Ticket) == len(DEMO_TICKETS) + 1
 
 
@@ -354,7 +337,7 @@ def test_the_demo_tickets_do_not_flood_anyone_with_notifications(app, seeded):
             clave="ticket-nuevo-de-prueba",
             titulo="Un ticket que se agregó después a la lista",
         )
-        seed_demo_tickets(now=NOW, tickets=(*DEMO_TICKETS, extra))
+        seed_demo_tickets(now=NOW, tickets=(DEMO_TICKETS[0], extra))
 
         assert count(Notificacion) == 0
 
@@ -378,19 +361,16 @@ def test_the_seed_keeps_the_notifications_of_tickets_it_did_not_create(app, seed
             clave="ticket-nuevo-de-prueba",
             titulo="Un ticket que se agregó después a la lista",
         )
-        seed_demo_tickets(now=NOW, tickets=(*DEMO_TICKETS, extra))
+        seed_demo_tickets(now=NOW, tickets=(DEMO_TICKETS[0], extra))
 
         assert count(Notificacion) == 1
 
 
 def test_changing_the_age_in_the_list_moves_the_ticket(app, seeded):
-    moved = tuple(
-        replace(demo, hace_dias=1, hora="10:30") if demo.clave == "mouse-malo" else demo
-        for demo in DEMO_TICKETS
-    )
+    (original,) = demo_tickets("mouse-malo")
 
     with app.app_context():
-        seed_demo_tickets(now=NOW, tickets=moved)
+        seed_demo_tickets(now=NOW, tickets=(replace(original, hace_dias=1, hora="10:30"),))
 
         assert local(by_clave("mouse-malo").fecha_creacion) == datetime(
             2026, 11, 17, 10, 30, tzinfo=ZONE
@@ -426,19 +406,30 @@ def test_it_never_touches_tickets_created_by_hand(app, prepared):
 
         before = snapshot()
 
-        first = seed_demo_tickets(now=NOW)
-        second = seed_demo_tickets(now=NOW + timedelta(days=9))
+        demo = demo_tickets("mouse-malo", "wifi-bodega")
+        first = seed_demo_tickets(now=NOW, tickets=demo)
+        second = seed_demo_tickets(now=NOW + timedelta(days=9), tickets=demo)
 
-        assert first.created == len(DEMO_TICKETS)
+        assert first.created == len(demo)
         assert second.created == 0
         assert snapshot() == before
-        assert count(Ticket) == len(DEMO_TICKETS) + 1
+        assert count(Ticket) == len(demo) + 1
 
 
 # --- Catálogos que faltan -----------------------------------------------
 
 
-def test_missing_demo_categories_and_locations_are_created(app):
+@pytest.fixture()
+def few(monkeypatch):
+    """El comando carga solo estos dos tickets: uno usa la categoría «Redes» y el otro, la
+    ubicación de Matta."""
+    tickets = demo_tickets("wifi-sala-reuniones", "impresora-segundo-piso")
+    monkeypatch.setattr("src.workdesk.seeds.demo_tickets.loader.DEMO_TICKETS", tickets)
+
+    return tickets
+
+
+def test_missing_demo_categories_and_locations_are_created(app, few):
     prepare(app, categories=("Hardware", "Correo", "Impresoras"), locations=(MARCOLETA,))
 
     result = run_command(app)
@@ -458,10 +449,10 @@ def test_missing_demo_categories_and_locations_are_created(app):
         assert matta.tipo == "SUCURSAL"
         assert by_clave("wifi-sala-reuniones").categoria == redes
         assert by_clave("impresora-segundo-piso").ubicacion == matta
-        assert count(Ticket) == len(DEMO_TICKETS)
+        assert count(Ticket) == len(few)
 
 
-def test_creating_the_missing_catalogs_is_audited_as_a_system_action(app):
+def test_creating_the_missing_catalogs_is_audited_as_a_system_action(app, few):
     prepare(app, categories=("Hardware", "Correo", "Impresoras"), locations=(MARCOLETA,))
     run_command(app)
 
@@ -482,7 +473,7 @@ def test_creating_the_missing_catalogs_is_audited_as_a_system_action(app):
         assert all(e.actor_tipo == "SISTEMA" and e.actor_usuario_id is None for e in entries)
 
 
-def test_demo_catalogs_are_created_only_once(app):
+def test_demo_catalogs_are_created_only_once(app, few):
     prepare(app, categories=("Hardware", "Correo", "Impresoras"), locations=(MARCOLETA,))
     run_command(app)
 
@@ -504,7 +495,7 @@ def test_demo_catalogs_are_created_only_once(app):
         )
 
 
-def test_existing_demo_catalogs_are_not_touched(app):
+def test_existing_demo_catalogs_are_not_touched(app, few):
     prepare(app)
 
     result = run_command(app)
@@ -520,7 +511,7 @@ def test_existing_demo_catalogs_are_not_touched(app):
         assert {u.tipo for u in db.session.scalars(db.select(Ubicacion))} == {"OFICINA"}
 
 
-def test_deactivated_demo_catalogs_are_respected_and_reported(app):
+def test_deactivated_demo_catalogs_are_respected_and_reported(app, few):
     prepare(app)
 
     with app.app_context():
@@ -544,10 +535,10 @@ def test_deactivated_demo_catalogs_are_respected_and_reported(app):
         # y los tickets caen en la categoría de respaldo o quedan sin ubicación.
         assert by_clave("wifi-sala-reuniones").categoria.codigo == "SIN_CLASIFICAR"
         assert by_clave("impresora-segundo-piso").ubicacion is None
-        assert count(Ticket) == len(DEMO_TICKETS)
+        assert count(Ticket) == len(few)
 
 
-def test_a_failed_load_does_not_leave_the_demo_catalogs_behind(app, monkeypatch):
+def test_a_failed_load_does_not_leave_the_demo_catalogs_behind(app, few, monkeypatch):
     prepare(app, categories=("Hardware", "Correo", "Impresoras"), locations=(MARCOLETA,))
 
     def fail(ticket):

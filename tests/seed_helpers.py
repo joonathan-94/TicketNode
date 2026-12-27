@@ -39,11 +39,31 @@ def demo_tickets(*keys):
     ticket no lo necesita. Lo que vale para **todos** (fechas, calendario, refresco) lo
     siguen comprobando, con la lista entera, los tests que lo afirman.
     """
-    chosen = tuple(demo for demo in DEMO_TICKETS if demo.clave in keys)
+    by_key = {demo.clave: demo for demo in DEMO_TICKETS}
+    wanted = set()
+    pending = list(keys)
 
-    assert len(chosen) == len(keys), f"claves desconocidas: {set(keys) - {d.clave for d in chosen}}"
+    assert set(keys) <= set(by_key), f"claves desconocidas: {set(keys) - set(by_key)}"
 
-    return chosen
+    while pending:
+        key = pending.pop()
+
+        if key not in wanted:
+            wanted.add(key)
+            # Los tickets con que se relaciona tienen que estar.
+            pending += [
+                other
+                for step in by_key[key].ajustes
+                for other in (step.relacionar, step.duplicado_de)
+                if other is not None
+            ]
+
+    return tuple(demo for demo in DEMO_TICKETS if demo.clave in wanted)
+
+
+# Una muestra de la lista (uno de cada nueve tickets, y aquellos con que se relacionan) para las
+# pruebas que cargan de verdad y cuya respuesta no depende de que estén los 108.
+SOME_TICKETS = demo_tickets(*(demo.clave for demo in DEMO_TICKETS[::9]))
 
 
 def by_clave(key):
@@ -236,18 +256,14 @@ def assert_inside_the_default_calendar(moment):
 
 
 def all_event_times():
-    return [
-        event.fecha_hora
-        for demo in DEMO_TICKETS
-        for event in history_of(by_clave(demo.clave))
-    ]
+    return list(db.session.scalars(db.select(TicketHistory.fecha_hora)))
 
 
-def date_snapshot():
-    """Todas las fechas de todos los tickets demo, por clave."""
+def date_snapshot(tickets=DEMO_TICKETS):
+    """Todas las fechas de los tickets demo, por clave."""
     snapshot = {}
 
-    for demo in DEMO_TICKETS:
+    for demo in tickets:
         ticket = by_clave(demo.clave)
 
         snapshot[demo.clave] = (

@@ -28,6 +28,9 @@ estado se construye una vez por proceso y cada test parte de una copia exacta (m
 filas y mismas secuencias). La instantánea solo cubre la base de datos: lo que un test
 deja en disco (como los adjuntos) lo copia quien la usa.
 
+Con `pytest-xdist` la construye el primer proceso que la necesita y los demás la reciben
+(`ready_snapshot`): seis procesos cargando a la vez los mismos tickets tardaban unos 20 s.
+
 **Ejecución en paralelo.** Con `pytest-xdist` cada proceso trabaja en su propio esquema de
 PostgreSQL (`wd_test_gw0`, `wd_test_gw1`...) dentro de la misma base `workdesk_test`: no
 hace falta crear bases ni permisos nuevos, y la protección anterior sigue valiendo.
@@ -42,9 +45,13 @@ teniendo su aplicación y su motor propios; solo se ahorra abrir la conexión.
 """
 
 import os
+import pickle
 import threading
+from collections.abc import Callable
+from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import cache
+from pathlib import Path
 
 import psycopg
 from psycopg.pq import TransactionStatus
@@ -84,13 +91,20 @@ def worker_schema() -> str | None:
 
 
 def engine_options() -> dict:
-    """Opciones del motor de SQLAlchemy: dirige las conexiones al esquema del proceso."""
+    """Opciones del motor de SQLAlchemy: dirige las conexiones al esquema del proceso.
+
+    Además, confirmar no espera a que el disco termine de escribir (`synchronous_commit`): si el
+    equipo se apaga a mitad de una prueba, no hay nada que conservar. Lo demás no cambia: las
+    transacciones, los bloqueos y las restricciones son los de siempre. Compilar las consultas
+    (`jit`) solo compensa con muchos datos.
+    """
     schema = worker_schema()
+    options = "-csynchronous_commit=off -cjit=off"
 
-    if schema is None:
-        return {}
+    if schema is not None:
+        options += f" -csearch_path={schema}"
 
-    return {"connect_args": {"options": f"-csearch_path={schema}"}}
+    return {"connect_args": {"options": options}}
 
 
 # --- Conexiones reutilizadas -------------------------------------------------------
@@ -177,7 +191,33 @@ def create_schema() -> None:
             connection.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
             connection.execute(text(f'CREATE SCHEMA "{schema}"'))
 
-    db.create_all()
+    _create_unlogged_tables()
+
+    with db.engine.begin() as connection:
+        connection.exec_driver_sql(_empty_tables_function())
+
+
+def _create_unlogged_tables() -> None:
+    """`db.create_all()` con las tablas `UNLOGGED`: PostgreSQL no escribe el registro con que
+    recuperaría sus filas si el equipo se apagara, que en una prueba no hace falta. Los modelos no
+    cambian: el prefijo se pone solo mientras se crean."""
+    tables = db.metadata.sorted_tables
+
+    for table in tables:
+        table._prefixes.append("UNLOGGED")
+
+    try:
+        db.create_all()
+    finally:
+        for table in tables:
+            table._prefixes.remove("UNLOGGED")
+
+    # Se compactan aquí cuando hace falta (`empty_tables`): el mantenimiento automático de
+    # PostgreSQL no tiene nada que hacer en tablas que se vacían cada pocos milisegundos.
+    with db.engine.begin() as connection:
+        connection.exec_driver_sql(
+            "; ".join(f'ALTER TABLE "{table.name}" SET (autovacuum_enabled = off)' for table in tables)
+        )
 
 
 def drop_schema() -> None:
@@ -188,6 +228,9 @@ def drop_schema() -> None:
 
     if schema is None:
         db.drop_all()
+
+        with db.engine.begin() as connection:
+            connection.exec_driver_sql(f"DROP FUNCTION IF EXISTS {_EMPTY_TABLES}()")
     else:
         with db.engine.begin() as connection:
             connection.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
@@ -205,12 +248,39 @@ def _non_empty_tables_query(table_names: tuple[str, ...]) -> str:
     )
 
 
-# Todas las secuencias del esquema vuelven a 1: los ids de un test no dependen de los
-# que usaron los tests anteriores.
-_RESET_SEQUENCES = text(
-    "SELECT setval(c.oid::regclass, 1, false) FROM pg_class c "
-    "WHERE c.relkind = 'S' AND c.relnamespace = current_schema()::regnamespace"
-)
+_EMPTY_TABLES = "wd_test_empty_tables"
+
+# Desde qué tamaño se compacta una tabla ya vacía. Borrar filas no encoge una tabla: medido, tras
+# 120 cargas de los tickets de demostración el historial ocupaba 33 MB, y cada consulta que lo
+# recorría tardaba más cuanto más avanzaba la suite (un test de 0,5 s llegaba a tardar 16 s).
+_BLOATED_BYTES = 4 * 1024 * 1024
+
+
+def _empty_tables_function() -> str:
+    """La función de PostgreSQL que vacía las tablas con filas, de las que dependen hacia las que
+    no, y devuelve todas las secuencias a 1 (los ids de un test no dependen de los anteriores).
+    Devuelve los nombres de las tablas que crecieron demasiado.
+
+    Vive en la base porque se ejecuta entre test y test: es un solo viaje en vez de uno por tabla,
+    y PostgreSQL recuerda cómo ejecutar cada paso.
+    """
+    deletes = "\n".join(
+        f'IF EXISTS (SELECT 1 FROM "{table.name}") THEN DELETE FROM "{table.name}"; '
+        f"IF pg_relation_size('\"{table.name}\"') > {_BLOATED_BYTES} "
+        f"THEN bloated := bloated || '{table.name}'::text; END IF; END IF;"
+        for table in reversed(db.metadata.sorted_tables)
+    )
+
+    return f"""
+        CREATE OR REPLACE FUNCTION {_EMPTY_TABLES}() RETURNS text[] LANGUAGE plpgsql AS $$
+        DECLARE bloated text[] := ARRAY[]::text[];
+        BEGIN
+            {deletes}
+            PERFORM setval(c.oid::regclass, 1, false) FROM pg_class c
+            WHERE c.relkind = 'S' AND c.relnamespace = current_schema()::regnamespace;
+            RETURN bloated;
+        END $$
+    """
 
 
 def empty_tables() -> None:
@@ -221,17 +291,13 @@ def empty_tables() -> None:
     esquema). Necesita el contexto de una aplicación de pruebas y que no haya una
     sesión abierta con cambios sin confirmar (`db.session.remove()` antes).
     """
-    tables = db.metadata.sorted_tables
-    query = _non_empty_tables_query(tuple(table.name for table in tables))
-
     with db.engine.begin() as connection:
-        non_empty = set(connection.execute(text(query)).scalars())
+        bloated = connection.exec_driver_sql(f"SELECT {_EMPTY_TABLES}()").scalar_one()
 
-        for table in reversed(tables):
-            if table.name in non_empty:
-                connection.execute(table.delete())
-
-        connection.execute(_RESET_SEQUENCES)
+    if bloated:
+        # Fuera de una transacción, como lo exige `VACUUM`. Con la tabla vacía es casi inmediato.
+        with db.engine.connect().execution_options(isolation_level="AUTOCOMMIT") as connection:
+            connection.exec_driver_sql("VACUUM " + ", ".join(f'"{name}"' for name in bloated))
 
 
 # --- Instantáneas -------------------------------------------------------------------
@@ -262,13 +328,77 @@ def has_snapshot(name: str) -> bool:
     return name in _SNAPSHOTS
 
 
-def take_snapshot(name: str, extra: object = None) -> None:
-    """Guarda una copia de los datos de todas las tablas con el nombre `name`.
+# Las instantáneas que comparten los procesos de una ejecución.
+_SHARED_PREFIX = "wd_test_shared_"
+
+
+def ready_snapshot(name: str, directory: Path, build: Callable[[], object]) -> None:
+    """Deja lista la instantánea `name`. La construye el primer proceso que la necesita, con
+    `build` (que deja los datos en la base y devuelve el `extra`), y los demás esperan y la
+    reciben: `directory` es una carpeta común a todos los procesos de esta ejecución."""
+    if has_snapshot(name):
+        return
+
+    record = directory / f"snapshot-{name}.pickle"
+
+    with _one_process_at_a_time(name):
+        if record.exists():
+            _SNAPSHOTS[name] = pickle.loads(record.read_bytes())
+            return
+
+        extra = build()
+        shared = worker_schema() is not None
+        take_snapshot(name, extra, schema=f"{_SHARED_PREFIX}{name}" if shared else None)
+        record.write_bytes(pickle.dumps(_SNAPSHOTS[name]))
+
+
+@contextmanager
+def _one_process_at_a_time(name: str):
+    """Un bloqueo de PostgreSQL común a los procesos. Es de la conexión: si el proceso muere, se
+    suelta solo."""
+    conninfo = make_url(checked_database_url()).set(drivername="postgresql")
+
+    with psycopg.connect(conninfo.render_as_string(hide_password=False)) as connection:
+        connection.execute("SELECT pg_advisory_lock(hashtext(%s))", (f"{_SHARED_PREFIX}{name}",))
+        yield
+
+
+def drop_shared_snapshots() -> None:
+    """Elimina las instantáneas compartidas, cuando ya terminaron todos los procesos."""
+    _drop_schemas(_SHARED_PREFIX)
+
+
+def drop_leftovers() -> None:
+    """Elimina los esquemas que dejó una ejecución en paralelo que se interrumpió: nadie más los
+    borraría, y ralentizan todo lo que recorre la base entera (como su tamaño, que consulta
+    «Estado del sistema»). Se llama al empezar, antes de que los procesos creen los suyos."""
+    _drop_schemas("wd_test_")
+
+
+def _drop_schemas(prefix: str) -> None:
+    conninfo = make_url(checked_database_url()).set(drivername="postgresql")
+
+    # Cada uno en su transacción: borrar cientos de tablas en una sola agotaría los bloqueos.
+    with psycopg.connect(
+        conninfo.render_as_string(hide_password=False), autocommit=True
+    ) as connection:
+        schemas = connection.execute(
+            "SELECT nspname FROM pg_namespace WHERE starts_with(nspname, %s)", (prefix,)
+        ).fetchall()
+
+        for (schema,) in schemas:
+            connection.execute(f'DROP SCHEMA "{schema}" CASCADE')
+
+
+def take_snapshot(
+    name: str, extra: object = None, *, schema: str | None = None, only: set[str] | None = None
+) -> None:
+    """Guarda una copia de los datos de todas las tablas (o solo de `only`) con el nombre `name`.
 
     `extra` es un valor cualquiera que `restore_snapshot` devuelve (por ejemplo, el
     resultado de la carga que produjo los datos). No debe haber cambios sin confirmar.
     """
-    schema = _snapshot_schema(name)
+    schema = schema or _snapshot_schema(name)
     tables = db.metadata.sorted_tables
     query = _non_empty_tables_query(tuple(table.name for table in tables))
     db.session.remove()
@@ -278,21 +408,31 @@ def take_snapshot(name: str, extra: object = None) -> None:
         connection.execute(text(f'CREATE SCHEMA "{schema}"'))
         non_empty = set(connection.execute(text(query)).scalars())
 
+        if only is not None:
+            non_empty &= only
+
         for table in tables:
             if table.name in non_empty:
                 connection.execute(
                     text(
-                        f'CREATE TABLE "{schema}"."{table.name}" AS '
+                        f'CREATE UNLOGGED TABLE "{schema}"."{table.name}" AS '
                         f'SELECT {_written_columns(table)} FROM "{table.name}"'
                     )
                 )
 
-        sequence_names = connection.execute(
+        # Cada una con la tabla de su columna (la del número público no tiene).
+        owners = connection.execute(
             text(
-                "SELECT c.relname FROM pg_class c WHERE c.relkind = 'S' "
-                "AND c.relnamespace = current_schema()::regnamespace"
+                "SELECT c.relname, t.relname FROM pg_class c "
+                "LEFT JOIN pg_depend d ON d.objid = c.oid AND d.classid = 'pg_class'::regclass "
+                "AND d.refclassid = 'pg_class'::regclass AND d.deptype IN ('a', 'i') "
+                "LEFT JOIN pg_class t ON t.oid = d.refobjid "
+                "WHERE c.relkind = 'S' AND c.relnamespace = current_schema()::regnamespace"
             )
-        ).scalars().all()
+        ).all()
+        sequence_names = [
+            sequence for sequence, table in owners if only is None or table in non_empty
+        ]
         sequences = []
 
         for sequence in sequence_names:
@@ -316,33 +456,76 @@ def restore_snapshot(name: str) -> object:
     secuencias) y devuelve su `extra`. Descarta cualquier cambio posterior."""
     snapshot = _SNAPSHOTS[name]
     db.session.remove()
-    empty_tables()
 
     with db.engine.begin() as connection:
-        for table in db.metadata.sorted_tables:
-            if table.name in snapshot.tables:
-                columns = _written_columns(table)
-                connection.execute(
-                    text(
-                        f'INSERT INTO "{table.name}" ({columns}) '
-                        f'SELECT {columns} FROM "{snapshot.schema}"."{table.name}"'
-                    )
-                )
-
-        for sequence, last_value, is_called in snapshot.sequences:
-            connection.execute(
-                text("SELECT setval(CAST(:name AS regclass), :value, :called)"),
-                {"name": f'"{sequence}"', "value": last_value, "called": is_called},
-            )
+        # Todo en un solo viaje.
+        connection.exec_driver_sql(f"SELECT {_EMPTY_TABLES}(); {_copy_statements(snapshot)}")
 
     return snapshot.extra
+
+
+def _copy_statements(snapshot: _Snapshot) -> str:
+    """Las sentencias que copian las filas y las secuencias de una instantánea."""
+    statements = []
+
+    for table in db.metadata.sorted_tables:
+        if table.name in snapshot.tables:
+            columns = _written_columns(table)
+            statements.append(
+                f'INSERT INTO "{table.name}" ({columns}) '
+                f'SELECT {columns} FROM "{snapshot.schema}"."{table.name}"'
+            )
+
+    statements += [
+        f"SELECT setval('\"{sequence}\"'::regclass, {int(last)}, {bool(called)})"
+        for sequence, last, called in snapshot.sequences
+    ]
+
+    return "; ".join(statements)
+
+
+def replay(name: str, build: Callable[[], object]) -> None:
+    """Agrega a la base las filas que agrega `build`, que solo se ejecuta la primera vez.
+
+    A diferencia de `restore_snapshot`, no toca lo que ya haya en las demás tablas. Es para una
+    carga que siempre da las mismas filas y no depende de nada más, como los catálogos iniciales;
+    si alguna de sus tablas ya tiene filas, se ejecuta `build` de verdad.
+    """
+    snapshot = _SNAPSHOTS.get(name)
+    db.session.remove()
+
+    if snapshot is None:
+        before = _tables_with_rows()
+        build()
+        added = _tables_with_rows() - before
+        take_snapshot(name, only=added)
+        return
+
+    with db.engine.begin() as connection:
+        occupied = connection.exec_driver_sql(
+            _non_empty_tables_query(tuple(sorted(snapshot.tables)))
+        ).first()
+
+        if occupied is None:
+            connection.exec_driver_sql(_copy_statements(snapshot))
+            return
+
+    build()
+
+
+def _tables_with_rows() -> set[str]:
+    with db.engine.connect() as connection:
+        names = tuple(table.name for table in db.metadata.sorted_tables)
+
+        return set(connection.exec_driver_sql(_non_empty_tables_query(names)).scalars())
 
 
 def drop_snapshot(name: str) -> None:
     """Elimina la instantánea `name` (si existe)."""
     snapshot = _SNAPSHOTS.pop(name, None)
 
-    if snapshot is not None:
+    # Las compartidas pueden hacerles falta a otros procesos (`drop_shared_snapshots`).
+    if snapshot is not None and not snapshot.schema.startswith(_SHARED_PREFIX):
         with db.engine.begin() as connection:
             connection.execute(text(f'DROP SCHEMA IF EXISTS "{snapshot.schema}" CASCADE'))
 

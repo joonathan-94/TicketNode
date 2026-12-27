@@ -40,7 +40,7 @@ from pathlib import Path
 
 import pytest
 from werkzeug.datastructures import FileStorage
-from werkzeug.serving import make_server
+from werkzeug.serving import WSGIRequestHandler, make_server
 
 from src.workdesk.extensions import db
 from src.workdesk.formatting import local_day
@@ -58,6 +58,17 @@ CHANNEL = os.getenv("WORKDESK_TEST_BROWSER", "msedge")
 ADMIN_USERNAME = "admin_browser"
 SUPERVISOR_SCREENS = {"assignment", "escalate", "status/close-exceptional"}
 
+# Sin la tarjeta gráfica ni lo que Edge hace por su cuenta (extensiones, traducción, barra
+# lateral): nada de eso se prueba aquí. Medido, los tests tardan un tercio menos, y con varios
+# navegadores a la vez la tarjeta gráfica llegaba a dejar alguno sin responder.
+BROWSER_ARGS = [
+    "--disable-gpu",
+    "--disable-extensions",
+    "--disable-component-extensions-with-background-pages",
+    "--renderer-process-limit=1",
+    "--disable-features=msSmartScreenProtection,Translate,msEdgeSidebarV2,OptimizationHints",
+]
+
 # Anota en la página las violaciones de la política de contenido, que el navegador no
 # convierte en errores de script.
 _RECORD_VIOLATIONS = """
@@ -73,13 +84,22 @@ def browser():
     """Un navegador por proceso y módulo: arrancarlo cuesta un par de segundos."""
     with sync_api.sync_playwright() as playwright:
         try:
-            instance = playwright.chromium.launch(channel=None if CHANNEL == "chromium" else CHANNEL)
+            instance = playwright.chromium.launch(
+                channel=None if CHANNEL == "chromium" else CHANNEL, args=BROWSER_ARGS
+            )
         except sync_api.Error as error:
             pytest.skip(f"No se pudo abrir el navegador «{CHANNEL}»: {error.message.splitlines()[0]}")
 
         yield instance
 
         instance.close()
+
+
+def close_pages(browser):
+    """Cierra lo que abrió el test. Si no, sus páginas siguen vivas hasta el final del módulo:
+    ocupan memoria y consultan cada cierto tiempo a un servidor que ya no existe."""
+    for context in browser.contexts:
+        context.close()
 
 
 @dataclass
@@ -91,8 +111,37 @@ class LiveServer:
         return [path for path in self.paths if path.startswith("/static/")]
 
 
+class KeepAliveHandler(WSGIRequestHandler):
+    """Reutiliza la conexión, como un servidor de verdad. El de Werkzeug la cierra en cada
+    respuesta: una conexión por archivo, miles en un minuto con varios navegadores, y Windows se
+    quedaba sin espacio para abrir más (`ERR_NO_BUFFER_SPACE`)."""
+
+    protocol_version = "HTTP/1.1"
+    # Una conexión sin uso no retiene su hilo para siempre.
+    timeout = 20
+
+    # Werkzeug pide cerrar siempre, y al responder descarta lo que quede por leer, por si la
+    # aplicación no leyó entero lo que le enviaron. Una petición GET no envía nada: lo siguiente
+    # que llega por la conexión es otra petición, que no se debe descartar.
+
+    def send_header(self, keyword, value):
+        if self.command != "GET" or (keyword, value) != ("Connection", "close"):
+            super().send_header(keyword, value)
+
+    def run_wsgi(self):
+        incoming = self.rfile
+
+        if self.command == "GET":
+            self.rfile = io.BytesIO()
+
+        try:
+            super().run_wsgi()
+        finally:
+            self.rfile = incoming
+
+
 @pytest.fixture()
-def live_server(app):
+def live_server(app, browser):
     """La aplicación del test servida de verdad, en un puerto libre y en otro hilo. Anota la
     ruta de cada petición que recibe (lo que el navegador no tomó de su caché)."""
     logging.getLogger("werkzeug").setLevel(logging.WARNING)
@@ -103,13 +152,14 @@ def live_server(app):
 
         return app(environ, start_response)
 
-    server = make_server("127.0.0.1", 0, counting, threaded=True)
+    server = make_server("127.0.0.1", 0, counting, threaded=True, request_handler=KeepAliveHandler)
     served.url = f"http://127.0.0.1:{server.server_port}"
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
 
     yield served
 
+    close_pages(browser)
     server.shutdown()
     thread.join(timeout=10)
     server.server_close()
@@ -159,6 +209,17 @@ def sign_in(page, username, password):
     page.wait_for_url("**/dashboard")
 
 
+def enter(page, username, password=DEMO_PASSWORD):
+    """Deja la sesión iniciada sin pasar por la pantalla de inicio ni por el dashboard: envía el
+    mismo formulario directamente, con las cookies de la pestaña. Para los tests que prueban otra
+    pantalla; el inicio de sesión de verdad lo recorren los que usan `sign_in`."""
+    response = page.request.post(
+        "/login", form={"username": username, "password": password}, max_redirects=0
+    )
+
+    assert response.status == 302, f"No se pudo iniciar la sesión de {username}: {response.status}"
+
+
 def sign_in_as(page, role, make_user):
     if role == "ADMINISTRADOR":
         admin = make_user("ADMINISTRADOR", username=ADMIN_USERNAME)
@@ -194,15 +255,29 @@ def _ticket_numbers(app) -> dict[str, str]:
 # --- Cada pantalla, con cada rol -----------------------------------------------------------
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+# Lo que el Técnico y el Supervisor ven distinto del Administrador, que recorre todas las
+# pantallas del personal: las demás les salen iguales (que cada rol entra donde debe, y solo ahí,
+# lo comprueba `test_pages_smoke` con todas las rutas).
+DIFFERENT_BY_ROLE = [
+    "/dashboard",
+    "/tickets",
+    "/assets",
+    "/projects",
+    "/my-tasks",
+    "/knowledge",
+    "/workload",
+    "/reports",
+    "/account",
+]
+
+
 @pytest.mark.parametrize("role", ["SOLICITANTE", "TECNICO", "SUPERVISOR", "ADMINISTRADOR"])
-def test_every_screen_works_in_a_real_browser(seeded, app, live_server, browser, make_user, role, theme):
-    page, problems = open_page(browser, live_server, theme)
+def test_every_screen_works_in_a_real_browser(seeded, app, live_server, browser, make_user, role):
+    page, problems = open_page(browser, live_server)
     sign_in_as(page, role, make_user)
 
-    assert page.evaluate(THEME_ATTRIBUTES) == [theme, theme]
     tickets = _ticket_numbers(app)
-    paths = list(ALLOWED[role])
+    paths = list(DIFFERENT_BY_ROLE if role in ("TECNICO", "SUPERVISOR") else ALLOWED[role])
 
     if role == "SOLICITANTE":
         with app.app_context():
@@ -231,10 +306,9 @@ def test_every_screen_works_in_a_real_browser(seeded, app, live_server, browser,
         assert response.status < 400, f"{path}: {response.status}"
         assert violations == [], f"{path}: la política de contenido bloqueó {violations}"
 
-        found = inspect(page, theme)
+        found = inspect(page)
 
-        # El ancho no depende del tema: se mide una vez, en el claro.
-        if theme == "light" and (overflow := horizontal_overflow(page)):
+        if overflow := horizontal_overflow(page):
             found["se desplaza de lado"] = overflow
 
         if found:
@@ -249,7 +323,7 @@ def test_every_static_file_is_fingerprinted_and_not_requested_again(seeded, live
     page, problems = open_page(browser, live_server)
     requested = []
     page.on("request", lambda request: "/static/" in request.url and requested.append(request.url))
-    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["TECNICO"])
     visit(page, "/tickets")
     visit(page, "/knowledge")
 
@@ -289,8 +363,12 @@ _REPAINT = r"""(names) => {
     const read = () => elements.map((el) => { const style = getComputedStyle(el); return props.map((p) => style.getPropertyValue(p)); });
     const before = read();
     const root = document.documentElement;
+    // Todos los valores se leen antes de cambiar ninguno: leer y escribir por turnos obligaba al
+    // navegador a recalcular la página entera una vez por token (hasta 1,3 s por pantalla).
+    const style = getComputedStyle(root);
+    const values = names.map((name) => style.getPropertyValue(name).trim());
     names.forEach((name, index) => {
-        const value = getComputedStyle(root).getPropertyValue(name).trim();
+        const value = values[index];
         const sentinel = `${index + 1} 7 9`;
         root.style.setProperty(name, /^\d+, \d+, \d+$/.test(value) ? sentinel.replaceAll(' ', ', ')
             : value.replace(/#[0-9a-f]{3,8}\b|rgb\([^)]*\)/gi, `rgb(${sentinel})`));
@@ -370,59 +448,58 @@ def bootstrap_dark_changes(page) -> list[str]:
 _AUDIT = (Path(__file__).with_name("accessibility_audit.js")).read_text(encoding="utf-8")
 
 
-def inspect(page, theme="light") -> dict[str, list[str]]:
+def inspect(page) -> dict[str, list[str]]:
     """Lo que no cumple en la página abierta, solo con lo que encontró algo: la auditoría de
-    accesibilidad con los colores del tema que tiene y, en el claro, también el ensayo del
-    tema oscuro y el modo oscuro de Bootstrap (los dos miran de dónde sale cada color, que es
-    lo mismo en los dos temas)."""
-    found = page.evaluate(_AUDIT)
+    accesibilidad en los dos temas, el ensayo del tema oscuro y el modo oscuro de Bootstrap (los
+    dos últimos miran de dónde sale cada color, que es lo mismo en los dos temas).
 
-    if theme == "light":
-        found = {
-            "tema oscuro": repaint(page),
-            "modo oscuro de Bootstrap": bootstrap_dark_changes(page),
-            **found,
-        }
+    El tema oscuro se pone sin recargar, con los mismos dos atributos que `theme-state.js`:
+    recorrer cada pantalla otra vez entera, solo para verla con otros colores, era la mitad del
+    tiempo de estas pruebas."""
+    found = {
+        "tema oscuro": repaint(page),
+        "modo oscuro de Bootstrap": bootstrap_dark_changes(page),
+        **page.evaluate(_AUDIT),
+    }
 
     return {kind: items for kind, items in found.items() if items}
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
 @pytest.mark.parametrize("width", [1280, 390])
-def test_the_screens_outside_the_tour_also_pass_the_checks(seeded, app, live_server, browser, width, theme):
+def test_the_screens_outside_the_tour_also_pass_the_checks(seeded, app, live_server, browser, width):
     """Lo que el recorrido de cada rol no visita: el inicio de sesión, la página de error, el
     contador de filtros del listado (solo aparece con un filtro aplicado), la solución que un
     solicitante confirma (el único botón verde), la barra lateral del móvil y todo, a 390 px."""
-    error_page, _ = open_page(browser, live_server, theme)
+    error_page, _ = open_page(browser, live_server)
     error_page.set_viewport_size({"width": width, "height": 900})
     error_page.goto("/no-existe")
-    results = {"/no-existe": inspect(error_page, theme)}
+    results = {"/no-existe": inspect(error_page)}
     error_page.context.close()
 
-    page, problems = open_page(browser, live_server, theme)
+    page, problems = open_page(browser, live_server)
     page.set_viewport_size({"width": width, "height": 900})
     visit(page, "/login")
-    results["/login"] = inspect(page, theme)
-    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    results["/login"] = inspect(page)
+    enter(page, ROLE_USERS["SUPERVISOR"])
     visit(page, "/tickets?vista=todos&prioridad=1")
     page.get_by_text("Más filtros").click()
     page.evaluate("document.getAnimations().forEach((animation) => animation.finish())")
-    results["/tickets?prioridad=1"] = inspect(page, theme)
+    results["/tickets?prioridad=1"] = inspect(page)
 
     if width < 992:
         page.click("[data-bs-toggle='offcanvas'][data-bs-target='#app-sidebar']")
         # Abierta del todo: mientras se desliza, Bootstrap todavía mueve el foco a la barra.
         expect(page.locator("#app-sidebar")).to_have_class(re.compile(r"\bshow\b"))
         expect(page.locator("#app-sidebar")).not_to_have_class(re.compile(r"\bshowing\b"))
-        results["barra lateral"] = inspect(page, theme)
+        results["barra lateral"] = inspect(page)
 
-    requester, problems_of_requester = open_page(browser, live_server, theme)
+    requester, problems_of_requester = open_page(browser, live_server)
     requester.set_viewport_size({"width": width, "height": 900})
     sign_in(requester, ROLE_USERS["SOLICITANTE"], DEMO_PASSWORD)
     # Cada solicitante de la demostración tiene una solución por revisar: su dashboard la enlaza.
     requester.get_by_role("link", name="Revisar resolución").click()
     expect(requester.locator(".btn-success")).to_be_visible()
-    results["solución por confirmar"] = inspect(requester, theme)
+    results["solución por confirmar"] = inspect(requester)
 
     assert results == {path: {} for path in results}
     assert problems.errors == problems_of_requester.errors == []
@@ -496,7 +573,7 @@ def horizontal_overflow(page) -> list[str]:
 def test_on_a_phone_every_table_reads_as_a_list_of_cards(seeded, live_server, browser):
     page, problems = open_page(browser, live_server)
     page.set_viewport_size({"width": 375, "height": 800})
-    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SUPERVISOR"])
     visit(page, "/workload")
     first_cell = page.locator("table.table-stack.is-labelled tbody tr td, table.table-stack.is-labelled tbody tr th").first
 
@@ -579,7 +656,7 @@ def test_select_all_in_the_reassignment_marks_and_unmarks_every_ticket(
         origin = db.session.scalar(db.select(User.id).where(User.username == "valentina.pizarro"))
 
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SUPERVISOR"])
     visit(page, f"/reassign?origen={origin}")
     boxes = page.locator('input[name="tickets"]')
 
@@ -729,7 +806,7 @@ def test_the_login_shows_and_hides_the_password(live_server, browser):
 def test_the_counter_follows_what_is_typed(seeded, app, live_server, browser):
     number = _ticket_numbers(app)["open"]
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["TECNICO"])
     visit(page, f"/tickets/{number}")
     field_id = page.get_attribute("[data-counter-for]", "data-counter-for")
     page.fill(f"#{field_id}", "Hola equipo")
@@ -741,7 +818,7 @@ def test_the_counter_follows_what_is_typed(seeded, app, live_server, browser):
 def test_the_wait_reason_asks_for_a_text_only_when_it_allows_one(seeded, app, live_server, browser):
     number = _ticket_numbers(app)["open"]
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["TECNICO"])
     visit(page, f"/tickets/{number}/status/hold")
     select = page.locator("[data-wait-reason-select]")
     text_block = page.locator("[data-wait-reason-text]")
@@ -760,7 +837,7 @@ def test_the_wait_reason_asks_for_a_text_only_when_it_allows_one(seeded, app, li
 
 def test_the_requester_list_can_be_searched(seeded, live_server, browser):
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["TECNICO"])
     visit(page, "/tickets/new")
     search = page.locator("[data-checklist-search] input")
     items = page.locator("[data-checklist-item]")
@@ -808,7 +885,7 @@ def _editing(app, live_server, browser):
     app.config["EDIT_LOCK_HEARTBEAT_SECONDS"] = 1
     number = _ticket_numbers(app)["open"]
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["TECNICO"])
     visit(page, f"/tickets/{number}/edit")
     notice = page.locator("[data-edit-lock-notice]")
 
@@ -945,7 +1022,7 @@ def test_the_image_viewer_zooms_rotates_moves_and_gives_the_focus_back(
 ):
     number = _ticket_with_images(app)
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["TECNICO"])
     visit(page, f"/tickets/{number}#archivos")
     opener = page.locator("#archivos a[data-viewer]").first
     opener.click()
@@ -979,7 +1056,7 @@ def test_the_image_preview_is_revalidated_and_never_shown_to_a_stranger(
 ):
     number = _ticket_with_images(app)
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["TECNICO"])
     visit(page, f"/tickets/{number}")
     preview = page.locator("#archivos a[data-viewer]").first.get_attribute("data-preview")
     response = page.request.get(preview)
@@ -999,7 +1076,7 @@ def test_choosing_files_lists_them_checks_them_and_lets_you_remove_one(
 ):
     app.config["UPLOAD_MAX_BYTES"] = 2048
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["SOLICITANTE"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SOLICITANTE"])
     visit(page, "/tickets/new")
     drop = page.locator("[data-file-drop]")
     items = drop.locator(".file-drop__item")
@@ -1041,7 +1118,7 @@ def test_on_a_touch_screen_the_upload_offers_the_camera(seeded, live_server, bro
         has_touch=True,
     )
     page = context.new_page()
-    sign_in(page, ROLE_USERS["SOLICITANTE"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SOLICITANTE"])
     visit(page, "/tickets/new")
     camera = page.locator("[data-file-drop] [data-file-camera]")
 
@@ -1058,7 +1135,7 @@ def test_on_a_touch_screen_the_upload_offers_the_camera(seeded, live_server, bro
 def test_the_ticket_tabs_follow_the_keyboard_and_are_remembered(seeded, app, live_server, browser):
     number = _ticket_numbers(app)["open"]
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["TECNICO"])
     visit(page, f"/tickets/{number}")
     tab = lambda name: page.locator(f"#tab-{name}")
 
@@ -1088,7 +1165,7 @@ def test_the_composer_tints_an_internal_note_and_cannot_be_sent_twice(
 ):
     number = _ticket_numbers(app)["open"]
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["TECNICO"])
     visit(page, f"/tickets/{number}")
     composer = page.locator("form.composer")
     background = lambda: composer.evaluate(
@@ -1161,7 +1238,7 @@ def test_the_composer_tints_an_internal_note_and_cannot_be_sent_twice(
 def test_the_more_actions_menu_closes_outside_or_with_escape(seeded, app, live_server, browser):
     number = _ticket_numbers(app)["open"]
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SUPERVISOR"])
     visit(page, f"/tickets/{number}")
     menu = page.locator("details.action-menu")
 
@@ -1206,7 +1283,7 @@ def test_typing_a_title_suggests_readable_articles(seeded, app, live_server, bro
         db.session.commit()
 
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["SOLICITANTE"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SOLICITANTE"])
     visit(page, "/tickets/new")
     panel = page.locator("[data-kb-suggest]")
 
@@ -1252,7 +1329,7 @@ def _confirmation_link(page, ending: str):
 def test_a_confirmation_opens_in_a_modal_with_its_own_scripts(seeded, app, live_server, browser):
     number = _ticket_in_state(app, "EN_PROGRESO")
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["TECNICO"])
     visit(page, f"/tickets/{number}")
     link = _confirmation_link(page, "/status/hold")
     link.click()
@@ -1305,7 +1382,7 @@ def test_a_missing_reason_is_asked_inside_the_modal_and_saving_shows_the_notice(
 ):
     number = _ticket_in_state(app, "RESUELTO")
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SUPERVISOR"])
     visit(page, f"/tickets/{number}")
     _confirmation_link(page, "/status/close-exceptional").click()
     modal = page.locator("dialog.confirm-modal")
@@ -1351,7 +1428,7 @@ def test_the_modal_passes_the_checks_on_a_phone(seeded, app, live_server, browse
     number = _ticket_in_state(app, "RESUELTO")
     page, problems = open_page(browser, live_server)
     page.set_viewport_size({"width": 375, "height": 800})
-    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SUPERVISOR"])
     visit(page, f"/tickets/{number}")
     _confirmation_link(page, "/status/close-exceptional").click()
     modal = page.locator("dialog.confirm-modal")
@@ -1373,7 +1450,7 @@ def test_without_javascript_the_link_opens_the_confirmation_screen(seeded, app, 
     number = _ticket_in_state(app, "EN_PROGRESO")
     context = browser.new_context(base_url=live_server.url, java_script_enabled=False)
     page = context.new_page()
-    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["TECNICO"])
     page.goto(f"/tickets/{number}")
     link = page.locator('a[data-confirm-modal][href$="/status/hold"]').first
 
@@ -1393,7 +1470,7 @@ def test_after_uploading_with_progress_the_page_keeps_working(seeded, app, live_
     página a la que manda el servidor."""
     number = _ticket_numbers(app)["open"]
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["TECNICO"])
     visit(page, f"/tickets/{number}#archivos")
     form = page.locator("form.file-upload")
     form.locator(".file-drop__input").set_input_files(
@@ -1581,9 +1658,8 @@ def test_the_components_that_open_take_no_color_from_bootstrap_dark(seeded, app,
     assert problems.errors == []
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
 def test_what_appears_after_opening_a_screen_passes_the_checks_in_both_themes(
-    seeded, app, live_server, browser, theme
+    seeded, app, live_server, browser
 ):
     """El recorrido mira cada pantalla tal como se abre; esto, lo que aparece después: «Más
     acciones», una confirmación en un modal, el editor teñido de nota interna, el aviso de
@@ -1607,14 +1683,14 @@ def test_what_appears_after_opening_a_screen_passes_the_checks_in_both_themes(
         publish_article(article, actor=supervisor, expected_version=article.version)
         db.session.commit()
 
-    page, problems = open_page(browser, live_server, theme)
+    page, problems = open_page(browser, live_server)
     page.set_viewport_size({"width": 1280, "height": 900})
     sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
     results = {}
 
     def check(name):
         page.evaluate("document.getAnimations().forEach((animation) => animation.finish())")
-        results[name] = inspect(page, theme)
+        results[name] = inspect(page)
 
     visit(page, f"/tickets/{number}")
     page.locator("details.action-menu > summary").click()
@@ -1660,8 +1736,7 @@ def test_what_appears_after_opening_a_screen_passes_the_checks_in_both_themes(
     assert problems.errors == []
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
-def test_the_screens_of_an_asset_pass_the_checks_with_real_data(seeded, app, live_server, browser, theme):
+def test_the_screens_of_an_asset_pass_the_checks_with_real_data(seeded, app, live_server, browser):
     """El recorrido abre el inventario vacío; aquí hay equipos en cada condición, con historial,
     y la baja se confirma en el modal. Quien tiene un equipo lo ve en «Mi cuenta»."""
     from src.workdesk.assets.service import assign_asset, create_asset, return_asset
@@ -1693,13 +1768,13 @@ def test_the_screens_of_an_asset_pass_the_checks_with_real_data(seeded, app, liv
         assert run_asset_notices() == (1, 0)
         url = f"/assets/{laptop.id}"
 
-    page, problems = open_page(browser, live_server, theme)
+    page, problems = open_page(browser, live_server)
     sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
     results = {}
 
     for path in ("/assets?estado=todos", url, f"{url}/edit", "/notifications"):
         visit(page, path)
-        results[path] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+        results[path] = inspect(page) | {"desborde": horizontal_overflow(page)}
 
     with page.expect_navigation():
         page.get_by_role("button", name="Vida útil cumplida").click()
@@ -1707,17 +1782,17 @@ def test_the_screens_of_an_asset_pass_the_checks_with_real_data(seeded, app, liv
     expect(page).to_have_url(re.compile(f"{url}$"))
     expect(page.locator("main")).to_contain_text("Conviene revisar el reemplazo")
 
-    requester, requester_problems = open_page(browser, live_server, theme)
-    sign_in(requester, ROLE_USERS["SOLICITANTE"], DEMO_PASSWORD)
+    requester, requester_problems = open_page(browser, live_server)
+    enter(requester, ROLE_USERS["SOLICITANTE"])
     visit(requester, "/account")
     expect(requester.locator("main")).to_contain_text("Mis equipos")
-    results["mis equipos"] = inspect(requester, theme) | {"desborde": horizontal_overflow(requester)}
+    results["mis equipos"] = inspect(requester) | {"desborde": horizontal_overflow(requester)}
 
     visit(page, url)
     page.get_by_role("link", name="Dar de baja").click()
     modal = page.locator("dialog.confirm-modal")
     expect(modal).to_contain_text("su asignación se cierra")
-    results["modal"] = inspect(page, theme)
+    results["modal"] = inspect(page)
 
     with page.expect_navigation():
         modal.locator("button[type=submit]").click()
@@ -1732,9 +1807,8 @@ def test_the_screens_of_an_asset_pass_the_checks_with_real_data(seeded, app, liv
 
 
 @pytest.mark.parametrize("width", [1280, 390])
-@pytest.mark.parametrize("theme", ["light", "dark"])
 def test_the_screens_of_a_project_pass_the_checks_with_real_data(
-    seeded, app, live_server, browser, width, theme
+    seeded, app, live_server, browser, width
 ):
     """El recorrido abre la portada vacía; aquí hay proyectos en cada estado, con nombres largos,
     personas y estados desactivados, y un proyecto se crea desde el formulario."""
@@ -1776,13 +1850,13 @@ def test_the_screens_of_a_project_pass_the_checks_with_real_data(
         db.session.commit()
         url, closed = f"/projects/{main.public_id}", f"/projects/{cancelled.public_id}"
 
-    page, problems = open_page(browser, live_server, theme)
+    page, problems = open_page(browser, live_server)
     page.set_viewport_size({"width": width, "height": 900})
     sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
     results = {}
 
     def check(name):
-        results[name] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+        results[name] = inspect(page) | {"desborde": horizontal_overflow(page)}
 
     for path in (
         "/projects",
@@ -1828,9 +1902,8 @@ def test_the_screens_of_a_project_pass_the_checks_with_real_data(
 
 
 @pytest.mark.parametrize("width", [1280, 390])
-@pytest.mark.parametrize("theme", ["light", "dark"])
 def test_the_screens_of_a_task_pass_the_checks_with_real_data(
-    seeded, app, live_server, browser, width, theme
+    seeded, app, live_server, browser, width
 ):
     """Un proyecto en marcha: tareas atrasadas, bloqueadas y terminadas, un hito, subtareas, pasos,
     conversación, archivos e historial. Mencionar y bloquear se hacen con el teclado y el mouse."""
@@ -1890,13 +1963,13 @@ def test_the_screens_of_a_task_pass_the_checks_with_real_data(
         url, base = f"/tasks/{main.public_id}", f"/projects/{project.public_id}"
         blocked_url, state_id = f"/tasks/{blocked.public_id}", started
 
-    page, problems = open_page(browser, live_server, theme)
+    page, problems = open_page(browser, live_server)
     page.set_viewport_size({"width": width, "height": 900})
     sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
     results = {}
 
     def check(name):
-        results[name] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+        results[name] = inspect(page) | {"desborde": horizontal_overflow(page)}
 
     for path in (
         base,
@@ -1952,11 +2025,10 @@ def test_the_screens_of_a_task_pass_the_checks_with_real_data(
     assert problems.errors == []
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
-def test_a_csv_is_reviewed_and_imported_in_the_browser(seeded, live_server, browser, make_user, theme):
+def test_a_csv_is_reviewed_and_imported_in_the_browser(seeded, live_server, browser, make_user):
     """De punta a punta con un archivo de Windows: el texto va y vuelve en el formulario, con sus
     tildes, comillas y saltos de línea. Las tres pantallas pasan la auditoría en los dos temas."""
-    page, problems = open_page(browser, live_server, theme)
+    page, problems = open_page(browser, live_server)
     sign_in_as(page, "ADMINISTRADOR", make_user)
     results = {}
 
@@ -1970,7 +2042,7 @@ def test_a_csv_is_reviewed_and_imported_in_the_browser(seeded, live_server, brow
             page.get_by_role("button", name="Revisar archivo").click()
 
     def check(name):
-        results[name] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+        results[name] = inspect(page) | {"desborde": horizontal_overflow(page)}
 
     upload("/assets/import", "Código;Tipo\r\nA-1;Nave\r\n")
     expect(page.locator("main")).to_contain_text("Hay 1 problema")
@@ -1998,8 +2070,7 @@ def test_a_csv_is_reviewed_and_imported_in_the_browser(seeded, live_server, brow
     assert problems.errors == []
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
-def test_the_equipment_of_a_ticket_passes_the_checks_with_real_data(seeded, app, live_server, browser, theme):
+def test_the_equipment_of_a_ticket_passes_the_checks_with_real_data(seeded, app, live_server, browser):
     from src.workdesk.assets.service import assign_asset, create_asset
     from tests.test_assets_service import raw
 
@@ -2017,23 +2088,23 @@ def test_the_equipment_of_a_ticket_passes_the_checks_with_real_data(seeded, app,
 
         db.session.commit()
 
-    page, problems = open_page(browser, live_server, theme)
-    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    page, problems = open_page(browser, live_server)
+    enter(page, ROLE_USERS["TECNICO"])
     visit(page, f"/tickets/{number}")
 
     with page.expect_navigation():
         page.get_by_role("button", name="Vincular NB-1").click()
 
-    results = {"detalle": inspect(page, theme) | {"desborde": horizontal_overflow(page)}}
+    results = {"detalle": inspect(page) | {"desborde": horizontal_overflow(page)}}
     visit(page, f"/tickets/{number}/assets?q=imp")
 
     with page.expect_navigation():
         page.get_by_role("button", name="Vincular IMP-1").click()
 
-    results["gestión"] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+    results["gestión"] = inspect(page) | {"desborde": horizontal_overflow(page)}
     page.get_by_role("link", name="Desvincular IMP-1").click()
     expect(page.locator("dialog.confirm-modal")).to_contain_text("dejará de aparecer")
-    results["modal"] = inspect(page, theme)
+    results["modal"] = inspect(page)
 
     assert [found for found in results.values() if any(found.values())] == []
     assert problems.errors == []
@@ -2135,7 +2206,7 @@ def test_the_user_menu_switches_the_theme_at_once_and_the_account_keeps_it(
 
 def test_my_account_switches_the_theme_at_once_and_says_so(seeded, app, live_server, browser):
     page, problems = open_page(browser, live_server)
-    sign_in(page, ROLE_USERS["SOLICITANTE"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SOLICITANTE"])
     visit(page, "/account")
     page.locator("label[for=tema-oscuro]").click()
 
@@ -2157,7 +2228,7 @@ def test_without_javascript_my_account_saves_the_theme_and_the_page_comes_dark(
     """«Claro» y «Oscuro» los escribe el servidor: sin JavaScript, el tema también se aplica."""
     context = browser.new_context(base_url=live_server.url, java_script_enabled=False)
     page = context.new_page()
-    sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+    enter(page, ROLE_USERS["SUPERVISOR"])
     page.goto("/account")
     page.check("#tema-oscuro")
 

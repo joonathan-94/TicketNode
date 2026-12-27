@@ -16,6 +16,8 @@ from src.workdesk.seeds import (
     seed_demo_tickets,
 )
 from src.workdesk.seeds.demo_tickets import validate_demo_tickets
+from src.workdesk.seeds.demo_tickets.common import LIMIT_MARGIN
+from src.workdesk.seeds.demo_tickets.loader import planned_times
 from src.workdesk.seeds.demo_tickets_data import (
     DEMO_TICKETS,
     DemoAdjustment,
@@ -25,10 +27,17 @@ from src.workdesk.sla.work_calendar import (
     resolve_work_calendar,
     save_work_calendar,
 )
-from src.workdesk.worktime import Franja, WorkCalendar, parse_time
+from src.workdesk.worktime import (
+    DEMO_CALENDAR,
+    BusinessClock,
+    Franja,
+    WorkCalendar,
+    parse_time,
+)
 from tests.database import empty_tables
 from tests.demo_data import NOW, ZONE, prepare
 from tests.seed_helpers import (
+    SOME_TICKETS,
     all_event_times,
     assert_inside_the_default_calendar,
     by_clave,
@@ -41,6 +50,19 @@ from tests.seed_helpers import (
     user,
     workdays_between,
 )
+
+
+def every_planned_time(now, clock=None):
+    """Todos los momentos que la carga daría a la historia de los 108 tickets, sin cargarlos: lo
+    que se escribe es esto mismo (lo comprueban, con la base de datos, los tests que cargan)."""
+    clock = clock or BusinessClock(DEMO_CALENDAR, ZONE)
+    now = now.astimezone(clock.zone)
+    latest = clock.latest_before(now - LIMIT_MARGIN)
+
+    return [
+        moment for demo in DEMO_TICKETS for moment in planned_times(demo, clock, now, latest)
+    ]
+
 
 # --- Fechas -------------------------------------------------------------
 
@@ -161,13 +183,13 @@ def test_a_sunday_run_counts_from_the_last_working_day(app, prepared):
     sunday = datetime(2026, 11, 29, 15, 0, tzinfo=ZONE)
 
     with app.app_context():
-        seed_demo_tickets(now=sunday)
+        seed_demo_tickets(now=sunday, tickets=(*demo_tickets("wifi-sala-reuniones"), *SOME_TICKETS))
 
         assert local(by_clave("wifi-sala-reuniones").fecha_creacion) == datetime(
             2026, 11, 27, 10, 40, tzinfo=ZONE
         )
 
-        for moment in all_event_times():
+        for moment in [*all_event_times(), *every_planned_time(sunday)]:
             assert_inside_the_default_calendar(moment)
 
 
@@ -175,9 +197,9 @@ def test_an_evening_run_never_places_anything_after_the_end_of_the_day(app, prep
     evening = datetime(2026, 11, 18, 20, 0, tzinfo=ZONE)
 
     with app.app_context():
-        seed_demo_tickets(now=evening)
+        seed_demo_tickets(now=evening, tickets=SOME_TICKETS)
 
-        for moment in all_event_times():
+        for moment in [*all_event_times(), *every_planned_time(evening)]:
             assert_inside_the_default_calendar(moment)
             assert moment <= evening
 
@@ -186,13 +208,13 @@ def test_a_holiday_is_skipped_when_counting_days_and_hours(app, prepared):
     calendar = WorkCalendar(feriados=(date(2026, 11, 17),))
 
     with app.app_context():
-        seed_demo_tickets(now=NOW, calendar=calendar)
+        seed_demo_tickets(now=NOW, calendar=calendar, tickets=demo_tickets("excel-bloqueado"))
 
         # Tres días laborales antes del miércoles 18, sin contar el feriado del 17.
         events = history_of(by_clave("excel-bloqueado"))
         assert local(events[0].fecha_hora) == datetime(2026, 11, 12, 9, 12, tzinfo=ZONE)
 
-        for moment in all_event_times():
+        for moment in [*all_event_times(), *every_planned_time(NOW, BusinessClock(calendar, ZONE))]:
             assert local(moment).date() != date(2026, 11, 17)
 
 
@@ -219,8 +241,8 @@ def test_refreshing_equals_a_fresh_load_with_a_custom_calendar(app, prepared):
     later = NOW + timedelta(days=11)
 
     with app.app_context():
-        seed_demo_tickets(now=later, calendar=calendar)
-        fresh = date_snapshot()
+        seed_demo_tickets(now=later, calendar=calendar, tickets=SOME_TICKETS)
+        fresh = date_snapshot(SOME_TICKETS)
 
         db.session.remove()
         empty_tables()
@@ -228,10 +250,10 @@ def test_refreshing_equals_a_fresh_load_with_a_custom_calendar(app, prepared):
     prepare(app)
 
     with app.app_context():
-        seed_demo_tickets(now=NOW, calendar=calendar)
-        seed_demo_tickets(now=later, calendar=calendar)
+        seed_demo_tickets(now=NOW, calendar=calendar, tickets=SOME_TICKETS)
+        seed_demo_tickets(now=later, calendar=calendar, tickets=SOME_TICKETS)
 
-        assert date_snapshot() == fresh
+        assert date_snapshot(SOME_TICKETS) == fresh
 
 
 # --- El calendario laboral que guarda el Administrador ----------------------
@@ -272,11 +294,11 @@ def test_the_seed_reads_the_calendar_the_administrator_saved(app, prepared):
         )
         clock = resolve_work_calendar().clock
 
-        seed_demo_tickets(now=NOW)
+        seed_demo_tickets(now=NOW, tickets=SOME_TICKETS)
 
-        moments = all_event_times()
+        moments = [*all_event_times(), *every_planned_time(NOW, clock)]
 
-        assert moments
+        assert len(moments) > len(DEMO_TICKETS)
         for moment in moments:
             assert clock.is_working_time(moment), local(moment)
             assert local(moment).date() != date(2026, 11, 17)
@@ -290,9 +312,11 @@ def test_the_seed_uses_the_zone_of_the_saved_calendar(app, prepared):
     with app.app_context():
         save_calendar(franjas=lunch_break_week(), zone="America/Bogota")
 
-        seed_demo_tickets(now=NOW)
+        seed_demo_tickets(now=NOW, tickets=SOME_TICKETS)
 
-        for moment in all_event_times():
+        planned = every_planned_time(NOW, resolve_work_calendar().clock)
+
+        for moment in [*all_event_times(), *planned]:
             when = moment.astimezone(bogota)
 
             assert when.weekday() < 5, when
@@ -327,7 +351,7 @@ def test_an_explicit_calendar_wins_over_the_saved_one(app, prepared):
     with app.app_context():
         save_calendar(franjas=lunch_break_week(range(4)))
 
-        seed_demo_tickets(now=NOW, calendar=WorkCalendar())
+        seed_demo_tickets(now=NOW, calendar=WorkCalendar(), tickets=SOME_TICKETS)
 
         moments = all_event_times()
 
@@ -367,11 +391,12 @@ def test_refreshing_with_a_saved_calendar_keeps_everything_in_working_time(app, 
         )
         clock = resolve_work_calendar().clock
 
-        seed_demo_tickets(now=NOW)
-        seed_demo_tickets(now=NOW + timedelta(days=11))
+        later = NOW + timedelta(days=11)
+        seed_demo_tickets(now=NOW, tickets=SOME_TICKETS)
+        seed_demo_tickets(now=later, tickets=SOME_TICKETS)
 
-        assert count(Ticket) == len(DEMO_TICKETS)
-        for moment in all_event_times():
+        assert count(Ticket) == len(SOME_TICKETS)
+        for moment in [*all_event_times(), *every_planned_time(later, clock)]:
             assert clock.is_working_time(moment), local(moment)
 
 

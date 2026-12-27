@@ -8,10 +8,22 @@
 //   excepciones: dentro de un texto, una casilla con su etiqueta, el enlace «Saltar al
 //   contenido» y el espaciado);
 // - unlabeled: un campo de formulario sin nombre (ni etiqueta ni aria-label).
+//
+// Lo que depende de los colores se mide en los dos temas, sin recargar (`contrast (oscuro)`...).
+// El contraste, en ambos antes de mover el foco: algo abierto puede cerrarse al perderlo. Si con
+// eso desaparece un control que en el claro sí se midió, se informa (`lost`) en vez de callarlo.
 () => {
+    const root = document.documentElement;
+    const ATTRIBUTES = ['data-wd-theme', 'data-bs-theme'];
+    const initial = ATTRIBUTES.map((name) => root.getAttribute(name));
     // Los colores de llegada, no los de una transición a medias (al cambiar de tema, cada
     // botón hace la suya).
-    document.getAnimations().forEach((a) => a.finish());
+    const wear = (values) => {
+        ATTRIBUTES.forEach((name, i) => root.setAttribute(name, values[i]));
+        document.getAnimations().forEach((a) => a.finish());
+    };
+    const THEMES = [['', ['light', 'light']], [' (oscuro)', ['dark', 'dark']]];
+    const found = {};
     const parse = (value) => {
         const match = value && value.match(/rgba?\(([^)]+)\)/);
         if (!match) return null;
@@ -71,79 +83,102 @@
         return chain.join(' < ');
     };
 
-    const contrast = [];
-    for (const el of document.querySelectorAll('body *')) {
-        const text = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
-        if (!text || hidden(el) || inactive(el)) continue;
-        const style = getComputedStyle(el);
-        const bg = background(el);
-        const fg = parse(style.color);
-        if (!bg || !fg) continue;
-        fg[3] *= opacity(el);
-        const size = parseFloat(style.fontSize);
-        const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
-        const value = ratio(over(fg, bg), bg);
-        if (value < (large ? 3 : 4.5)) contrast.push(`${describe(el)} «${text.slice(0, 30)}» ${value.toFixed(2)}`);
+    const texts = [...document.querySelectorAll('body *')]
+        .map((el) => [el, [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim()])
+        .filter(([el, text]) => text && !hidden(el) && !inactive(el));
+    for (const [theme, values] of THEMES) {
+        wear(values);
+        const contrast = found[`contrast${theme}`] = [];
+        for (const [el, text] of texts) {
+            const style = getComputedStyle(el);
+            const bg = background(el);
+            const fg = parse(style.color);
+            if (!bg || !fg) continue;
+            fg[3] *= opacity(el);
+            const size = parseFloat(style.fontSize);
+            const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+            const value = ratio(over(fg, bg), bg);
+            if (value < (large ? 3 : 4.5)) contrast.push(`${describe(el)} «${text.slice(0, 30)}» ${value.toFixed(2)}`);
+        }
     }
 
-    const focus = [];
-    const weakFocus = [];
     const watched = ['outline-style', 'outline-color', 'outline-width', 'box-shadow', 'border-top-color', 'background-color', 'text-decoration-line'];
+    // Con un modal abierto, lo que queda detrás no se puede pulsar ni enfocar.
+    const modal = [...document.querySelectorAll('dialog:modal')].at(-1);
     const focusables = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
-        .filter((el) => !hidden(el) && !inactive(el));
-    for (const el of focusables) {
-        // Si ya tenía el foco, primero se le quita, para comparar: lo tiene un campo con
-        // `autofocus`, y lo recupera la cruz de la barra lateral del celular cada vez que se
-        // enfoca algo de fuera (la trampa de foco de Bootstrap). Antes se saltaba, y así esa
-        // cruz nunca se medía. Al quitarlo empieza una transición: se termina antes de medir.
-        if (document.activeElement === el) {
-            el.blur();
-            document.getAnimations().forEach((a) => a.finish());
-        }
-        const before = watched.map((p) => getComputedStyle(el).getPropertyValue(p));
-        el.focus({ focusVisible: true });
-        document.getAnimations().forEach((a) => a.finish());
-        const after = watched.map((p) => getComputedStyle(el).getPropertyValue(p));
-        if (document.activeElement === el && before.every((v, i) => v === after[i])) focus.push(describe(el));
-        else if (document.activeElement === el) {
-            // El anillo: el contorno o, si no hay, el primer color de la sombra; contra el fondo.
-            const style = getComputedStyle(el);
-            const ring = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 1
-                ? parse(style.outlineColor) : parse(style.boxShadow);
-            const bg = background(el.parentElement || el);
-            if (ring && bg) {
-                const value = ratio(over(ring, bg), bg);
-                if (value < 3) weakFocus.push(`${describe(el)} ${value.toFixed(2)}`);
+        .filter((el) => !hidden(el) && !inactive(el) && (!modal || modal.contains(el)));
+    // El tamaño y la etiqueta no dependen del tema: se miden una vez, antes de mover el foco.
+    Object.assign(found, geometry(focusables));
+
+    const measured = new Set();
+    for (const [theme, values] of THEMES) {
+        wear(values);
+        const focus = found[`focus${theme}`] = [];
+        const weakFocus = found[`weakFocus${theme}`] = [];
+        for (const el of focusables) {
+            // Si ya tenía el foco, primero se le quita, para comparar: lo tiene un campo con
+            // `autofocus`, y lo recupera la cruz de la barra lateral del celular cada vez que se
+            // enfoca algo de fuera (la trampa de foco de Bootstrap). Antes se saltaba, y así esa
+            // cruz nunca se medía. Al quitarlo empieza una transición: se termina antes de medir.
+            if (document.activeElement === el) {
+                el.blur();
+                document.getAnimations().forEach((a) => a.finish());
             }
+            const before = watched.map((p) => getComputedStyle(el).getPropertyValue(p));
+            el.focus({ focusVisible: true });
+            document.getAnimations().forEach((a) => a.finish());
+            const after = watched.map((p) => getComputedStyle(el).getPropertyValue(p));
+            if (document.activeElement === el) measured.add(theme + focusables.indexOf(el));
+            if (document.activeElement === el && before.every((v, i) => v === after[i])) focus.push(describe(el));
+            else if (document.activeElement === el) {
+                // El anillo: el contorno o, si no hay, el primer color de la sombra; contra el fondo.
+                const style = getComputedStyle(el);
+                const ring = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 1
+                    ? parse(style.outlineColor) : parse(style.boxShadow);
+                const bg = background(el.parentElement || el);
+                if (ring && bg) {
+                    const value = ratio(over(ring, bg), bg);
+                    if (value < 3) weakFocus.push(`${describe(el)} ${value.toFixed(2)}`);
+                }
+            }
+            el.blur();
         }
-        el.blur();
     }
-    // Los controles de menos de 24 x 24 px (WCAG 2.2, 2.5.8); los enlaces dentro de un texto no cuentan.
-    const small = focusables
-        // Excepciones de WCAG: el enlace «Saltar al contenido» (crece con el foco), una casilla
-        // con su etiqueta (la etiqueta también recibe el clic) y un enlace dentro de un texto.
-        .filter((el) => !el.classList.contains('visually-hidden-focusable'))
-        .filter((el) => !(el.matches('input[type=checkbox], input[type=radio]') && el.labels && el.labels.length))
-        .filter((el) => !(el.tagName === 'A' && !el.classList.contains('btn')
-            && el.parentElement.textContent.trim().length > el.textContent.trim().length + 2))
-        .map((el) => [el, el.getBoundingClientRect()])
-        .filter(([, box]) => box.width < 24 || box.height < 24)
-        // La excepción de espaciado: un círculo de 24 px centrado en el control no toca ningún
-        // otro control.
-        .filter(([el, box]) => {
-            const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
-            return focusables.some((other) => {
-                if (other === el || other.contains(el) || el.contains(other)) return false;
-                const r = other.getBoundingClientRect();
-                if (!r.width || !r.height) return false;
-                const dx = Math.max(r.left - cx, 0, cx - r.right), dy = Math.max(r.top - cy, 0, cy - r.bottom);
-                return Math.hypot(dx, dy) < 12;
-            });
-        })
-        .map(([el, box]) => `${describe(el)} ${Math.round(box.width)}x${Math.round(box.height)}`);
-    const unlabeled = [...document.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea')]
-        .filter((el) => !hidden(el))
-        .filter((el) => !(el.labels && el.labels.length) && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby'))
+    found.lost = focusables
+        .filter((el, i) => measured.has(`${i}`) && !measured.has(` (oscuro)${i}`))
         .map(describe);
-    return { contrast, focus, weakFocus, small, unlabeled };
+    wear(initial);
+
+    return found;
+
+    function geometry(focusables) {
+        // Los controles de menos de 24 x 24 px (WCAG 2.2, 2.5.8); los enlaces dentro de un texto no cuentan.
+        const small = focusables
+            // Excepciones de WCAG: el enlace «Saltar al contenido» (crece con el foco), una casilla
+            // con su etiqueta (la etiqueta también recibe el clic) y un enlace dentro de un texto.
+            .filter((el) => !el.classList.contains('visually-hidden-focusable'))
+            .filter((el) => !(el.matches('input[type=checkbox], input[type=radio]') && el.labels && el.labels.length))
+            .filter((el) => !(el.tagName === 'A' && !el.classList.contains('btn')
+                && el.parentElement.textContent.trim().length > el.textContent.trim().length + 2))
+            .map((el) => [el, el.getBoundingClientRect()])
+            .filter(([, box]) => box.width < 24 || box.height < 24)
+            // La excepción de espaciado: un círculo de 24 px centrado en el control no toca ningún
+            // otro control.
+            .filter(([el, box]) => {
+                const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+                return focusables.some((other) => {
+                    if (other === el || other.contains(el) || el.contains(other)) return false;
+                    const r = other.getBoundingClientRect();
+                    if (!r.width || !r.height) return false;
+                    const dx = Math.max(r.left - cx, 0, cx - r.right), dy = Math.max(r.top - cy, 0, cy - r.bottom);
+                    return Math.hypot(dx, dy) < 12;
+                });
+            })
+            .map(([el, box]) => `${describe(el)} ${Math.round(box.width)}x${Math.round(box.height)}`);
+        const unlabeled = [...document.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea')]
+            .filter((el) => !hidden(el))
+            .filter((el) => !(el.labels && el.labels.length) && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby'))
+            .map(describe);
+        return { small, unlabeled };
+    }
 }

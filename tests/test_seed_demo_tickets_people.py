@@ -11,7 +11,6 @@ import pytest
 from src.workdesk.attached_files import attachment_path
 from src.workdesk.extensions import db
 from src.workdesk.models import (
-    Attachment,
     TicketEvent,
 )
 from src.workdesk.seeds import (
@@ -28,8 +27,8 @@ from tests.seed_helpers import (
     attachments_of,
     by_clave,
     comments_of,
-    content_snapshot,
     date_snapshot,
+    demo_tickets,
     events_of,
     history_of,
     initial_requesters,
@@ -278,13 +277,9 @@ def test_the_requester_events_are_only_for_staff_in_the_demo(app, seeded):
     assert "Solicitante Gestionar" in staff
 
 
-def test_requester_dates_follow_a_refresh_in_order(app, seeded):
+def test_requester_dates_follow_a_refresh_in_order(app, refreshed):
     with app.app_context():
-        first = date_snapshot()
-
-        seed_demo_tickets(now=NOW + timedelta(days=3))
-
-        assert date_snapshot() != first
+        assert date_snapshot() != refreshed["dates"]
 
         for demo in DEMO_TICKETS:
             ticket = by_clave(demo.clave)
@@ -327,7 +322,7 @@ def test_a_hand_made_requester_change_follows_the_refresh(app, seeded):
         )
         db.session.commit()
 
-        seed_demo_tickets(now=later)
+        seed_demo_tickets(now=later, tickets=demo_tickets("proyector-sala-chica"))
 
         ticket = by_clave("proyector-sala-chica")
         events = history_of(ticket)
@@ -515,13 +510,9 @@ def test_staff_sees_the_notes_marked_as_internal(app, seeded):
     assert "Solo visible para soporte" in plain
 
 
-def test_comment_dates_follow_a_refresh(app, seeded):
+def test_comment_dates_follow_a_refresh(app, refreshed):
     with app.app_context():
-        first = date_snapshot()
-
-        seed_demo_tickets(now=NOW + timedelta(days=3))
-
-        assert date_snapshot() != first
+        assert date_snapshot() != refreshed["dates"]
 
         for demo in DEMO_TICKETS:
             ticket = by_clave(demo.clave)
@@ -551,7 +542,7 @@ def test_a_hand_made_edit_and_deletion_follow_the_refresh_in_order(app, seeded):
         delete_comment(ticket, second.id, actor=marcela)
         db.session.commit()
 
-        seed_demo_tickets(now=later)
+        seed_demo_tickets(now=later, tickets=demo_tickets("wifi-visitas-clave"))
 
         ticket = by_clave("wifi-visitas-clave")
         events = history_of(ticket)
@@ -571,15 +562,6 @@ def test_a_hand_made_edit_and_deletion_follow_the_refresh_in_order(app, seeded):
         assert first.fecha_modificacion >= first.fecha_creacion
         assert first.contenido == "Texto corregido a mano"
         assert second.activo is False
-
-
-def test_refresh_keeps_the_comments(app, seeded):
-    with app.app_context():
-        before = content_snapshot()
-
-        seed_demo_tickets(now=NOW + timedelta(days=3))
-
-        assert content_snapshot() == before
 
 
 # --- Adjuntos ---------------------------------------------------------------
@@ -670,17 +652,8 @@ def test_each_file_carries_the_date_of_its_event(app, seeded):
                 assert item.fecha_subida == uploaded[item.id], demo.clave
 
 
-def test_file_dates_follow_a_refresh_and_the_files_stay(app, seeded):
+def test_file_dates_follow_a_refresh(app, refreshed):
     with app.app_context():
-        before = date_snapshot()
-        paths = [attachment_path(f) for f in db.session.scalars(db.select(Attachment))]
-
-        seed_demo_tickets(now=NOW + timedelta(days=3))
-
-        assert date_snapshot() != before
-        assert all(p.is_file() for p in paths)
-        assert len(db.session.scalars(db.select(Attachment)).all()) == len(paths)
-
         for demo in DEMO_TICKETS:
             ticket = by_clave(demo.clave)
             uploaded = {
@@ -693,16 +666,21 @@ def test_file_dates_follow_a_refresh_and_the_files_stay(app, seeded):
                 assert item.fecha_subida == uploaded[item.id], demo.clave
 
 
-def test_running_the_seed_again_does_not_duplicate_files(app, seeded):
+def test_running_the_seed_again_neither_duplicates_nor_removes_files(app, seeded):
     with app.app_context():
         files = sorted(Path(app.config["UPLOADS_DIR"]).rglob("*"))
         files = [f for f in files if f.is_file()]
 
-        seed_demo_tickets(now=NOW + timedelta(days=1))
+        with_files = [
+            demo.clave for demo in DEMO_TICKETS if any(step.adjunto for step in demo.ajustes)
+        ]
+        seed_demo_tickets(now=NOW + timedelta(days=1), tickets=demo_tickets(*with_files))
 
-        again = [f for f in Path(app.config["UPLOADS_DIR"]).rglob("*") if f.is_file()]
+        again = sorted(Path(app.config["UPLOADS_DIR"]).rglob("*"))
+        again = [f for f in again if f.is_file()]
 
-        assert len(again) == len(files) == 3
+        assert again == files
+        assert len(files) == 3
 
 
 def test_a_hand_made_file_deletion_follows_the_refresh(app, seeded):
@@ -717,7 +695,7 @@ def test_a_hand_made_file_deletion_follows_the_refresh(app, seeded):
         delete_attachment(ticket, item.id, actor=user("marcela.rojas"))
         db.session.commit()
 
-        seed_demo_tickets(now=later)
+        seed_demo_tickets(now=later, tickets=demo_tickets("inventario-notebooks-csv"))
 
         events = history_of(by_clave("inventario-notebooks-csv"))
         removal = next(e for e in events if e.tipo_evento == "ARCHIVO_ELIMINADO")

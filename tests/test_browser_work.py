@@ -16,15 +16,14 @@ from src.workdesk.tasks.dependency_changes import add_dependency
 from src.workdesk.tasks.links import link_asset, link_ticket
 from src.workdesk.tickets.tasks import add_task, set_done
 from tests import test_browser
-from tests.demo_data import DEMO_PASSWORD
 from tests.test_assets_service import raw as asset_raw
 from tests.test_browser import (
     _ticket_in_state,
+    enter,
     expect,
     horizontal_overflow,
     inspect,
     open_page,
-    sign_in,
     visit,
 )
 from tests.test_browser_views import stays
@@ -35,7 +34,11 @@ live_server = test_browser.live_server
 
 
 @pytest.fixture()
-def work(seeded, app):
+def work(app, seeded, remember):
+    return remember("browser_work", lambda: _load_work(app))
+
+
+def _load_work(app):
     """Un ticket en progreso con tres tareas, y un proyecto con tareas vinculadas a él y a equipos."""
     number = _ticket_in_state(app, "EN_PROGRESO")
 
@@ -111,11 +114,11 @@ def work(seeded, app):
 def visitor(work, live_server, browser):
     problems = []
 
-    def go(path, *, theme="light", width=1280, height=900):
-        page, seen = open_page(browser, live_server, theme)
+    def go(path, *, width=1280, height=900):
+        page, seen = open_page(browser, live_server)
         problems.append(seen)
         page.set_viewport_size({"width": width, "height": height})
-        sign_in(page, ROLE_USERS["SUPERVISOR"], DEMO_PASSWORD)
+        enter(page, ROLE_USERS["SUPERVISOR"])
         visit(page, path)
 
         return page
@@ -126,13 +129,12 @@ def visitor(work, live_server, browser):
 
 
 @pytest.mark.parametrize("width", [1280, 390])
-@pytest.mark.parametrize("theme", ["light", "dark"])
-def test_the_screens_pass_the_checks(work, visitor, width, theme):
-    page = visitor("/my-tasks", theme=theme, width=width)
+def test_the_screens_pass_the_checks(work, visitor, width):
+    page = visitor("/my-tasks", width=width)
     results = {}
 
     def check(name):
-        results[name] = inspect(page, theme) | {"desborde": horizontal_overflow(page)}
+        results[name] = inspect(page) | {"desborde": horizontal_overflow(page)}
 
     check("mis tareas")
 

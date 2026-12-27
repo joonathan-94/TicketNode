@@ -213,6 +213,7 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_browser_work",
         "test_browser_productivity",
         "test_browser_gantt",
+        "test_browser_gantt_edit",
     ),
     # Los comandos que cargan datos de demostración.
     "seeds": (

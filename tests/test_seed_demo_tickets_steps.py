@@ -28,7 +28,6 @@ from tests.demo_data import NOW
 from tests.seed_helpers import (
     assignments_of,
     by_clave,
-    content_snapshot,
     count,
     date_snapshot,
     demo_tickets,
@@ -206,15 +205,6 @@ def test_a_missing_wait_reason_only_warns_and_the_wait_has_no_reason(
         assert ticket.estado.codigo == "EN_ESPERA"
         assert hold.motivo_espera_id is None
         assert "motivo" not in hold.contexto
-
-
-def test_refreshing_does_not_touch_the_state_or_the_version(app, seeded):
-    with app.app_context():
-        before = content_snapshot()
-
-        seed_demo_tickets(now=NOW + timedelta(days=3))
-
-        assert content_snapshot() == before
 
 
 # --- Grupo y asignación ----------------------------------------------------
@@ -404,16 +394,12 @@ def test_a_missing_group_only_warns_and_the_ticket_has_no_group(app, prepared):
         assert ticket.estado.codigo == "ASIGNADO"
 
 
-def test_assignment_dates_follow_a_refresh(app, seeded):
+def test_assignment_dates_follow_a_refresh(app, refreshed):
     # Que un refresco da lo mismo que una carga nueva ese día lo comprueba el
     # test general de fechas (el snapshot incluye las asignaciones); aquí se
     # comprueba además que cada asignación sigue siendo la de su evento.
     with app.app_context():
-        first = date_snapshot()
-
-        seed_demo_tickets(now=NOW + timedelta(days=3))
-
-        assert date_snapshot() != first
+        assert date_snapshot() != refreshed["dates"]
 
         for demo in DEMO_TICKETS:
             ticket = by_clave(demo.clave)
@@ -439,7 +425,9 @@ def test_a_hand_made_unassignment_follows_the_refresh_in_order(app, seeded):
         unassign_technician(ticket, first.id, actor=user("matias.fuentes"))
         db.session.commit()
 
-        seed_demo_tickets(now=NOW + timedelta(days=3))
+        seed_demo_tickets(
+            now=NOW + timedelta(days=3), tickets=demo_tickets("mouse-inalambrico")
+        )
         db.session.refresh(first)
 
         assert first.fecha_desasignacion is not None
@@ -492,7 +480,9 @@ def test_an_assignment_closed_by_a_hand_made_escalation_follows_the_refresh(
         )
         db.session.commit()
 
-        seed_demo_tickets(now=NOW + timedelta(days=3))
+        seed_demo_tickets(
+            now=NOW + timedelta(days=3), tickets=demo_tickets("disco-lleno-servidor")
+        )
 
         db.session.refresh(first)
         db.session.refresh(second)
@@ -502,12 +492,3 @@ def test_an_assignment_closed_by_a_hand_made_escalation_follows_the_refresh(
         assert first.fecha_desasignacion == escalation.fecha_hora
         assert second.fecha_asignacion == escalation.fecha_hora
         assert second.fecha_desasignacion is None
-
-
-def test_refresh_keeps_the_group_and_the_assignments(app, seeded):
-    with app.app_context():
-        before = content_snapshot()
-
-        seed_demo_tickets(now=NOW + timedelta(days=3))
-
-        assert content_snapshot() == before

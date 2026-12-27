@@ -12,8 +12,9 @@ import pytest
 from sqlalchemy import text
 
 from src.workdesk.extensions import db
-from src.workdesk.models import Role, Ticket
+from src.workdesk.models import Categoria, Role, Ticket, Ubicacion
 from tests.areas import AREA_BY_MODULE, AREAS
+from tests.changes import ALWAYS, FILES, FOLDERS, MODELS, SHARED_FOLDERS, select
 from tests.database import (
     TEST_DATABASE_NAME,
     checked_database_url,
@@ -21,6 +22,7 @@ from tests.database import (
     empty_tables,
     engine_options,
     has_snapshot,
+    replay,
     restore_snapshot,
     reusable_engine_options,
     take_snapshot,
@@ -96,7 +98,7 @@ def test_without_xdist_the_default_schema_is_used(monkeypatch):
     monkeypatch.delenv("PYTEST_XDIST_WORKER", raising=False)
 
     assert worker_schema() is None
-    assert engine_options() == {}
+    assert "search_path" not in engine_options()["connect_args"]["options"]
 
 
 def test_each_xdist_worker_gets_its_own_schema(monkeypatch):
@@ -104,7 +106,9 @@ def test_each_xdist_worker_gets_its_own_schema(monkeypatch):
 
     assert worker_schema() == "wd_test_gw3"
     assert engine_options() == {
-        "connect_args": {"options": "-csearch_path=wd_test_gw3"}
+        "connect_args": {
+            "options": "-csynchronous_commit=off -cjit=off -csearch_path=wd_test_gw3"
+        }
     }
 
 
@@ -234,6 +238,106 @@ def test_restoring_a_snapshot_twice_gives_the_same_database(app, catalog):
 
         assert db.session.scalar(db.select(db.func.count(Role.id))) == before > 0
         drop_snapshot("doble")
+
+
+def test_replaying_adds_the_same_rows_without_touching_the_rest(app):
+    built = []
+
+    def add_a_category():
+        built.append(True)
+        db.session.add(Categoria(nombre="Redes"))
+        db.session.commit()
+
+    try:
+        with app.app_context():
+            replay("categoria-de-prueba", add_a_category)
+            first = db.session.execute(db.select(Categoria.id, Categoria.nombre)).all()
+            empty_tables()
+            db.session.add(Ubicacion(nombre="Bodega"))
+            db.session.commit()
+
+            replay("categoria-de-prueba", add_a_category)
+
+            assert db.session.execute(db.select(Categoria.id, Categoria.nombre)).all() == first
+            assert db.session.scalars(db.select(Ubicacion.nombre)).all() == ["Bodega"]
+            assert len(built) == 1
+    finally:
+        with app.app_context():
+            drop_snapshot("categoria-de-prueba")
+
+
+# --- La aplicación compartida ------------------------------------------------------------
+#
+# Los tests de un proceso usan la misma: cada uno debe recibirla como nueva.
+
+
+@pytest.mark.parametrize("adds_a_route", [False, True])
+def test_what_a_test_does_to_the_application_ends_with_it(app, next_app, adds_a_route):
+    app.config |= {"SECRET_KEY": "otra", "MARCA_DE_PRUEBA": True, "UPLOADS_DIR": "otra-carpeta"}
+
+    if adds_a_route:
+        app.add_url_rule("/marca-de-prueba", "marca_de_prueba", lambda: "marca")
+
+    fresh = next_app()
+
+    assert fresh.config["SECRET_KEY"] == "test-secret-key"
+    assert "MARCA_DE_PRUEBA" not in fresh.config
+    assert Path(fresh.config["UPLOADS_DIR"]).is_absolute()
+    assert "marca_de_prueba" not in fresh.view_functions
+    # Solo se construye otra si hizo falta.
+    assert (fresh is app) is not adds_a_route
+
+
+# --- Solo lo que cambió (`--changed`) ------------------------------------------------------
+
+
+def test_every_folder_of_the_application_has_an_area_or_is_shared():
+    package = ROOT / "src" / "workdesk"
+    folders = {
+        path.name
+        for parent in (package, package / "templates", package / "static" / "js")
+        for path in parent.iterdir()
+        if path.is_dir() and not path.name.startswith(("_", "."))
+    }
+
+    assert folders - set(FOLDERS) == SHARED_FOLDERS
+    assert {area for areas in FOLDERS.values() for area in areas} <= set(AREAS)
+
+
+def test_the_files_and_models_with_an_area_exist():
+    package = ROOT / "src" / "workdesk"
+
+    assert [path for path in FILES if not (ROOT / path).is_file()] == []
+    assert [name for name in MODELS if not (package / "models" / f"{name}.py").is_file()] == []
+    assert set(ALWAYS) <= set(AREA_BY_MODULE)
+
+
+@pytest.mark.parametrize(
+    ("path", "areas", "modules", "shared"),
+    [
+        ("src/workdesk/tasks/schedule.py", {"projects"}, set(), False),
+        ("src/workdesk/templates/tickets/show.html", {"tickets"}, {"test_browser"}, False),
+        ("src/workdesk/static/js/projects/gantt.js", {"projects"}, {"test_browser_gantt"}, False),
+        ("src/workdesk/static/css/project-gantt.css", {"projects"}, {"test_browser_gantt"}, False),
+        ("src/workdesk/models/tarea.py", {"projects"}, {"test_migrations"}, False),
+        ("src/workdesk/models/ticket.py", set(), {"test_migrations"}, True),
+        ("src/workdesk/static/css/app.css", set(), set(), True),
+        ("src/workdesk/templates/layouts/app.html", set(), set(), True),
+        ("src/workdesk/config.py", set(), set(), True),
+        ("migrations/versions/abc.py", set(), {"test_migrations"}, False),
+        ("tests/test_groups_service.py", set(), {"test_groups_service"}, False),
+        ("tests/conftest.py", set(), set(), True),
+        ("docs/12_roadmap.md", set(), set(), False),
+    ],
+)
+def test_each_file_brings_the_tests_of_its_area(path, areas, modules, shared):
+    chosen = select([path])
+
+    assert chosen.areas == areas
+    assert modules <= chosen.modules
+    assert chosen.shared == ([path] if shared else [])
+    # Las que vigilan el conjunto van siempre.
+    assert set(ALWAYS) <= chosen.modules
 
 
 # --- La organización por áreas ----------------------------------------------------------

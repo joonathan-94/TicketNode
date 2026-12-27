@@ -1,0 +1,175 @@
+"""Qué pruebas corresponden a lo que cambió: `python -m pytest --changed`.
+
+Mientras se desarrolla no hace falta la suite entera. Esta opción mira qué archivos cambiaron
+respecto de `main` (confirmados o no) y deja solo:
+
+- las pruebas de las áreas a las que pertenecen (`areas.py`);
+- los módulos de prueba que cambiaron;
+- los recorridos en el navegador de esas pantallas, si cambió algo que se ve;
+- las migraciones, si cambió un modelo o una migración;
+- las que vigilan el conjunto y tardan segundos (`ALWAYS`).
+
+Un archivo que usa toda la aplicación (la configuración, una plantilla base, los tokens) no
+pertenece a ningún área: se anuncia al empezar como «compartido» y lo cubre la suite completa,
+que se ejecuta al cerrar cada versión.
+"""
+
+import re
+import subprocess
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from tests.areas import AREAS
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# El área (o áreas) de cada carpeta de la aplicación, con el mismo nombre en `src/workdesk`,
+# `templates` y `static/js`.
+FOLDERS: dict[str, tuple[str, ...]] = {
+    "account": ("auth",),
+    "admin": ("platform",),
+    "assets": ("assets",),
+    "audit": ("platform",),
+    "auth": ("auth",),
+    "backups": ("backups",),
+    "catalogs": ("catalogs",),
+    "cli": ("platform", "seeds"),
+    "dashboard": ("dashboards",),
+    "groups": ("groups",),
+    "imports": ("assets",),
+    "knowledge": ("knowledge",),
+    "main": ("dashboards",),
+    "notifications": ("notifications",),
+    "projects": ("projects",),
+    "reassignment": ("tickets",),
+    "reports": ("reports",),
+    "seeds": ("seeds",),
+    "sla": ("sla",),
+    "system": ("backups",),
+    "tasks": ("projects",),
+    "tickets": ("tickets",),
+    "users": ("users",),
+    "workload": ("dashboards",),
+}
+# Las que usa toda la aplicación.
+SHARED_FOLDERS = {"common", "errors", "layouts", "models", "security", "static", "templates"}
+
+# Archivos sueltos que sí son de un área.
+FILES: dict[str, tuple[str, ...]] = {
+    "src/workdesk/worktime.py": ("sla",),
+    "src/workdesk/scheduler.py": ("sla",),
+    "src/workdesk/retention.py": ("backups",),
+    "src/workdesk/exports.py": ("reports",),
+    "src/workdesk/attached_files.py": ("tickets", "projects"),
+}
+_PROJECT_MODELS = (
+    "campo", "dependencia", "etiqueta", "historial_proyecto", "proyecto", "tarea",
+    "tipo_proyecto", "tipo_tarea", "vista_guardada",
+)
+MODELS: dict[str, tuple[str, ...]] = {
+    "activo": ("assets",),
+    "article": ("knowledge",),
+    "grupo": ("groups",),
+    "notificacion": ("notifications",),
+    "periodo_sla": ("sla",),
+    "politica_sla": ("sla",),
+    "calendario_laboral": ("sla",),
+} | dict.fromkeys(_PROJECT_MODELS, ("projects",))
+# Las hojas de estilo que empiezan así son de esas pantallas; las demás, de toda la aplicación.
+STYLES: dict[str, tuple[str, ...]] = {
+    "project": ("projects",),
+    "knowledge": ("knowledge",),
+    "reports": ("reports",),
+    "ticket": ("tickets",),
+    "files": ("tickets",),
+    "workload": ("dashboards",),
+    "dashboard": ("dashboards",),
+}
+
+ALWAYS = (
+    "test_contrast",
+    "test_data_integrity",
+    "test_docs_coherence",
+    "test_frontend_conventions",
+    "test_route_protection",
+    "test_route_roles",
+)
+_PROJECT_BROWSERS = tuple(name for name in AREAS["browser"] if name != "test_browser")
+
+
+@dataclass
+class Selection:
+    areas: set[str] = field(default_factory=set)
+    modules: set[str] = field(default_factory=lambda: set(ALWAYS))
+    shared: list[str] = field(default_factory=list)
+
+    def includes(self, module: str, area: str) -> bool:
+        return module in self.modules or area in self.areas
+
+
+def changed_files(base: str) -> list[str]:
+    """Lo que cambió desde que la rama salió de `base`, esté confirmado o no."""
+    def git(*args):
+        done = subprocess.run(
+            ["git", "-c", "core.quotepath=off", *args],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True,
+        )
+
+        return done.stdout.splitlines()
+
+    start = git("merge-base", "HEAD", base)[0]
+
+    return sorted(
+        {*git("diff", "--name-only", start), *git("ls-files", "--others", "--exclude-standard")}
+    )
+
+
+def select(paths: list[str]) -> Selection:
+    selection = Selection()
+
+    for path in paths:
+        if path.startswith("tests/"):
+            name = Path(path).stem
+
+            if name.startswith("test_"):
+                selection.modules.add(name)
+            else:
+                selection.shared.append(path)
+        elif path.startswith("migrations/"):
+            selection.modules.add("test_migrations")
+        elif path.startswith("src/workdesk/"):
+            _select_source(selection, path)
+
+    return selection
+
+
+def _select_source(selection: Selection, path: str) -> None:
+    areas = _areas_of(path)
+
+    if "/models/" in path:
+        selection.modules.add("test_migrations")
+
+    if not areas:
+        selection.shared.append(path)
+        return
+
+    selection.areas.update(areas)
+
+    # Lo que se ve se comprueba además en el navegador.
+    if "/templates/" in path or "/static/" in path:
+        selection.modules.update(_PROJECT_BROWSERS if areas == ("projects",) else ("test_browser",))
+
+
+def _areas_of(path: str) -> tuple[str, ...]:
+    if path in FILES:
+        return FILES[path]
+
+    if match := re.fullmatch(r"src/workdesk/models/(\w+)\.py", path):
+        return MODELS.get(match[1], ())
+
+    if match := re.fullmatch(r"src/workdesk/static/css/([a-z]+)[\w-]*\.css", path):
+        return STYLES.get(match[1].removesuffix("s") if match[1] == "projects" else match[1], ())
+
+    folder = re.match(r"src/workdesk/(?:templates/|static/js/)?(\w+)/", path)
+
+    return FOLDERS.get(folder[1], ()) if folder else ()

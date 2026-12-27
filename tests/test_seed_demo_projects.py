@@ -66,11 +66,17 @@ def project(item) -> Proyecto:
 
 
 @pytest.fixture()
-def loaded(app, seeded):
-    with app.app_context():
-        seed_demo_assets(NOW)
+def loaded(app, seeded, remember):
+    result = remember("demo_projects", _load_projects)
 
-        yield seed_demo_projects(NOW)
+    with app.app_context():
+        yield result
+
+
+def _load_projects():
+    seed_demo_assets(NOW)
+
+    return seed_demo_projects(NOW)
 
 
 # --- Los datos -------------------------------------------------------------------------------

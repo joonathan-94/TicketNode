@@ -37,7 +37,9 @@ def run_script(*args, **env):
 def test_the_measurement_runs_end_to_end_and_leaves_nothing_behind():
     engine = create_engine(checked_database_url())
 
-    result = run_script("--tickets", "300", "--repeats", "1")
+    # Pocos datos de todo: sin decirlo, el script carga 20 000 tareas y 2000 equipos, y esta
+    # prueba tardaba casi un minuto ella sola.
+    result = run_script("--tickets", "300", "--assets", "150", "--tasks", "300", "--repeats", "1")
 
     assert result.returncode == 0, f"{result.stdout[-800:]}\n{result.stderr[-1500:]}"
 

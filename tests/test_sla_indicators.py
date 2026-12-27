@@ -193,16 +193,16 @@ def test_a_period_born_past_the_warning_threshold_warns_from_the_start(
 # --- El umbral exacto ---------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("objective", [60, 420, 3600, 21600, 43200, 86400, 61 * 60, 7 * 60])
-@pytest.mark.parametrize("percent", list(range(1, 101)))
-def test_the_warning_is_the_first_second_that_reaches_the_percentage(objective, percent):
-    consumed = warning_seconds(objective, percent)
+@pytest.mark.parametrize("objective", [60, 420, 3600, 21600, 43200, 86400, 61 * 60])
+def test_the_warning_is_the_first_second_that_reaches_the_percentage(objective):
+    for percent in range(1, 101):
+        consumed = warning_seconds(objective, percent)
 
-    # `consumido * 100 // objetivo` es el porcentaje que muestra la pantalla: el aviso llega
-    # justo en el primer segundo en que lo alcanza.
-    assert consumed * 100 // objective >= percent
-    assert (consumed - 1) * 100 // objective < percent
-    assert consumed <= objective
+        # `consumido * 100 // objetivo` es el porcentaje que muestra la pantalla: el aviso llega
+        # justo en el primer segundo en que lo alcanza.
+        assert consumed * 100 // objective >= percent, percent
+        assert (consumed - 1) * 100 // objective < percent, percent
+        assert consumed <= objective, percent
 
 
 def test_the_warning_rounds_up_when_the_percentage_is_not_a_whole_second():
@@ -609,10 +609,15 @@ def test_the_sql_conditions_select_exactly_what_the_evaluation_says(app, scenari
             for ticket_id, snapshot in evaluate_tickets_sla(ids, now).items():
                 expected[filter_of(snapshot)].add(ticket_id)
 
-            selected = sql_selections(SLA_PARTITION, now, ids)
+            selected = sql_selections((*SLA_PARTITION, SlaFilter.RIESGO), now, ids)
 
             for option in SLA_PARTITION:
                 assert selected[option] == expected[option], (option, now)
+
+            # «En riesgo» reúne lo que está próximo a vencer y lo vencido.
+            assert selected[SlaFilter.RIESGO] == (
+                expected[SlaFilter.PROXIMO] | expected[SlaFilter.VENCIDO]
+            ), now
 
             checked += 1
 
@@ -628,20 +633,6 @@ def test_every_ticket_is_in_exactly_one_option_of_the_filter(app, scenarios):
 
             assert sum(len(selection) for selection in selections) == len(ids)
             assert set().union(*selections) == set(ids)
-
-
-def test_at_risk_is_the_union_of_close_to_due_and_overdue(app, scenarios):
-    with app.app_context():
-        ids = list(scenarios.values())
-
-        options = (SlaFilter.RIESGO, SlaFilter.PROXIMO, SlaFilter.VENCIDO)
-
-        for now in moments_to_check(ids):
-            selected = sql_selections(options, now, ids)
-
-            assert selected[SlaFilter.RIESGO] == (
-                selected[SlaFilter.PROXIMO] | selected[SlaFilter.VENCIDO]
-            ), now
 
 
 def test_the_risk_column_says_overdue_or_near_due_exactly_like_the_evaluation(app, scenarios):
