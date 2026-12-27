@@ -47,6 +47,8 @@
                 </span>
             {% endif %}
 
+            {# El primer día no dice nada: todas empiezan así. #}
+            {% if card.days and card.days > 1 %}<span title="Lleva {{ card.days }} días laborales en esta columna"><i class="bi bi-hourglass-split" aria-hidden="true"></i><span class="visually-hidden">Lleva en esta columna: </span> {{ card.days }} días</span>{% endif %}
             {% if card.steps %}<span title="Pasos hechos"><i class="bi bi-check2-all" aria-hidden="true"></i><span class="visually-hidden">Pasos hechos: </span> {{ card.steps_done }}/{{ card.steps }}</span>{% endif %}
             {% if card.comments %}<span title="Comentarios"><i class="bi bi-chat" aria-hidden="true"></i><span class="visually-hidden">Comentarios: </span> {{ card.comments }}</span>{% endif %}
 

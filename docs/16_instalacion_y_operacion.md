@@ -520,9 +520,11 @@ Al pasar de `v2.1.0` a la versión en curso (`v2.2.0`) conviene saber que:
 - **Dos migraciones** (`create_sprints_and_backlog_order` y `create_releases_and_reported_errors`): el paso 2 las aplica. Sin ellas fallan los proyectos, las tareas y el detalle de los tickets.
 - **Los proyectos Scrum ganan la pestaña «Backlog».** Sus tareas pendientes ya están ahí, en el orden de la Lista. En los demás proyectos no cambia nada.
 - **Los proyectos Scrum ganan también la pestaña «Métricas»** (sin migración). Se llena al iniciar el primer sprint.
+- **Los proyectos Kanban ganan la misma pestaña, con las métricas de flujo** (sin migración). Se calculan con el historial que ya tienes. Los Scrum las ven en **Métricas → Flujo**.
+- **En el Tablero,** las tarjetas en curso dicen cuántos días llevan en su columna.
 - **Los proyectos Scrum y Kanban ganan la pestaña «Versiones».** Está vacía hasta que se crea la primera. Si tenías un campo personalizado con ese nombre, no cambia: los dos conviven.
 - **Ningún proyecto recibe errores de los tickets todavía.** Quien lo gestiona lo activa en su **Configuración**; hasta entonces, los tickets no muestran «Escalar a desarrollo».
-- **Los datos de demostración ganan tres sprints y un proyecto,** «Portal de trámites internos», con cinco sprints cerrados. Si ya los cargaste, repite `seed-demo-projects`: los agrega a «Sistema de inventario de la bodega» y pasa sus estimaciones de horas a puntos. También agrega siete versiones y dos errores escalados.
+- **Los datos de demostración ganan tres sprints y un proyecto,** «Portal de trámites internos», con cinco sprints cerrados. Si ya los cargaste, repite `seed-demo-projects`: los agrega a «Sistema de inventario de la bodega» y pasa sus estimaciones de horas a puntos. También agrega siete versiones, dos errores escalados y once tareas ya terminadas a «Mejoras de la red y el wifi».
 
 Al pasar de `v2.0.0` a `v2.1.0` conviene saber que:
 
@@ -854,6 +856,7 @@ GET POST  /projects/<id>/sprints/<number>/start
 GET POST  /projects/<id>/sprints/<number>/close
 GET POST  /projects/<id>/sprints/<number>/discard
 GET       /projects/<id>/metrics
+GET       /projects/<id>/flow
 GET       /projects/<id>/releases
 GET POST  /projects/<id>/releases/new
 GET       /projects/<id>/releases/<number>

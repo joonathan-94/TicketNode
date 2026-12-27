@@ -155,14 +155,15 @@ def _read_changes(sprint: Sprint, stories: dict[int, _Story]) -> None:
         if category is None:
             # Un cambio anterior a `v2.2.0` no guardaba la categoría: se busca por el nombre.
             if names is None:
-                names = _category_names(sprint.proyecto_id)
+                names = category_names(sprint.proyecto_id)
 
             category = names.get(name, TaskCategory.EN_CURSO.value)
 
         story.states.append((moment, category))
 
 
-def _category_names(project_id: int) -> dict[str, str]:
+def category_names(project_id: int) -> dict[str, str]:
+    """La categoría de cada estado del proyecto, por el nombre que tiene ahora."""
     return dict(
         db.session.execute(
             db.select(EstadoTareaProyecto.nombre, EstadoTareaProyecto.categoria).where(

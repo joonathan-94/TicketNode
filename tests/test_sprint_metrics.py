@@ -19,9 +19,9 @@ from src.workdesk.models import (
     TaskCategory,
 )
 from src.workdesk.projects.sprint_charts import (
-    _scale,
     done_chart,
     left_chart,
+    scale,
     velocity_chart,
 )
 from src.workdesk.projects.sprint_metrics import (
@@ -405,7 +405,7 @@ def test_the_outlook_counts_every_pending_task_once(loaded):
     ],
 )
 def test_the_axis_uses_few_round_numbers(largest, labels):
-    y_of, ticks = _scale([Decimal(largest)])
+    y_of, ticks = scale([Decimal(largest)])
 
     assert [text for _y, text in ticks] == labels
     assert ticks[0][0] == 200 and ticks[-1][0] == 18

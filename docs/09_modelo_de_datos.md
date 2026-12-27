@@ -1214,6 +1214,7 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 - **El orden deja huecos de 1024** entre una tarea y otra: mover una escribe una sola fila. Cuando un hueco se agota, se renumera el proyecto. La migración llenó el orden con el de la Lista.
 - **El orden no sube `tareas.version`,** porque no es un dato de la tarea.
 - **Las métricas no tienen tabla** (entrega 2). Se calculan con `tareas_sprints` y `historial_proyecto`, por el índice que este ya tenía sobre la tarea y la fecha.
+- **Las de flujo tampoco** (entrega 4). Leen todos los cambios de estado del proyecto por el índice de su proyecto y la fecha. Con 2000 tareas y medio año de historia responden en 77 ms, así que no se guarda una foto diaria.
 - **`historial_proyecto.contexto` guarda la categoría** (`{"categoria": "HECHA"}`) en `TAREA_CREADA` y en `TAREA_ESTADO_CAMBIADO`. El nombre del estado puede cambiar; la categoría, no. Los eventos anteriores no se tocan: en ellos la categoría se busca por el nombre.
 
 ## 13 ter.13 Versiones y errores escalados (`v2.2.0`)

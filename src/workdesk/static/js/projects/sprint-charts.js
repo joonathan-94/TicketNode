@@ -1,5 +1,5 @@
-// La lectura de los gráficos de los sprints: al pasar el mouse o tocar, y con las flechas del teclado,
-// muestra los valores del punto más cercano (docs/11, 41.1 sexies).
+// La lectura de los gráficos de los sprints y del flujo: al pasar el mouse o tocar, y con las flechas del teclado,
+// muestra los valores del punto más cercano (docs/11, 41.1 sexies y octies).
 //
 // Mejora progresiva: el dibujo lo hace el servidor y los mismos valores están en la tabla de cada
 // gráfico. Los puntos vienen en `data-points`.

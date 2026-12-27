@@ -490,7 +490,7 @@ def test_the_command_reports_and_refuses_production(app, seeded_catalogs):
     result = runner.invoke(args=["seed-demo-projects"])
 
     assert result.exit_code == 0, result.output
-    assert f"Proyectos demo creados: 5 (con {len(ALL_TASKS)} tareas)." in result.output
+    assert f"Proyectos demo creados: 5. Tareas nuevas: {len(ALL_TASKS)}." in result.output
 
     app.config["APP_ENV"] = "production"
     result = runner.invoke(args=["seed-demo-projects"])

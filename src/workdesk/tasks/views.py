@@ -14,10 +14,13 @@ from sqlalchemy.orm import aliased, joinedload, selectinload
 
 from ..cleaning import parse_int
 from ..extensions import db
+from ..formatting import local_day
 from ..models import (
     Comment,
     EstadoTareaProyecto,
     Etiqueta,
+    ProjectEvent,
+    ProjectHistory,
     Proyecto,
     Sprint,
     SprintState,
@@ -390,6 +393,8 @@ class Card:
     steps_done: int
     steps: int
     comments: int
+    # Cuántos días laborales lleva en su columna, contando el primero. Solo si está en curso.
+    days: int | None = None
 
 
 @dataclass
@@ -430,7 +435,7 @@ def board_lanes(
     conditions = task_conditions(filters, today)
     totals = _count_cards(project, [])
     shown = _count_cards(project, conditions) if conditions else totals
-    cards = _cards(project, states, conditions, user, editable)
+    cards = _cards(project, states, conditions, user, editable, today)
     lanes: dict[tuple, dict[int, list[Card]]] = {}
 
     for card in cards:
@@ -498,7 +503,9 @@ def _count_cards(project: Proyecto, conditions: list) -> dict[int, int]:
     )
 
 
-def _cards(project, states, conditions: list, user: User, editable: bool) -> list[Card]:
+def _cards(
+    project, states, conditions: list, user: User, editable: bool, today: date
+) -> list[Card]:
     """Lo que falta, por fecha de término; lo hecho, empezando por lo último."""
     statement = (
         project_tasks(project, Tarea)
@@ -547,6 +554,8 @@ def _cards(project, states, conditions: list, user: User, editable: bool) -> lis
             .group_by(Comment.tarea_id)
         ).all()
     )
+    # En un proyecto terminado o archivado ya no corre el tiempo.
+    ages = _days_in_state(tasks, today) if editable else {}
 
     return [
         Card(
@@ -554,6 +563,31 @@ def _cards(project, states, conditions: list, user: User, editable: bool) -> lis
             editable and can_edit_task(user, task),
             *steps.get(task.id, (0, 0)),
             comments.get(task.id, 0),
+            ages.get(task.id),
         )
         for task in tasks
     ]
+
+
+def _days_in_state(tasks: list[Tarea], today: date) -> dict[int, int]:
+    """Cuánto lleva en su estado cada una de las que están en curso (RN-224)."""
+    running = [task.id for task in tasks if task.estado.categoria == TaskCategory.EN_CURSO]
+
+    if not running:
+        return {}
+
+    workdays = Workdays()
+
+    return {
+        task_id: max(1, workdays.length(min(local_day(moment), today), today))
+        for task_id, moment in db.session.execute(
+            db.select(ProjectHistory.tarea_id, func.max(ProjectHistory.fecha_hora))
+            .where(
+                ProjectHistory.tarea_id.in_(running),
+                ProjectHistory.tipo_evento.in_(
+                    [ProjectEvent.TAREA_CREADA, ProjectEvent.TAREA_ESTADO_CAMBIADO]
+                ),
+            )
+            .group_by(ProjectHistory.tarea_id)
+        )
+    }

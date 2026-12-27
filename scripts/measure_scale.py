@@ -359,6 +359,23 @@ _SPRINT_SQL = (
 )
 
 
+# Medio año de historia para las métricas de flujo: cada tarea se creó, se empezó, volvió atrás una
+# vez y se retomó, y las hechas se terminaron. Son cuatro o cinco cambios por tarea.
+_FLOW_SQL = (
+    """
+    INSERT INTO historial_proyecto
+        (proyecto_id, tarea_id, fecha_hora, actor_usuario_id, tipo_evento, valor_nuevo, contexto)
+    SELECT t.proyecto_id, t.id, now() - (180 - t.id % 150 - n * (1 + t.id % 6)) * interval '1 day',
+           :author, CASE n WHEN 0 THEN 'TAREA_CREADA' ELSE 'TAREA_ESTADO_CAMBIADO' END,
+           '{"estado": "En curso"}',
+           jsonb_build_object('categoria',
+               (ARRAY['POR_HACER', 'EN_CURSO', 'POR_HACER', 'EN_CURSO', 'HECHA'])[n + 1])
+    FROM tareas t CROSS JOIN generate_series(0, 4) AS n
+    WHERE t.proyecto_id = :project AND t.nivel = 2 AND (n < 4 OR t.estado_id = :done)
+    """,
+)
+
+
 # Una versión publicada por cada diez fases y otra en marcha, y un error por revisar por cada ticket
 # de un centenar.
 WAITING_ERRORS = 100
@@ -447,7 +464,7 @@ def add_projects(target: int) -> int:
         start_sprint(sprint, actor=admin)
         db.session.flush()
 
-        for statement in _SPRINT_SQL + _RELEASE_SQL:
+        for statement in _SPRINT_SQL + _FLOW_SQL + _RELEASE_SQL:
             db.session.execute(text(statement), values)
 
     db.session.commit()
@@ -553,6 +570,8 @@ def pick_users() -> dict[str, tuple[str, list[str]]]:
                 f"/projects/{project}/backlog?todas=1",
                 f"/projects/{project}/sprints/1",
                 f"/projects/{project}/metrics",
+                f"/projects/{project}/flow",
+                f"/projects/{project}/flow?periodo=180",
                 f"/projects/{project}/releases",
                 f"/projects/{project}/releases/1",
                 f"/projects/{project}/triage",

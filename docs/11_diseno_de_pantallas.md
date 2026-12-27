@@ -3619,6 +3619,19 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 - **Once pestañas caben sin deslizar** junto a la barra lateral: con menos de 1400 px pierden su icono y, si hace falta, pasan a una segunda fila. En el celular se deslizan y la actual aparece siempre a la vista.
 - **La sugerencia de resolver** es un aviso verde en el ticket, sin botón: el de siempre ya está arriba.
 
+## 41.1 octies. Las métricas de flujo (`v2.2.0`)
+
+> Reglas en `06`, RN-221 a RN-224.
+
+- **Es la pestaña «Métricas» de un proyecto Kanban.** En uno Scrum, la misma pestaña tiene dos páginas, «Sprints» y «Flujo», para no sumar otra a las once que ya hay.
+- **Cuatro cifras arriba:** tiempo de ciclo, tiempo de entrega, terminadas y en curso. Cada una dice con palabras qué mide.
+- **«Cuántas hay en cada etapa»** apila tres franjas: por empezar, en curso y hechas. El texto explica qué mirar, que la franja del medio no se ensanche, y nombra una vez el término técnico.
+- **Tres colores:** gris, lo que espera; ámbar, lo que está en curso; azul, lo terminado, como en los gráficos de los sprints. El relleno es suave y el borde de arriba va a todo color. El ámbar y el azul se distinguen con daltonismo en los dos temas; el gris acompaña a propósito.
+- **«Cuánto tardan en hacerse»** cuenta tareas por tramos de días. Se prefirió a una nube de puntos porque se entiende sin explicación: a la derecha están las que se alargaron.
+- **«Lo que lleva más tiempo en curso»** cierra la página: es la parte que sirve para actuar hoy. Una tarea fuera de lo habitual lleva un triángulo y su texto, no solo un color.
+- **En el Tablero,** un reloj de arena y los días al pie de cada tarjeta en curso. El primer día no aparece.
+- **La lectura, la tabla y las medidas** son las de los gráficos de los sprints (41.1 sexies).
+
 ---
 
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)

@@ -278,7 +278,7 @@ Son cuatro formas de ver las mismas tareas. Los filtros quedan en la dirección 
 
 - **Lista:** todas las tareas, con las subtareas dentro de cada una. La flecha pliega una y **Plegar todo**, el resto. En la última fila, escribe un título y pulsa Enter para crear una tarea.
 - **Una lista muy larga** muestra las primeras 500 tareas; **Mostrar todas**, al final, trae el resto.
-- **Tablero:** una columna por estado. Arrastra una tarjeta para cambiar su estado o usa su botón de flechas, que también sirve con el teclado. **Carriles** separa las tarjetas por responsable, prioridad o tarea principal.
+- **Tablero:** una columna por estado. Arrastra una tarjeta para cambiar su estado o usa su botón de flechas, que también sirve con el teclado. **Carriles** separa las tarjetas por responsable, prioridad o tarea principal. El reloj de arena dice cuántos días laborales lleva en su columna una tarea en curso.
 - **Tabla:** las tareas en columnas, por grupos, con la suma de los números de cada grupo. **Columnas** elige lo que se ve, **Agrupar** cambia los grupos y el título de una columna ordena por ella.
 - **Gantt:** las tareas en el tiempo. Tiene su propia sección, más abajo.
 - **Límite en curso:** si una columna supera el suyo, el número cambia de color. Es un aviso y no impide mover tareas.
@@ -312,6 +312,16 @@ Son para los proyectos **Scrum**, en la pestaña **Backlog**. Un sprint reúne l
 - **Pasa el mouse** por un gráfico, tócalo o llega con Tab y usa las flechas para leer cada día. **Ver el avance como tabla** muestra los mismos números.
 - **La pestaña Métricas** muestra la velocidad: cuántos puntos termina el equipo por sprint, según los últimos tres. Sirve para no comprometer de más; **Nuevo sprint** la recuerda junto a la capacidad.
 - **Para que haya puntos,** estima las tareas. Si ninguna está estimada, el avance se cuenta en tareas y no hay velocidad.
+
+### El flujo del trabajo
+
+Dice cuánto tarda en salir lo que se pide y dónde se junta. En un proyecto **Kanban** está en la pestaña **Métricas**; en uno **Scrum**, en **Métricas → Flujo**.
+
+- **Tiempo de ciclo:** desde que se empieza una tarea hasta que se termina. **Tiempo de entrega:** desde que se crea. Los dos se cuentan en días laborales.
+- **Cómo leerlos:** «3 días» significa que la mitad de las tareas tardó eso o menos. El dato de «85 de cada 100» sirve para dar una fecha con poca probabilidad de fallar.
+- **«Cuántas hay en cada etapa»:** si la franja **En curso** se ensancha, se empieza más de lo que se termina. Conviene cerrar algo antes de empezar otra cosa.
+- **«Lo que lleva más tiempo en curso»** nombra las tareas por las que hay que preguntar hoy, y marca las que superan lo habitual.
+- **El período** se cambia arriba: 30, 90 o 180 días.
 
 ### Versiones
 
@@ -518,12 +528,12 @@ Carga 32 equipos (notebooks, impresoras, teléfonos, equipos de red y un servido
 python -m flask --app src.workdesk seed-demo-projects
 ```
 
-Carga cinco proyectos con 71 tareas, de todas las formas de trabajar. Las fechas se cuentan desde el día en que lo ejecutas, así que siempre hay algo hecho, algo en curso y algo atrasado. Sus tareas dependen unas de otras, y hay una dependencia que no se cumple, para ver cómo se avisa, y una tarea con fecha fija.
+Carga cinco proyectos con 82 tareas, de todas las formas de trabajar. Las fechas se cuentan desde el día en que lo ejecutas, así que siempre hay algo hecho, algo en curso y algo atrasado. Sus tareas dependen unas de otras, y hay una dependencia que no se cumple, para ver cómo se avisa, y una tarea con fecha fija.
 
 | Proyecto | Forma de trabajo | Para ver |
 | --- | --- | --- |
 | Renovación de equipos de la sucursal | Clásico, de equipo | Fases con subtareas, costos y proveedores en la **Tabla**, dos vistas compartidas y una compra bloqueada |
-| Mejoras de la red y el wifi | Kanban, de equipo | Un **Tablero** con límite en curso y tareas nacidas de tickets |
+| Mejoras de la red y el wifi | Kanban, de equipo | Un **Tablero** con límite en curso, tareas nacidas de tickets y las **Métricas** de flujo |
 | Sistema de inventario de la bodega | Scrum, privado | Un **Backlog** con tres sprints, épicas, historias y errores, la columna «En pruebas», tres versiones y un error escalado por revisar |
 | Portal de trámites internos | Scrum, privado | Cinco sprints cerrados, uno en curso y uno planificado, para ver las **Métricas**, y cuatro versiones con sus notas |
 | Certificación de redes | Personal, privado | El plan de una sola persona, `valentina.pizarro` |
@@ -803,6 +813,17 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 6. Vuelve al **Backlog**, abre el Sprint 6 y estima o termina una tarea: los gráficos cambian al recargar.
 7. Pulsa **Nuevo sprint**: junto a la capacidad dice cuánto termina el equipo.
 8. Abre un sprint cerrado desde **Sprints cerrados**: su avance llega hasta el día del cierre.
+
+**Las métricas de flujo** (con los [proyectos de demostración](#proyectos-de-demostración) recién cargados):
+
+1. Como `marcela.rojas`, abre «Mejoras de la red y el wifi» y la pestaña **Métricas**: el tiempo de ciclo es de 3 días, el de entrega, de 6, y hay 14 tareas terminadas.
+2. Pasa el mouse por «Cuántas hay en cada etapa», o llega con Tab y usa las flechas: cada día dice cuántas había por empezar, en curso y hechas.
+3. En «Cuánto tardan en hacerse», una tarea tomó entre 11 y 20 días: la que esperó al proveedor de Internet.
+4. Abajo, `Instalar un segundo punto de acceso en la bodega` está marcada: lleva más de lo habitual.
+5. Cambia el período a **30 días**: las cifras y los gráficos se ajustan.
+6. Abre el **Tablero**: las tarjetas en curso dicen cuántos días llevan en su columna. Mueve una a otro estado y devuélvela: el dato desaparece, porque hoy es su primer día.
+7. Como `felipe.araya`, abre «Portal de trámites internos», **Métricas** y **Flujo**.
+8. Como `marcela.rojas`, abre «Renovación de equipos de la sucursal», que es Clásico: no tiene la pestaña.
 
 **Las versiones y los errores escalados** (con los [tickets](#tener-tickets-con-los-que-probar) y los [proyectos de demostración](#proyectos-de-demostración) cargados):
 

@@ -1,4 +1,4 @@
-{# Los gráficos de los sprints (docs/11, 41.1 sexies). A lo ancho se miden en porcentajes: ocupan el
+{# Los gráficos de los sprints y del flujo (docs/11, 41.1 sexies y octies). A lo ancho se miden en porcentajes: ocupan el
    espacio que haya sin achicar los textos. Cada uno lleva su tabla. #}
 {% from "projects/_macros.html" import day %}
 
@@ -26,6 +26,18 @@
                         {% for line in chart.lines|reverse %}<path class="sprint-chart__line sprint-chart__line--{{ line.key }}" d="{{ line.path }}"></path>{% endfor %}
                     </svg>
                     {% for line in chart.lines|reverse if line.key != 'pace' %}<circle class="sprint-chart__dot sprint-chart__dot--{{ line.key }}" cx="{{ line.end[0] }}%" cy="{{ line.end[1] }}" r="5"></circle>{% endfor %}
+                {% endif %}
+                {% if chart.layers %}
+                    <svg width="100%" height="{{ chart.height }}" viewBox="0 0 100 {{ chart.height }}" preserveAspectRatio="none">
+                        {% for layer in chart.layers %}<path class="sprint-chart__layer sprint-chart__layer--{{ layer.key }}" d="{{ layer.area }}"></path>{% endfor %}
+                        {% for layer in chart.layers %}<path class="sprint-chart__line sprint-chart__line--{{ layer.key }}" d="{{ layer.edge }}"></path>{% endfor %}
+                    </svg>
+                {% endif %}
+                {% if chart.bars %}
+                    <svg width="100%" height="{{ chart.height }}">
+                        {% for bar in chart.bars %}<rect class="sprint-chart__bar sprint-chart__bar--alone" data-place="{{ loop.index0 }}" x="{{ bar.x }}%" y="{{ bar.y }}" height="{{ chart.height - bar.y + 6 if bar.label else 0 }}" rx="4"></rect>{% endfor %}
+                    </svg>
+                    {% for bar in chart.bars if bar.label %}<text class="sprint-chart__value sprint-chart__value--alone" x="{{ bar.x }}%" y="{{ bar.y - 6 }}">{{ bar.label }}</text>{% endfor %}
                 {% endif %}
                 {% if chart.columns %}
                     {# Se dibujan más altas de lo que son y el borde inferior las corta: quedan redondas solo arriba. #}

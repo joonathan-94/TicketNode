@@ -765,6 +765,11 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 **Dependencias.** EVO-23 y EVO-50. **Esfuerzo:** medio. **Versión:** `v2.2.0`.
 
+**Estado.** Hecha en la entrega 4 (reglas en `06`, RN-221 a RN-224), con dos precisiones:
+
+- **El diagrama tiene tres etapas y no cinco.** *Sin empezar* y *Por hacer* se juntan en «Por empezar», y las canceladas salen de la cuenta.
+- **La antigüedad en la columna se muestra solo en las tarjetas en curso,** que es donde dice algo.
+
 ### EVO-27 — Carga y disponibilidad combinadas
 
 **Qué es.** Ver cuánto trabajo tiene cada persona sumando tickets y tareas, y recibir avisos al asignar.
@@ -884,7 +889,7 @@ Las de `v2.0.0` y `v2.1.0`, y `sprints`, ya existen y están en `09_modelo_de_da
 1. **Eliminar un proyecto vacío con un historial inmutable.** *Resuelto el 2026-12-25:* mientras está vacío, sus cambios van a la auditoría administrativa y su historial empieza con el primer contenido (`06`, RN-192).
 2. **El Gantt propio.** *Resuelto el 2026-12-26:* la prueba de concepto confirmó la decisión, sin librería. Dibuja 500 tareas en los dos temas, con arrastre y dependencias (`11`, sección 41.1 quater).
 3. **Cambios en el calendario laboral con tareas ya programadas.** Si el Administrador modifica el calendario (por ejemplo, un feriado nuevo), las fechas de las tareas ya programadas no se mueven solas: se avisa de las tareas afectadas y se ofrece reprogramarlas con la vista previa de EVO-25. *Escrito como regla el 2026-12-26* (`06`, RN-207).
-4. **Las métricas, desde el historial o desde instantáneas.** EVO-52 y EVO-54 se calculan primero desde el historial; si la escala lo pide, el planificador guardará una instantánea diaria. Se decide midiendo. *Resuelto para EVO-52 el 2026-12-27:* el historial basta (el sprint activo con dos semanas de cambios, unos 30 ms en `/metrics` y en la página del sprint, con 8 000 tareas en total). El flujo de EVO-54, que mira meses y no semanas, se medirá en su entrega.
+4. **Las métricas, desde el historial o desde instantáneas.** EVO-52 y EVO-54 se calculan primero desde el historial; si la escala lo pide, el planificador guardará una instantánea diaria. Se decide midiendo. *Resuelto para EVO-52 el 2026-12-27:* el historial basta (el sprint activo con dos semanas de cambios, unos 30 ms en `/metrics` y en la página del sprint, con 8 000 tareas en total). *Resuelto para EVO-54 el 2026-12-27:* también basta. Un proyecto de 2 000 tareas con medio año de cambios responde en 77 ms, así que no se guarda ninguna instantánea.
 
 ---
 
