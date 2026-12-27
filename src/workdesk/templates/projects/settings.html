@@ -145,6 +145,26 @@
                     {{ archived_items(project.etiquetas, 'projects.label_restore', 'label_id') }}
                 </div>
             </section>
+
+            {% if project.usa_versiones %}
+                <section class="card mt-4" id="errores" aria-labelledby="triage-title">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                            <h2 class="h6 mb-0" id="triage-title">Errores desde los tickets</h2>
+                            <span class="badge badge-soft badge-tone-{{ 'green' if project.recibe_errores else 'gray' }}">{{ 'Los recibe' if project.recibe_errores else 'No los recibe' }}</span>
+                        </div>
+                        <p class="small text-secondary">
+                            Con esto encendido, cualquier persona del personal puede escalar un error
+                            desde un ticket, aunque no participe aquí. Verá el nombre del proyecto y
+                            nada más. Cada error espera a que alguien del equipo lo acepte o lo rechace.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% if editable %}{{ row_button('projects.receive_errors', 'no' if project.recibe_errores else 'si', 'Dejar de recibir errores' if project.recibe_errores else 'Recibir errores', text='Dejar de recibirlos' if project.recibe_errores else 'Recibir errores') }}{% endif %}
+                            <a class="btn btn-link btn-sm" href="{{ url_for('projects.triage_page', public_id=project.public_id) }}">Ver los errores</a>
+                        </div>
+                    </div>
+                </section>
+            {% endif %}
         </div>
 
         <div class="col-xl-6">

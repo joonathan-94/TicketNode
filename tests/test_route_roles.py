@@ -108,6 +108,7 @@ TICKET_ROUTES = {
     "tickets.project_tasks_page": STAFF,
     "tickets.remove_ticket_project_task": STAFF,
     "tickets.remove_ticket_task": STAFF,
+    "tickets.report_ticket_error": STAFF,
     "tickets.assets_page": STAFF,
     "tickets.knowledge_page": STAFF,
     "tickets.mark_ticket_duplicate": STAFF,

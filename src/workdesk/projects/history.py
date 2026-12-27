@@ -44,6 +44,13 @@ STYLES = {
     E.SPRINT_INICIADO: EventStyle("inició un sprint", "play-circle", "purple"),
     E.SPRINT_CERRADO: EventStyle("cerró un sprint", "flag", "purple"),
     E.SPRINT_DESCARTADO: EventStyle("descartó un sprint", "x-circle", "gray"),
+    E.VERSION_CREADA: EventStyle("creó una versión", "box-seam", "green"),
+    E.VERSION_MODIFICADA: EventStyle("editó una versión", "pencil"),
+    E.VERSION_PUBLICADA: EventStyle("publicó una versión", "box-seam", "purple"),
+    E.VERSION_DESCARTADA: EventStyle("descartó una versión", "x-circle", "gray"),
+    E.ERROR_RECIBIDO: EventStyle("escaló un error desde un ticket", "bug", "orange"),
+    E.ERROR_ACEPTADO: EventStyle("aceptó un error escalado:", "bug", "green"),
+    E.ERROR_RECHAZADO: EventStyle("rechazó un error escalado", "bug", "gray"),
     E.TAREA_CREADA: EventStyle("creó", "plus-circle", "green"),
     E.TAREA_MODIFICADA: EventStyle("editó", "pencil"),
     E.TAREA_ESTADO_CAMBIADO: EventStyle("cambió el estado de", "arrow-repeat"),
@@ -53,6 +60,7 @@ STYLES = {
     E.TAREA_RESPONSABLES_CAMBIADOS: EventStyle("cambió los responsables de", "person-check", "purple"),
     E.TAREA_VERIFICACION_CAMBIADA: EventStyle("actualizó la verificación de", "list-check"),
     E.TAREA_SPRINT_CAMBIADO: EventStyle("cambió el sprint de", "arrow-repeat"),
+    E.TAREA_VERSION_CAMBIADA: EventStyle("cambió la versión de", "box-seam"),
     E.DEPENDENCIA_AGREGADA: EventStyle("agregó una dependencia a", "diagram-2"),
     E.DEPENDENCIA_CAMBIADA: EventStyle("cambió una dependencia de", "diagram-2"),
     E.DEPENDENCIA_QUITADA: EventStyle("quitó una dependencia de", "diagram-2", "gray"),
@@ -74,10 +82,13 @@ FIELD_LABELS = {
     "nombre": "Nombre",
     "descripcion": "Descripción",
     "sprint": "Sprint",
+    "version": "Versión",
+    "error": "Error",
     "objetivo": "Objetivo",
     "dentro_de": "Dentro de",
     "tipo_id": "Tipo",
     "metodologia": "Forma de trabajo",
+    "recibe_errores": "Recibe errores",
     "prioridad_id": "Prioridad",
     "visibilidad": "Quién lo ve",
     "grupo_id": "Grupo",
@@ -86,10 +97,12 @@ FIELD_LABELS = {
     "avance": "Avance",
     "fecha_inicio": "Inicio previsto",
     "fecha_fin": "Término previsto",
+    "fecha_prevista": "Fecha prevista",
     "fecha_fija": "Fecha fija",
     "movida_con": "Se movió con",
     "linea_base": "Línea base",
     "nota": "Nota",
+    "notas": "Notas",
     "estimacion": "Estimación",
     "capacidad": "Capacidad",
     "comprometido": "Comprometido",
@@ -218,8 +231,8 @@ def describe(entry: ProjectHistory) -> list[str]:
         if field not in old and field not in new:
             continue
 
-        if field == "sprint" and old.get(field) == new.get(field):
-            # Se editó otro dato del sprint: el nombre solo dice de cuál se trata.
+        if field in ("sprint", "version") and old.get(field) == new.get(field):
+            # Se editó otro de sus datos: el nombre solo dice de cuál se trata.
             lines.append(f"{label}: {new[field]}")
         elif field in _LONG_TEXTS:
             lines.append(f"{label}: texto actualizado")

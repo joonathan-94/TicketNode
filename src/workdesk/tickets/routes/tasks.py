@@ -9,7 +9,7 @@ from flask_wtf import FlaskForm
 
 from ...extensions import db
 from ...models import TareaTicket
-from ...models.tarea import MAX_TASK_TITLE_LENGTH
+from ...models.tarea import MAX_TASK_DESCRIPTION_LENGTH, MAX_TASK_TITLE_LENGTH
 from ...projects.access import require_module_on, return_url
 from ...projects.base import ProjectDataError, ProjectRuleError, full_name
 from ...projects.queries import list_staff, projects_for_new_tasks
@@ -24,11 +24,12 @@ from ...tasks.links import (
     unlink,
 )
 from ...tasks.queries import get_task
+from ...tasks.triage import receiving_projects, report_error
 from .. import bp
-from ..forms import TicketTaskForm
+from ..forms import ErrorReportForm, TicketTaskForm
 from ..service import TicketRuleError
 from ..tasks import add_task, edit_task, get_ticket_task, remove_task, set_done
-from .common import visible_ticket_or_404
+from .common import ticket_is_closed, visible_ticket_or_404
 
 
 def _staff_ticket(public_id: str):
@@ -280,4 +281,63 @@ def remove_ticket_project_task(public_id: str, link_id: int):
         ),
         button="Quitar vínculo",
         back=_links_url(ticket),
+    )
+
+
+# --- Escalar un error a un proyecto ----------------------------------------------------------
+
+
+@bp.route("/<public_id>/bugs/new", methods=["GET", "POST"])
+@login_required
+def report_ticket_error(public_id: str):
+    """Propone el título y la descripción del ticket; lo que se envía es una copia."""
+    ticket = _staff_ticket(public_id)
+    projects = receiving_projects()
+    back = _ticket_url(ticket, "proyecto")
+
+    if ticket_is_closed(ticket) or not projects:
+        flash(
+            "Ningún proyecto recibe errores de los tickets todavía."
+            if not projects
+            else "El ticket está cerrado: primero hay que reabrirlo.",
+            "error",
+        )
+
+        return redirect(back)
+
+    form = ErrorReportForm()
+
+    if form.validate_on_submit():
+        try:
+            if form.proyecto.data is None:
+                form.proyecto.errors = ["Elige un proyecto."]
+            else:
+                report = report_error(ticket, form.proyecto.data, form.raw(), actor=current_actor())
+                db.session.commit()
+                flash(f"El error quedó por revisar en «{report.proyecto.nombre}».", "success")
+
+                return redirect(back)
+        except ProjectDataError as error:
+            db.session.rollback()
+            form.add_problems(error)
+        except ProjectRuleError as error:
+            db.session.rollback()
+            flash(str(error), "error")
+
+            return redirect(back)
+    elif request.method == "GET":
+        form.titulo.data = ticket.titulo
+        form.descripcion.data = ticket.descripcion
+
+        if len(projects) == 1:
+            form.proyecto.data = projects[0].id
+
+    return render_template(
+        "tickets/error_form.html",
+        ticket=ticket,
+        form=form,
+        projects=[(project.id, project.nombre) for project in projects],
+        back=back,
+        max_title=MAX_TASK_TITLE_LENGTH,
+        max_description=MAX_TASK_DESCRIPTION_LENGTH,
     )

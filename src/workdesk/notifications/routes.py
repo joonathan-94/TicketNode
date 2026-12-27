@@ -65,8 +65,8 @@ def read_notification(notification_id: int):
 @bp.post("/<int:notification_id>/open")
 @login_required
 def open_notification(notification_id: int):
-    """Marca la notificación como leída y abre su ticket, su activo o su tarea (o vuelve al
-    listado si es un aviso general). Si el usuario ya no puede verlo, lo rechaza la propia pantalla:
+    """Marca la notificación como leída y abre su ticket, su activo, su tarea o su
+    proyecto (o vuelve al listado si es un aviso general). Si el usuario ya no puede verlo, lo rechaza la propia pantalla:
     abrirlo no es un permiso."""
     notification = mark_as_read(current_actor(), notification_id)
 
@@ -92,6 +92,10 @@ def _target(notification: Notificacion) -> str | None:
 
     if notification.tarea is not None:
         return url_for("tasks.detail", public_id=notification.tarea.public_id)
+
+    if notification.proyecto is not None:
+        # El único aviso de un proyecto es el de un error que espera.
+        return url_for("projects.triage_page", public_id=notification.proyecto.public_id)
 
     if notification.tipo_evento in TASK_NOTIFICATION_EVENTS:
         return url_for("projects.index")

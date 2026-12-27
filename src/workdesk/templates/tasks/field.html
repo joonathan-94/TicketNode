@@ -74,6 +74,14 @@
                     {% endfor %}
                     {% call choice("valor", "", task.sprint is none) %}Backlog{% endcall %}
                 </div>
+            {% elif field == 'release' %}
+                <div class="choice-list">
+                    {% for release in releases %}
+                        {% call choice("valor", release.id, release.id == task.version_proyecto_id) %}<span class="text-break">{{ release.nombre }}</span>{% if release.fecha_prevista %} <span class="small text-secondary">{{ release.fecha_prevista.strftime('%d-%m-%Y') }}</span>{% endif %}{% endcall %}
+                    {% endfor %}
+                    {% call choice("valor", "", task.version_proyecto_id is none) %}Sin versión{% endcall %}
+                </div>
+                {% if not releases %}<p class="small text-secondary mb-0 mt-2">El proyecto no tiene versiones planificadas: se crean en «Versiones».</p>{% endif %}
             {% elif custom and custom.tipo == 'LISTA' %}
                 <input type="hidden" name="version" value="{{ task.version }}">
                 <div class="choice-list">
@@ -120,7 +128,7 @@
             {% endif %}
 
             <div class="d-flex gap-2 mt-3">
-                {% if field not in ('status', 'priority', 'type', 'sprint') and (not custom or custom.tipo != 'LISTA') %}<button class="btn btn-primary" type="submit">Guardar</button>{% endif %}
+                {% if field not in ('status', 'priority', 'type', 'sprint', 'release') and (not custom or custom.tipo != 'LISTA') %}<button class="btn btn-primary" type="submit">Guardar</button>{% endif %}
                 <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
             </div>
         </div>

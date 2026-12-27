@@ -158,6 +158,7 @@ def page_context(project) -> dict:
         "can_add_task": can_create_task(current_user, project) and not project.solo_lectura,
         "can_save_template": can_save_as_template(current_user, project),
         "actions": available_actions(project) if can_manage else [],
+        "waiting_errors": queries.waiting_errors(project),
     }
 
 
@@ -470,6 +471,31 @@ def confirm_page(
         reason_required=reason_required,
         choice=choice,
         back=url_for(back, public_id=public_id),
+    )
+
+
+def confirm_operation(project, operation, *, back: str, choice=None, **texts):
+    """Confirma y ejecuta `operation`, que recibe el formulario y devuelve lo que se le dice a la
+    persona. `choice` pide además elegir; con `suggested`, llega ya elegido."""
+    form = ActionForm()
+
+    if form.validate_on_submit():
+        try:
+            message = operation(form)
+            db.session.commit()
+        except ProjectRuleError as error:
+            db.session.rollback()
+            flash(str(error), "error")
+        else:
+            flash(message, "success")
+
+        return redirect(back)
+
+    if choice and request.method == "GET":
+        form.destino.data = choice["suggested"]
+
+    return render_template(
+        "projects/confirm.html", project=project, form=form, choice=choice, back=back, **texts
     )
 
 

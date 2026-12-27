@@ -29,6 +29,7 @@ from .members import (
     successors,
 )
 from .routes import after_change, confirm_page, page_context
+from .service import set_receives_errors
 from .states import (
     activate_state,
     add_state,
@@ -78,6 +79,28 @@ def settings_page(public_id: int):
         label_tasks=tasks_per_label(project),
         field_tasks=tasks_per_field(project),
     )
+
+
+@bp.post("/<int:public_id>/triage/open")
+@staff_only
+def receive_errors(public_id: int):
+    """`valor=si` deja que el personal le escale errores desde los tickets."""
+    project = managed_project(public_id)
+    form = RowForm()
+    form.validate()
+    receives = form.valor.data == "si"
+
+    def operation():
+        if not set_receives_errors(project, receives, actor=current_actor()):
+            return None
+
+        return (
+            "El personal ya puede escalarle errores desde los tickets."
+            if receives
+            else "El proyecto dejó de recibir errores de los tickets."
+        )
+
+    return run_setting(public_id, operation, anchor="errores")
 
 
 # --- Miembros -------------------------------------------------------------------------------

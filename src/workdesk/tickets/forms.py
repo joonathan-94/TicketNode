@@ -173,6 +173,17 @@ class TicketTaskForm(RuledForm):
         return {"titulo": self.titulo.data, "fecha_fin": self.fecha_fin.data}
 
 
+class ErrorReportForm(RuledForm):
+    """Un error que se escala a un proyecto (docs/06, RN-219)."""
+
+    proyecto = OptionalIntegerField("Proyecto")
+    titulo = StringField("Título")
+    descripcion = TextAreaField("Descripción")
+
+    def raw(self) -> dict:
+        return {"titulo": self.titulo.data, "descripcion": self.descripcion.data}
+
+
 class TicketEditForm(_TicketFieldsForm):
     """Edición de título, descripción, categoría y ubicación.
 

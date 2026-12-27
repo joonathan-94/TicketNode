@@ -2128,13 +2128,13 @@ Estaban previstas siete entregas. Son nueve porque el prototipo del Gantt pasó 
 
 ### Proyectos III (`v2.2.0`)
 
-El alcance está en `13`, sección 8 (EVO-52 a EVO-54); las reglas en `06`, desde RN-210; las tablas en `09`, sección 13 ter.12; y las pantallas en `11`, secciones 41.1 quinquies y 41.1 sexies.
+El alcance está en `13`, sección 8 (EVO-52 a EVO-54); las reglas en `06`, desde RN-210; las tablas en `09`, secciones 13 ter.12 y 13 ter.13; y las pantallas en `11`, secciones 41.1 quinquies a 41.1 septies.
 
 | Entrega | Qué deja |
 | --- | --- |
 | 1. Backlog y sprints ✓ | El backlog ordenado, los sprints de principio a fin, el sprint en las cuatro vistas y tres sprints de demostración (PR #129) |
 | 2. Estimación y métricas del sprint ✓ | El avance día a día del sprint, la velocidad del equipo, la pestaña «Métricas» y un proyecto de demostración con cinco sprints cerrados (PR #130) |
-| 3. Versiones y errores desde tickets | Las versiones con sus notas, la bandeja de triage y «Escalar a desarrollo» |
+| 3. Versiones y errores desde tickets ✓ | Las versiones con sus notas, «Escalar a desarrollo», la revisión de los errores escalados y la sugerencia de resolver el ticket al publicar (PR #131) |
 | 4. Métricas de flujo | El flujo acumulado, los tiempos de ciclo y de entrega, y la antigüedad de cada tarjeta |
 | 5. Cierre | La revisión total, las capturas, la escala medida y la versión `2.2.0` |
 

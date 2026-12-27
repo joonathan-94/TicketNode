@@ -15,6 +15,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
     func,
     text,
     true,
@@ -202,6 +203,11 @@ class Proyecto(ModificationMixin, db.Model):
         BigInteger, ForeignKey("grupos.id", ondelete="RESTRICT"), nullable=True
     )
 
+    # Si el personal puede escalarle errores desde los tickets. Su nombre lo ven entonces todos.
+    recibe_errores: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
+
     fecha_inicio: Mapped[date | None] = mapped_column(Date, nullable=True)
     fecha_fin: Mapped[date | None] = mapped_column(Date, nullable=True)
     # Las pone el sistema al empezar y al terminar.
@@ -283,6 +289,12 @@ class Proyecto(ModificationMixin, db.Model):
         """Si tiene backlog y sprints (RN-210). Con otra forma de trabajo no se ven, pero los que
         hubo se conservan."""
         return self.metodologia == ProjectMethod.SCRUM
+
+    @property
+    def usa_versiones(self) -> bool:
+        """Si publica versiones y puede recibir errores de los tickets (RN-216): lo que se hace en
+        software, con sprints o en flujo continuo. Igual que los sprints, las que hubo se conservan."""
+        return self.metodologia in (ProjectMethod.SCRUM, ProjectMethod.KANBAN)
 
     @property
     def es_de_equipo(self) -> bool:

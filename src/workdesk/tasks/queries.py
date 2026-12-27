@@ -5,6 +5,7 @@ from datetime import date, timedelta
 from sqlalchemy import and_, false, func, or_
 from sqlalchemy.orm import contains_eager, joinedload, selectinload
 
+from ..cleaning import parse_int
 from ..extensions import db
 from ..models import (
     CampoPersonalizado,
@@ -58,6 +59,11 @@ def get_task(public_id: int) -> Tarea | None:
             project.selectinload(Proyecto.campos).selectinload(CampoPersonalizado.opciones),
         )
     )
+
+
+def task_number(text: str | None) -> int | None:
+    """El número de «T-55», «t-55» o «55»."""
+    return parse_int((text or "").strip().upper().removeprefix("T-"))
 
 
 def ticket_number_of(task_public_id: int) -> int | None:

@@ -132,6 +132,13 @@
     </div>
 {% endif %}
 
+{% if waiting_errors and tab != 'errores' %}
+    <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span><i class="bi bi-bug me-1" aria-hidden="true"></i>{{ 'Hay un error escalado' if waiting_errors == 1 else 'Hay ' ~ waiting_errors ~ ' errores escalados' }} desde los tickets por revisar.</span>
+        <a class="alert-link" href="{{ url_for('projects.triage_page', public_id=project.public_id) }}">Revisar</a>
+    </div>
+{% endif %}
+
 <nav class="page-tabs" aria-label="Secciones del proyecto">
     {% for key, label, icon, endpoint in [
         ('resumen', 'Resumen', 'info-circle', 'projects.detail'),
@@ -140,7 +147,8 @@
         ('tablero', 'Tablero', 'kanban', 'projects.board_page'),
         ('tabla', 'Tabla', 'table', 'projects.table_page'),
         ('gantt', 'Gantt', 'bar-chart-steps', 'projects.gantt_page'),
-    ] + ([('metricas', 'Métricas', 'graph-up', 'projects.metrics_page')] if project.usa_sprints else []) + [
+    ] + ([('metricas', 'Métricas', 'graph-up', 'projects.metrics_page')] if project.usa_sprints else [])
+      + ([('versiones', 'Versiones', 'box-seam', 'projects.releases_page')] if project.usa_versiones else []) + [
         ('archivos', 'Archivos', 'paperclip', 'projects.files_page'),
         ('historial', 'Historial', 'clock-history', 'projects.history_page'),
     ] + ([('configuracion', 'Configuración', 'sliders', 'projects.settings_page')] if can_manage else []) %}

@@ -31,6 +31,7 @@
     {%- elif column.key == 'prioridad' and task.prioridad %}{{ priority_badge(task.prioridad) }}
     {%- elif column.key == 'tipo' and task.tipo %}{{ task.tipo.nombre }}
     {%- elif column.key == 'sprint' and task.sprint %}{{ task.sprint.nombre }}
+    {%- elif column.key == 'version' and task.version_proyecto %}{{ task.version_proyecto.nombre }}
     {%- elif column.key == 'estimacion' and task.estimacion is not none %}{{ task.estimacion|number }}
     {%- elif column.key == 'avance' and row.percent is not none %}{{ progress_bar(row.percent, "Avance de " ~ task.codigo) }}
     {%- else %}<span class="field-empty">—</span>{% endif -%}
@@ -64,7 +65,7 @@
     {%- set is_link = column.custom and column.custom.tipo == 'ENLACE' and column.custom.id in task.valores -%}
     <td{% if column.numeric %} class="data-table__number"{% endif %}>
         {%- if column.custom and column.custom.tipo == 'CASILLA' %}{{ check_cell(row, column.custom) }}
-        {%- elif not row.can_edit or (column.key == 'avance' and not row.can_report) or (column.key == 'sprint' and not row.can_plan) or (column.edit == 'dates' and not row.can_date) or (task.es_hito and column.key in ('inicio', 'estimacion', 'avance')) %}{{ cell_value(row, column) }}
+        {%- elif not row.can_edit or (column.key == 'avance' and not row.can_report) or (column.key == 'sprint' and not row.can_plan) or (column.key == 'version' and not row.can_release) or (column.edit == 'dates' and not row.can_date) or (task.es_hito and column.key in ('inicio', 'estimacion', 'avance')) %}{{ cell_value(row, column) }}
         {%- elif is_link %}
             <span class="data-table__link">{{ cell_value(row, column) }}{% call field_link(task, column.edit, 'Cambiar ' ~ column.label, here) %}<i class="bi bi-pencil" aria-hidden="true"></i>{% endcall %}</span>
         {%- else %}{% call field_link(task, column.edit, 'Cambiar ' ~ column.label, here, key=task.public_id ~ '-' ~ column.key) %}{{ cell_value(row, column) }}{% endcall %}
@@ -128,7 +129,7 @@
 
     <div class="view-toolbar">
         {% include "projects/_saved_views.html" %}
-        {% call task_filters(url_for('projects.table_page', public_id=project.public_id), filters, people, due_labels, labels, clear_url, sprints) %}
+        {% call task_filters(url_for('projects.table_page', public_id=project.public_id), filters, people, due_labels, labels, clear_url, sprints, releases) %}
             {{ compact_select("estado", "Estado", states, filters.state, "Todos los estados") }}
 
             <label class="visually-hidden" for="agrupar">Agrupar por</label>

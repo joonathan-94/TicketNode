@@ -63,6 +63,12 @@
                     {% for sprint in sprints %}{% call choice("valor", sprint.id) %}<span class="text-break">{{ sprint.nombre }}</span>{% endcall %}{% endfor %}
                     {% call choice("valor", "") %}Backlog{% endcall %}
                 </div>
+            {% elif field == 'release' %}
+                <div class="choice-list">
+                    {% for release in releases %}{% call choice("valor", release.id) %}<span class="text-break">{{ release.nombre }}</span>{% endcall %}{% endfor %}
+                    {% call choice("valor", "") %}Sin versión{% endcall %}
+                </div>
+                {% if not releases %}<p class="small text-secondary mb-0 mt-2">El proyecto no tiene versiones planificadas: se crean en «Versiones».</p>{% endif %}
             {% elif field == 'assignees' %}
                 {{ mode_choice() }}
                 {{ checkbox_list_field(form.responsables, people, "Responsables", hide_legend=True) }}

@@ -10,6 +10,7 @@ from src.workdesk.formatting import local_day
 from src.workdesk.models import (
     AdminAuditLog,
     Comment,
+    ErrorEscalado,
     Mencion,
     Notificacion,
     PlantillaProyecto,
@@ -24,9 +25,11 @@ from src.workdesk.models import (
     Ticket,
     TicketHistory,
     User,
+    VersionProyecto,
     VistaGuardada,
 )
 from src.workdesk.projects.baselines import compare, list_baselines
+from src.workdesk.projects.releases import list_releases, release_tasks, unfinished
 from src.workdesk.projects.service import ACTIONS, change_state
 from src.workdesk.projects.sprints import list_sprints, sprint_load
 from src.workdesk.projects.template_use import create_from_template
@@ -61,6 +64,7 @@ from src.workdesk.tasks.dependency_changes import remove_dependency
 from src.workdesk.tasks.progress import project_progress
 from src.workdesk.tasks.queries import top_level_tasks
 from src.workdesk.tasks.scheduling import load_schedule
+from src.workdesk.tasks.triage import pending_reports, reviewed_reports
 from src.workdesk.tasks.workdays import Workdays
 from tests.conftest import NOW
 
@@ -351,6 +355,62 @@ def test_a_project_loaded_before_the_sprints_gets_them_with_its_points(loaded):
     first = db.session.scalar(db.select(TareaSprint).where(TareaSprint.sprint_id == closed.id, TareaSprint.tarea_id == entry.id))
     assert closed.comprometido == 21
     assert first.fecha_inicio == entry.fecha_creacion
+
+
+def test_the_releases_tell_what_came_out_and_what_is_next(loaded):
+    shown = {
+        item.name: [(r.nombre, r.estado) for r in list_releases(project(item))]
+        for item in (INVENTORY, PORTAL)
+    }
+
+    assert loaded.releases == len(INVENTORY.releases) + len(PORTAL.releases)
+    assert shown[INVENTORY.name] == [
+        ("0.2", "PLANIFICADA"),
+        ("1.0", "PLANIFICADA"),
+        ("0.1", "PUBLICADA"),
+    ]
+    assert [name for name, _state in shown[PORTAL.name]] == ["1.2", "1.3", "1.1", "1.0"]
+
+    for item in (INVENTORY, PORTAL):
+        for release in list_releases(project(item)):
+            tasks = release_tasks(release)
+            assert release.fecha_creacion < (release.fecha_terminada or NOW) < NOW + timedelta(1)
+
+            if release.publicada:
+                # Lo que salió estaba terminado, y se terminó antes de publicarla.
+                assert unfinished(tasks) == []
+                assert "## Novedades" in release.notas
+                assert all(t.fecha_fin_real <= local_day(release.fecha_terminada) for t in tasks)
+
+
+def test_the_tickets_escalated_two_errors_and_one_waits(loaded):
+    inventory = project(INVENTORY)
+    (waiting,), (rejected,) = pending_reports(inventory), reviewed_reports(inventory)
+
+    assert loaded.reports == 2
+    assert waiting.ticket.fecha_creacion < waiting.fecha_creacion <= NOW
+    assert rejected.motivo_rechazo and rejected.fecha_creacion < rejected.fecha_revision <= NOW
+    # Solo queda el aviso de lo que espera: el resto ya pasó.
+    kinds = db.session.scalars(
+        db.select(Notificacion.tipo_evento).where(
+            Notificacion.tipo_evento.in_(["ERROR_RECIBIDO", "ERROR_REVISADO", "VERSION_PUBLICADA"])
+        )
+    ).all()
+    assert kinds == ["ERROR_RECIBIDO"]
+
+    again = seed_demo_projects(NOW)
+    assert (again.releases, again.reports) == (0, 0)
+
+
+def test_a_project_loaded_before_the_releases_gets_them(loaded):
+    db.session.execute(db.delete(ErrorEscalado))
+    db.session.execute(db.update(Tarea).values(version_proyecto_id=None))
+    db.session.execute(db.delete(VersionProyecto))
+    db.session.execute(db.update(Proyecto).values(recibe_errores=False))
+    db.session.commit()
+
+    again = seed_demo_projects(NOW)
+    assert (again.releases, again.reports) == (loaded.releases, loaded.reports)
 
 
 # --- Lo que falta, lo que ya estaba y lo que alguien cambió ------------------------------------

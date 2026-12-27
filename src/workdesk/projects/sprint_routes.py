@@ -19,10 +19,10 @@ from ..tasks.workdays import Workdays
 from . import bp
 from .access import managed_project, return_url, staff_only, visible_project
 from .base import ProjectDataError, ProjectRuleError
-from .forms import ActionForm, SprintForm
+from .forms import SprintForm
 from .labels import active_labels
 from .queries import latest_event_id
-from .routes import page_context
+from .routes import confirm_operation, page_context
 from .sprint_charts import day_name, done_chart, left_chart, short, velocity_chart
 from .sprint_metrics import outlook, sprint_progress, velocity_of
 from .sprints import (
@@ -342,31 +342,8 @@ def sprint_discard(public_id: int, number: int):
     )
 
 
-def _confirm(project, operation, *, choice=None, **texts):
-    form = ActionForm()
-
-    if form.validate_on_submit():
-        try:
-            message = operation(form)
-            db.session.commit()
-        except ProjectRuleError as error:
-            return _stop(project, error)
-
-        flash(message, "success")
-
-        return redirect(_back(project))
-
-    if choice and request.method == "GET":
-        form.destino.data = choice["suggested"]
-
-    return render_template(
-        "projects/confirm.html",
-        project=project,
-        form=form,
-        choice=choice,
-        back=_back(project),
-        **texts,
-    )
+def _confirm(project, operation, **texts):
+    return confirm_operation(project, operation, back=_back(project), **texts)
 
 
 # --- Piezas comunes --------------------------------------------------------------------------

@@ -104,6 +104,8 @@ EVENT_STYLES: dict[TicketEvent, tuple[str, str, str]] = {
     TicketEvent.TAREA_QUITADA: ("dash-square", "gray", _CHANGE),
     TicketEvent.TAREA_PROYECTO_VINCULADA: ("kanban", "slate", _CHANGE),
     TicketEvent.TAREA_PROYECTO_DESVINCULADA: ("kanban", "gray", _CHANGE),
+    TicketEvent.ERROR_ESCALADO: ("bug", "orange", _CHANGE),
+    TicketEvent.ERROR_RECHAZADO: ("bug", "gray", _CHANGE),
 }
 _UNKNOWN_STYLE = ("dot", "gray", _CHANGE)
 
@@ -330,6 +332,12 @@ def _task(old, new, entry):
 def _project_task(old, new, entry):
     # Solo el número: quien lee el ticket puede no ver ese proyecto.
     return [f"Tarea: {_shown((new or old).get('codigo'))}"]
+
+
+@describes(TicketEvent.ERROR_ESCALADO, TicketEvent.ERROR_RECHAZADO)
+def _reported_error(old, new, entry):
+    # El proyecto sí se nombra: al recibir errores aceptó que todo el personal lo vea.
+    return [f"Proyecto: {_shown((new or {}).get('proyecto'))}"]
 
 
 # --- SLA --------------------------------------------------------------------

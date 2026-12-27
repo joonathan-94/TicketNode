@@ -39,6 +39,7 @@ from ..projects.base import (
 )
 from ..projects.history import category_context, record_event
 from ..projects.members import open_membership
+from ..projects.releases import planned_releases
 from ..projects.sprints import open_sprints
 from ..projects.states import active_states
 from ..security import can_manage_project
@@ -48,6 +49,7 @@ from .dates import BLOCKER as DATES_BLOCKER
 from .dates import has_calculated_dates, update_containers
 from .dependencies import has_dependencies, order_warning
 from .queries import followers
+from .releases import is_published, put_in_release, release_blocker
 from .sprints import put_in_sprint, sprint_blocker
 from .upkeep import close_assignments, follow, open_assignments, person_name
 from .validation import clean_task_data, current_raw, shown_value
@@ -351,6 +353,33 @@ def set_sprint(task: Tarea, sprint_id: int | None, *, actor: User) -> bool:
     return True
 
 
+# --- Versión ---------------------------------------------------------------------------------
+
+
+def set_release(task: Tarea, release_id: int | None, *, actor: User) -> bool:
+    """Pone la tarea en una versión planificada o, con None, en ninguna. A diferencia de un sprint,
+    también vale para una ya terminada o con subtareas. `False` si ya estaba ahí."""
+    open_task(task)
+
+    if release_id == task.version_proyecto_id:
+        return False
+
+    blocker = release_blocker(task)
+
+    if blocker is not None:
+        raise ProjectRuleError(blocker)
+
+    target = next((r for r in planned_releases(task.proyecto) if r.id == release_id), None)
+
+    if target is None and release_id is not None:
+        raise ProjectRuleError("Esa versión ya no admite tareas: elige otra.")
+
+    put_in_release([task], target, actor=actor)
+    _touch(task, actor)
+
+    return True
+
+
 # --- Responsables ----------------------------------------------------------------------------
 
 
@@ -465,6 +494,10 @@ def change_state(
     if not finished and task.sprint is not None and not task.sprint.abierto:
         # Se reabrió después de cerrar el sprint en que se hizo: hay que planificarla otra vez.
         put_in_sprint([task], None, actor=actor)
+
+    if not finished and is_published(task):
+        # Ya no está en lo que se publicó: tiene que salir en otra versión.
+        put_in_release([task], None, actor=actor)
 
     if notify:
         notify_task_state(task, actor, followers(task))

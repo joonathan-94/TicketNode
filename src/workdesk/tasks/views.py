@@ -31,6 +31,7 @@ from ..models import (
 )
 from ..models.tarea import FINISHED_CATEGORIES
 from ..projects.labels import active_labels
+from ..projects.releases import list_releases
 from ..projects.sprints import list_sprints
 from ..projects.states import active_states
 from ..search import escape_like, text_search_query
@@ -81,6 +82,8 @@ class TaskFilters:
     label: int | str | None = None
     # El id de un sprint, `ACTIVE` o `WITHOUT`. Solo en un proyecto Scrum.
     sprint: int | str | None = None
+    # El id de una versión, o `WITHOUT`. Solo en un proyecto que las publica.
+    release: int | str | None = None
     lanes: str = ""
     # Solo en la Tabla: las condiciones sobre campos personalizados, por su clave.
     custom: dict = field(default_factory=dict)
@@ -95,6 +98,7 @@ class TaskFilters:
                 self.state,
                 self.label,
                 self.sprint,
+                self.release,
                 self.custom,
             )
         )
@@ -130,6 +134,9 @@ def read_filters(project: Proyecto, custom: dict | None = None) -> TaskFilters:
             "sprint", (ACTIVE, WITHOUT), {sprint.id for sprint in list_sprints(project)}
         )
         if project.usa_sprints and "sprint" in request.args
+        else None,
+        release=option("version", (WITHOUT,), {release.id for release in list_releases(project)})
+        if project.usa_versiones and "version" in request.args
         else None,
         lanes=label("carriles", LANE_LABELS),
         custom=custom or {},
@@ -184,6 +191,11 @@ def task_conditions(filters: TaskFilters, today: date) -> list:
 
     if filters.sprint:
         found.append(_sprint_condition(filters.sprint))
+
+    if filters.release == WITHOUT:
+        found.append(Tarea.version_proyecto_id.is_(None))
+    elif filters.release:
+        found.append(Tarea.version_proyecto_id == filters.release)
 
     return found + [condition for condition, _shown in filters.custom.values()]
 

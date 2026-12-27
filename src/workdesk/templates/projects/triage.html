@@ -1,0 +1,77 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state, priority_badge, state_badge %}
+
+{# Los errores que los tickets le escalaron al proyecto: los que esperan y los últimos revisados. #}
+{% block title %}Errores escalados a {{ project.codigo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-backlog.css') }}">
+{% endblock %}
+
+{% macro review_link(report, endpoint, text, kind='outline-secondary') %}
+    <a class="btn btn-{{ kind }} btn-sm" href="{{ url_for(endpoint, public_id=project.public_id, report_id=report.id) }}" data-confirm-modal>{{ text }}<span class="visually-hidden">: {{ report.titulo }}</span></a>
+{% endmacro %}
+
+{% macro ticket_link(report) %}<a href="{{ url_for('tickets.detail', public_id=report.ticket.public_id) }}">Ticket #{{ report.ticket.public_id }}</a>{% endmacro %}
+
+{% macro person(user) %}{{ user.nombre }} {{ user.apellido }}{% endmacro %}
+
+{% block content %}
+    {% set tab = 'errores' %}
+    {% include "projects/_header.html" %}
+
+    <div class="backlog">
+        <h2 class="section-title mb-0">Errores por revisar ({{ pending|length }})</h2>
+
+        {% for report in pending %}
+            <article class="card backlog-section" aria-labelledby="error-{{ report.id }}">
+                <header class="backlog-section__header">
+                    <div class="backlog-section__heading">
+                        <h3 class="backlog-section__title" id="error-{{ report.id }}">{{ report.titulo }}</h3>
+                        {% if report.ticket.prioridad %}{{ priority_badge(report.ticket.prioridad) }}{% endif %}
+                    </div>
+                    {% if can_review %}
+                        <div class="backlog-section__actions">
+                            {{ review_link(report, 'projects.triage_accept', 'Aceptar', 'primary') }}
+                            {{ review_link(report, 'projects.triage_join', 'Ya hay una tarea') }}
+                            {{ review_link(report, 'projects.triage_reject', 'Rechazar') }}
+                        </div>
+                    {% endif %}
+                    <p class="backlog-section__goal text-secondary">{{ ticket_link(report) }} {{ state_badge(report.ticket.estado) }} · Lo escaló {{ person(report.escalado_por) }} el {{ report.fecha_creacion|local_datetime }}</p>
+                    {% if report.descripcion %}<p class="backlog-section__goal triage-text">{{ report.descripcion }}</p>{% endif %}
+                </header>
+            </article>
+        {% else %}
+            {% call empty_state(
+                "No hay errores por revisar",
+                "Cuando alguien escale uno desde un ticket, aparecerá aquí antes de entrar al trabajo del equipo." if project.recibe_errores
+                else "El proyecto no recibe errores de los tickets. Quien lo gestiona puede permitirlo en «Configuración».",
+                icon="bug",
+                boxed=True,
+            ) %}{% endcall %}
+        {% endfor %}
+
+        {% if reviewed %}
+            <section class="card backlog-section mt-3" aria-labelledby="reviewed-title">
+                <header class="backlog-section__header"><h2 class="backlog-section__title" id="reviewed-title">Últimos revisados</h2></header>
+                <ul class="row-list backlog-section__tasks">
+                    {% for report in reviewed %}
+                        <li>
+                            <span class="row-list__main">
+                                <span class="d-block text-break">{{ report.titulo }}</span>
+                                <span class="task-row__meta">
+                                    <span class="badge badge-soft badge-dot badge-tone-{{ report.tono }}">{{ report.estado_nombre }}</span>
+                                    {{ ticket_link(report) }}
+                                    {% if report.tarea %}<a href="{{ url_for('tasks.detail', public_id=report.tarea.public_id) }}">{{ report.tarea.codigo }}</a>{% endif %}
+                                    <span>{{ person(report.revisado_por) }}, {{ report.fecha_revision|local_datetime }}</span>
+                                </span>
+                                {% if report.motivo_rechazo %}<span class="d-block small text-break">Motivo: {{ report.motivo_rechazo }}</span>{% endif %}
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

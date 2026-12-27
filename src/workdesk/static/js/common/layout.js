@@ -79,3 +79,12 @@ document.addEventListener("keydown", (event) => {
         menu.querySelector("summary").focus();
     });
 });
+
+// En el celular las pestañas de una página se deslizan: la actual queda siempre a la vista.
+const currentTab = document.querySelector('.page-tabs [aria-current="page"]');
+
+if (currentTab) {
+    const tabs = currentTab.parentElement;
+
+    tabs.scrollLeft = currentTab.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - currentTab.offsetWidth) / 2;
+}

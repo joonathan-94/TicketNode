@@ -86,6 +86,30 @@ class DemoSprint:
 
 
 @dataclass(frozen=True)
+class DemoRelease:
+    """Una versión. Sin `published` sigue planificada; con él, salió ese día."""
+
+    name: str
+    about: str
+    created: int
+    planned: int
+    tasks: tuple[str, ...]
+    published: int | None = None
+
+
+@dataclass(frozen=True)
+class DemoReport:
+    """Un error que un ticket de la demostración le escaló al proyecto. Con `rejected` ya se
+    revisó."""
+
+    ticket: str
+    title: str
+    who: str
+    description: str
+    rejected: str | None = None
+
+
+@dataclass(frozen=True)
 class DemoProject:
     name: str
     goal: str
@@ -108,6 +132,9 @@ class DemoProject:
     favorite_of: tuple[str, ...] = ()
     baseline: DemoBaseline | None = None
     sprints: tuple[DemoSprint, ...] = ()
+    releases: tuple[DemoRelease, ...] = ()
+    # Con alguno, el proyecto recibe errores desde los tickets.
+    reports: tuple[DemoReport, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -377,7 +404,6 @@ INVENTORY = DemoProject(
     labels=(("Interfaz", "blue"), ("Datos", "purple"), ("Terreno", "green")),
     fields=(
         ("Módulo", "LISTA", "Productos\nMovimientos\nInformes"),
-        ("Versión", "TEXTO", ""),
         ("Probada por", "PERSONA", ""),
     ),
     views=(DemoView("Por módulo", "tabla", {"agrupar": ("campo:Módulo",)}),),
@@ -409,6 +435,42 @@ INVENTORY = DemoProject(
             ),
         ),
     ),
+    releases=(
+        DemoRelease(
+            "0.1", "Buscar cualquier producto desde el computador.", created=-26, planned=-12,
+            published=-13,
+            tasks=(
+                "Como bodeguero, quiero buscar un producto por su código",
+                "Cargar los productos desde la planilla actual",
+            ),
+        ),
+        DemoRelease(
+            "0.2", "Registrar lo que entra y lo que sale.", created=-13, planned=5,
+            tasks=(
+                "Los códigos con cero inicial se guardan sin el cero",
+                "Como bodeguero, quiero registrar una entrada con la pistola lectora",
+                "Como bodeguero, quiero registrar una salida con su destino",
+                "La salida acepta más unidades de las que hay",
+            ),
+        ),
+        DemoRelease(
+            "1.0", "La bodega deja la planilla.", created=-2, planned=15,
+            tasks=("Usar la tableta para inventariar en terreno",),
+        ),
+    ),
+    reports=(
+        DemoReport(
+            "factura-electronica-error", "No se puede emitir una factura", VALENTINA,
+            "Al emitir una factura aparece un error rojo. Hay seis pendientes de enviar.",
+            rejected="Las facturas se emiten en el sistema contable, no en el de la bodega: hay que "
+            "pedirlo a su proveedor.",
+        ),
+        DemoReport(
+            "usuario-nuevo-sistema", "No hay cómo dar acceso a una persona nueva", DIEGO,
+            "Cada vez que entra alguien a la bodega hay que pedirle el acceso a quien programa el "
+            "sistema. Tendría que poder darlo la jefatura.",
+        ),
+    ),
     tasks=(
         DemoTask(
             "Productos", kind="EPICA", created=-26, values={"Módulo": "Productos"},
@@ -416,16 +478,16 @@ INVENTORY = DemoProject(
             children=(
                 DemoTask("Como bodeguero, quiero buscar un producto por su código", kind="HISTORIA",
                          start=-25, end=-20, hours="5", who=(FRANCISCA,), labels=("Interfaz",),
-                         values={"Módulo": "Productos", "Versión": "0.1", "Probada por": FELIPE},
+                         values={"Módulo": "Productos", "Probada por": FELIPE},
                          moves=((-25, DOING), (-21, "En pruebas"), (-20, DONE))),
                 DemoTask("Cargar los productos desde la planilla actual", start=-19, end=-14, hours="8",
                          who=(FRANCISCA,), labels=("Datos",),
-                         values={"Módulo": "Productos", "Versión": "0.1", "Probada por": FELIPE},
+                         values={"Módulo": "Productos", "Probada por": FELIPE},
                          moves=((-19, DOING), (-15, "En pruebas"), (-14, DONE)),
                          comments=((-14, FELIPE, "Revisé 50 productos al azar y coinciden con el estante."),)),
                 DemoTask("Los códigos con cero inicial se guardan sin el cero", kind="ERROR", start=-9, end=-6,
                          hours="2", who=(FRANCISCA,), priority="ALTA", created=-10, labels=("Datos",),
-                         values={"Módulo": "Productos", "Versión": "0.2", "Probada por": FELIPE},
+                         values={"Módulo": "Productos", "Probada por": FELIPE},
                          moves=((-9, DOING), (-7, "En pruebas"), (-6, DONE))),
             ),
         ),
@@ -436,19 +498,19 @@ INVENTORY = DemoProject(
                 DemoTask("Como bodeguero, quiero registrar una entrada con la pistola lectora",
                          kind="HISTORIA", start=-12, end=-2, hours="8", who=(FRANCISCA,), progress=(-3, 90),
                          labels=("Interfaz", "Terreno"), assets=("PER-0601",), tickets=("pistola-lectora",),
-                         values={"Módulo": "Movimientos", "Versión": "0.2", "Probada por": FELIPE},
+                         values={"Módulo": "Movimientos", "Probada por": FELIPE},
                          moves=((-12, DOING), (-3, "En pruebas"))),
                 DemoTask("Como bodeguero, quiero registrar una salida con su destino", kind="HISTORIA",
                          start=-5, end=4, hours="5", who=(FRANCISCA,), progress=(-1, 35), labels=("Interfaz",),
-                         values={"Módulo": "Movimientos", "Versión": "0.2"}, moves=((-5, DOING),),
+                         values={"Módulo": "Movimientos"}, moves=((-5, DOING),),
                          waits=(("Como bodeguero, quiero registrar una entrada con la pistola lectora", "II", 3),)),
                 DemoTask("La salida acepta más unidades de las que hay", kind="ERROR", start=1, end=3, hours="3",
                          who=(FRANCISCA,), priority="ALTA", created=-2, labels=("Datos",),
-                         values={"Módulo": "Movimientos", "Versión": "0.2"},
+                         values={"Módulo": "Movimientos"},
                          description="Con 3 unidades en el estante se puede registrar una salida de 5."),
                 DemoTask("Usar la tableta para inventariar en terreno", kind="MEJORA", start=6, end=12,
                          hours="8", who=(FELIPE,), labels=("Terreno",), assets=("TAB-0511",),
-                         values={"Módulo": "Movimientos", "Versión": "0.3"},
+                         values={"Módulo": "Movimientos"},
                          waits=(("Como bodeguero, quiero registrar una salida con su destino", "FI", 0),
                                 ("La salida acepta más unidades de las que hay", "FI", 0))),
             ),
@@ -561,6 +623,50 @@ PORTAL = DemoProject(
         ),
         DemoSprint(
             "Usar el portal desde el teléfono.", created=-1, start=4, end=13, capacity="18",
+            tasks=(
+                "Como trabajador, quiero seguir mi solicitud desde el teléfono",
+                "Resumen del mes para remuneraciones",
+            ),
+        ),
+    ),
+    releases=(
+        DemoRelease(
+            "1.0", "Pedir las vacaciones y responderlas sin papel.", created=-57, planned=-27,
+            published=-27,
+            tasks=(
+                "Entrar al portal con la cuenta de siempre",
+                "Como trabajador, quiero revisar mis datos de contacto",
+                "Página de inicio con los trámites disponibles",
+                "Como trabajador, quiero pedir mis vacaciones",
+                "Avisar a la jefatura cuando llega una solicitud",
+                "Como jefatura, quiero aprobar o rechazar una solicitud",
+                "Calcular los días que le quedan a cada persona",
+                "Una solicitud se envía dos veces al pulsar rápido",
+            ),
+        ),
+        DemoRelease(
+            "1.1", "Certificados, medios días y el calendario del equipo.", created=-26, planned=-10,
+            published=-7,
+            tasks=(
+                "Como trabajador, quiero descargar mi certificado de antigüedad",
+                "Cargar los feriados del año",
+                "Solicitudes de medio día",
+                "Calendario con las ausencias del equipo",
+                "Los feriados se descuentan como vacaciones",
+            ),
+        ),
+        DemoRelease(
+            "1.2", "Ninguna solicitud sin respuesta.", created=-3, planned=4,
+            tasks=(
+                "Como jefatura, quiero delegar las aprobaciones cuando no estoy",
+                "Pedir un permiso sin goce de sueldo",
+                "Recordar lo que lleva tres días sin respuesta",
+                "Textos de ayuda en cada trámite",
+                "El calendario no muestra a quien cambió de equipo",
+            ),
+        ),
+        DemoRelease(
+            "1.3", "El portal en el teléfono.", created=-1, planned=14,
             tasks=(
                 "Como trabajador, quiero seguir mi solicitud desde el teléfono",
                 "Resumen del mes para remuneraciones",

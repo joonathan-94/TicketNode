@@ -86,6 +86,20 @@ def clean_ticket_task(raw: dict) -> dict:
     return values
 
 
+def clean_text_fields(raw: dict) -> dict:
+    """Solo el título y la descripción: los de un error que escala un ticket."""
+    problems: dict[str, str] = {}
+    values = _texts(raw, problems)
+
+    if values["titulo"] is None:
+        problems["titulo"] = "Escribe el título del error."
+
+    if problems:
+        raise ProjectDataError(problems)
+
+    return values
+
+
 def _check_milestone(values: dict, has_subtasks: bool, problems: dict) -> None:
     """Un hito es un momento: una sola fecha, sin estimación ni subtareas."""
     if has_subtasks:

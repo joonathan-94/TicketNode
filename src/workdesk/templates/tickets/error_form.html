@@ -1,0 +1,34 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import select_field, text_field, textarea_field %}
+
+{# Escalar un error a un proyecto (docs/06, RN-219). Con JavaScript se abre en el modal
+   (common/confirm-modal.js). #}
+{% set heading = "Escalar a desarrollo" %}
+{% block title %}{{ heading }}: ticket #{{ ticket.public_id }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Tickets", url_for('tickets.list_tickets_page')),
+        ("#" ~ ticket.public_id, url_for('tickets.detail', public_id=ticket.public_id)),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading, "#" ~ ticket.public_id ~ " · " ~ ticket.titulo) }}
+
+    <form data-confirm class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            <p class="small text-secondary">El equipo del proyecto lo revisará y te avisará si lo acepta. El ticket sigue igual, y quien lo pidió no ve nada de esto.</p>
+
+            {{ select_field(form.proyecto, projects, placeholder="Elige un proyecto", required=True) }}
+            {{ text_field(form.titulo, required=True, maxlength=max_title) }}
+            {{ textarea_field(form.descripcion, maxlength=max_description, rows=6, hint="Qué pasa, cómo se repite y a quién afecta. Revisa que no lleve datos que el equipo del proyecto no deba ver.") }}
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">Escalar</button>
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

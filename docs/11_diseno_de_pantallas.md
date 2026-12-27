@@ -3606,6 +3606,19 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 - **A lo ancho se mide en porcentajes y a lo alto en píxeles.** El dibujo ocupa el espacio que haya y los textos nunca se achican. Un `viewBox` común habría dejado letras de 6 px en el celular.
 - **Leer un punto:** con el mouse o el dedo se muestra el más cercano; con el teclado, Tab llega al gráfico y las flechas lo recorren. Los mismos valores están en la tabla, también sin JavaScript.
 
+## 41.1 septies. Versiones y errores escalados (`v2.2.0`)
+
+> Reglas en `06`, RN-216 a RN-220.
+
+- **«Versiones»** es una pestaña de los proyectos Scrum y Kanban. Arriba, lo que viene, con cuánto falta de cada una; abajo, lo publicado. Reutiliza las tarjetas del backlog.
+- **La página de una versión** pone sus tareas a la izquierda y sus notas a la derecha, tal como quedarán. En el celular van una debajo de la otra. «Publicar» aparece solo si hay algo hecho.
+- **Las notas** se corrigen como texto con dos marcas, `##` para un apartado y `-` para una línea. No hay un editor aparte: lo demás se muestra tal cual, sin interpretar HTML.
+- **Los errores por revisar no tienen pestaña.** Un aviso arriba de todas las páginas del proyecto dice cuántos hay y lleva a ellos; sin ninguno, no ocupa lugar. Se llega también desde «Configuración».
+- **Cada error muestra lo necesario para decidir:** el título, la prioridad y el estado del ticket, quién lo escaló y su descripción. Tres botones: «Aceptar», «Ya hay una tarea» y «Rechazar».
+- **«Escalar a desarrollo»** está en el menú de acciones del ticket, solo si algún proyecto recibe errores. Lo escalado se ve en la tarjeta «Proyecto», con el motivo si se rechazó.
+- **Once pestañas caben sin deslizar** junto a la barra lateral: con menos de 1400 px pierden su icono y, si hace falta, pasan a una segunda fila. En el celular se deslizan y la actual aparece siempre a la vista.
+- **La sugerencia de resolver** es un aviso verde en el ticket, sin botón: el de siempre ya está arriba.
+
 ---
 
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)

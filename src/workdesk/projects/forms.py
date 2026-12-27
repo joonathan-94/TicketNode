@@ -5,6 +5,7 @@ from wtforms.validators import Length, Optional
 from ..catalogs.forms import OptionalIntegerField
 from ..cleaning import MAX_REASON_LENGTH, parse_int, strip_text
 from .base import ProjectDataError
+from .releases import FIELDS as RELEASE_FIELDS
 from .sprints import FIELDS as SPRINT_FIELDS
 from .validation import FIELDS
 
@@ -96,6 +97,25 @@ class SprintForm(RuledForm):
 
     def raw(self) -> dict:
         return {name: self[name].data for name in SPRINT_FIELDS}
+
+
+class ReleaseForm(RuledForm):
+    nombre = StringField("Nombre")
+    descripcion = StringField("De qué se trata")
+    fecha_prevista = StringField("Fecha prevista")
+    version = OptionalIntegerField("Versión")
+
+    def raw(self) -> dict:
+        return {name: self[name].data for name in RELEASE_FIELDS}
+
+
+class NotesForm(RuledForm):
+    notas = TextAreaField("Notas")
+    version = OptionalIntegerField("Versión")
+
+
+class JoinForm(FlaskForm):
+    tarea = StringField("Tarea")
 
 
 class TemplateForm(RuledForm):

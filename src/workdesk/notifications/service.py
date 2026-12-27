@@ -26,7 +26,15 @@ from sqlalchemy.orm import joinedload
 
 from ..cleaning import blank_to_none
 from ..extensions import db
-from ..models import Activo, Notificacion, NotificationEvent, Tarea, Ticket, User
+from ..models import (
+    Activo,
+    Notificacion,
+    NotificationEvent,
+    Proyecto,
+    Tarea,
+    Ticket,
+    User,
+)
 
 PAGE_SIZE = 20
 
@@ -62,13 +70,14 @@ def notify(
     ticket: Ticket | None = None,
     asset: Activo | None = None,
     task: Tarea | None = None,
+    project: Proyecto | None = None,
 ) -> Notificacion | None:
     """Crea una notificación para `recipient`, o devuelve None si está inactivo.
 
     `event` debe pertenecer al vocabulario (`NotificationEvent`). El mensaje es
     obligatorio (hasta `MAX_MESSAGE_LENGTH` caracteres); el título y el ticket, el
-    activo o la tarea, opcionales (sin ninguno es un aviso general). Lanza `NotificationRuleError` si
-    algo no es válido, sin dejar nada pendiente.
+    activo, la tarea o el proyecto, opcionales (sin ninguno es un aviso general). Lanza
+    `NotificationRuleError` si algo no es válido, sin dejar nada pendiente.
     """
     try:
         event = NotificationEvent(event)
@@ -102,6 +111,7 @@ def notify(
         ticket_id=None if ticket is None else ticket.id,
         activo_id=None if asset is None else asset.id,
         tarea_id=None if task is None else task.id,
+        proyecto_id=None if project is None else project.id,
         tipo_evento=event.value,
         titulo=title,
         mensaje=message,
@@ -121,7 +131,7 @@ def notify_many(
     **about,
 ) -> list[Notificacion]:
     """Notifica a varias personas, una sola vez a cada una (sin repetidos) y sin
-    contar a los inactivos. `about` es de qué trata (`ticket`, `asset` o `task`). Devuelve las
+    contar a los inactivos. `about` es de qué trata (`ticket`, `asset`, `task` o `project`). Devuelve las
     notificaciones creadas."""
     created = []
     seen: set[int] = set()

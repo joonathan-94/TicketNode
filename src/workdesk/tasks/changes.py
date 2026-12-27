@@ -10,12 +10,13 @@ from dataclasses import dataclass
 from datetime import date
 
 from ..extensions import db
-from ..models import Proyecto, Sprint, Tarea, User
+from ..models import Proyecto, Sprint, Tarea, User, VersionProyecto
 from ..projects.base import ProjectRuleError
 from . import service
 from .custom import custom_field, raw_custom
 from .dependencies import get_dependency
 from .dependency_changes import add_dependency, remove_dependency, update_dependency
+from .releases import put_in_release
 from .scheduling import undo_shifts
 from .sprints import put_in_sprint
 from .validation import current_raw
@@ -31,14 +32,21 @@ FIELDS = {
     "type": "Tipo",
     "estimate": "Estimación",
     "sprint": "Sprint",
+    "release": "Versión",
 }
 
 
 def fields_of(project: Proyecto) -> dict[str, str]:
-    """Los que se pueden cambiar en ese proyecto: el sprint, solo si los usa."""
-    return {
-        field: label for field, label in FIELDS.items() if field != "sprint" or project.usa_sprints
-    }
+    """Los que se pueden cambiar en ese proyecto: el sprint y la versión, solo si los usa."""
+    unused = set()
+
+    if not project.usa_sprints:
+        unused.add("sprint")
+
+    if not project.usa_versiones:
+        unused.add("release")
+
+    return {field: label for field, label in FIELDS.items() if field not in unused}
 
 
 # Lo que se deshace cuando lo que se agregó, se cambió o se quitó fue una dependencia.
@@ -88,6 +96,8 @@ def change_field(
         changed = service.set_progress(task, values["valor"], actor=actor)
     elif field == "sprint":
         changed = service.set_sprint(task, values["valor"], actor=actor)
+    elif field == "release":
+        changed = service.set_release(task, values["valor"], actor=actor)
     else:
         changed = _update(task, values, actor, version, notify=notify)
 
@@ -131,11 +141,18 @@ def undo_change(task: Tarea, undo: dict, *, actor: User) -> str:
         # Reabrirla la sacó del sprint cerrado en que se hizo.
         if before["sprint"] != _sprint_id(task):
             put_in_sprint([task], db.session.get(Sprint, before["sprint"]), actor=actor)
+
+        # Y de la versión publicada en que salió.
+        if before["release"] != task.version_proyecto_id:
+            release = db.session.get(VersionProyecto, before["release"])
+            put_in_release([task], release, actor=actor)
     elif field == "progress":
         service.set_progress(task, before["valor"], actor=actor)
     elif field == "sprint":
         service.set_sprint(task, before["valor"], actor=actor)
         task.orden_backlog = before["orden"]
+    elif field == "release":
+        service.set_release(task, before["valor"], actor=actor)
     else:
         _update(task, before, actor, task.version)
 
@@ -189,7 +206,11 @@ def _current(task: Tarea, field: str) -> dict:
             "inicio_real": _text(task.fecha_inicio_real),
             "fin_real": _text(task.fecha_fin_real),
             "sprint": _sprint_id(task),
+            "release": task.version_proyecto_id,
         }
+
+    if field == "release":
+        return {"valor": task.version_proyecto_id}
 
     if field == "sprint":
         return {"valor": _sprint_id(task), "orden": task.orden_backlog}

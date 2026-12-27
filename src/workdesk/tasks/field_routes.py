@@ -13,6 +13,7 @@ from ..models.tarea import MAX_TASK_TITLE_LENGTH
 from ..projects.access import return_url, staff_only
 from ..projects.base import ProjectDataError, ProjectRuleError
 from ..projects.labels import active_labels
+from ..projects.releases import planned_releases
 from ..projects.sprints import open_sprints
 from ..projects.states import active_states
 from ..security import can_edit_task, can_manage_project, current_actor
@@ -30,6 +31,7 @@ from .changes import DEPENDENCY, FIELDS, change_field, fields_of, undo_change
 from .custom import custom_field, raw_custom, shown_custom
 from .forms import FieldForm, with_custom_fields
 from .queries import list_priorities, list_task_types
+from .releases import release_blocker
 from .routes import assignable_people, bp, custom_inputs
 from .scheduling import Applied, ShiftsToConfirm, with_shifts
 from .shift_page import UNDO_KEY, confirmed, moved_text, shifts_page
@@ -48,6 +50,7 @@ _FIELD_INPUTS = {
     "type": ("tipo_id",),
     "estimate": ("estimacion",),
     "sprint": ("valor",),
+    "release": ("valor",),
 }
 
 
@@ -110,6 +113,7 @@ def change_task_field(public_id: int, field: str):
         labels=active_labels(task.proyecto) if field == "labels" else (),
         types=list_task_types(task.tipo_id) if field == "type" else (),
         sprints=open_sprints(task.proyecto) if field == "sprint" else (),
+        releases=planned_releases(task.proyecto) if field == "release" else (),
         max_title=MAX_TASK_TITLE_LENGTH,
         **custom_inputs([custom] if custom else [], task),
     )
@@ -123,6 +127,9 @@ def _blocker(task, field: str) -> str | None:
     if field == "sprint":
         return sprint_blocker(task, with_subtasks=service.has_subtasks(task))
 
+    if field == "release":
+        return release_blocker(task)
+
     return service.dates_blocker(task) if field == "dates" else None
 
 
@@ -131,8 +138,8 @@ def _save(task, field: str, custom, form: FieldForm):
 
     values = {name: form[name].data for name in _FIELD_INPUTS.get(field, (field,))}
 
-    if field == "sprint":
-        values["valor"] = sprint_number(request.form.get("valor"))
+    if field in ("sprint", "release"):
+        values["valor"] = chosen_number(request.form.get("valor"))
 
     def operation():
         return change_field(
@@ -199,6 +206,13 @@ def _change_message(task, field: str, custom=None) -> str:
 
     if field == "sprint":
         return sprint_message(task)
+
+    if field == "release":
+        release = task.version_proyecto
+
+        return f"{code} " + (
+            "quedó sin versión." if release is None else f"saldrá en la versión {release.nombre}."
+        )
 
     if field == "title":
         return f"{code} ahora se llama «{task.titulo}»."
@@ -280,11 +294,11 @@ def _wanted_sprint(task) -> int | None:
     if "sprint" not in request.form:
         return None if task.sprint is None else task.sprint.id
 
-    return sprint_number(request.form["sprint"])
+    return chosen_number(request.form["sprint"])
 
 
-def sprint_number(text: str | None) -> int | None:
-    """El id escrito; vacío es el backlog. Uno que no es un número no es ninguno de los dos: 0 no
+def chosen_number(text: str | None) -> int | None:
+    """El id escrito; vacío es el backlog o ninguna versión. Uno que no es un número no es ninguno de los dos: 0 no
     existe y el servicio lo rechaza."""
     return (parse_int(text) or 0) if text else None
 

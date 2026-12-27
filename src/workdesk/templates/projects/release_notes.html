@@ -1,0 +1,33 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import textarea_field %}
+
+{# Corregir las notas de una versión antes de publicarla. #}
+{% set heading = "Notas de la versión " ~ release.nombre %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ("Versiones", url_for('projects.releases_page', public_id=project.public_id)),
+        (release.nombre, back),
+        ("Notas", None),
+    ]) }}
+
+    {{ page_header(heading, project.codigo ~ " · " ~ project.nombre) }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            <input type="hidden" name="version" value="{{ form.version.data }}">
+
+            {{ textarea_field(form.notas, required=True, maxlength=max_notes, rows=16, hint="«## » empieza un apartado y «- », cada línea de una lista. Al guardarlas dejan de cambiar con las tareas.") }}
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary" type="submit">Guardar notas</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

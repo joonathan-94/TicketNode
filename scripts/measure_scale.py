@@ -359,6 +359,35 @@ _SPRINT_SQL = (
 )
 
 
+# Una versión publicada por cada diez fases y otra en marcha, y un error por revisar por cada ticket
+# de un centenar.
+WAITING_ERRORS = 100
+_RELEASE_SQL = (
+    """
+    INSERT INTO versiones (proyecto_id, numero, nombre, estado, notas, usuario_creacion_id,
+                           fecha_terminada, terminada_por_usuario_id)
+    SELECT :project, n, '1.' || n,
+           CASE WHEN n <= :finished / 10 THEN 'PUBLICADA' ELSE 'PLANIFICADA' END,
+           CASE WHEN n <= :finished / 10 THEN '## Novedades' END, :author,
+           CASE WHEN n <= :finished / 10 THEN now() END,
+           CASE WHEN n <= :finished / 10 THEN CAST(:author AS bigint) END
+    FROM generate_series(1, :finished / 10 + 1) AS n
+    """,
+    """
+    UPDATE tareas t SET version_proyecto_id = v.id
+    FROM tareas f, versiones v
+    WHERE t.tarea_padre_id = f.id AND f.proyecto_id = :project AND v.proyecto_id = :project
+      AND v.numero = 1 + (f.posicion - 1) / 10 AND t.nivel = 2
+    """,
+    "UPDATE proyectos SET recibe_errores = TRUE WHERE id = :project",
+    """
+    INSERT INTO errores_escalados (proyecto_id, ticket_id, titulo, descripcion,
+                                   escalado_por_usuario_id)
+    SELECT :project, id, titulo, descripcion, :author FROM tickets ORDER BY id LIMIT :errors
+    """,
+)
+
+
 def add_projects(target: int) -> int:
     """Agrega proyectos de 2 000 tareas hasta llegar a `target`; devuelve cuántas tareas hay."""
     count = text("SELECT count(*) FROM tareas")
@@ -394,6 +423,7 @@ def add_projects(target: int) -> int:
             "phases": PHASES,
             "finished": PHASES * 3 // 4,
             "per_phase": TASKS_PER_PHASE,
+            "errors": WAITING_ERRORS,
             "todo": states["POR_HACER"],
             "doing": states["EN_CURSO"],
             "done": states["HECHA"],
@@ -417,7 +447,7 @@ def add_projects(target: int) -> int:
         start_sprint(sprint, actor=admin)
         db.session.flush()
 
-        for statement in _SPRINT_SQL:
+        for statement in _SPRINT_SQL + _RELEASE_SQL:
             db.session.execute(text(statement), values)
 
     db.session.commit()
@@ -523,6 +553,9 @@ def pick_users() -> dict[str, tuple[str, list[str]]]:
                 f"/projects/{project}/backlog?todas=1",
                 f"/projects/{project}/sprints/1",
                 f"/projects/{project}/metrics",
+                f"/projects/{project}/releases",
+                f"/projects/{project}/releases/1",
+                f"/projects/{project}/triage",
                 f"/projects/{project}/list",
                 f"/projects/{project}/list?q=impresora",
                 f"/projects/{project}/board",

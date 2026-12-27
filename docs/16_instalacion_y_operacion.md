@@ -517,10 +517,12 @@ Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe en
 
 Al pasar de `v2.1.0` a la versión en curso (`v2.2.0`) conviene saber que:
 
-- **Una migración** (`create_sprints_and_backlog_order`): el paso 2 la aplica. Sin ella fallan los proyectos, las tareas y el detalle de los tickets.
+- **Dos migraciones** (`create_sprints_and_backlog_order` y `create_releases_and_reported_errors`): el paso 2 las aplica. Sin ellas fallan los proyectos, las tareas y el detalle de los tickets.
 - **Los proyectos Scrum ganan la pestaña «Backlog».** Sus tareas pendientes ya están ahí, en el orden de la Lista. En los demás proyectos no cambia nada.
 - **Los proyectos Scrum ganan también la pestaña «Métricas»** (sin migración). Se llena al iniciar el primer sprint.
-- **Los datos de demostración ganan tres sprints y un proyecto,** «Portal de trámites internos», con cinco sprints cerrados. Si ya los cargaste, repite `seed-demo-projects`: los agrega a «Sistema de inventario de la bodega» y pasa sus estimaciones de horas a puntos.
+- **Los proyectos Scrum y Kanban ganan la pestaña «Versiones».** Está vacía hasta que se crea la primera. Si tenías un campo personalizado con ese nombre, no cambia: los dos conviven.
+- **Ningún proyecto recibe errores de los tickets todavía.** Quien lo gestiona lo activa en su **Configuración**; hasta entonces, los tickets no muestran «Escalar a desarrollo».
+- **Los datos de demostración ganan tres sprints y un proyecto,** «Portal de trámites internos», con cinco sprints cerrados. Si ya los cargaste, repite `seed-demo-projects`: los agrega a «Sistema de inventario de la bodega» y pasa sus estimaciones de horas a puntos. También agrega siete versiones y dos errores escalados.
 
 Al pasar de `v2.0.0` a `v2.1.0` conviene saber que:
 
@@ -852,6 +854,20 @@ GET POST  /projects/<id>/sprints/<number>/start
 GET POST  /projects/<id>/sprints/<number>/close
 GET POST  /projects/<id>/sprints/<number>/discard
 GET       /projects/<id>/metrics
+GET       /projects/<id>/releases
+GET POST  /projects/<id>/releases/new
+GET       /projects/<id>/releases/<number>
+GET POST  /projects/<id>/releases/<number>/edit
+GET POST  /projects/<id>/releases/<number>/notes
+GET POST  /projects/<id>/releases/<number>/notes/reset
+GET       /projects/<id>/releases/<number>/notes/download
+GET POST  /projects/<id>/releases/<number>/publish
+GET POST  /projects/<id>/releases/<number>/discard
+GET       /projects/<id>/triage
+POST      /projects/<id>/triage/open
+GET POST  /projects/<id>/triage/<report_id>/accept
+GET POST  /projects/<id>/triage/<report_id>/join
+GET POST  /projects/<id>/triage/<report_id>/reject
 GET       /projects/<id>/list
 GET       /projects/<id>/board
 GET       /projects/<id>/table
@@ -915,6 +931,7 @@ GET POST  /tickets/<id>/tasks/<task_id>/remove
 GET       /tickets/<id>/project-tasks
 POST      /tickets/<id>/project-tasks/add
 GET       /tickets/<id>/project-tasks/new
+GET POST  /tickets/<id>/bugs/new
 GET POST  /tickets/<id>/project-tasks/<link_id>/remove
 GET POST  /tickets/<id>/lock/revoke
 GET       /groups

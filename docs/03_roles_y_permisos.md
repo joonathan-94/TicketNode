@@ -321,6 +321,9 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Mover o alargar una tarea con las que se desplazan, y fijar sus fechas | ❌ | ✅ (7) | ✅ (7) | ✅ |
 | Ordenar el backlog y crear, editar, iniciar, cerrar y descartar sprints | ❌ | ✅ (5) | ✅ (5) | ✅ |
 | Ver las métricas de un proyecto | ❌ | ✅ (4) | ✅ (4) | ✅ |
+| Crear, editar, publicar y descartar versiones, y permitir que un proyecto reciba errores | ❌ | ✅ (5) | ✅ (5) | ✅ |
+| Escalar un error a un proyecto desde un ticket | ❌ | ✅ | ✅ | ✅ |
+| Aceptar o rechazar los errores escalados a un proyecto | ❌ | ✅ (4) | ✅ (4) | ✅ |
 
 > **Nota:** La matriz representa la autorización general. Las condiciones exactas bajo las cuales una acción puede ejecutarse serán especificadas posteriormente en los requisitos funcionales.
 >
@@ -675,6 +678,18 @@ Como en los tickets, el servidor responde 404 si la persona no puede ver el proy
 | Ver el backlog, los sprints y las métricas del equipo | Si ve el proyecto | Si ve el proyecto | ✅ |
 | Poner una tarea en un sprint o devolverla al backlog | Si puede editarla | Si puede editarla | ✅ |
 | Ordenar el backlog; crear, editar, iniciar, cerrar y descartar sprints | Si gestiona el proyecto | Si gestiona el proyecto | ✅ |
+
+**Versiones y errores escalados (`v2.2.0`).** Las reglas están en `06`, RN-216 a RN-220. Solo existen en los proyectos Scrum y Kanban.
+
+| Acción | Técnico | Supervisor | Administrador |
+| --- | --- | --- | --- |
+| Ver las versiones, sus notas y los errores escalados | Si ve el proyecto | Si ve el proyecto | ✅ |
+| Elegir en qué versión sale una tarea | Si puede editarla | Si puede editarla | ✅ |
+| Crear, editar, publicar y descartar versiones; corregir sus notas; permitir que el proyecto reciba errores | Si gestiona el proyecto | Si gestiona el proyecto | ✅ |
+| Escalar un error desde un ticket | ✅, a cualquier proyecto que los reciba | Igual | ✅ |
+| Aceptar o rechazar un error | Si puede crear tareas en el proyecto | Igual | ✅ |
+
+Un proyecto que recibe errores muestra su nombre a todo el personal, y nada más: escalar no da acceso a él.
 
 Un ticket vinculado a un proyecto privado lo ve todo el personal, pero el proyecto no: el panel «Proyecto» del ticket muestra solo las tareas que esa persona puede ver, y el historial del ticket dice únicamente su número.
 

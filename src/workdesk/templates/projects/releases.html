@@ -1,0 +1,63 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state %}
+{% from "projects/_release_macros.html" import release_badge, release_date, release_load %}
+
+{# Las versiones de un proyecto: lo que viene y lo que ya salió. #}
+{% block title %}Versiones de {{ project.codigo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-backlog.css') }}">
+{% endblock %}
+
+{% macro new_button() %}
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.release_new', public_id=project.public_id) }}" data-confirm-modal>
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nueva versión
+    </a>
+{% endmacro %}
+
+{% macro release_card(release) %}
+    <section class="card backlog-section" aria-labelledby="release-{{ release.numero }}">
+        <header class="backlog-section__header">
+            <div class="backlog-section__heading">
+                <h3 class="backlog-section__title" id="release-{{ release.numero }}"><a href="{{ url_for('projects.release_page', public_id=project.public_id, number=release.numero) }}">{{ release.nombre }}</a></h3>
+                {{ release_badge(release) }}
+                <span class="backlog-section__dates">{{ release_date(release, today) }}</span>
+            </div>
+            {% if can_plan and release.planificada and loads[release.id].done %}
+                <div class="backlog-section__actions">
+                    <a class="btn btn-primary btn-sm" href="{{ url_for('projects.release_publish', public_id=project.public_id, number=release.numero) }}" data-confirm-modal>Publicar<span class="visually-hidden"> la versión {{ release.nombre }}</span></a>
+                </div>
+            {% endif %}
+            {% if release.descripcion %}<p class="backlog-section__goal">{{ release.descripcion }}</p>{% endif %}
+            {{ release_load(release, loads[release.id]) }}
+        </header>
+    </section>
+{% endmacro %}
+
+{% block content %}
+    {% set tab = 'versiones' %}
+    {% include "projects/_header.html" %}
+
+    {% if planned or published %}
+        <div class="backlog">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+                <h2 class="section-title mb-0">Por publicar</h2>
+                {% if can_plan %}{{ new_button() }}{% endif %}
+            </div>
+            {% for release in planned %}{{ release_card(release) }}{% else %}<p class="text-secondary mb-0">No hay ninguna versión planificada.</p>{% endfor %}
+
+            {% if published %}
+                <h2 class="section-title mt-3 mb-0">Publicadas</h2>
+                {% for release in published %}{{ release_card(release) }}{% endfor %}
+            {% endif %}
+        </div>
+    {% else %}
+        {% call empty_state(
+            "Todavía no hay versiones",
+            "Una versión reúne las tareas que salen juntas, dice cuánto falta para publicarla y escribe sus notas.",
+            icon="box-seam",
+            boxed=True,
+        ) %}{% if can_plan %}{{ new_button() }}{% endif %}{% endcall %}
+    {% endif %}
+{% endblock %}

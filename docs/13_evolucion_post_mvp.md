@@ -558,7 +558,7 @@ Confirmados en el análisis de `v2.0.0` (2026-12-25); el detalle está en `03_ro
 | Tarea de un ticket (EVO-10) | Parte del trabajo de resolver ese ticket | Una tarea cuyo contenedor es el ticket |
 | Tarea de un proyecto (EVO-23) | Trabajo planificado dentro de un proyecto | Una tarea cuyo contenedor es el proyecto |
 | Vínculo entre una tarea de proyecto y un ticket (EVO-24) | La tarea nace de uno o más tickets, o los afecta | Una relación N:M, independiente de las dos anteriores |
-| Error escalado desde un ticket (EVO-53) | Un ticket que revela un defecto de software | Una tarea de tipo Error, creada desde el ticket y vinculada a él |
+| Error escalado desde un ticket (EVO-53) | Un ticket que revela un defecto de software | Una tarea de tipo Error, vinculada al ticket, cuando el proyecto lo acepta |
 | Tarea sobre un activo (EVO-24) | El trabajo se hace sobre un equipo concreto | Una relación N:M entre tareas y activos, como la de los tickets (EVO-18) |
 
 Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus permisos, y el proyecto solo lo referencia.
@@ -754,6 +754,11 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 **Dependencias.** EVO-24, EVO-52 y notificaciones (`v0.5.0`). **Esfuerzo:** medio a alto. **Versión:** `v2.2.0`.
 
+**Estado.** Hecha en la entrega 3 (reglas en `06`, RN-216 a RN-220), con dos cambios respecto de lo planificado:
+
+- **La tarea se crea al aceptar el error, no al escalarlo.** Mientras espera es un error por revisar, fuera del backlog, del avance y de las métricas. Uno rechazado no deja una tarea cancelada en el proyecto.
+- **Cada proyecto decide si recibe errores,** y viene apagado. Quien escala puede no participar en él, así que activarlo muestra su nombre a todo el personal.
+
 ### EVO-54 — Métricas de flujo Kanban
 
 **Qué es.** Medir un flujo continuo: el diagrama de flujo acumulado (cuántas tareas hay en cada categoría día a día), el tiempo de ciclo (de *En curso* a *Hecha*) y el tiempo de entrega (de creada a *Hecha*), y la antigüedad de cada tarjeta en su columna. Se calculan desde el historial, por categoría de estado. Son del equipo, nunca de una persona.
@@ -936,6 +941,7 @@ Las de `v2.0.0` y `v2.1.0`, y `sprints`, ya existen y están en `09_modelo_de_da
 | 2026-12-27 | `v2.1.0` cerrada en nueve entregas. La suite completa de pruebas se ejecuta una vez, al terminar las mejoras previstas después del MVP; mientras tanto, en cada entrega se prueba lo que cambió. |
 | 2026-12-27 | Al implementar los sprints: solo existen en los proyectos Scrum; el orden del backlog es uno para todo el proyecto y lo decide quien lo gestiona; una tarea dividida se planifica por sus partes; y superar la capacidad avisa, pero no impide. |
 | 2026-12-27 | Las métricas del sprint se reconstruyen desde el historial, que ahora guarda la categoría de cada cambio de estado. La velocidad es el promedio de los últimos tres sprints cerrados, y siempre es del equipo. |
+| 2026-12-27 | Las versiones existen en los proyectos Scrum y Kanban. Un error escalado desde un ticket se vuelve tarea solo cuando el proyecto lo acepta, y cada proyecto elige si los recibe. |
 
 ---
 
