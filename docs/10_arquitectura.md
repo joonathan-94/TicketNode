@@ -785,13 +785,13 @@ src/workdesk/
 ├── main/           inicio y despacho del dashboard según el rol
 ├── models/         modelos SQLAlchemy (uno por entidad)
 ├── notifications/  notificaciones internas (v0.5.0): servicio y centro de notificaciones
-├── projects/       proyectos (v2.0.0): ficha, personas, estados, etiquetas, campos e historial; líneas base y plantillas (v2.1.0)
+├── projects/       proyectos (v2.0.0): ficha, personas, estados, etiquetas, campos e historial; líneas base y plantillas (v2.1.0); sprints (v2.2.0)
 ├── reassignment/   pantallas de la reasignación masiva (v0.6.0); el servicio está en tickets/
 ├── security/       políticas de autorización y de contraseñas
 ├── seeds/          datos iniciales y de demostración
 ├── sla/            configuración del SLA (v0.5.0): el calendario laboral y los objetivos por prioridad
 ├── system/         health check
-├── tasks/          tareas (v2.0.0): avance, conversación, archivos, avisos, vínculos y «Mis tareas»; dependencias, programación, Gantt y calendario (v2.1.0)
+├── tasks/          tareas (v2.0.0): avance, conversación, archivos, avisos, vínculos y «Mis tareas»; dependencias, programación, Gantt y calendario (v2.1.0); backlog (v2.2.0)
 ├── tickets/        núcleo de tickets (ver abajo)
 ├── users/          administración de usuarios
 ├── workload/       carga de trabajo del equipo (v0.6.0): consultas y pantalla

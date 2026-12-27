@@ -67,6 +67,13 @@
                     {% call choice("tipo_id", "", task.tipo_id is none) %}Sin tipo{% endcall %}
                 </div>
                 {{ field_errors(form.tipo_id) }}
+            {% elif field == 'sprint' %}
+                <div class="choice-list">
+                    {% for sprint in sprints %}
+                        {% call choice("valor", sprint.id, sprint == task.sprint) %}<span class="text-break">{{ sprint.nombre }}</span>{% if sprint.activo %} <span class="badge badge-soft badge-tone-{{ sprint.tono }}">Activo</span>{% endif %}{% endcall %}
+                    {% endfor %}
+                    {% call choice("valor", "", task.sprint is none) %}Backlog{% endcall %}
+                </div>
             {% elif custom and custom.tipo == 'LISTA' %}
                 <input type="hidden" name="version" value="{{ task.version }}">
                 <div class="choice-list">
@@ -113,7 +120,7 @@
             {% endif %}
 
             <div class="d-flex gap-2 mt-3">
-                {% if field not in ('status', 'priority', 'type') and (not custom or custom.tipo != 'LISTA') %}<button class="btn btn-primary" type="submit">Guardar</button>{% endif %}
+                {% if field not in ('status', 'priority', 'type', 'sprint') and (not custom or custom.tipo != 'LISTA') %}<button class="btn btn-primary" type="submit">Guardar</button>{% endif %}
                 <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
             </div>
         </div>

@@ -738,6 +738,8 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 **Dependencias.** EVO-23 y EVO-50. **Esfuerzo:** medio a alto. **Versión:** `v2.2.0`.
 
+**Estado.** El backlog y los sprints están hechos en la entrega 1 (reglas en `06`, RN-210 a RN-213). La capacidad se escribe en puntos, que es la unidad de un proyecto Scrum. Las métricas llegan en la entrega 2.
+
 ### EVO-53 — Versiones y errores desde tickets
 
 **Qué es.** Lo que hace especial al módulo para el software: unir el soporte con el desarrollo.
@@ -845,7 +847,7 @@ La ola se reparte en cuatro versiones, cada una utilizable por sí sola. Cada en
 
 ### Entidades previstas (orientativo)
 
-Las de `v2.0.0` y `v2.1.0` ya existen y están en `09_modelo_de_datos.md`, sección 13 ter. Las demás no se incorporan hasta abordar cada versión.
+Las de `v2.0.0` y `v2.1.0`, y `sprints`, ya existen y están en `09_modelo_de_datos.md`, sección 13 ter. Las demás no se incorporan hasta abordar cada versión.
 
 | Entidad | Para qué |
 | --- | --- |
@@ -932,6 +934,7 @@ Las de `v2.0.0` y `v2.1.0` ya existen y están en `09_modelo_de_datos.md`, secci
 | 2026-12-26 | El Gantt propio se confirma, sin librería. Las flechas salen y entran por el lado que indica su tipo, evitan las barras y comparten línea cuando comparten origen o destino. |
 | 2026-12-26 | Una tarea con subtareas toma sus fechas de ellas y no lleva dependencias propias. La programación solo posterga y nunca cambia una fecha sin confirmarlo. |
 | 2026-12-27 | `v2.1.0` cerrada en nueve entregas. La suite completa de pruebas se ejecuta una vez, al terminar las mejoras previstas después del MVP; mientras tanto, en cada entrega se prueba lo que cambió. |
+| 2026-12-27 | Al implementar los sprints: solo existen en los proyectos Scrum; el orden del backlog es uno para todo el proyecto y lo decide quien lo gestiona; una tarea dividida se planifica por sus partes; y superar la capacidad avisa, pero no impide. |
 
 ---
 

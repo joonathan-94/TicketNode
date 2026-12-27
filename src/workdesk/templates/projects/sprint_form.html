@@ -1,0 +1,44 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import date_field, text_field, textarea_field %}
+
+{# Crear o editar un sprint. Con JavaScript se abre en un modal (common/confirm-modal.js). #}
+{% set heading = "Editar " ~ sprint.nombre if sprint else "Nuevo sprint" %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ("Backlog", url_for('projects.backlog_page', public_id=project.public_id)),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading, project.codigo ~ " · " ~ project.nombre) }}
+
+    <form
+        data-confirm
+        class="card form-card"
+        method="post"
+        action="{{ request.full_path if request.query_string else request.path }}"
+        novalidate
+    >
+        <div class="card-body">
+            {{ form.csrf_token }}
+            {% if sprint %}<input type="hidden" name="version" value="{{ form.version.data }}">{% endif %}
+
+            {{ text_field(form.nombre, required=True, maxlength=max_name, autofocus=True) }}
+            {{ textarea_field(form.objetivo, maxlength=max_goal, rows=2, hint="Qué se podrá hacer cuando termine, en una frase.") }}
+            <div class="row">
+                <div class="col-sm-6">{{ date_field(form.fecha_inicio) }}</div>
+                <div class="col-sm-6">{{ date_field(form.fecha_fin) }}</div>
+            </div>
+            {{ text_field(form.capacidad, maxlength=12, hint="Cuántos puntos caben. Opcional: si se supera, se avisa.") }}
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary" type="submit">{{ 'Guardar' if sprint else 'Crear sprint' }}</button>
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

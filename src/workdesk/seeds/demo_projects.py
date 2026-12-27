@@ -7,13 +7,14 @@ las suyas). Como los servicios anotan la hora actual, cada hecho se fecha en cua
 
 Un proyecto se reconoce por su nombre: volver a ejecutarla no duplica ni toca lo que ya existe. Solo
 completa lo que se pudo cargar después: los vínculos con los tickets y los equipos de demostración,
-las dependencias entre las tareas, la línea base y las plantillas.
+las dependencias entre las tareas, la línea base, los sprints y las plantillas.
 """
 
 from collections import defaultdict
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 
 from sqlalchemy import delete, func, update
 from werkzeug.datastructures import MultiDict
@@ -33,10 +34,12 @@ from ..models import (
     ProjectVisibility,
     Proyecto,
     ProyectoMiembro,
+    Sprint,
     Tarea,
     TareaActivo,
     TareaDependencia,
     TareaResponsable,
+    TareaSprint,
     TareaTicket,
     Ticket,
     TicketHistory,
@@ -54,6 +57,7 @@ from ..projects.members import add_member
 from ..projects.saved_views import save_view, view_params
 from ..projects.service import ACTIONS, create_project, set_favorite
 from ..projects.service import change_state as change_project_state
+from ..projects.sprints import close_sprint, create_sprint, list_sprints, start_sprint
 from ..projects.states import active_states
 from ..security import CLOSED_STATE, RESOLVED_STATE
 from ..sla.periods import current_time
@@ -62,6 +66,7 @@ from ..tasks import service
 from ..tasks.comments import add_comment
 from ..tasks.dependency_changes import add_dependency
 from ..tasks.links import link_asset, link_ticket
+from ..tasks.sprints import put_in_sprint
 from ..tickets.service import TicketRuleError
 from ..tickets.tasks import add_task, set_done
 from .demo_projects_data import (
@@ -92,6 +97,11 @@ _STAMPED = (
     TareaActivo.fecha_vinculo,
     TareaDependencia.fecha_inicio,
     LineaBase.fecha_hora,
+    Sprint.fecha_creacion,
+    Sprint.fecha_iniciado,
+    Sprint.fecha_terminado,
+    TareaSprint.fecha_inicio,
+    TareaSprint.fecha_fin,
     TicketHistory.fecha_hora,
 )
 
@@ -109,6 +119,7 @@ class DemoProjectsResult:
     linked: int = 0
     dependencies: int = 0
     baselines: int = 0
+    sprints: int = 0
     templates: int = 0
     warnings: list[str] = field(default_factory=list)
 
@@ -134,6 +145,7 @@ def seed_demo_projects(now: datetime | None = None) -> DemoProjectsResult:
         result.linked = _link(base.users, now, result, stored)
         result.dependencies = _add_dependencies(base.users, stored)
         result.baselines = _add_baselines(base.users, stored)
+        result.sprints = _add_sprints(base.users, stored)
         result.ticket_tasks = _add_ticket_tasks(base, now)
         result.templates = seed_demo_templates(base.users[MARCELA])
         db.session.commit()
@@ -573,6 +585,105 @@ def _add_baselines(users: dict[str, User], stored: dict[tuple[str, str], Tarea])
         added += 1
 
     return added
+
+
+def _add_sprints(users: dict[str, User], stored: dict[tuple[str, str], Tarea]) -> int:
+    """Crea los sprints de los proyectos que no tienen ninguno; devuelve cuántos."""
+    added = 0
+
+    for item in DEMO_PROJECTS:
+        project = next((t.proyecto for (name, _title), t in stored.items() if name == item.name), None)
+
+        if not item.sprints or project is None or project.solo_lectura or not project.usa_sprints:
+            continue
+
+        # Como en la línea base, los días se cuentan desde el inicio del proyecto.
+        if project.fecha_inicio is None or list_sprints(project):
+            continue
+
+        tasks = {title: task for (name, title), task in stored.items() if name == item.name}
+
+        try:
+            with db.session.begin_nested():
+                _tell_sprints(item, project, tasks, users[item.lead])
+        except ProjectRuleError:
+            # Alguien terminó o cambió tanto las tareas que esta historia ya no se puede contar.
+            continue
+
+        added += len(item.sprints)
+
+    return added
+
+
+def _tell_sprints(
+    item: DemoProject, project: Proyecto, tasks: dict[str, Tarea], lead: User
+) -> None:
+    """Los crea, los inicia y los cierra en el orden en que pasó, y fecha cada hecho."""
+    days = _Days(project.fecha_inicio)
+    modified = {task.id: task.fecha_modificacion for task in tasks.values()}
+    current = None
+
+    def moment(day: int, hours: int = 9) -> datetime:
+        return start_of_local_day(days[day - item.start]) + timedelta(hours=hours)
+
+    # Una demostración cargada antes de los sprints tenía las estimaciones en horas.
+    for demo_task in _all_tasks(item.tasks):
+        if demo_task.hours is not None and demo_task.title in tasks:
+            tasks[demo_task.title].estimacion = Decimal(demo_task.hours)
+
+    def put(sprint: Sprint, titles) -> None:
+        put_in_sprint([tasks[t] for t in titles if t in tasks], sprint, actor=lead)
+
+    for demo in item.sprints:
+        sprint = create_sprint(
+            project,
+            {
+                "nombre": f"Sprint {len(list_sprints(project)) + 1}",
+                "objetivo": demo.goal,
+                "fecha_inicio": days.text(demo.start - item.start),
+                "fecha_fin": days.text(demo.end - item.start),
+                "capacidad": demo.capacity,
+            },
+            actor=lead,
+        )
+        put(sprint, demo.tasks)
+        _stamp(moment(demo.created, 16))
+
+        if demo.start > 0:
+            continue
+
+        if current is not None:
+            close_sprint(current, sprint.id, actor=lead)
+            _stamp(moment(demo.created, 17))
+
+        start_sprint(sprint, actor=lead, today=days[demo.start - item.start])
+        _stamp(moment(demo.start))
+        current = sprint
+
+        for day, title in demo.late:
+            put(sprint, [title])
+            _stamp(moment(day, 11))
+
+    db.session.flush()
+
+    # Ninguna entró antes de existir.
+    created = db.select(Tarea.fecha_creacion).where(Tarea.id == TareaSprint.tarea_id)
+    _write(
+        TareaSprint,
+        TareaSprint.proyecto_id == project.id,
+        {"fecha_inicio": func.greatest(TareaSprint.fecha_inicio, created.scalar_subquery())},
+    )
+
+    # La última modificación la escribe la aplicación, no `now()`.
+    for task_id, before in modified.items():
+        _write(Tarea, Tarea.id == task_id, {"fecha_modificacion": before})
+
+    _write(
+        Sprint,
+        Sprint.proyecto_id == project.id,
+        {"fecha_modificacion": func.coalesce(Sprint.fecha_terminado, Sprint.fecha_iniciado)},
+    )
+    db.session.expire_all()
 
 
 def _link(

@@ -20,6 +20,8 @@ class TaskForm(RuledForm):
     etiquetas = IdListField("Etiquetas")
     # Solo al crear: después, el estado se cambia en la página de la tarea.
     estado = OptionalIntegerField("Estado")
+    # El sprint desde el que se creó (la página del backlog).
+    sprint = OptionalIntegerField("Sprint")
 
     version = OptionalIntegerField("Versión")
 

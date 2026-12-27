@@ -6,12 +6,14 @@ Cuelgan del mismo blueprint que las demás rutas de una tarea.
 from flask import abort, flash, redirect, render_template, request, session
 from flask_login import current_user
 
+from ..cleaning import parse_int
 from ..extensions import db
 from ..formatting import format_number
 from ..models.tarea import MAX_TASK_TITLE_LENGTH
-from ..projects.access import staff_only
+from ..projects.access import return_url, staff_only
 from ..projects.base import ProjectDataError, ProjectRuleError
 from ..projects.labels import active_labels
+from ..projects.sprints import open_sprints
 from ..projects.states import active_states
 from ..security import can_edit_task, can_manage_project, current_actor
 from . import service
@@ -20,15 +22,18 @@ from .access import (
     back_url,
     editable_task,
     run_operation,
+    task_url,
     visible_task,
 )
-from .changes import DEPENDENCY, FIELDS, change_field, undo_change
+from .backlog import move_task
+from .changes import DEPENDENCY, FIELDS, change_field, fields_of, undo_change
 from .custom import custom_field, raw_custom, shown_custom
 from .forms import FieldForm, with_custom_fields
 from .queries import list_priorities, list_task_types
 from .routes import assignable_people, bp, custom_inputs
 from .scheduling import Applied, ShiftsToConfirm, with_shifts
 from .shift_page import UNDO_KEY, confirmed, moved_text, shifts_page
+from .sprints import sprint_blocker
 from .upkeep import person_name
 
 # Los campos del formulario que lleva cada dato.
@@ -42,6 +47,7 @@ _FIELD_INPUTS = {
     "labels": ("etiquetas",),
     "type": ("tipo_id",),
     "estimate": ("estimacion",),
+    "sprint": ("valor",),
 }
 
 
@@ -53,7 +59,7 @@ def change_task_field(public_id: int, field: str):
     task = editable_task(public_id)
     custom = custom_field(task.proyecto, field)
 
-    if field not in FIELDS and custom is None:
+    if field not in fields_of(task.proyecto) and custom is None:
         abort(404)
 
     if task.proyecto.solo_lectura:
@@ -103,6 +109,7 @@ def change_task_field(public_id: int, field: str):
         people=assignable_people(task.proyecto, task) if field == "assignees" else (),
         labels=active_labels(task.proyecto) if field == "labels" else (),
         types=list_task_types(task.tipo_id) if field == "type" else (),
+        sprints=open_sprints(task.proyecto) if field == "sprint" else (),
         max_title=MAX_TASK_TITLE_LENGTH,
         **custom_inputs([custom] if custom else [], task),
     )
@@ -113,17 +120,25 @@ def _blocker(task, field: str) -> str | None:
     if field == "progress":
         return service.progress_blocker(task, with_subtasks=service.has_subtasks(task))
 
+    if field == "sprint":
+        return sprint_blocker(task, with_subtasks=service.has_subtasks(task))
+
     return service.dates_blocker(task) if field == "dates" else None
 
 
 def _save(task, field: str, custom, form: FieldForm):
     """Guarda el dato. None si hay que volver a mostrar el formulario con lo que está mal."""
 
+    values = {name: form[name].data for name in _FIELD_INPUTS.get(field, (field,))}
+
+    if field == "sprint":
+        values["valor"] = sprint_number(request.form.get("valor"))
+
     def operation():
         return change_field(
             task,
             field,
-            {name: form[name].data for name in _FIELD_INPUTS.get(field, (field,))},
+            values,
             actor=current_actor(),
             version=form.version.data,
         )
@@ -182,6 +197,9 @@ def _change_message(task, field: str, custom=None) -> str:
     if field in ("labels", "type", "estimate"):
         return f"{code} cambió de {FIELDS[field].lower()}."
 
+    if field == "sprint":
+        return sprint_message(task)
+
     if field == "title":
         return f"{code} ahora se llama «{task.titulo}»."
 
@@ -205,6 +223,13 @@ def _change_message(task, field: str, custom=None) -> str:
     return f"{code} quedó en {task.avance} %."
 
 
+def sprint_message(task) -> str:
+    if task.sprint is None:
+        return f"{task.codigo} volvió al backlog."
+
+    return f"{task.codigo} pasó a «{task.sprint.nombre}»."
+
+
 def _dates_message(task, before: dict) -> str:
     now = (str(task.fecha_inicio or ""), str(task.fecha_fin or ""))
 
@@ -214,6 +239,54 @@ def _dates_message(task, before: dict) -> str:
     return f"{task.codigo} " + (
         "quedó con fecha fija." if task.fecha_fija else "ya no tiene fecha fija."
     )
+
+
+@bp.post("/tasks/<int:public_id>/backlog")
+@staff_only
+def move_in_backlog(public_id: int):
+    """Cambia el lugar de la tarea, y su sprint si llega `sprint`: justo antes de la número
+    `antes` o justo después de la `despues`. El orden es de todos: lo decide quien gestiona."""
+    task = visible_task(public_id)
+
+    if not task.proyecto.usa_sprints:
+        abort(404)
+
+    if not can_manage_project(current_user, task.proyecto):
+        abort(403)
+
+    back = return_url(task.proyecto) or task_url(task)
+
+    try:
+        change = move_task(
+            task,
+            sprint_id=_wanted_sprint(task),
+            before=parse_int(request.form.get("antes")),
+            after=parse_int(request.form.get("despues")),
+            actor=current_actor(),
+        )
+        db.session.commit()
+    except ProjectRuleError as error:
+        db.session.rollback()
+        flash(str(error), "error")
+    else:
+        if change:
+            session[UNDO_KEY] = {**change.undo, "movidas": []}
+            flash(sprint_message(task), "undo")
+
+    return redirect(back)
+
+
+def _wanted_sprint(task) -> int | None:
+    if "sprint" not in request.form:
+        return None if task.sprint is None else task.sprint.id
+
+    return sprint_number(request.form["sprint"])
+
+
+def sprint_number(text: str | None) -> int | None:
+    """El id escrito; vacío es el backlog. Uno que no es un número no es ninguno de los dos: 0 no
+    existe y el servicio lo rechaza."""
+    return (parse_int(text) or 0) if text else None
 
 
 @bp.post("/tasks/<int:public_id>/undo")

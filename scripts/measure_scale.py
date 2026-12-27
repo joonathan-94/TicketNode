@@ -50,10 +50,12 @@ from sqlalchemy import create_engine, event, text
 
 from src.workdesk import create_app
 from src.workdesk.extensions import db
+from src.workdesk.formatting import local_day
 from src.workdesk.models import Role, User
 from src.workdesk.projects.fields import add_field
 from src.workdesk.projects.labels import add_label
 from src.workdesk.projects.service import create_project
+from src.workdesk.projects.sprints import create_sprint, start_sprint
 from src.workdesk.security import hash_password
 from src.workdesk.seeds import (
     seed_catalogs,
@@ -64,6 +66,7 @@ from src.workdesk.seeds import (
     seed_demo_users,
     seed_roles,
 )
+from src.workdesk.sla.periods import current_time
 from tests.database import checked_database_url
 
 SCHEMA = "wd_scale"
@@ -254,7 +257,7 @@ def multiply_assets(target: int) -> int:
 
 # Un proyecto que lleva meses: cada fase dura una semana, las tres primeras cuartas partes están
 # hechas, dos fases van en curso y el resto está por hacer. Casi todas las tareas tienen a alguien y
-# una de cada tres, dos comentarios.
+# una de cada tres, dos comentarios. Las que van en curso son su sprint activo.
 _PROJECT_SQL = (
     """
     INSERT INTO tareas (proyecto_id, nivel, posicion, titulo, estado_id, usuario_creacion_id,
@@ -322,12 +325,21 @@ _PROJECT_SQL = (
                  AND a.posicion = CASE WHEN f.posicion % 10 = 0 THEN 1 ELSE t.posicion END
     WHERE t.proyecto_id = :project
     """,
+    """
+    UPDATE tareas SET orden_backlog = id * 1024 WHERE proyecto_id = :project
+    """,
+    """
+    INSERT INTO tareas_sprints (proyecto_id, sprint_id, tarea_id, agregada_por_usuario_id)
+    SELECT proyecto_id, :sprint, id, :author FROM tareas
+    WHERE proyecto_id = :project AND nivel = 2 AND estado_id = :doing
+    """,
 )
 
 
 def add_projects(target: int) -> int:
     """Agrega proyectos de 2 000 tareas hasta llegar a `target`; devuelve cuántas tareas hay."""
     count = text("SELECT count(*) FROM tareas")
+    today = local_day(current_time())
     admin = db.session.scalar(db.select(User).where(User.username == ADMIN_USERNAME))
     staff = db.session.scalars(
         db.select(User.id)
@@ -338,7 +350,7 @@ def add_projects(target: int) -> int:
 
     for number in range(math.ceil((target - db.session.scalar(count)) / PROJECT_TASKS)):
         project = create_project(
-            {"nombre": f"Proyecto de escala {number + 1}", "metodologia": "CLASICO"},
+            {"nombre": f"Proyecto de escala {number + 1}", "metodologia": "SCRUM"},
             actor=admin,
             member_ids=staff,
         )
@@ -364,8 +376,17 @@ def add_projects(target: int) -> int:
             "done": states["HECHA"],
         }
 
+        sprint = create_sprint(
+            project,
+            {"nombre": "Sprint 1", "fecha_inicio": str(today), "fecha_fin": str(today), "capacidad": "100"},
+            actor=admin,
+        )
+        values["sprint"] = sprint.id
+
         for statement in _PROJECT_SQL:
             db.session.execute(text(statement), values)
+
+        start_sprint(sprint, actor=admin)
 
     db.session.commit()
     update_statistics()
@@ -466,6 +487,8 @@ def pick_users() -> dict[str, tuple[str, list[str]]]:
                 "/projects",
                 "/projects/templates",
                 f"/projects/{project}",
+                f"/projects/{project}/backlog",
+                f"/projects/{project}/backlog?todas=1",
                 f"/projects/{project}/list",
                 f"/projects/{project}/list?q=impresora",
                 f"/projects/{project}/board",

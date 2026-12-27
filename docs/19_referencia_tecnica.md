@@ -1034,6 +1034,17 @@ Reglas en `docs/06` (RN-209), tabla en `docs/09` (13 ter.7) y pantallas en `docs
 - **`template_view.py`:** las cifras, las filas del detalle y la miniatura, que es un SVG escrito por el servidor.
 - **`template_routes.py`:** las pantallas. `can_manage_templates` y `can_save_as_template` deciden quién cambia. Se usa una con `/projects/new?plantilla=<id>`.
 
+### Backlog y sprints (`v2.2.0`)
+
+Reglas en `docs/06` (RN-210 a RN-213), tablas en `docs/09` (13 ter.12) y pantallas en `docs/11` (41.1 quinquies).
+
+- **`Proyecto.usa_sprints`** es verdadero solo en Scrum. Todo lo demás pregunta por él: las páginas responden 404, y el filtro, la columna y el campo no se ofrecen.
+- **`tasks/sprints.py`** (`put_in_sprint`) es lo único que escribe `tareas_sprints`: cierra la fila vigente, abre otra y anota el evento. `Tarea.sprint` es una relación de solo lectura a la fila vigente.
+- **`tasks/service.py`:** `set_sprint` comprueba las reglas. `create_task` pasa el sprint a la primera subtarea, y reabrir una tarea de un sprint cerrado la devuelve al backlog. «Deshacer» restaura el sprint y el lugar.
+- **`projects/sprints.py`:** crear, editar, iniciar, cerrar y descartar, siempre con el proyecto bloqueado. `sprint_loads` calcula la carga de todos con una sola consulta. `start_blocker` dice por qué no se puede iniciar uno, y lo usan la pantalla y el servicio.
+- **`tasks/backlog.py`:** `move_task` pone una tarea antes o después de otra, y en otro sprint si se pide. Busca un número libre entre las dos vecinas; si no queda, `_renumber` reparte otra vez los huecos. `load_backlog` lee la página: hasta 200 tareas del backlog y, con `?todas=1`, el resto.
+- **`js/projects/backlog.js`** solo arrastra: al soltar llena el mismo formulario que usan «Subir» y «Bajar» y lo envía `live-view.js`. Si no se pudo guardar, la fila vuelve a su lugar.
+
 ### Lista y Tablero (`v2.0.0`)
 
 Reglas en `docs/06` (RN-198) y pantallas en `docs/11` (41.1 ter).
@@ -1237,7 +1248,7 @@ WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /noti
 
 `seed-demo-assets` (`seeds/demo_assets.py` y `demo_assets_data.py`, entrega 5 de `v1.2.0`) carga 32 activos con los servicios reales (alta, entregas, devoluciones, condición y baja) y, si están los tickets de `seed-demo-tickets`, los vincula (también en activos ya cargados). Las fechas de las entregas son relativas al día en que se ejecuta y se escriben aparte, porque los servicios sellan la hora actual. Necesita `seed-demo`; sin las ubicaciones de la demostración, los activos quedan sin ubicación y lo avisa. No repite un activo con el mismo código y no se ejecuta en producción.
 
-`seed-demo-projects` (`seeds/demo_projects.py` y `demo_projects_data.py`, entrega 8 de `v2.0.0`) carga cuatro proyectos con 48 tareas y cinco tareas de tickets. Los hechos de cada proyecto se ejecutan en el orden en que ocurrieron, con los servicios reales; como estos anotan la hora actual, `_stamp` fecha cada uno en cuanto ocurre. Las fechas son días hábiles desde el día de la carga, según el calendario laboral. No deja avisos: serían de hechos pasados. Reconoce un proyecto por su nombre y no lo toca, pero completa los vínculos con los tickets y equipos que se hayan cargado después, salvo si está terminado o archivado. Desde `v2.1.0` carga también las dependencias (`DemoTask.waits`) y las agrega a los proyectos ya cargados; una que alguien quitó no vuelve. Una tarea tiene fecha fija (`DemoTask.fixed`), solo al crear el proyecto. La renovación trae su plan aprobado como línea base (`DemoBaseline`), que se agrega también a la ya cargada si no tiene ninguna. Carga además seis plantillas (`seeds/demo_templates.py`), que reconoce por su nombre. Necesita `seed-demo` y `seed-catalogs`, y no se ejecuta en producción.
+`seed-demo-projects` (`seeds/demo_projects.py` y `demo_projects_data.py`, entrega 8 de `v2.0.0`) carga cuatro proyectos con 48 tareas y cinco tareas de tickets. Los hechos de cada proyecto se ejecutan en el orden en que ocurrieron, con los servicios reales; como estos anotan la hora actual, `_stamp` fecha cada uno en cuanto ocurre. Las fechas son días hábiles desde el día de la carga, según el calendario laboral. No deja avisos: serían de hechos pasados. Reconoce un proyecto por su nombre y no lo toca, pero completa los vínculos con los tickets y equipos que se hayan cargado después, salvo si está terminado o archivado. Desde `v2.1.0` carga también las dependencias (`DemoTask.waits`) y las agrega a los proyectos ya cargados; una que alguien quitó no vuelve. Una tarea tiene fecha fija (`DemoTask.fixed`), solo al crear el proyecto. La renovación trae su plan aprobado como línea base (`DemoBaseline`), que se agrega también a la ya cargada si no tiene ninguna. Desde `v2.2.0`, el inventario tiene tres sprints (`DemoSprint`), que se crean, inician y cierran con los servicios y se fechan igual que lo demás. Se agregan también al ya cargado si no tiene ninguno, y pasan sus estimaciones a puntos. Carga además seis plantillas (`seeds/demo_templates.py`), que reconoce por su nombre. Necesita `seed-demo` y `seed-catalogs`, y no se ejecuta en producción.
 
 `sla-rebuild` y `sla-status` calculan y muestran los períodos de SLA de los tickets (ver "Períodos de SLA").
 

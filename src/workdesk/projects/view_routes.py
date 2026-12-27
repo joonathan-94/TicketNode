@@ -22,6 +22,7 @@ from ..tasks.table import (
     read_options,
 )
 from ..tasks.views import (
+    ACTIVE,
     ALL,
     DUE_LABELS,
     LANE_LABELS,
@@ -40,6 +41,7 @@ from .labels import active_labels
 from .queries import latest_event_id
 from .routes import page_context
 from .saved_views import BASELINE, CURRENT, load_menu, saved_view_url, view_params
+from .sprints import list_sprints
 from .states import active_states
 
 
@@ -176,21 +178,43 @@ def _view_context(project, filters, kind: ViewKind) -> dict:
         },
         # A dónde vuelve cada acción: esta misma vista, con sus filtros.
         "here": request.full_path.rstrip("?"),
-        "people": [(NOBODY, "Sin responsable")]
-        + sorted(
-            (
-                (member.usuario_id, full_name(member.usuario))
-                for member in project.miembros_vigentes
-            ),
-            # Uno mismo, primero.
-            key=lambda option: (option[0] != current_user.id, option[1].lower()),
-        ),
+        "people": people_options(project),
         "states": [(UNFINISHED, "Sin terminar")]
         + [(state.id, state.nombre) for state in active_states(project)],
-        # Sin etiquetas en el proyecto, no hay filtro.
-        "labels": [(WITHOUT, "Sin etiqueta")] + [(label.id, label.nombre) for label in labels]
-        if labels
-        else [],
+        "labels": label_options(labels),
+        "sprints": sprint_options(project),
         "due_labels": DUE_LABELS,
         "max_title": MAX_TASK_TITLE_LENGTH,
     }
+
+
+def people_options(project) -> list[tuple]:
+    return [(NOBODY, "Sin responsable")] + sorted(
+        ((member.usuario_id, full_name(member.usuario)) for member in project.miembros_vigentes),
+        # Uno mismo, primero.
+        key=lambda option: (option[0] != current_user.id, option[1].lower()),
+    )
+
+
+def label_options(labels) -> list[tuple]:
+    """Las del filtro. Sin etiquetas en el proyecto, no hay filtro."""
+    if not labels:
+        return []
+
+    return [(WITHOUT, "Sin etiqueta"), *((label.id, label.nombre) for label in labels)]
+
+
+def sprint_options(project) -> list[tuple]:
+    """Los del filtro. Sin ninguno, o si el proyecto no es Scrum, no hay filtro."""
+    sprints = list_sprints(project) if project.usa_sprints else []
+
+    if not sprints:
+        return []
+
+    active = [(ACTIVE, "Sprint activo")] if sprints[0].activo else []
+
+    return [
+        *active,
+        (WITHOUT, "Sin sprint"),
+        *((sprint.id, sprint.nombre) for sprint in sprints),
+    ]

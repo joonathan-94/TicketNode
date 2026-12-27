@@ -2338,6 +2338,39 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * **Cambiar lo que trae** es guardar un proyecto con el mismo nombre y aceptar reemplazarla. El nombre y la descripción se editan aparte. Dos plantillas en uso no comparten nombre.
 * **No se eliminan:** se archivan y se restauran. Hasta 500 tareas por plantilla. Todo queda en la auditoría.
 
+## RN-210 — El backlog (`v2.2.0`)
+
+* Lo tienen los proyectos **Scrum**. En los demás, la página no existe y las tareas no muestran nada de sprints.
+* Reúne lo pendiente que no está en un sprint, lo más importante primero. Lo que ya se hizo o se canceló no aparece.
+* **El orden es uno solo para todo el proyecto** y vale también dentro de cada sprint. Lo decide quien gestiona el proyecto. Una tarea nueva va al final.
+* Ordenar no cambia la tarea: no queda en su historial ni interrumpe a quien la está editando.
+* Una tarea con subtareas no aparece: se planifican sus partes, que muestran a cuál pertenecen.
+* Los filtros son los de la Lista. Con filtros puestos, una tarea se mueve respecto de las que se ven.
+
+## RN-211 — Sprints (`v2.2.0`)
+
+* Un sprint tiene nombre, objetivo, inicio, término y capacidad en puntos. Solo el nombre es obligatorio para crearlo; dura hasta 60 días. Lleva un número correlativo que no se repite.
+* **Estados:** planificado, activo, cerrado o descartado. Hay **uno solo activo** por proyecto y hasta diez planificados.
+* **Al crear uno** se propone lo que sigue al último: su número, las fechas a continuación, el mismo largo y la misma capacidad.
+* **Su carga** es la suma de las estimaciones de sus tareas, sin las canceladas. Si supera la capacidad, se avisa: no lo impide. También se dice cuántas faltan por estimar. Un hito no se estima.
+* Crear, editar, iniciar, cerrar y descartar es de quien gestiona el proyecto. Uno cerrado o descartado no se edita.
+* Con un sprint activo no se puede completar el proyecto ni cambiar su forma de trabajo: primero se cierra.
+
+## RN-212 — Las tareas de un sprint (`v2.2.0`)
+
+* Una tarea está en un sprint o en el backlog, nunca en dos sprints a la vez. Quien puede editarla la cambia, también cuando el sprint ya empezó: es normal que entre algo urgente.
+* Entran las que faltan por hacer, en sprints planificados o activos. Una terminada no se mueve.
+* **Al dividir una tarea** que está en un sprint, su primera subtarea ocupa su lugar y la tarea principal sale. Las siguientes se ponen a mano.
+* **Una terminada se queda en el sprint en que se hizo,** también después de cerrarlo. Si se reabre cuando ese sprint ya se cerró, vuelve al backlog.
+* Cada entrada y cada salida queda con su fecha y su autor, en el historial de la tarea y para las métricas del equipo. Nunca se mide a una persona.
+
+## RN-213 — Iniciar, cerrar y descartar un sprint (`v2.2.0`)
+
+* **Iniciar** exige que no haya otro activo, que tenga fechas, que su término no haya pasado y que tenga al menos una tarea por hacer. En ese momento se guarda cuántos puntos se comprometen. Ese número ya no cambia, aunque después entren tareas o cambien las estimaciones.
+* **Cerrar** muestra lo que quedó sin terminar y pide a dónde va: a otro sprint planificado o al backlog. Se propone el sprint siguiente. Se guarda cuántos puntos se terminaron, y las tareas sin terminar siguen figurando en el sprint como tales.
+* Un sprint no se cierra solo cuando pasa su término: se avisa que su plazo ya pasó.
+* **Descartar** es solo para uno que no ha empezado. Sus tareas vuelven al backlog.
+
 ---
 
 # 24. Auditoría administrativa

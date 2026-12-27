@@ -276,7 +276,13 @@ class Proyecto(ModificationMixin, db.Model):
     @property
     def unidad_estimacion(self) -> str:
         """En Scrum las tareas se estiman en puntos; en los demás, en horas."""
-        return "puntos" if self.metodologia == ProjectMethod.SCRUM else "horas"
+        return "puntos" if self.usa_sprints else "horas"
+
+    @property
+    def usa_sprints(self) -> bool:
+        """Si tiene backlog y sprints (RN-210). Con otra forma de trabajo no se ven, pero los que
+        hubo se conservan."""
+        return self.metodologia == ProjectMethod.SCRUM
 
     @property
     def es_de_equipo(self) -> bool:

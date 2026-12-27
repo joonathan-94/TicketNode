@@ -75,6 +75,9 @@
         {% call fact("Prioridad", "priority", "Cambiar la prioridad", can_edit) %}
             {%- if task.prioridad %}{{ priority_badge(task.prioridad) }}{% else %}<span class="field-empty">Sin prioridad</span>{% endif -%}
         {% endcall %}
+        {% if project.usa_sprints and (task.sprint or can_plan) %}
+            {% call fact("Sprint", "sprint", "Cambiar el sprint", can_plan) %}{{ task.sprint.nombre if task.sprint else 'Backlog' }}{% endcall %}
+        {% endif %}
         {% if task.etiquetas or (can_edit and project.etiquetas|selectattr('activo')|list) %}
             {% call fact("Etiquetas", "labels", "Cambiar las etiquetas", can_edit) %}
                 {%- if task.etiquetas %}{{ label_badges(task.etiquetas) }}{% else %}<span class="field-empty">Sin etiquetas</span>{% endif -%}

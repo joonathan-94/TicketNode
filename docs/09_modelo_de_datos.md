@@ -299,6 +299,7 @@ El modelo se organiza en los siguientes dominios:
 | Proyectos (`v2.0.0`) | `tipos_proyecto`, `proyectos`, `proyectos_miembros`, `proyectos_favoritos`, `estados_tarea_proyecto` |
 | Tareas (`v2.0.0`) | `tipos_tarea`, `tareas`, `tareas_responsables`, `tareas_verificacion`, `tareas_observadores`, `menciones`, `historial_proyecto` |
 | Planificación (`v2.1.0`) | `tareas_dependencias`, `lineas_base`, `lineas_base_tareas`, `plantillas_proyecto` |
+| Sprints (`v2.2.0`) | `sprints`, `tareas_sprints` |
 | Vínculos de las tareas (`v2.0.0`) | `tareas_tickets`, `tareas_activos` |
 | Etiquetas y campos (`v2.0.0`) | `etiquetas`, `tareas_etiquetas`, `campos_personalizados`, `opciones_campo`, `valores_campo` |
 | Vistas guardadas (`v2.0.0`) | `vistas_guardadas` |
@@ -1097,6 +1098,7 @@ Una sola tabla para las tareas de un proyecto y, desde la entrega 5, las de un t
 | `hecha`, `activo` | BOOLEAN | No | Solo en la de un ticket: si está hecha y si sigue en él (quitarla no la borra). |
 | `prioridad_id` | BIGINT | Sí | El catálogo de los tickets. |
 | `posicion` | INTEGER | No | Orden entre sus hermanas. |
+| `orden_backlog` | BIGINT | Sí | Lugar en el backlog (`v2.2.0`, sección 13 ter.12). |
 | `fecha_inicio`, `fecha_fin` | DATE | Sí | Previstas. |
 | `fecha_inicio_real`, `fecha_fin_real` | DATE | Sí | Las pone el sistema al empezarla y al terminarla. |
 | `estimacion` | NUMERIC(8,2) | Sí | En puntos si el proyecto es Scrum y en horas en los demás: la unidad sale de la metodología, no de una columna. |
@@ -1194,6 +1196,23 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 - **Lo que se movió junto** se reconoce en el historial: el evento de cada tarea guarda en `valor_nuevo` con cuál se movió (`movida_con`) y en `contexto`, la `version` en que quedó. «Deshacer» lee de ahí, y la sesión solo recuerda el primer y el último evento.
 - **La estructura de una plantilla va en JSONB,** como las vistas guardadas: se lee y se copia entera, y nunca se consulta por partes. El servicio la valida al guardarla y al usarla.
 - **Dentro de la estructura** no hay fechas ni identificadores del proyecto de origen: cada tarea guarda su primer y su último día laboral, contados desde 0, y se refiere a las demás por su posición. Los tipos y las prioridades sí son del catálogo; uno que ya no esté activo se ignora al usarla.
+
+## 13 ter.12 Sprints (`v2.2.0`)
+
+> Migración `create_sprints_and_backlog_order` (entrega 1). Reglas en `06`, RN-210 a RN-213.
+
+| Tabla o columna | Contenido |
+| --- | --- |
+| `sprints` | Proyecto, `numero` correlativo, `nombre` (hasta 60), `objetivo` (hasta 500), `fecha_inicio` y `fecha_fin`, `capacidad`, `estado` (`PLANIFICADO`, `ACTIVO`, `CERRADO` o `DESCARTADO`), cuándo y quién lo inició y lo terminó, `comprometido`, `completado`, y su creación, modificación y `version`. |
+| `tareas_sprints` | Relación temporal entre una tarea y un sprint: desde y hasta cuándo, quién la agregó y quién la quitó, y `pendiente`, que es verdadero si salió porque el sprint se cerró sin terminarla. |
+| `tareas.orden_backlog` | El lugar de la tarea en el backlog. Menor va primero. |
+
+- **Un solo sprint activo:** índice único parcial sobre `proyecto_id`. Otro impide que una tarea tenga dos sprints vigentes.
+- **Mismo proyecto:** `tareas_sprints` repite `proyecto_id`, y dos claves foráneas compuestas impiden poner una tarea en el sprint de otro proyecto.
+- **La fila vigente es el sprint de la tarea.** Al cerrarlo, la de una tarea terminada sigue vigente y la de una pendiente se cierra con `pendiente`. Por eso se sabe en qué sprint se hizo cada una sin guardarlo aparte.
+- **`comprometido` y `completado` sí se guardan:** son lo que el equipo vio ese día, y las estimaciones pueden cambiar después.
+- **El orden deja huecos de 1024** entre una tarea y otra: mover una escribe una sola fila. Cuando un hueco se agota, se renumera el proyecto. La migración llenó el orden con el de la Lista.
+- **El orden no sube `tareas.version`,** porque no es un dato de la tarea.
 
 ---
 

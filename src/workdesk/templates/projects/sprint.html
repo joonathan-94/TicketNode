@@ -1,0 +1,56 @@
+{% extends "layouts/app.html" %}
+{% from "projects/_macros.html" import task_row %}
+{% from "projects/_sprint_macros.html" import sprint_badge, sprint_dates, sprint_load %}
+
+{# Un sprint: su objetivo, cuánto se comprometió y se terminó, y sus tareas. #}
+{% block title %}{{ sprint.nombre }} · {{ project.codigo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-backlog.css') }}">
+{% endblock %}
+
+{% macro task_section(title, tasks, empty) %}
+    <section class="card backlog-section">
+        <header class="backlog-section__header"><h3 class="backlog-section__title">{{ title }} ({{ tasks|length }})</h3></header>
+        {% if tasks %}<ul class="row-list backlog-section__tasks">{% for task in tasks %}{{ task_row(task, none, today) }}{% endfor %}</ul>
+        {% else %}<p class="backlog-section__empty">{{ empty }}</p>{% endif %}
+    </section>
+{% endmacro %}
+
+{% block content %}
+    {% set tab = 'backlog' %}
+    {% include "projects/_header.html" %}
+
+    <div class="backlog">
+        <section class="card backlog-section" aria-labelledby="sprint-title">
+            <header class="backlog-section__header">
+                <div class="backlog-section__heading">
+                    <h2 class="backlog-section__title" id="sprint-title">{{ sprint.nombre }}</h2>
+                    {{ sprint_badge(sprint) }}
+                    <span class="backlog-section__dates">{{ sprint_dates(sprint, today, workdays) }}</span>
+                </div>
+                <div class="backlog-section__actions">
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.backlog_page', public_id=project.public_id) }}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al backlog</a>
+                </div>
+                {% if sprint.objetivo %}<p class="backlog-section__goal">{{ sprint.objetivo }}</p>{% endif %}
+                {% if sprint.abierto %}{{ sprint_load(sprint, load) }}
+                {% elif sprint.completado is not none %}
+                    <div class="sprint-load">
+                        <span>Se comprometieron {{ sprint.comprometido|number }} puntos</span>
+                        <span>Se terminaron {{ sprint.completado|number }}</span>
+                        <span>Cerrado el {{ sprint.fecha_terminado|local_datetime }}</span>
+                    </div>
+                {% endif %}
+            </header>
+        </section>
+
+        {% if sprint.completado is not none %}
+            {{ task_section("Tareas del sprint", tasks, "No se terminó ninguna.") }}
+            {% if unfinished %}{{ task_section("Quedaron sin terminar", unfinished, "") }}{% endif %}
+        {% else %}
+            {{ task_section("Tareas del sprint", tasks, "Todavía no tiene tareas." if sprint.abierto else "El sprint se descartó antes de empezar.") }}
+        {% endif %}
+    </div>
+{% endblock %}

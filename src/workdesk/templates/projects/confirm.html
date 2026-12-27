@@ -29,6 +29,8 @@
 
             <div class="alert {{ 'alert-warning' if danger else 'alert-info' }} text-break">{{ message }}</div>
 
+            {% for text in warnings or [] %}<div class="alert alert-warning text-break">{{ text }}</div>{% endfor %}
+
             {% if choice %}
                 {% if choice.names %}
                     <ul class="small">

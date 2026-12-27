@@ -20,7 +20,7 @@ from .changes import Change, change_field
 from .queries import followed_by_person
 
 MAX_TASKS = 100
-BULK_FIELDS = ("status", "assignees", "priority", "labels")
+BULK_FIELDS = ("status", "assignees", "priority", "labels", "sprint")
 
 # Qué se hace con las personas o las etiquetas elegidas.
 ADD, REMOVE, REPLACE = "agregar", "quitar", "reemplazar"
@@ -49,7 +49,7 @@ def change_tasks(
     """Cambia `name`, uno de `BULK_FIELDS`, en las tareas de `versions`: el número de cada una y
     la versión que la persona tenía a la vista.
 
-    `value` es el id de un estado, el texto del id de una prioridad o una lista de ids; con esta,
+    `value` es el id de un estado o de un sprint (None es el backlog), el texto del id de una prioridad o una lista de ids; con esta,
     `mode` dice si se agregan, se quitan o reemplazan a los que hay.
     """
     _check_request(versions, name, value, mode)
@@ -131,7 +131,7 @@ def _in_order(project: Proyecto, tasks: Iterable[Tarea], name: str, value) -> li
 
 def _values(task: Tarea, name: str, value, mode: str) -> dict:
     """Lo que recibe `change_field` para esa tarea."""
-    if name == "status":
+    if name in ("status", "sprint"):
         return {"valor": value}
 
     if name == "priority":

@@ -110,6 +110,7 @@ OBJECT_ROWS = {
     "Gestionar las dependencias": "tests/test_task_dependencies.py",
     "Guardar una línea base": "tests/test_project_baselines.py",
     "Mover o alargar una tarea": "tests/test_task_scheduling.py",
+    "Ordenar el backlog": "tests/test_backlog_screens.py",
 }
 
 

@@ -48,9 +48,9 @@ def clean_task_data(raw: dict, *, current: Tarea | None = None, has_subtasks=Fal
     values = _texts(raw, problems)
     values["tipo_id"] = kind = _catalog_item("tipo_id", raw, current, problems)
     values["prioridad_id"] = _catalog_item("prioridad_id", raw, current, problems)
-    values["fecha_inicio"] = _day("fecha_inicio", raw, problems)
-    values["fecha_fin"] = _day("fecha_fin", raw, problems)
-    values["estimacion"] = _estimate(raw, problems)
+    values["fecha_inicio"] = clean_day("fecha_inicio", raw, problems)
+    values["fecha_fin"] = clean_day("fecha_fin", raw, problems)
+    values["estimacion"] = clean_amount("estimacion", raw, problems)
 
     if kind is not None and kind.codigo == MILESTONE_CODE:
         _check_milestone(values, has_subtasks, problems)
@@ -77,7 +77,7 @@ def clean_ticket_task(raw: dict) -> dict:
     problems: dict[str, str] = {}
     values = {
         "titulo": _texts(raw, problems)["titulo"],
-        "fecha_fin": _day("fecha_fin", raw, problems),
+        "fecha_fin": clean_day("fecha_fin", raw, problems),
     }
 
     if problems:
@@ -135,7 +135,7 @@ def _catalog_item(field: str, raw: dict, current: Tarea | None, problems: dict):
     return item
 
 
-def _day(field: str, raw: dict, problems: dict) -> date | None:
+def clean_day(field: str, raw: dict, problems: dict) -> date | None:
     text = single_line(raw.get(field))
 
     if text is None:
@@ -151,8 +151,8 @@ def _day(field: str, raw: dict, problems: dict) -> date | None:
     return value
 
 
-def _estimate(raw: dict, problems: dict) -> Decimal | None:
-    text = single_line(raw.get("estimacion"))
+def clean_amount(field: str, raw: dict, problems: dict) -> Decimal | None:
+    text = single_line(raw.get(field))
 
     if text is None:
         return None
@@ -160,11 +160,11 @@ def _estimate(raw: dict, problems: dict) -> Decimal | None:
     value = parse_decimal(text)
 
     if value is None or not 0 < value <= MAX_ESTIMATE:
-        problems["estimacion"] = "Escribe un número mayor que cero, por ejemplo 4 o 2,5."
+        problems[field] = "Escribe un número mayor que cero, por ejemplo 4 o 2,5."
         return None
 
     if value != value.quantize(Decimal("0.01")):
-        problems["estimacion"] = "Usa como máximo dos decimales."
+        problems[field] = "Usa como máximo dos decimales."
         return None
 
     return value

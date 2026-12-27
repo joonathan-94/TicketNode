@@ -44,6 +44,7 @@
         <div class="card-body">
             {{ form.csrf_token }}
             {% if task %}<input type="hidden" name="version" value="{{ form.version.data }}">{% endif %}
+            {% if form.sprint.data %}<input type="hidden" name="sprint" value="{{ form.sprint.data }}">{% endif %}
 
             {{ text_field(form.titulo, required=True, maxlength=max_title, autofocus=True) }}
             {{ textarea_field(form.descripcion, maxlength=max_description, rows=5, counter=True) }}

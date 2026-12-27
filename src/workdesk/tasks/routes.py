@@ -101,6 +101,7 @@ from .queries import (
 )
 from .scheduling import ShiftsToConfirm, load_schedule, with_shifts
 from .shift_page import REVISE, confirmed, moved_text, remember_undo, shifts_page
+from .sprints import sprint_blocker
 from .validation import current_raw
 from .workdays import Workdays
 
@@ -179,6 +180,7 @@ def _task_context(task) -> dict:
         "can_manage_dependencies": open_project and can_manage_project(current_user, project),
         "progress_blocker": service.progress_blocker(task, with_subtasks=bool(subtasks)),
         "custom_fields": active_fields(project),
+        "can_plan": can_edit and sprint_blocker(task, with_subtasks=bool(subtasks)) is None,
         "estimate": None if task.estimacion is None else format_number(task.estimacion),
         "subtasks": subtasks,
         "ticket_links": ticket_links,
@@ -356,6 +358,10 @@ def new_task(public_id: int):
                 if ticket is None
                 else create_task_for_ticket(project, form.raw(), ticket, **data)
             )
+
+            if form.sprint.data is not None:
+                service.set_sprint(task, form.sprint.data, actor=current_actor())
+
             db.session.commit()
         except ProjectDataError as error:
             db.session.rollback()

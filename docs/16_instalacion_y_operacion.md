@@ -515,6 +515,12 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
+Al pasar de `v2.1.0` a la versión en curso (`v2.2.0`) conviene saber que:
+
+- **Una migración** (`create_sprints_and_backlog_order`): el paso 2 la aplica. Sin ella fallan los proyectos, las tareas y el detalle de los tickets.
+- **Los proyectos Scrum ganan la pestaña «Backlog».** Sus tareas pendientes ya están ahí, en el orden de la Lista. En los demás proyectos no cambia nada.
+- **Los datos de demostración ganan tres sprints.** Si ya los cargaste, repite `seed-demo-projects`: los agrega a «Sistema de inventario de la bodega» y pasa sus estimaciones de horas a puntos.
+
 Al pasar de `v2.0.0` a `v2.1.0` conviene saber que:
 
 - **Seis migraciones** (`create_task_dependencies`, `allow_saving_gantt_views`, `add_fixed_dates_to_tasks`, `create_project_baselines`, `add_calendar_layers_to_users` y `create_project_templates`): el paso 2 las aplica. Sin ellas no se puede ni iniciar sesión.
@@ -837,6 +843,13 @@ GET       /projects/<id>/files/<file_id>/download
 GET       /projects/<id>/files/<file_id>/preview
 GET POST  /projects/<id>/files/<file_id>/delete
 GET       /projects/<id>/history
+GET       /projects/<id>/backlog
+GET POST  /projects/<id>/sprints/new
+GET       /projects/<id>/sprints/<number>
+GET POST  /projects/<id>/sprints/<number>/edit
+GET POST  /projects/<id>/sprints/<number>/start
+GET POST  /projects/<id>/sprints/<number>/close
+GET POST  /projects/<id>/sprints/<number>/discard
 GET       /projects/<id>/list
 GET       /projects/<id>/board
 GET       /projects/<id>/table
@@ -851,6 +864,7 @@ GET       /projects/<id>/news
 GET       /tasks/<id>
 GET POST  /tasks/<id>/edit
 GET POST  /tasks/<id>/fields/<field>
+POST      /tasks/<id>/backlog
 POST      /tasks/<id>/undo
 GET       /tasks/<id>/panel
 GET       /tasks/<id>/news
