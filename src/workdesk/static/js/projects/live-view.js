@@ -99,7 +99,8 @@ if (region) {
         }
 
         const focused = region.contains(document.activeElement);
-        const key = document.activeElement?.closest("[data-focus-key]")?.dataset.focusKey;
+        // Dónde sigue el foco: en lo mismo o, si ya no está, en lo que indica `data-focus-or`.
+        const { focusKey, focusOr } = document.activeElement?.closest("[data-focus-key]")?.dataset ?? {};
         const positions = scrollers().map((element) => [element.dataset.keepScroll, element.scrollLeft]);
 
         region.replaceChildren(...document.importNode(fresh, true).childNodes);
@@ -115,7 +116,10 @@ if (region) {
         tell(region);
 
         if (focused) {
-            const again = key && region.querySelector(`[data-focus-key="${CSS.escape(key)}"]`);
+            const again = [focusKey, focusOr]
+                .filter(Boolean)
+                .map((key) => region.querySelector(`[data-focus-key="${CSS.escape(key)}"]`))
+                .find(Boolean);
 
             (again || region).focus({ preventScroll: true });
         }
@@ -127,7 +131,10 @@ if (region) {
         region.setAttribute("aria-busy", "true");
 
         try {
-            response = await fetch(form.action, {
+            // Un botón puede enviar el formulario a otra dirección (`formaction`).
+            const action = submitter?.hasAttribute("formaction") ? submitter.formAction : form.action;
+
+            response = await fetch(action, {
                 method: "POST",
                 body: new FormData(form, submitter ?? null),
                 headers: FETCH,

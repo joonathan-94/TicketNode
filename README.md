@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong>Mesa de ayuda de TI que corre en tu propia red: cada pedido de soporte con responsable, plazo e historial, sin nube ni pago por usuario.</strong><br>
-  Versión 2.1.0 · Python, Flask y PostgreSQL · 6261 pruebas automáticas · Licencia MIT
+  Versión 2.1.0 · Python, Flask y PostgreSQL · 6329 pruebas automáticas · Licencia MIT
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@
   <tr>
     <td align="center" width="33%"><h3>100 % local</h3><strong>Tus datos no salen de tu red</strong><br>Sin nube, sin servicios externos y sin pago por usuario</td>
     <td align="center" width="33%"><h3>&lt; 0,5 s</h3><strong>Ágil aun con mucho historial</strong><br>El servidor responde el 95 % de las veces en menos, con 20 000 tickets</td>
-    <td align="center" width="33%"><h3>6261</h3><strong>Pruebas automáticas</strong><br>Avisan si un cambio rompe algo que ya funcionaba</td>
+    <td align="center" width="33%"><h3>6329</h3><strong>Pruebas automáticas</strong><br>Avisan si un cambio rompe algo que ya funcionaba</td>
   </tr>
   <tr>
     <td align="center"><h3>237</h3><strong>Requisitos documentados</strong><br>Seguidos uno a uno hasta su código y sus pruebas</td>
@@ -241,11 +241,11 @@ Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [in
 
 | Área | Cómo se ve en WorkDesk | Dónde verlo |
 | --- | --- | --- |
-| **Modelado de datos y SQL** | 60 tablas con restricciones `CHECK`, índices únicos parciales, relaciones temporales, historial de solo añadir, `FILTER`, `GROUPING SETS` y búsqueda de texto en español. | [`docs/09`](docs/09_modelo_de_datos.md) |
+| **Modelado de datos y SQL** | 62 tablas con restricciones `CHECK`, índices únicos parciales, relaciones temporales, historial de solo añadir, `FILTER`, `GROUPING SETS` y búsqueda de texto en español. | [`docs/09`](docs/09_modelo_de_datos.md) |
 | **Concurrencia y consistencia** | Control optimista por versión, bloqueo de filas en orden para evitar bloqueos mutuos, un único camino que escribe el estado y pruebas con dos hilos. | [`docs/10`](docs/10_arquitectura.md) |
 | **Seguridad** | Argon2id, inicio de sesión sin filtrar qué cuentas existen, CSRF, política de contenido sin nada en línea, adjuntos validados por su firma y autorización comprobada en cada ruta. | [`SECURITY.md`](SECURITY.md) |
 | **Diseño de software** | Monolito modular con `create_app()`, un paquete por área, reglas de visibilidad que son a la vez condición SQL y política Python, comparadas por una prueba. | [`docs/19`](docs/19_referencia_tecnica.md) |
-| **Pruebas** | 6261 pruebas contra PostgreSQL real, mutaciones, siete redes de seguridad y un navegador de verdad que recorre cada pantalla con cada rol. | [`docs/17`](docs/17_calidad_y_pruebas.md) |
+| **Pruebas** | 6329 pruebas contra PostgreSQL real, mutaciones, siete redes de seguridad y un navegador de verdad que recorre cada pantalla con cada rol. | [`docs/17`](docs/17_calidad_y_pruebas.md) |
 | **Interfaz y accesibilidad** | Design System con tokens, tema claro y oscuro con contraste AA, auditoría propia de contraste, foco y tamaño de controles, responsive. | [`docs/11`](docs/11_diseno_de_pantallas.md) |
 | **Operación** | Respaldos firmados con restauración atómica, planificador de avisos y cierre automático, configuración desde la web y logs con petición y cuenta. | [`docs/16`](docs/16_instalacion_y_operacion.md) |
 | **Método y documentación** | Requisitos antes que código, cada requisito con su estado y su prueba, y el relato de cada entrega con sus errores. | [`docs/15`](docs/15_trazabilidad_del_mvp.md) y [`docs/14`](docs/14_historial_de_implementacion.md) |
@@ -256,7 +256,7 @@ Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [in
 | --- | --- |
 | **Python 3.14 y Flask 3.1** | Un framework pequeño y explícito: cada decisión (sesiones, permisos, transacciones) queda escrita en el código del proyecto y no escondida en convenciones. |
 | **PostgreSQL** | Restricciones `CHECK`, índices únicos parciales, bloqueos de fila, consultas `FILTER` y `GROUPING SETS`, búsqueda de texto en español: buena parte de la integridad y de los reportes vive en la base. |
-| **SQLAlchemy y Alembic** | 45 migraciones versionadas; cada una se sube, se baja y se vuelve a subir en las pruebas. |
+| **SQLAlchemy y Alembic** | 46 migraciones versionadas; cada una se sube, se baja y se vuelve a subir en las pruebas. |
 | **Jinja2 renderizado en el servidor** | Sin SPA: cada pantalla funciona sin JavaScript, que solo se suma donde mejora la experiencia (el modal, el visor, la subida con progreso, el selector de tema). |
 | **Argon2id, Flask-Login y CSRF** | Contraseñas con el algoritmo que recomienda OWASP, sesiones invalidables y protección en cada formulario. |
 | **Bootstrap 5, servido localmente** | Una base de componentes con la paleta propia de WorkDesk mapeada a sus variables; sin CDN, sin nada cargado de Internet. |
@@ -289,7 +289,7 @@ El detalle está en [`docs/10_arquitectura.md`](docs/10_arquitectura.md).
 
 ### El modelo de datos, en su centro
 
-60 tablas en total; estas son las que sostienen un ticket:
+62 tablas en total; estas son las que sostienen un ticket:
 
 ```mermaid
 erDiagram
@@ -373,7 +373,7 @@ En una prueba de carga con 25 personas a la vez y sin pausas entre clics, el ser
 
 ### Calidad
 
-- **6261 pruebas automáticas** contra un PostgreSQL real, que se ejecutan en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA en el tema claro y en el oscuro, sin desplazamiento lateral en el celular.
+- **6329 pruebas automáticas** contra un PostgreSQL real, que se ejecutan en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA en el tema claro y en el oscuro, sin desplazamiento lateral en el celular.
 - **Pruebas con mutaciones:** cada protección importante se rompió a propósito para comprobar que su prueba falla.
 - **Siete redes de seguridad** que cubren solas lo nuevo: toda ruta exige sesión y CSRF; toda ruta comprueba el rol y la propiedad del ticket; toda pantalla carga con los datos de demostración y dentro de un presupuesto de consultas; las migraciones coinciden con los modelos; ninguna clave foránea borra en cascada y ninguna tabla de eventos acepta cambios; los documentos coinciden con el código; y un navegador recorre cada pantalla con cada rol.
 - **Accesibilidad propia:** una auditoría escrita para el proyecto mide en el navegador el contraste real de cada texto, el foco y el tamaño de los controles. La primera pasada encontró 670 textos por debajo de AA; hoy no queda ninguno.

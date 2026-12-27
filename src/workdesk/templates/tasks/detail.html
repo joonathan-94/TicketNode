@@ -2,7 +2,7 @@
 {% from "_ui_macros.html" import breadcrumb, empty_state, priority_badge %}
 {% from "_file_macros.html" import file_browser, file_list %}
 {% from "_form_macros.html" import file_drop, textarea_field %}
-{% from "projects/_macros.html" import avatar, day, event_list, progress as progress_bar, slack_text, span_dates, task_dates, tone_badge, uploader %}
+{% from "projects/_macros.html" import field_link, avatar, day, event_list, progress as progress_bar, slack_text, span_dates, task_dates, tone_badge, uploader %}
 {% from "projects/_news.html" import news_latest, news_notice %}
 {% from "tasks/_custom.html" import custom_value, label_badges %}
 {% from "tasks/_macros.html" import action_form %}
@@ -302,6 +302,11 @@
                     <dl class="row mb-0">
                         <dt class="col-sm-5 text-secondary fw-normal">Prioridad</dt>
                         <dd class="col-sm-7">{% if task.prioridad %}{{ priority_badge(task.prioridad) }}{% else %}—{% endif %}</dd>
+                        {% if project.usa_sprints and (task.sprint or can_plan) %}
+                            {% set sprint_name = task.sprint.nombre if task.sprint else 'Backlog' %}
+                            <dt class="col-sm-5 text-secondary fw-normal">Sprint</dt>
+                            <dd class="col-sm-7 text-break">{% if can_plan %}{% call field_link(task, 'sprint', 'Cambiar el sprint', none) %}{{ sprint_name }}{% endcall %}{% else %}{{ sprint_name }}{% endif %}</dd>
+                        {% endif %}
                         {% if estimate %}
                             <dt class="col-sm-5 text-secondary fw-normal">Estimación</dt>
                             <dd class="col-sm-7">{{ estimate }} {{ project.unidad_estimacion }}</dd>

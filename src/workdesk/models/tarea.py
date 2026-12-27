@@ -107,6 +107,7 @@ class Tarea(ModificationMixin, db.Model):
         # El tablero (por estado) y la lista (por tarea superior).
         Index("ix_tareas_estado", "proyecto_id", "estado_id", "posicion"),
         Index("ix_tareas_padre", "proyecto_id", "tarea_padre_id", "posicion"),
+        Index("ix_tareas_backlog", "proyecto_id", "orden_backlog"),
         Index("ix_tareas_tipo_id", "tipo_id"),
         Index(
             "ix_tareas_ticket",
@@ -134,6 +135,9 @@ class Tarea(ModificationMixin, db.Model):
     tarea_padre_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     nivel: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=1, server_default="1")
     posicion: Mapped[int] = mapped_column(Integer, nullable=False)
+    # El lugar en el backlog y dentro de cada sprint: uno para todo el proyecto, con huecos para
+    # mover una sin tocar las demás (`tasks/backlog.py`). Sin él en las de un ticket.
+    orden_backlog: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
 
     titulo: Mapped[str] = mapped_column(String(MAX_TASK_TITLE_LENGTH), nullable=False)
     descripcion: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -221,6 +225,15 @@ class Tarea(ModificationMixin, db.Model):
         primaryjoin="and_(Tarea.id == TareaResponsable.tarea_id, "
         "TareaResponsable.fecha_desasignacion.is_(None))",
         order_by="TareaResponsable.id",
+        viewonly=True,
+    )
+    # El sprint en el que está o, si se terminó, aquel en que se hizo.
+    sprint = relationship(
+        "Sprint",
+        secondary="tareas_sprints",
+        primaryjoin="and_(Tarea.id == TareaSprint.tarea_id, TareaSprint.fecha_fin.is_(None))",
+        secondaryjoin="TareaSprint.sprint_id == Sprint.id",
+        uselist=False,
         viewonly=True,
     )
     pasos = relationship(

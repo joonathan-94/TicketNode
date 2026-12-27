@@ -1,0 +1,205 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state %}
+{% from "projects/_macros.html" import avatar_group, blocked_badge, day, field_link, tone_badge %}
+{% from "projects/_news.html" import news_latest, news_notice %}
+{% from "projects/_selection.html" import select_box, selection_bar %}
+{% from "projects/_sprint_macros.html" import sprint_badge, sprint_dates, sprint_load %}
+{% from "projects/_task_filters.html" import task_filters %}
+{% from "tasks/_custom.html" import label_badges %}
+
+{# El backlog y los sprints abiertos de un proyecto Scrum (docs/11, 41.1 quinquies). Ordenar con los
+   botones y cambiar de sprint con su enlace funciona sin JavaScript; projects/backlog.js agrega
+   arrastrar. #}
+{% block title %}Backlog · {{ project.codigo }} {{ project.nombre }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-views.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-backlog.css') }}">
+{% endblock %}
+
+{# Un botón que sube o baja la tarea: la pone antes o después de su vecina. Al llegar a una orilla
+   desaparece, y el foco pasa al contrario. #}
+{% macro order_button(task, name, neighbour, icon, text) %}
+    <button class="backlog-row__button" type="submit" form="order-form" formaction="{{ url_for('tasks.move_in_backlog', public_id=task.public_id) }}" name="{{ name }}" value="{{ neighbour }}" title="{{ text }}" data-focus-key="{{ task.public_id }}-{{ name }}" data-focus-or="{{ task.public_id }}-{{ 'despues' if name == 'antes' else 'antes' }}"><i class="bi bi-{{ icon }}" aria-hidden="true"></i><span class="visually-hidden">{{ text }} {{ task.codigo }}</span></button>
+{%- endmacro %}
+
+{# Con `{%-` para no enviar sangría de más: puede haber muchas filas. #}
+{% macro backlog_row(row) %}
+    {%- set task = row.task -%}
+    {%- set can_order = can_plan and row.can_plan %}
+    <li class="backlog-row{{ ' backlog-row--done' if task.terminada }}" id="tarea-{{ task.public_id }}" data-task="{{ task.public_id }}"{% if can_order %} draggable="true" data-move-url="{{ url_for('tasks.move_in_backlog', public_id=task.public_id) }}"{% endif %}>
+        {%- if can_plan %}<i class="{{ 'bi bi-grip-vertical ' if can_order }}backlog-row__grip" aria-hidden="true"></i>{% endif %}
+        {{- select_box(row) }}
+        <span class="backlog-row__main">
+            <i class="bi bi-{{ task.icono }} task-row__icon" aria-hidden="true"></i>
+            <span class="project-code">{{ task.codigo }}</span>
+            <a class="task-table__link" href="{{ url_for('tasks.detail', public_id=task.public_id) }}" data-open-task="{{ task.public_id }}" draggable="false">{{ task.titulo }}</a>
+            {%- if task.padre %}<span class="backlog-row__parent">{{ task.padre.titulo }}</span>{% endif %}
+            {%- if task.etiquetas %}{{ label_badges(task.etiquetas) }}{% endif %}
+            {%- if task.bloqueada %}{{ blocked_badge(task) }}{% endif %}
+        </span>
+        <span class="backlog-row__facts">
+            {%- if row.can_edit %}{% call field_link(task, 'status', 'Cambiar el estado', here) %}{{ tone_badge(task.estado) }}{% endcall %}
+            {%- else %}{{ tone_badge(task.estado) }}{% endif %}
+            {%- set people = task.responsables_vigentes|map(attribute='usuario')|list %}
+            {%- if row.can_edit %}{% call field_link(task, 'assignees', 'Cambiar los responsables', here) %}{% if people %}{{ avatar_group(people) }}{% else %}<span class="field-empty"><i class="bi bi-person-plus" aria-hidden="true"></i><span class="visually-hidden">Sin responsable</span></span>{% endif %}{% endcall %}
+            {%- elif people %}{{ avatar_group(people) }}{% endif %}
+            {%- if not task.es_hito %}
+                {%- set points %}{% if task.estimacion is not none %}{{ task.estimacion|number }}<span class="visually-hidden"> puntos</span>{% else %}–<span class="visually-hidden">Sin estimar</span>{% endif %}{% endset %}
+                {%- if row.can_edit %}{% call field_link(task, 'estimate', 'Cambiar la estimación', here) %}<span class="backlog-row__points">{{ points }}</span>{% endcall %}
+                {%- else %}<span class="backlog-row__points">{{ points }}</span>{% endif %}
+            {%- else %}<span class="backlog-row__space backlog-row__space--points"></span>{% endif %}
+            {#- Lo que no se puede deja su lugar: las columnas quedan alineadas. #}
+            {%- if can_order and row.above %}{{ order_button(task, 'antes', row.above, 'arrow-up', 'Subir') }}{% elif can_plan %}<span class="backlog-row__space"></span>{% endif %}
+            {%- if can_order and row.below %}{{ order_button(task, 'despues', row.below, 'arrow-down', 'Bajar') }}{% elif can_plan %}<span class="backlog-row__space"></span>{% endif %}
+            {%- if row.can_plan %}<a class="backlog-row__button" href="{{ url_for('tasks.change_task_field', public_id=task.public_id, field='sprint', volver=here) }}" data-confirm-modal="near" data-focus-key="{{ task.public_id }}-sprint" title="Mover a otro sprint"><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span class="visually-hidden">Mover {{ task.codigo }} a otro sprint</span></a>{% elif can_add_task %}<span class="backlog-row__space"></span>{% endif %}
+        </span>
+    </li>
+{%- endmacro %}
+
+{% macro quick_add(key, where, sprint=none) %}
+    <form class="quick-add quick-add--row" method="post" action="{{ url_for('tasks.new_task', public_id=project.public_id) }}" data-busy-label="Creando…">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="volver" value="{{ here }}">
+        {% if sprint %}<input type="hidden" name="sprint" value="{{ sprint.id }}">{% endif %}
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        <label class="visually-hidden" for="quick-{{ key }}">Título de la tarea nueva en {{ where }}</label>
+        <input class="quick-add__input" id="quick-{{ key }}" name="titulo" type="text" maxlength="{{ max_title }}" placeholder="Escribe el título de una tarea y pulsa Enter" autocomplete="off" data-focus-key="quick-{{ key }}" required>
+        <button class="btn btn-outline-secondary btn-sm quick-add__button" type="submit">Crear</button>
+    </form>
+{% endmacro %}
+
+{% macro sprint_link(sprint, endpoint, text, kind='outline-secondary') %}
+    <a class="btn btn-{{ kind }} btn-sm" href="{{ url_for(endpoint, public_id=project.public_id, number=sprint.numero, volver=here) }}" data-confirm-modal>{{ text }}<span class="visually-hidden"> {{ sprint.nombre }}</span></a>
+{% endmacro %}
+
+{% block content %}
+    {% set tab = 'backlog' %}
+    {% include "projects/_header.html" %}
+    {% set view_url = url_for('projects.backlog_page', public_id=project.public_id) %}
+
+    <div class="view-toolbar">
+        {% call task_filters(view_url, filters, people, due_labels, labels, view_url) %}{% endcall %}
+        {% if can_plan %}
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.sprint_new', public_id=project.public_id, volver=here) }}" data-confirm-modal>
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nuevo sprint
+            </a>
+        {% endif %}
+        {% include "projects/_shortcuts.html" %}
+    </div>
+
+    {{ news_notice(url_for('tasks.project_news', public_id=project.public_id)) }}
+
+    {# Lo que projects/live-view.js reemplaza después de cada cambio. #}
+    <div
+        class="backlog"
+        data-live
+        data-project="{{ project.public_id }}"
+        data-panel-url="{{ url_for('tasks.panel', public_id=0, volver=here) }}"
+    >
+        {{ news_latest(latest_event) }}
+        {% if filters.narrowed and not view.shown %}<p class="text-secondary mb-0" role="status">Ninguna tarea coincide con los filtros.</p>{% endif %}
+
+        {% for section in view.sprints %}
+            {% set sprint = section.sprint %}
+            <section class="card backlog-section" data-drop-sprint="{{ sprint.id }}" aria-labelledby="sprint-{{ sprint.numero }}">
+                <header class="backlog-section__header">
+                    <div class="backlog-section__heading">
+                        <h2 class="backlog-section__title" id="sprint-{{ sprint.numero }}"><a href="{{ url_for('projects.sprint_page', public_id=project.public_id, number=sprint.numero) }}">{{ sprint.nombre }}</a></h2>
+                        {{ sprint_badge(sprint) }}
+                        <span class="backlog-section__dates">{{ sprint_dates(sprint, today, workdays) }}</span>
+                    </div>
+                    <div class="backlog-section__actions">
+                        {% if sprint.activo %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.board_page', public_id=project.public_id, sprint='activo') }}"><i class="bi bi-kanban me-1" aria-hidden="true"></i>Ver en el tablero</a>{% endif %}
+                        {% if can_plan %}
+                            {{ sprint_link(sprint, 'projects.sprint_edit', 'Editar') }}
+                            {% if sprint.activo %}{{ sprint_link(sprint, 'projects.sprint_close', 'Cerrar sprint', 'primary') }}
+                            {% else %}
+                                {{ sprint_link(sprint, 'projects.sprint_discard', 'Descartar') }}
+                                {% if not view.active %}{{ sprint_link(sprint, 'projects.sprint_start', 'Iniciar sprint', 'primary') }}{% endif %}
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    {% if sprint.objetivo %}<p class="backlog-section__goal">{{ sprint.objetivo }}</p>{% endif %}
+                    {{ sprint_load(sprint, section.load) }}
+                </header>
+
+                <ol class="backlog-list" data-backlog-list>
+                    {% for row in section.rows %}{{ backlog_row(row) }}{% endfor %}
+                </ol>
+                {% if not section.rows %}
+                    <p class="backlog-section__empty">
+                        {%- if filters.narrowed and section.load.tasks %}Ninguna coincide con los filtros.
+                        {%- elif can_plan %}Arrastra aquí lo que se hará en este sprint, o usa el botón <i class="bi bi-arrow-left-right" aria-hidden="true"></i><span class="visually-hidden">Mover a otro sprint</span> de cada tarea.
+                        {%- else %}Todavía no tiene tareas.{% endif -%}
+                    </p>
+                {% endif %}
+                {% if can_add_task %}{{ quick_add(sprint.numero, sprint.nombre, sprint) }}{% endif %}
+            </section>
+        {% endfor %}
+
+        {% if not view.sprints and can_plan %}
+            <p class="alert alert-info mb-0">
+                Un sprint reúne lo que el equipo hará en una o dos semanas. <a href="{{ url_for('projects.sprint_new', public_id=project.public_id, volver=here) }}" data-confirm-modal>Crea el siguiente</a> y elige sus tareas del backlog.
+            </p>
+        {% endif %}
+
+        {% set waiting = view.backlog %}
+        <section class="card backlog-section" data-drop-sprint="" aria-labelledby="backlog-title">
+            <header class="backlog-section__header">
+                <div class="backlog-section__heading">
+                    <h2 class="backlog-section__title" id="backlog-title">Backlog</h2>
+                    <span class="backlog-section__dates">{{ waiting.total|number }} {{ 'tarea' if waiting.total == 1 else 'tareas' }}, lo más importante primero</span>
+                </div>
+            </header>
+
+            <ol class="backlog-list" data-backlog-list>
+                {% for row in waiting.rows %}{{ backlog_row(row) }}{% endfor %}
+            </ol>
+            {% if not waiting.rows and not filters.narrowed %}<p class="backlog-section__empty">No hay nada pendiente fuera de los sprints.</p>{% endif %}
+            {% if waiting.total > waiting.rows|length %}
+                <p class="task-table__more">
+                    Se muestran las primeras {{ waiting.rows|length|number }} de {{ waiting.total|number }} tareas.
+                    <a href="{{ url_for('projects.backlog_page', public_id=project.public_id, **dict(params, **{all_tasks: 1})) }}">Mostrar todas</a>
+                </p>
+            {% endif %}
+            {% if can_add_task %}{{ quick_add('backlog', 'el backlog') }}{% endif %}
+        </section>
+
+        {% if view.closed %}
+            <details class="card backlog-closed">
+                <summary>Sprints cerrados ({{ view.closed|length }})</summary>
+                <ul class="row-list">
+                    {% for sprint in view.closed %}
+                        <li>
+                            <span class="row-list__main">
+                                <a href="{{ url_for('projects.sprint_page', public_id=project.public_id, number=sprint.numero) }}">{{ sprint.nombre }}</a>
+                                <span class="d-block small text-secondary">{{ day(sprint.fecha_inicio) }} a {{ day(sprint.fecha_fin) }}</span>
+                            </span>
+                            <span class="small">{{ sprint.completado|number }} de {{ sprint.comprometido|number }} puntos</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </details>
+        {% endif %}
+
+        {# Lo envían los botones de cada fila y projects/backlog.js al soltar una. #}
+        <form id="order-form" method="post" data-move-form hidden>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="volver" value="{{ here }}">
+        </form>
+
+        {% if can_add_task %}{{ selection_bar(project, here) }}{% endif %}
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/projects/live-view.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/task-panel.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/selection.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/news.js') }}"></script>
+    {% if current_user.atajos_teclado %}<script type="module" src="{{ url_for('static', filename='js/projects/shortcuts.js') }}"></script>{% endif %}
+    {% if can_plan %}<script type="module" src="{{ url_for('static', filename='js/projects/backlog.js') }}"></script>{% endif %}
+{% endblock %}

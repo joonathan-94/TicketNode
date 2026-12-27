@@ -1,0 +1,36 @@
+{# Lo que comparten el backlog y la página de un sprint. #}
+{% from "projects/_macros.html" import day, progress as progress_bar %}
+
+{% macro sprint_badge(sprint) %}<span class="badge badge-soft badge-dot badge-tone-{{ sprint.tono }}">{{ sprint.estado_nombre }}</span>{% endmacro %}
+
+{# Sus fechas y, si está en curso, cuánto queda. #}
+{% macro sprint_dates(sprint, today, workdays) %}
+    {%- if sprint.fecha_inicio %}{{ day(sprint.fecha_inicio) }} a {{ day(sprint.fecha_fin) }}
+        {%- if sprint.activo %}
+            {%- if sprint.fecha_fin < today %} · <span class="project-late">Su plazo ya pasó</span>
+            {%- else %}
+                {%- set left = workdays.length([today, sprint.fecha_inicio]|max, sprint.fecha_fin) %} · {{ 'queda' if left == 1 else 'quedan' }} {{ left }} {{ 'día laboral' if left == 1 else 'días laborales' }}
+            {%- endif -%}
+        {%- endif -%}
+    {%- else %}Sin fechas{% endif -%}
+{% endmacro %}
+
+{# Cuánto trabajo tiene: lo hecho si está en curso o cerrado, y si cabe en su capacidad. #}
+{% macro sprint_load(sprint, load) %}
+    {% set excess = load.excess(sprint) %}
+    <div class="sprint-load">
+        {% if load.tasks and not sprint.planificado %}
+            {% set percent = (100 * load.done_amount / load.amount)|int if load.amount else 100 * load.done // load.tasks %}
+            {{ progress_bar(percent, "Avance de " ~ sprint.nombre) }}
+        {% endif %}
+        <span>{% if sprint.planificado %}{{ load.amount|number }}{% else %}{{ load.done_amount|number }} de {{ load.amount|number }}{% endif %} {{ 'punto' if load.amount == 1 else 'puntos' }}</span>
+        <span>{% if not sprint.planificado %}{{ load.done }} de {% endif %}{{ load.tasks }} {{ 'tarea' if load.tasks == 1 else 'tareas' }}</span>
+        {% if sprint.capacidad is not none %}
+            <span {% if excess %}class="sprint-load__over"{% endif %}>
+                {%- if excess %}<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% endif -%}
+                Capacidad: {{ sprint.capacidad|number }}{% if excess %}, {{ excess|number }} de más{% endif -%}
+            </span>
+        {% endif %}
+        {% if load.unestimated %}<span>{{ load.unestimated }} sin estimar</span>{% endif %}
+    </div>
+{% endmacro %}

@@ -53,6 +53,9 @@ from .proyecto import ProyectoFavorito as ProyectoFavorito
 from .proyecto import ProyectoMiembro as ProyectoMiembro
 from .proyecto import TaskCategory as TaskCategory
 from .role import Role as Role
+from .sprint import Sprint as Sprint
+from .sprint import SprintState as SprintState
+from .sprint import TareaSprint as TareaSprint
 from .tarea import Mencion as Mencion
 from .tarea import Tarea as Tarea
 from .tarea import TareaActivo as TareaActivo

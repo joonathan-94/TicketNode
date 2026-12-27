@@ -62,6 +62,7 @@ def return_url(project: Proyecto | None) -> str | None:
         views |= {
             url_for(endpoint, public_id=project.public_id)
             for endpoint in (
+                "projects.backlog_page",
                 "projects.list_page",
                 "projects.board_page",
                 "projects.table_page",

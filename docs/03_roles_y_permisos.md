@@ -319,6 +319,7 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Usar una plantilla de proyecto | ❌ | ✅ | ✅ | ✅ |
 | Crear, cambiar y archivar plantillas de proyecto | ❌ | ❌ | ✅ | ✅ |
 | Mover o alargar una tarea con las que se desplazan, y fijar sus fechas | ❌ | ✅ (7) | ✅ (7) | ✅ |
+| Ordenar el backlog y crear, editar, iniciar, cerrar y descartar sprints | ❌ | ✅ (5) | ✅ (5) | ✅ |
 
 > **Nota:** La matriz representa la autorización general. Las condiciones exactas bajo las cuales una acción puede ejecutarse serán especificadas posteriormente en los requisitos funcionales.
 >
@@ -665,6 +666,14 @@ Como en los tickets, el servidor responde 404 si la persona no puede ver el proy
 | Usar una plantilla | ✅ (proyectos privados) | ✅ | ✅ |
 | Cambiar y archivar plantillas | ❌ | ✅ | ✅ |
 | Guardar un proyecto como plantilla | ❌ | Si gestiona el proyecto | ✅ |
+
+**Sprints (`v2.2.0`).** Las reglas están en `06`, RN-210 a RN-213. Solo existen en los proyectos Scrum.
+
+| Acción | Técnico | Supervisor | Administrador |
+| --- | --- | --- | --- |
+| Ver el backlog y los sprints | Si ve el proyecto | Si ve el proyecto | ✅ |
+| Poner una tarea en un sprint o devolverla al backlog | Si puede editarla | Si puede editarla | ✅ |
+| Ordenar el backlog; crear, editar, iniciar, cerrar y descartar sprints | Si gestiona el proyecto | Si gestiona el proyecto | ✅ |
 
 Un ticket vinculado a un proyecto privado lo ve todo el personal, pero el proyecto no: el panel «Proyecto» del ticket muestra solo las tareas que esa persona puede ver, y el historial del ticket dice únicamente su número.
 

@@ -215,6 +215,10 @@ La fase `v0.2.0` completó:
 - las plantillas: la galería, crear un proyecto con una y guardar un proyecto como plantilla (entrega 8);
 - el cierre (entrega 9): la revisión del código y de los documentos, seis capturas nuevas, la escala medida con la planificación y la versión `2.1.0`.
 
+## En curso: `v2.2.0`
+
+- el backlog y los sprints de los proyectos Scrum (entrega 1).
+
 ---
 
 # 2. Hitos de v0.3.0 a v2.1.0
@@ -874,6 +878,14 @@ La segunda parte del módulo de proyectos, en nueve entregas: qué espera a qué
 - **Entrega 7, el calendario.** Un calendario lleno no se puede leer, así que casi todas las decisiones fueron sobre qué dejar fuera. Una fase y sus tareas decían lo mismo dos veces: se ven solo las tareas. Una barra pintada sobre el fin de semana hacía creer que ese día se trabaja: se corta el viernes y sigue el lunes. Y en un mes con muchas tareas, cuatro filas por semana y «+3 más», que lleva a la semana completa. Acomodar las barras sin que se tapen parecía pedir un cálculo largo, pero la rejilla de CSS ya sabe hacerlo; el servidor solo repite la cuenta para saber cuántas no caben, y una prueba en el navegador comprueba que cada una quede sobre sus días. Para el celular no se escribió otra página: las mismas barras pasan a ser una lista. La otra pregunta era dónde recordar lo que cada persona elige ver. En el navegador se perdería al cambiar de equipo, así que está en su cuenta, como el tema. Y se guarda lo que ocultó, no lo que ve: de lo contrario, un proyecto nuevo no aparecería y nadie sabría por qué. Las capturas mostraron otra vez algo que las pruebas no: la primera casilla de los proyectos estaba al otro lado de la tarjeta. Y la auditoría de accesibilidad encontró un control demasiado bajo para el dedo en el celular, el «Más filtros» de los tickets, que ahora tiene la altura mínima.
 - **Entrega 8, las plantillas.** La pregunta de fondo era qué guardar en lugar de las fechas. La respuesta fue el número de día laboral desde el inicio: con eso, una tarea que iba de viernes a martes dura tres días también cuando el proyecto nuevo empieza un miércoles. Para saber que no se perdía nada se probó de ida y vuelta: crear un proyecto con una plantilla y volver a guardarlo tiene que dar la misma plantilla. No se hizo un editor de plantillas, que habría sido otro WorkDesk en pequeño: se cambia el proyecto, con las pantallas de siempre, y se guarda otra vez con el mismo nombre. Como eso reemplaza lo que usan otras personas, hay que aceptarlo, y se reemplaza solo la que se vio en la pantalla. Una plantilla la ve todo el personal, así que un Supervisor invitado a un proyecto privado no puede publicarlo de esa forma: hay que gestionarlo. Al preparar los ejemplos, la mudanza prometía hacerse en un fin de semana, y los días son laborales; se corrigió el texto y no el cálculo. La revisión también encontró una prueba que fallaba en `main` desde la entrega 6: contaba las pantallas de confirmación y nadie sumó la de las líneas base. `--changed` no la elegía; ahora sí, junto con la de la matriz de permisos. Y otras dos fallaron una vez y pasaron al repetirlas. Una hacía clic en una flecha del Gantt antes de que la página trajera la dependencia recién cambiada. La otra chocaba con `scripts/measure_scale.py`, que otra prueba ejecuta a la vez: actualizaba las estadísticas de la base entera y no solo las de su esquema.
 - **Entrega 9, el cierre.** La revisión se hizo buscando qué pasa cuando dos personas trabajan a la vez y cuando algo sale mal, porque lo demás ya lo cubrían las pruebas de cada entrega. Aparecieron dos respuestas que no ayudaban. Si alguien cambiaba una dependencia, quien tenía la página abierta recibía un «no encontrada» sin más; ahora vuelve a la tarea y lee qué pasó. Y una plantilla que terminaba después del año 2100 devolvía el formulario sin decir qué corregir, porque el error quedaba en una fecha que ese formulario no muestra. El tercer fallo lo encontraron las capturas, no las pruebas: un domingo, la marca «Hoy» tapaba el «2» de «28 dic» y se leía «8 dic». Ese día no se había dado mientras se programaba; la prueba nueva fija cuatro fechas para no depender de cuándo se ejecute. Las primeras capturas del Gantt tampoco servían, porque mostraban los filtros y casi ninguna flecha. En la medición con 20 000 tareas ninguna pantalla nueva necesitó cambios.
+
+## En curso: v2.2.0
+
+```text
+v2.2.0 — Proyectos III: ágil y software
+```
+
+- **Entrega 1, el backlog y los sprints.** Un proyecto Scrum ya existía desde `v2.0.0`, pero solo cambiaba los estados iniciales y la unidad de las estimaciones. Faltaba lo principal: qué va primero y qué cabe en las próximas dos semanas. La decisión de fondo fue qué guardar. Un campo «sprint» en la tarea habría bastado para la pantalla, pero no para responder en la entrega siguiente cuánto se hizo cada día ni qué entró a mitad de camino. Por eso el paso de una tarea por un sprint es una fila con fechas, igual que las personas asignadas a un ticket. Eso trajo una pregunta que no era evidente: a qué sprint pertenece una tarea terminada cuando el sprint se cierra. Al suyo, para siempre, y la fila queda abierta; solo se cierra la de lo que no se terminó. El orden también se pensó dos veces. Con posiciones seguidas, subir una tarea reescribe todas las que están debajo; con huecos de 1024, una sola, y cuando un hueco se agota se reparte de nuevo. Una prueba mueve treinta veces una tarea al mismo lugar para obligar a que ocurra. Ordenar no cuenta como cambiar la tarea: de lo contrario, quien prioriza interrumpiría a quien está escribiendo. Las pruebas encontraron tres errores antes de que alguien abriera la página: la de un sprint sin cerrar fallaba, la última tarea a la vista no ofrecía «Bajar» aunque hubiera más debajo, y al bajar una hasta el final con el teclado se perdía el foco. Las capturas mostraron otro: las tareas hechas, que no tienen botones, quedaban corridas respecto de las demás. Con los datos de demostración apareció el último: sus estimaciones estaban en horas, y un sprint con capacidad para 20 puntos se veía sobrecargado con 42.
 
 ---
 
@@ -2457,6 +2469,18 @@ Sin migraciones ni dependencias nuevas.
 - **`scripts/capture_screenshots.py`:** seis capturas nuevas (31 a 36) y las otras 30 al día. El tope de todas juntas sube de 4 a 5 MB.
 - **`scripts/measure_scale.py`:** mide también las plantillas, 43 pantallas en total. Con 20 088 tickets, 103 230 eventos, 2016 activos y 20 053 tareas: mediana 53 ms, p95 249 ms, máximo 372 ms (reportes de un año del Supervisor) y como mucho 28 consultas por pantalla. El Gantt de 2000 tareas, 146 ms; el calendario del mes, 136 ms.
 - **Tests:** 6261 en total, 4 más. Se ejecutaron las pruebas de lo que cambió, no la suite completa.
+
+### Backlog y sprints (entrega 1 de `v2.2.0`)
+
+- **Migración** `create_sprints_and_backlog_order`: las tablas `sprints` y `tareas_sprints`, y `tareas.orden_backlog`, que se llena con el orden de la Lista.
+- **Nuevos:** `models/sprint.py`; `projects/sprints.py` y `sprint_routes.py`; `tasks/sprints.py` y `backlog.py`; cuatro plantillas de Jinja, `project-backlog.css` y `js/projects/backlog.js`.
+- **Ocho rutas:** el backlog, la página de un sprint, crear, editar, iniciar, cerrar y descartar, y `POST /tasks/<n>/backlog`, que ordena y cambia de sprint.
+- **El sprint como un dato más:** se cambia desde el panel, la página de la tarea, la Tabla y las acciones masivas, y es un filtro en las cuatro vistas y en las guardadas.
+- **`js/projects/live-view.js`** respeta el `formaction` del botón pulsado y admite `data-focus-or`, que dice dónde sigue el foco si el botón desaparece.
+- **Historial:** `SPRINT_CREADO`, `SPRINT_MODIFICADO`, `SPRINT_INICIADO`, `SPRINT_CERRADO`, `SPRINT_DESCARTADO` y `TAREA_SPRINT_CAMBIADO`.
+- **Demostración:** el sistema de inventario trae un sprint cerrado, uno activo y uno planificado. Se agregan también al proyecto ya cargado, y sus estimaciones pasan de horas a puntos.
+- **Medido** con un proyecto de 2000 tareas: el backlog, 81 ms y 20 consultas; con las 437 tareas del backlog a la vista, 109 ms.
+- **Tests:** `test_sprints.py`, `test_backlog_screens.py` y `test_browser_backlog.py`: 68 más, 6329 en total. Se ejecutaron las pruebas de lo que cambió, no la suite completa.
 
 ### Ramas y Pull Requests de cada versión
 

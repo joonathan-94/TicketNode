@@ -39,6 +39,11 @@ STYLES = {
     E.PROYECTO_ETIQUETAS_MODIFICADAS: EventStyle("cambió las etiquetas del proyecto", "tags"),
     E.PROYECTO_CAMPOS_MODIFICADOS: EventStyle("cambió los campos del proyecto", "input-cursor-text"),
     E.LINEA_BASE_GUARDADA: EventStyle("guardó una línea base", "layers", "purple"),
+    E.SPRINT_CREADO: EventStyle("creó un sprint", "arrow-repeat", "green"),
+    E.SPRINT_MODIFICADO: EventStyle("editó un sprint", "pencil"),
+    E.SPRINT_INICIADO: EventStyle("inició un sprint", "play-circle", "purple"),
+    E.SPRINT_CERRADO: EventStyle("cerró un sprint", "flag", "purple"),
+    E.SPRINT_DESCARTADO: EventStyle("descartó un sprint", "x-circle", "gray"),
     E.TAREA_CREADA: EventStyle("creó", "plus-circle", "green"),
     E.TAREA_MODIFICADA: EventStyle("editó", "pencil"),
     E.TAREA_ESTADO_CAMBIADO: EventStyle("cambió el estado de", "arrow-repeat"),
@@ -47,6 +52,7 @@ STYLES = {
     E.TAREA_DESBLOQUEADA: EventStyle("desbloqueó", "unlock", "green"),
     E.TAREA_RESPONSABLES_CAMBIADOS: EventStyle("cambió los responsables de", "person-check", "purple"),
     E.TAREA_VERIFICACION_CAMBIADA: EventStyle("actualizó la verificación de", "list-check"),
+    E.TAREA_SPRINT_CAMBIADO: EventStyle("cambió el sprint de", "arrow-repeat"),
     E.DEPENDENCIA_AGREGADA: EventStyle("agregó una dependencia a", "diagram-2"),
     E.DEPENDENCIA_CAMBIADA: EventStyle("cambió una dependencia de", "diagram-2"),
     E.DEPENDENCIA_QUITADA: EventStyle("quitó una dependencia de", "diagram-2", "gray"),
@@ -67,6 +73,7 @@ FIELD_LABELS = {
     "titulo": "Título",
     "nombre": "Nombre",
     "descripcion": "Descripción",
+    "sprint": "Sprint",
     "objetivo": "Objetivo",
     "dentro_de": "Dentro de",
     "tipo_id": "Tipo",
@@ -84,6 +91,11 @@ FIELD_LABELS = {
     "linea_base": "Línea base",
     "nota": "Nota",
     "estimacion": "Estimación",
+    "capacidad": "Capacidad",
+    "comprometido": "Comprometido",
+    "completado": "Terminado",
+    "sin_terminar": "Sin terminar",
+    "destino": "Pasaron a",
     "etiquetas": "Etiquetas",
     "bloqueo": "Motivo",
     "agregados": "Ahora también",
@@ -200,7 +212,10 @@ def describe(entry: ProjectHistory) -> list[str]:
         if field not in old and field not in new:
             continue
 
-        if field in _LONG_TEXTS:
+        if field == "sprint" and old.get(field) == new.get(field):
+            # Se editó otro dato del sprint: el nombre solo dice de cuál se trata.
+            lines.append(f"{label}: {new[field]}")
+        elif field in _LONG_TEXTS:
             lines.append(f"{label}: texto actualizado")
         elif field in old and field in new:
             lines.append(f"{label}: {_shown(old[field])} → {_shown(new[field])}")

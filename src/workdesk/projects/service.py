@@ -37,6 +37,7 @@ from .base import (
 )
 from .history import has_content
 from .members import TEAM_LEAD_MESSAGE, check_team_leads, open_membership
+from .sprints import active_sprint
 from .states import add_states
 from .validation import clean_project_data, shown_value
 
@@ -200,6 +201,11 @@ def update_project(
     ):
         raise ProjectDataError({"visibilidad": TEAM_LEAD_MESSAGE})
 
+    if "metodologia" in changed and (sprint := active_sprint(project)) is not None:
+        raise ProjectDataError(
+            {"metodologia": f"Primero hay que cerrar {sprint.nombre}, que está activo."}
+        )
+
     old = {field: shown_value(field, getattr(project, field)) for field in changed}
 
     for field, value in changed.items():
@@ -231,6 +237,9 @@ def change_state(project: Proyecto, action: ProjectAction, *, actor: User, reaso
 
     if action not in available_actions(project):
         raise ProjectRuleError("El proyecto cambió y esa acción ya no corresponde.")
+
+    if action.target == ProjectState.COMPLETADO and (sprint := active_sprint(project)):
+        raise ProjectRuleError(f"Primero hay que cerrar {sprint.nombre}, que está activo.")
 
     today = local_day(current_time())
     old = project.estado_nombre

@@ -3580,6 +3580,23 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 
 **Lo que el prototipo dejó por resolver** quedó resuelto en la entrega 5: con 500 tareas, cada paso del arrastre tomaba unos 45 ms, porque se dibujaban todas las filas. Ahora solo se dibuja lo que cambió y está a la vista, y toma unos 9 ms.
 
+## 41.1 quinquies. El backlog y los sprints (`v2.2.0`)
+
+> Reglas en `06`, RN-210 a RN-213. No tuvo maqueta: reutiliza las piezas de las otras vistas de un proyecto.
+
+- **Una pestaña más, «Backlog»,** después de «Resumen» y solo en los proyectos Scrum. Muestra una tarjeta por sprint abierto, el activo primero, y debajo el backlog. Los cerrados quedan plegados al final.
+- **Cada tarjeta dice lo que se necesita para decidir:** objetivo, fechas, días laborales que quedan, puntos, tareas y capacidad. Si la supera, el exceso va en rojo con un icono y la cifra. La barra de avance aparece cuando el sprint empieza.
+- **Cada tarea ocupa una línea,** con su tarea principal en gris. El estado, los responsables y los puntos se cambian ahí mismo, como en la Lista. Lo que una fila no tiene deja su lugar, para que las columnas no se corran.
+- **Arrastrar** ordena y cambia de sprint a la vez. Una línea azul muestra dónde quedará, y el aviso ofrece «Deshacer».
+- **Sin mouse:** «Subir» y «Bajar» ordenan, y el botón de dos flechas abre la lista de sprints. Funcionan sin JavaScript y con el dedo. Al llegar a una orilla, el botón que ya no sirve desaparece y el foco pasa al contrario.
+- **Se agrega una tarea** escribiendo su título al pie de cada sección, y nace en ese sprint.
+- **Crear, iniciar, cerrar y descartar** se abren en un modal. Iniciar avisa si se supera la capacidad o falta estimar. Cerrar lista lo pendiente y pregunta a dónde va.
+- **La página de un sprint** muestra sus tareas y, si ya se cerró, lo comprometido, lo terminado y lo que quedó sin terminar.
+- **En las otras vistas,** un filtro más: todos, el activo, cada uno o sin sprint. La Tabla puede mostrarlo como columna, agrupar y ordenar por él. «Ver en el tablero» abre el Tablero solo con el sprint activo.
+- **En el celular,** cada tarea ocupa tres líneas: su número, su título y sus datos.
+
+---
+
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)
 
 Una pasada sobre todo el sistema para que se sienta como un producto terminado: serio, sobrio y sutil. Sin fuentes nuevas (se mantiene la del sistema), sin librerías y sin nada externo: HTML, CSS, el Bootstrap que ya estaba y JavaScript propio, todo como mejora progresiva.

@@ -39,6 +39,7 @@ from ..projects.base import (
 )
 from ..projects.history import record_event
 from ..projects.members import open_membership
+from ..projects.sprints import open_sprints
 from ..projects.states import active_states
 from ..security import can_manage_project
 from ..sla.periods import current_time
@@ -47,12 +48,15 @@ from .dates import BLOCKER as DATES_BLOCKER
 from .dates import has_calculated_dates, update_containers
 from .dependencies import has_dependencies, order_warning
 from .queries import followers
+from .sprints import put_in_sprint, sprint_blocker
 from .upkeep import close_assignments, follow, open_assignments, person_name
 from .validation import clean_task_data, current_raw, shown_value
 
 E = ProjectEvent
 
 MAX_STEPS = 100
+# El hueco entre una tarea y la siguiente en el backlog (`backlog.py`).
+BACKLOG_STEP = 1024
 
 # Una tarea nueva no nace terminada.
 STARTING_CATEGORIES = (TaskCategory.SIN_EMPEZAR, TaskCategory.POR_HACER, TaskCategory.EN_CURSO)
@@ -147,6 +151,7 @@ def create_task(
         tarea_padre_id=None if parent is None else parent.id,
         nivel=1 if parent is None else parent.nivel + 1,
         posicion=_next_position(project, parent),
+        orden_backlog=_last_in_backlog(project),
         estado_id=state.id,
         fecha_inicio_real=_today() if state.categoria == TaskCategory.EN_CURSO else None,
         usuario_creacion_id=actor.id,
@@ -168,6 +173,11 @@ def create_task(
         if parent is not None
         else {"estado": state.nombre},
     )
+
+    # En un sprint va lo que hay que hacer: al dividir la tarea, su primera parte ocupa su lugar.
+    if parent is not None and (sprint := parent.sprint) is not None:
+        put_in_sprint([parent], None, actor=actor)
+        put_in_sprint([task], sprint, actor=actor)
 
     if people:
         _assign(task, people, [], actor, notify=notify)
@@ -304,6 +314,42 @@ def _next_position(project: Proyecto, parent: Tarea | None) -> int:
     )
 
 
+def _last_in_backlog(project: Proyecto) -> int:
+    """El lugar que sigue al último, con su hueco (`backlog.py`)."""
+    return db.session.scalar(
+        db.select(func.coalesce(func.max(Tarea.orden_backlog), 0) + BACKLOG_STEP).where(
+            Tarea.proyecto_id == project.id
+        )
+    )
+
+
+# --- Sprint ----------------------------------------------------------------------------------
+
+
+def set_sprint(task: Tarea, sprint_id: int | None, *, actor: User) -> bool:
+    """Pone la tarea en un sprint abierto o, con None, en el backlog. `False` si ya estaba ahí."""
+    open_task(task)
+    current = None if task.sprint is None else task.sprint.id
+
+    if sprint_id == current:
+        return False
+
+    blocker = sprint_blocker(task, with_subtasks=has_subtasks(task))
+
+    if blocker is not None:
+        raise ProjectRuleError(blocker)
+
+    target = next((s for s in open_sprints(task.proyecto) if s.id == sprint_id), None)
+
+    if target is None and sprint_id is not None:
+        raise ProjectRuleError("Ese sprint ya no admite tareas: elige otro.")
+
+    put_in_sprint([task], target, actor=actor)
+    _touch(task, actor)
+
+    return True
+
+
 # --- Responsables ----------------------------------------------------------------------------
 
 
@@ -413,6 +459,10 @@ def change_state(
         new={"estado": target.nombre},
         context={"bloqueo_levantado": reason} if finished and reason else None,
     )
+
+    if not finished and task.sprint is not None and not task.sprint.abierto:
+        # Se reabrió después de cerrar el sprint en que se hizo: hay que planificarla otra vez.
+        put_in_sprint([task], None, actor=actor)
 
     if notify:
         notify_task_state(task, actor, followers(task))

@@ -25,6 +25,7 @@ class DemoTask:
     who: tuple[str, ...] = ()
     kind: str = "TAREA"
     priority: str | None = None
+    # O puntos, en un proyecto Scrum.
     hours: str | None = None
     description: str | None = None
     labels: tuple[str, ...] = ()
@@ -69,6 +70,21 @@ class DemoBaseline:
 
 
 @dataclass(frozen=True)
+class DemoSprint:
+    """Un sprint. El que empieza después de hoy queda planificado; de los otros, el último queda
+    activo y los anteriores, cerrados: lo que no se terminó pasa al siguiente."""
+
+    goal: str
+    created: int
+    start: int
+    end: int
+    capacity: str
+    # Los títulos de las que se eligieron al crearlo y, con su día, de las que entraron después.
+    tasks: tuple[str, ...]
+    late: tuple[tuple[int, str], ...] = ()
+
+
+@dataclass(frozen=True)
 class DemoProject:
     name: str
     goal: str
@@ -90,6 +106,7 @@ class DemoProject:
     tasks: tuple[DemoTask, ...] = ()
     favorite_of: tuple[str, ...] = ()
     baseline: DemoBaseline | None = None
+    sprints: tuple[DemoSprint, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -364,45 +381,72 @@ INVENTORY = DemoProject(
     ),
     views=(DemoView("Por módulo", "tabla", {"agrupar": ("campo:Módulo",)}),),
     favorite_of=(FRANCISCA,),
+    sprints=(
+        DemoSprint(
+            "Encontrar cualquier producto sin abrir la planilla.", created=-26, start=-25, end=-11,
+            capacity="20",
+            tasks=(
+                "Como bodeguero, quiero buscar un producto por su código",
+                "Cargar los productos desde la planilla actual",
+                "Como bodeguero, quiero registrar una entrada con la pistola lectora",
+            ),
+        ),
+        DemoSprint(
+            "Registrar lo que entra y lo que sale con la pistola lectora.", created=-11, start=-10, end=4,
+            capacity="20",
+            tasks=("Como bodeguero, quiero registrar una salida con su destino",),
+            late=(
+                (-9, "Los códigos con cero inicial se guardan sin el cero"),
+                (-1, "La salida acepta más unidades de las que hay"),
+            ),
+        ),
+        DemoSprint(
+            "Usarlo en la bodega y dejar la planilla.", created=-1, start=5, end=19, capacity="20",
+            tasks=(
+                "Usar la tableta para inventariar en terreno",
+                "Primera versión en uso en la bodega",
+            ),
+        ),
+    ),
     tasks=(
         DemoTask(
             "Productos", kind="EPICA", created=-26, values={"Módulo": "Productos"},
             moves=((-25, DOING), (-6, DONE)),
             children=(
                 DemoTask("Como bodeguero, quiero buscar un producto por su código", kind="HISTORIA",
-                         start=-25, end=-20, hours="10", who=(FRANCISCA,), labels=("Interfaz",),
+                         start=-25, end=-20, hours="5", who=(FRANCISCA,), labels=("Interfaz",),
                          values={"Módulo": "Productos", "Versión": "0.1", "Probada por": FELIPE},
                          moves=((-25, DOING), (-21, "En pruebas"), (-20, DONE))),
-                DemoTask("Cargar los productos desde la planilla actual", start=-19, end=-14, hours="14",
+                DemoTask("Cargar los productos desde la planilla actual", start=-19, end=-14, hours="8",
                          who=(FRANCISCA,), labels=("Datos",),
                          values={"Módulo": "Productos", "Versión": "0.1", "Probada por": FELIPE},
                          moves=((-19, DOING), (-15, "En pruebas"), (-14, DONE)),
                          comments=((-14, FELIPE, "Revisé 50 productos al azar y coinciden con el estante."),)),
                 DemoTask("Los códigos con cero inicial se guardan sin el cero", kind="ERROR", start=-9, end=-6,
-                         hours="3", who=(FRANCISCA,), priority="ALTA", created=-10, labels=("Datos",),
+                         hours="2", who=(FRANCISCA,), priority="ALTA", created=-10, labels=("Datos",),
                          values={"Módulo": "Productos", "Versión": "0.2", "Probada por": FELIPE},
                          moves=((-9, DOING), (-7, "En pruebas"), (-6, DONE))),
             ),
         ),
         DemoTask(
-            "Movimientos", kind="EPICA", created=-20, values={"Módulo": "Movimientos"},
+            "Movimientos", kind="EPICA", created=-26, values={"Módulo": "Movimientos"},
             moves=((-12, DOING),),
             children=(
                 DemoTask("Como bodeguero, quiero registrar una entrada con la pistola lectora",
-                         kind="HISTORIA", start=-12, end=-2, hours="18", who=(FRANCISCA,), progress=(-3, 90),
+                         kind="HISTORIA", start=-12, end=-2, hours="8", who=(FRANCISCA,), progress=(-3, 90),
                          labels=("Interfaz", "Terreno"), assets=("PER-0601",), tickets=("pistola-lectora",),
                          values={"Módulo": "Movimientos", "Versión": "0.2", "Probada por": FELIPE},
                          moves=((-12, DOING), (-3, "En pruebas"))),
                 DemoTask("Como bodeguero, quiero registrar una salida con su destino", kind="HISTORIA",
-                         start=-5, end=4, hours="12", who=(FRANCISCA,), progress=(-1, 35), labels=("Interfaz",),
+                         start=-5, end=4, hours="5", who=(FRANCISCA,), progress=(-1, 35), labels=("Interfaz",),
                          values={"Módulo": "Movimientos", "Versión": "0.2"}, moves=((-5, DOING),),
                          waits=(("Como bodeguero, quiero registrar una entrada con la pistola lectora", "II", 3),)),
-                DemoTask("La salida acepta más unidades de las que hay", kind="ERROR", start=1, end=3, hours="4",
+                DemoTask("La salida acepta más unidades de las que hay", kind="ERROR", start=1, end=3, hours="3",
                          who=(FRANCISCA,), priority="ALTA", created=-2, labels=("Datos",),
                          values={"Módulo": "Movimientos", "Versión": "0.2"},
                          description="Con 3 unidades en el estante se puede registrar una salida de 5."),
                 DemoTask("Usar la tableta para inventariar en terreno", kind="MEJORA", start=6, end=12,
-                         hours="16", who=(FELIPE,), labels=("Terreno",), assets=("TAB-0511",),
+                         hours="8", who=(FELIPE,), labels=("Terreno",), assets=("TAB-0511",),
                          values={"Módulo": "Movimientos", "Versión": "0.3"},
                          waits=(("Como bodeguero, quiero registrar una salida con su destino", "FI", 0),
                                 ("La salida acepta más unidades de las que hay", "FI", 0))),
@@ -412,8 +456,8 @@ INVENTORY = DemoProject(
             "Informes", kind="EPICA", created=-20, state="Por planificar", values={"Módulo": "Informes"},
             children=(
                 DemoTask("Como jefe de bodega, quiero saber qué productos se están acabando", kind="HISTORIA",
-                         state="Por planificar", hours="10", labels=("Datos",), values={"Módulo": "Informes"}),
-                DemoTask("Exportar el inventario a Excel", kind="MEJORA", state="Por planificar", hours="5",
+                         state="Por planificar", hours="5", labels=("Datos",), values={"Módulo": "Informes"}),
+                DemoTask("Exportar el inventario a Excel", kind="MEJORA", state="Por planificar", hours="3",
                          values={"Módulo": "Informes"}),
             ),
         ),

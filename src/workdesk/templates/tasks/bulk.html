@@ -58,6 +58,11 @@
                     {% for level in priorities %}{% call choice("prioridad_id", level.id) %}{{ priority_badge(level) }}{% endcall %}{% endfor %}
                     {% call choice("prioridad_id", "") %}Sin prioridad{% endcall %}
                 </div>
+            {% elif field == 'sprint' %}
+                <div class="choice-list">
+                    {% for sprint in sprints %}{% call choice("valor", sprint.id) %}<span class="text-break">{{ sprint.nombre }}</span>{% endcall %}{% endfor %}
+                    {% call choice("valor", "") %}Backlog{% endcall %}
+                </div>
             {% elif field == 'assignees' %}
                 {{ mode_choice() }}
                 {{ checkbox_list_field(form.responsables, people, "Responsables", hide_legend=True) }}

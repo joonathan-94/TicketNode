@@ -14,7 +14,7 @@ from itertools import groupby
 from flask import request
 from flask_sqlalchemy.pagination import Pagination
 from sqlalchemy import and_, func
-from sqlalchemy.orm import aliased, joinedload
+from sqlalchemy.orm import aliased, joinedload, selectinload
 
 from ..cleaning import parse_decimal, parse_int
 from ..extensions import db
@@ -26,8 +26,10 @@ from ..models import (
     OpcionCampo,
     Prioridad,
     Proyecto,
+    Sprint,
     Tarea,
     TareaResponsable,
+    TareaSprint,
     TipoTarea,
     User,
     ValorCampo,
@@ -89,8 +91,10 @@ BASE_COLUMNS = (
     # Se calcula (RN-194): la base no puede ordenar por él.
     Column("avance", "Avance", "progress", sortable=False),
 )
+# Solo en un proyecto Scrum.
+SPRINT_COLUMN = Column("sprint", "Sprint", "sprint")
 # Con los campos del proyecto, lo que se ve si no se eligen columnas.
-DEFAULT_COLUMNS = {"estado", "responsable", "termino", "etiquetas"}
+DEFAULT_COLUMNS = {"estado", "responsable", "termino", "etiquetas", "sprint"}
 GROUPS = {
     "estado": "Estado",
     "responsable": "Responsable",
@@ -101,12 +105,14 @@ EMPTY_GROUPS = {
     "responsable": "Sin responsable",
     "prioridad": "Sin prioridad",
     "tipo": "Sin tipo",
+    "sprint": "Sin sprint",
 }
 
 
 def all_columns(project: Proyecto) -> list[Column]:
     return [
         *BASE_COLUMNS,
+        *([SPRINT_COLUMN] if project.usa_sprints else []),
         *(Column(f.clave, f.nombre, f.clave, custom=f) for f in active_fields(project)),
     ]
 
@@ -150,7 +156,9 @@ def read_options(project: Proyecto, filters: TaskFilters) -> TableOptions:
 
 def group_labels(project: Proyecto) -> dict[str, str]:
     """Por qué se puede agrupar."""
-    return GROUPS | {field.clave: field.nombre for field in active_fields(project)}
+    sprint = {"sprint": "Sprint"} if project.usa_sprints else {}
+
+    return GROUPS | sprint | {field.clave: field.nombre for field in active_fields(project)}
 
 
 def custom_filters(project: Proyecto) -> dict:
@@ -224,6 +232,8 @@ class TableRow:
     can_report: bool = False
     # False si sus fechas se calculan con las de sus subtareas.
     can_date: bool = False
+    # Si se le puede cambiar el sprint.
+    can_plan: bool = False
 
 
 @dataclass
@@ -338,6 +348,17 @@ def _lens(statement, project: Proyecto, key: str) -> tuple:
             func.lower(kind.nombre),
         )
 
+    if key == "sprint":
+        row, sprint = aliased(TareaSprint), aliased(Sprint)
+
+        return (
+            statement.outerjoin(
+                row, and_(row.tarea_id == Tarea.id, row.fecha_fin.is_(None))
+            ).outerjoin(sprint, sprint.id == row.sprint_id),
+            sprint.id,
+            sprint.numero,
+        )
+
     if key == "responsable":
         # Con varios responsables, la tarea va con el primero: no se repite, como en el Tablero.
         first = (
@@ -401,6 +422,13 @@ def _group_names(project: Proyecto, group: str, values: set):
         }
 
         return names | {None: (EMPTY_GROUPS[group], None)}
+
+    if group == "sprint":
+        sprints = db.session.scalars(db.select(Sprint).where(Sprint.id.in_(values - {None})))
+
+        return {sprint.id: (sprint.nombre, sprint.tono) for sprint in sprints} | {
+            None: (EMPTY_GROUPS[group], None)
+        }
 
     if group == "responsable":
         return _people_names(values) | {None: (EMPTY_GROUPS[group], None)}
@@ -471,15 +499,17 @@ def _totals(numbers: dict[str, dict], ids: list[int]) -> dict[str, str]:
 def _rows(
     project: Proyecto, ids: list[int], options: TableOptions, *, user: User, editable: bool
 ) -> dict[int, TableRow]:
+    shown = {column.key for column in options.columns}
+    sprint = [selectinload(Tarea.sprint)] if "sprint" in shown else []
     tasks = db.session.scalars(
         db.select(Tarea)
         .where(Tarea.id.in_(ids))
-        .options(*ROW_OPTIONS, *CUSTOM_OPTIONS, joinedload(Tarea.prioridad))
+        .options(*ROW_OPTIONS, *CUSTOM_OPTIONS, joinedload(Tarea.prioridad), *sprint)
     ).all()
-    progress, parents = None, set()
+    progress = project_progress(project) if "avance" in shown else None
+    parents = set()
 
-    if any(column.key == "avance" for column in options.columns):
-        progress = project_progress(project)
+    if shown & {"avance", "sprint"}:
         parents = set(
             db.session.scalars(db.select(Tarea.tarea_padre_id).where(Tarea.tarea_padre_id.in_(ids)))
         )
@@ -493,12 +523,15 @@ def _rows(
 
     for task in tasks:
         can_edit = editable and can_edit_task(user, task)
+        # Lo que solo se escribe en una sin subtareas y sin terminar: el avance y el sprint.
+        own = can_edit and task.id not in parents and not task.terminada
         found[task.id] = TableRow(
             task,
             can_edit,
             None if progress is None or task.es_hito else progress.percent_of(task.id),
-            can_edit and task.id not in parents and not task.terminada,
+            own,
             can_edit and task.id not in calculated,
+            own,
         )
 
     return found

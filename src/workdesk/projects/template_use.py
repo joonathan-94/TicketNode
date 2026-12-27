@@ -30,7 +30,7 @@ from ..models.tipo_tarea import MILESTONE_CODE
 from ..query_params import parse_date
 from ..tasks.dates import update_all_containers
 from ..tasks.dependencies import told
-from ..tasks.service import default_state
+from ..tasks.service import BACKLOG_STEP, default_state
 from ..tasks.validation import FIRST_YEAR, LAST_YEAR
 from ..tasks.workdays import ONE_DAY, Workdays
 from .base import ProjectDataError
@@ -215,6 +215,7 @@ def _write_tasks(
                 proyecto_id=project.id,
                 nivel=level,
                 posicion=positions[item.dentro_de],
+                orden_backlog=(len(tasks) + 1) * BACKLOG_STEP,
                 titulo=item.titulo,
                 descripcion=item.descripcion,
                 tipo_id=None if kind is None else kind.id,

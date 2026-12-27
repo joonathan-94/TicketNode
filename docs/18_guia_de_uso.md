@@ -291,6 +291,19 @@ Son cuatro formas de ver las mismas tareas. Los filtros quedan en la dirección 
 - **«Hay novedades»** aparece cuando otra persona cambió algo del proyecto. Pulsa **Recargar** cuando quieras.
 - **Atajos de teclado:** pulsa `?` para verlos. Se desactivan en **Mi cuenta**.
 
+### El backlog y los sprints
+
+Son para los proyectos **Scrum**, en la pestaña **Backlog**. Un sprint reúne lo que el equipo hará en una o dos semanas; el backlog, todo lo que espera, con lo más importante arriba.
+
+- **Ordenar:** arrastra una tarea a su lugar o usa sus flechas. Lo hace quien gestiona el proyecto.
+- **Crear un sprint:** **Nuevo sprint** propone el nombre, las fechas y la capacidad según el anterior. La capacidad es cuántos puntos caben, y es opcional.
+- **Llenarlo:** arrastra tareas desde el backlog, o pulsa el botón de dos flechas de cada una. También puedes escribir una nueva al pie del sprint. Si te pasas de la capacidad, lo verás en rojo.
+- **Iniciar sprint:** guarda cuántos puntos se comprometen. Solo puede haber uno activo.
+- **Durante el sprint,** **Ver en el tablero** muestra solo sus tareas. En las demás vistas está el filtro **Sprint**.
+- **Cerrar sprint:** muestra lo que quedó sin terminar y pregunta a dónde va, al siguiente o al backlog.
+- **Los cerrados** quedan al final de la página, con lo que se comprometió y lo que se terminó.
+- **Una tarea con subtareas** no aparece: se planifican sus partes.
+
 ### El Gantt
 
 Cada tarea con fechas es una barra, y las flechas dicen qué depende de qué.
@@ -485,10 +498,10 @@ Carga cuatro proyectos con 48 tareas, uno por cada forma de trabajar. Las fechas
 | --- | --- | --- |
 | Renovación de equipos de la sucursal | Clásico, de equipo | Fases con subtareas, costos y proveedores en la **Tabla**, dos vistas compartidas y una compra bloqueada |
 | Mejoras de la red y el wifi | Kanban, de equipo | Un **Tablero** con límite en curso y tareas nacidas de tickets |
-| Sistema de inventario de la bodega | Scrum, privado | Épicas, historias y errores, con la columna «En pruebas» |
+| Sistema de inventario de la bodega | Scrum, privado | Un **Backlog** con tres sprints, épicas, historias y errores, y la columna «En pruebas» |
 | Certificación de redes | Personal, privado | El plan de una sola persona, `valentina.pizarro` |
 
-Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las dependencias a los proyectos que cargaste con una versión anterior. Carga además seis plantillas, para tener la galería con contenido. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
+Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las dependencias y los sprints a los proyectos que cargaste con una versión anterior. Carga además seis plantillas, para tener la galería con contenido. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
 
 ### Usuarios de demostración
 
@@ -739,6 +752,19 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 5. En ese proyecto, **Más acciones → Guardar como plantilla**. Escribe `Mudanza de oficina` y guarda: avisa que ya existe y ofrece reemplazarla. No marques nada, cambia el nombre a `Servidor de archivos` y guarda.
 6. En la plantilla nueva, pulsa **Archivar**: sale de la galería y aparece en **Archivadas**. Pulsa **Restaurar**.
 7. Como `diego.soto`, crea un proyecto con una plantilla. En el detalle no tiene **Editar** ni **Archivar**, y en sus proyectos no aparece **Guardar como plantilla**.
+
+**El backlog y los sprints** (con los [proyectos de demostración](#proyectos-de-demostración) cargados):
+
+1. Como `francisca.munoz`, abre «Sistema de inventario de la bodega» y la pestaña **Backlog**: el Sprint 2 está activo, el Sprint 3 planificado y hay dos tareas en el backlog. El Sprint 1 está abajo, en **Sprints cerrados**.
+2. Arrastra `Exportar el inventario a Excel` sobre la otra tarea del backlog. Vuelve a bajarla con el teclado: llega con Tab a su flecha y pulsa Enter.
+3. Arrastra `Como jefe de bodega, quiero saber qué productos se están acabando` al Sprint 3: pasa de 8 a 13 puntos. Pulsa **Deshacer**.
+4. Pulsa **Nuevo sprint**: propone «Sprint 4», a continuación del 3. Créalo y después descártalo.
+5. En el Sprint 2, pulsa **Cerrar sprint**: quedaron tres tareas sin terminar. Deja `Sprint 3` y confirma.
+6. En el Sprint 3, pulsa **Iniciar sprint**: avisa que supera la capacidad en 4 puntos. Inícialo igual.
+7. Abre el Sprint 2 desde **Sprints cerrados**: se comprometieron 13 puntos y se terminaron 2.
+8. Pulsa **Ver en el tablero**: solo están las tareas del Sprint 3. En la **Tabla**, elige **Agrupar: Sprint**.
+9. Como `felipe.araya`, que es Miembro, la página se ve igual, pero sin crear, cerrar ni ordenar. Solo mueve de sprint sus propias tareas.
+10. Como `marcela.rojas`, abre «Renovación de equipos de la sucursal», que es Clásico: no tiene la pestaña.
 
 **La Lista y el Tablero:**
 

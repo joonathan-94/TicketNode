@@ -11,11 +11,13 @@ from ..projects.access import return_url, staff_only, visible_project
 from ..projects.base import ProjectRuleError
 from ..projects.labels import active_labels
 from ..projects.queries import latest_event_id
+from ..projects.sprints import open_sprints
 from ..projects.states import active_states
 from ..security import current_actor
 from .access import READ_ONLY_MESSAGE, visible_task
 from .bulk import ADD, BULK_FIELDS, REMOVE, REPLACE, BulkResult, change_tasks
-from .changes import FIELDS
+from .changes import FIELDS, fields_of
+from .field_routes import sprint_number
 from .forms import BulkForm
 from .link_routes import bp
 from .queries import list_priorities
@@ -32,7 +34,7 @@ def change_many(public_id: int, field: str):
     """Elige el valor nuevo y lo pone en las tareas marcadas (`tarea=<número>-<versión>`)."""
     project = visible_project(public_id)
 
-    if field not in BULK_FIELDS:
+    if field not in BULK_FIELDS or field not in fields_of(project):
         abort(404)
 
     back = return_url(project) or url_for("projects.list_page", public_id=public_id)
@@ -58,6 +60,7 @@ def change_many(public_id: int, field: str):
             priorities=list_priorities(None) if field == "priority" else (),
             people=assignable_people(project) if field == "assignees" else (),
             labels=active_labels(project) if field == "labels" else (),
+            sprints=open_sprints(project) if field == "sprint" else (),
         )
 
     # El token CSRF ya se comprobó; los valores los valida el servicio.
@@ -67,6 +70,7 @@ def change_many(public_id: int, field: str):
         "priority": form.prioridad_id.data,
         "assignees": form.responsables.data,
         "labels": form.etiquetas.data,
+        "sprint": sprint_number(request.form.get("valor")),
     }[field]
     mode = form.modo.data if form.modo.data in (ADD, REMOVE) else REPLACE
 

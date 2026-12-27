@@ -15,8 +15,10 @@ from src.workdesk.models import (
     PlantillaProyecto,
     ProjectHistory,
     Proyecto,
+    Sprint,
     Tarea,
     TareaDependencia,
+    TareaSprint,
     TareaTicket,
     TaskCategory,
     Ticket,
@@ -26,6 +28,7 @@ from src.workdesk.models import (
 )
 from src.workdesk.projects.baselines import compare, list_baselines
 from src.workdesk.projects.service import ACTIONS, change_state
+from src.workdesk.projects.sprints import list_sprints, sprint_load
 from src.workdesk.projects.template_use import create_from_template
 from src.workdesk.projects.template_view import views_of
 from src.workdesk.seeds import (
@@ -51,6 +54,7 @@ from src.workdesk.seeds.demo_projects_data import (
 from src.workdesk.seeds.demo_templates_data import DEMO_TEMPLATES
 from src.workdesk.seeds.demo_tickets_data import DEMO_TICKETS
 from src.workdesk.sla.work_calendar import resolve_work_calendar
+from src.workdesk.tasks.backlog import sprint_tasks
 from src.workdesk.tasks.dependencies import problem_of
 from src.workdesk.tasks.dependency_changes import remove_dependency
 from src.workdesk.tasks.progress import project_progress
@@ -297,6 +301,43 @@ def test_a_project_loaded_before_gets_its_dependencies_but_not_the_ones_somebody
     assert seed_demo_projects(NOW).dependencies == len(lost)
 
 
+def test_the_warehouse_tells_three_sprints(loaded):
+    inventory = project(INVENTORY)
+    active, planned, closed = list_sprints(inventory)
+    tasks, unfinished = sprint_tasks(closed)
+
+    assert loaded.sprints == 3
+    assert [s.nombre for s in (closed, active, planned)] == ["Sprint 1", "Sprint 2", "Sprint 3"]
+    assert (closed.comprometido, closed.completado) == (21, 13)
+    assert (len(tasks), len(unfinished)) == (2, 1)
+    # Lo que no se terminó en el primero siguió en el segundo.
+    assert unfinished[0].sprint == active
+    assert sprint_load(active).done == 1
+    assert closed.fecha_iniciado < closed.fecha_terminado <= active.fecha_iniciado < NOW
+
+    for link in db.session.scalars(db.select(TareaSprint)):
+        assert link.fecha_inicio < (link.fecha_fin or NOW)
+        assert link.fecha_inicio >= db.session.get(Tarea, link.tarea_id).fecha_creacion
+
+    assert seed_demo_projects(NOW).sprints == 0
+
+
+def test_a_project_loaded_before_the_sprints_gets_them_with_its_points(loaded):
+    for model in (TareaSprint, Sprint):
+        db.session.execute(db.delete(model))
+
+    entry = by_title()["Como bodeguero, quiero registrar una entrada con la pistola lectora"]
+    entry.estimacion = 18
+    entry.fecha_creacion = NOW - timedelta(days=30)
+    db.session.commit()
+
+    assert seed_demo_projects(NOW).sprints == 3
+    closed = list_sprints(project(INVENTORY))[-1]
+    first = db.session.scalar(db.select(TareaSprint).where(TareaSprint.sprint_id == closed.id, TareaSprint.tarea_id == entry.id))
+    assert closed.comprometido == 21
+    assert first.fecha_inicio == entry.fecha_creacion
+
+
 # --- Lo que falta, lo que ya estaba y lo que alguien cambió ------------------------------------
 
 
@@ -325,14 +366,14 @@ def test_the_assets_loaded_later_are_linked_the_next_time(app, seeded):
 
 
 def test_a_finished_project_is_not_touched_again(loaded):
-    lead = db.session.scalar(db.select(User).where(User.username == INVENTORY.lead))
-    change_state(project(INVENTORY), ACTIONS["complete"], actor=lead)
+    lead = db.session.scalar(db.select(User).where(User.username == RENEWAL.lead))
+    change_state(project(RENEWAL), ACTIONS["complete"], actor=lead)
     db.session.execute(db.delete(TareaTicket))
     db.session.commit()
     expected = sum(
         len(task.tickets)
         for item in DEMO_PROJECTS
-        if item is not INVENTORY
+        if item is not RENEWAL
         for task in _all_tasks(item.tasks)
     )
 

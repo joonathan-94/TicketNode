@@ -19,15 +19,19 @@ from ..models import (
     EstadoTareaProyecto,
     Etiqueta,
     Proyecto,
+    Sprint,
+    SprintState,
     Tarea,
     TareaEtiqueta,
     TareaPaso,
     TareaResponsable,
+    TareaSprint,
     TaskCategory,
     User,
 )
 from ..models.tarea import FINISHED_CATEGORIES
 from ..projects.labels import active_labels
+from ..projects.sprints import list_sprints
 from ..projects.states import active_states
 from ..search import escape_like, text_search_query
 from ..security import can_edit_task
@@ -52,6 +56,7 @@ NO_LANE = (0, "", 0)
 NOBODY = "nadie"
 UNFINISHED = "sin-terminar"
 WITHOUT = "sin"
+ACTIVE = "activo"
 
 # El tablero muestra las terminadas hace menos; las demás están en la Lista.
 DONE_SHOWN = 20
@@ -74,25 +79,35 @@ class TaskFilters:
     state: int | str | None = None
     # El id de una etiqueta, o `WITHOUT`.
     label: int | str | None = None
+    # El id de un sprint, `ACTIVE` o `WITHOUT`. Solo en un proyecto Scrum.
+    sprint: int | str | None = None
     lanes: str = ""
     # Solo en la Tabla: las condiciones sobre campos personalizados, por su clave.
     custom: dict = field(default_factory=dict)
 
     @property
     def narrowed(self) -> bool:
-        return bool(
-            self.text or self.assignee or self.due or self.state or self.label or self.custom
+        return any(
+            (
+                self.text,
+                self.assignee,
+                self.due,
+                self.state,
+                self.label,
+                self.sprint,
+                self.custom,
+            )
         )
 
 
 def read_filters(project: Proyecto, custom: dict | None = None) -> TaskFilters:
     """Los filtros de la URL. Un valor que no corresponde se ignora."""
 
-    def option(name: str, special: str | None, ids) -> int | str | None:
+    def option(name: str, special: tuple[str, ...], ids) -> int | str | None:
         text = request.args.get(name, "")
 
-        if special and text == special:
-            return special
+        if text in special:
+            return text
 
         number = parse_int(text)
 
@@ -106,11 +121,16 @@ def read_filters(project: Proyecto, custom: dict | None = None) -> TaskFilters:
     return TaskFilters(
         text=request.args.get("q", "").strip()[:100],
         assignee=option(
-            "responsable", NOBODY, {member.usuario_id for member in project.miembros_vigentes}
+            "responsable", (NOBODY,), {member.usuario_id for member in project.miembros_vigentes}
         ),
         due=label("fecha", DUE_LABELS),
-        state=option("estado", UNFINISHED, {state.id for state in active_states(project)}),
-        label=option("etiqueta", WITHOUT, {label.id for label in active_labels(project)}),
+        state=option("estado", (UNFINISHED,), {state.id for state in active_states(project)}),
+        label=option("etiqueta", (WITHOUT,), {label.id for label in active_labels(project)}),
+        sprint=option(
+            "sprint", (ACTIVE, WITHOUT), {sprint.id for sprint in list_sprints(project)}
+        )
+        if project.usa_sprints and "sprint" in request.args
+        else None,
         lanes=label("carriles", LANE_LABELS),
         custom=custom or {},
     )
@@ -162,6 +182,9 @@ def task_conditions(filters: TaskFilters, today: date) -> list:
     if filters.label:
         found.append(_label_condition(filters.label))
 
+    if filters.sprint:
+        found.append(_sprint_condition(filters.sprint))
+
     return found + [condition for condition, _shown in filters.custom.values()]
 
 
@@ -199,6 +222,23 @@ def _label_condition(label: int | str):
     return ~labelled.where(
         TareaEtiqueta.etiqueta_id == Etiqueta.id, Etiqueta.activo.is_(True)
     ).correlate(Tarea)
+
+
+def _sprint_condition(sprint: int | str):
+    current = db.exists().where(
+        TareaSprint.tarea_id == Tarea.id, TareaSprint.fecha_fin.is_(None)
+    )
+
+    if sprint == WITHOUT:
+        # Una con subtareas nunca está en un sprint: están ellas.
+        return ~current.correlate(Tarea) & is_card()
+
+    if sprint == ACTIVE:
+        return current.where(
+            TareaSprint.sprint_id == Sprint.id, Sprint.estado == SprintState.ACTIVO
+        ).correlate(Tarea)
+
+    return current.where(TareaSprint.sprint_id == sprint).correlate(Tarea)
 
 
 def project_tasks(project: Proyecto, *columns):
@@ -429,7 +469,7 @@ def _lane_of(task: Tarea, lanes: str) -> tuple:
     return NO_LANE
 
 
-def _is_card():
+def is_card():
     """Una tarea con subtareas no es una tarjeta: lo son las suyas."""
     child = aliased(Tarea)
 
@@ -440,7 +480,7 @@ def _count_cards(project: Proyecto, conditions: list) -> dict[int, int]:
     return dict(
         db.session.execute(
             project_tasks(project, Tarea.estado_id, func.count(Tarea.id))
-            .where(_is_card(), *conditions)
+            .where(is_card(), *conditions)
             .group_by(Tarea.estado_id)
         ).all()
     )
@@ -450,7 +490,7 @@ def _cards(project, states, conditions: list, user: User, editable: bool) -> lis
     """Lo que falta, por fecha de término; lo hecho, empezando por lo último."""
     statement = (
         project_tasks(project, Tarea)
-        .where(_is_card(), *conditions)
+        .where(is_card(), *conditions)
         .options(
             *ROW_OPTIONS,
             joinedload(Tarea.padre),

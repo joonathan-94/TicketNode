@@ -102,7 +102,7 @@
         {% include "projects/_baselines.html" %}
         {% set view_url = url_for('projects.gantt_page', public_id=project.public_id) %}
         {% set baseline = chart.comparison.baseline if chart.comparison else none %}
-        {% call task_filters(view_url, filters, people, due_labels, labels, url_for('projects.gantt_page', public_id=project.public_id, linea=baseline.numero if baseline else none)) %}
+        {% call task_filters(view_url, filters, people, due_labels, labels, url_for('projects.gantt_page', public_id=project.public_id, linea=baseline.numero if baseline else none), sprints) %}
             {% if baseline %}<input type="hidden" name="linea" value="{{ baseline.numero }}">{% endif %}
             {{ compact_select("estado", "Estado", states, filters.state, "Todos los estados") }}
             {% if saved_views.current %}<input type="hidden" name="vista" value="{{ saved_views.current.id }}">{% endif %}
