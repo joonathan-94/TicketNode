@@ -332,6 +332,9 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Archivar y restaurar un documento | ❌ | ⚠️ Los suyos, o si gestiona el proyecto | ✅ (4) | ✅ |
 | Registrar un riesgo, un supuesto, un problema o una decisión | ❌ | ✅ (4) | ✅ (4) | ✅ |
 | Cambiar, cerrar y volver a abrir lo registrado | ❌ | ⚠️ Lo suyo, o si gestiona el proyecto | ✅ (4) | ✅ |
+| Definir las reglas de un proyecto, probarlas, encenderlas y quitarlas | ❌ | ✅ (5) | ✅ (5) | ✅ |
+| Programar una tarea que se repite | ❌ | ✅ (4) | ✅ (4) | ✅ |
+| Cambiar, pausar y quitar una tarea que se repite | ❌ | ⚠️ Las suyas, o si gestiona el proyecto | ✅ (4) | ✅ |
 | Ver un portafolio | ❌ | ⚠️ Si ve alguno de sus proyectos | ✅ | ✅ |
 | Crear, cambiar y archivar portafolios | ❌ | ❌ | ✅ | ✅ |
 | Ver el panel de proyectos | ❌ | ❌ | ✅ (4) | ✅ |
@@ -782,6 +785,21 @@ Los personales no se agregan. Un portafolio no da acceso a sus proyectos: cada p
 | Cambiar, cerrar y volver a abrir algo del registro | ❌ | Lo que registró o tiene a su cargo | ✅ |
 
 Quien no ve el proyecto recibe un 404 y quien lo ve sin poder actuar, un 403. En un proyecto terminado o archivado todo es de solo lectura, para todos.
+
+---
+
+# 17 octies. Reglas y tareas que se repiten (`v2.3.0`)
+
+> Reglas en `06_reglas_de_negocio.md`, RN-250 a RN-257.
+
+| Acción | Quien ve el proyecto | Quien participa | Quien lo gestiona |
+| --- | --- | --- | --- |
+| Ver las reglas, qué harían y lo que han hecho; ver las tareas que se repiten | ✅ | ✅ | ✅ |
+| Crear, cambiar, encender, apagar y quitar una regla | ❌ | ❌ | ✅ |
+| Programar una tarea que se repite | ❌ | ✅ | ✅ |
+| Cambiar, pausar, reanudar y quitar una tarea que se repite | ❌ | Las que programó | ✅ |
+
+**Una regla actúa por el sistema, no por la persona que la puso en marcha.** Alguien que no puede asignar una tarea puede provocar que una regla la asigne: así lo decidió quien gestiona el proyecto al encenderla.
 
 ---
 

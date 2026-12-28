@@ -7,6 +7,7 @@ bp = Blueprint("projects", __name__, url_prefix="/projects")
 bp.before_request(require_module_on)
 
 
+from . import automation_routes as automation_routes
 from . import content_routes as content_routes
 from . import data_routes as data_routes
 from . import document_routes as document_routes

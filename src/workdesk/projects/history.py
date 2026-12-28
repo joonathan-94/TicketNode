@@ -12,6 +12,8 @@ from sqlalchemy.orm import joinedload
 
 from ..extensions import db
 from ..models import ProjectEvent, ProjectHistory
+from ..models.admin_audit_log import ActorType
+from ..system_actor import SystemActor
 
 PAGE_SIZE = 30
 
@@ -38,6 +40,7 @@ STYLES = {
     E.PROYECTO_ESTADOS_MODIFICADOS: EventStyle("cambió los estados de las tareas", "sliders"),
     E.PROYECTO_ETIQUETAS_MODIFICADAS: EventStyle("cambió las etiquetas del proyecto", "tags"),
     E.PROYECTO_CAMPOS_MODIFICADOS: EventStyle("cambió los campos del proyecto", "input-cursor-text"),
+    E.PROYECTO_REGLAS_MODIFICADAS: EventStyle("cambió las reglas del proyecto", "lightning"),
     E.LINEA_BASE_GUARDADA: EventStyle("guardó una línea base", "layers", "purple"),
     E.ESTADO_PUBLICADO: EventStyle("contó cómo va el proyecto", "megaphone", "purple"),
     E.SPRINT_CREADO: EventStyle("creó un sprint", "arrow-repeat", "green"),
@@ -60,6 +63,9 @@ STYLES = {
     E.ERROR_RECIBIDO: EventStyle("escaló un error desde un ticket", "bug", "orange"),
     E.ERROR_ACEPTADO: EventStyle("aceptó un error escalado:", "bug", "green"),
     E.ERROR_RECHAZADO: EventStyle("rechazó un error escalado", "bug", "gray"),
+    E.RECURRENTE_PROGRAMADA: EventStyle("programó una tarea que se repite", "repeat", "green"),
+    E.RECURRENTE_MODIFICADA: EventStyle("cambió una tarea que se repite", "repeat"),
+    E.RECURRENTE_QUITADA: EventStyle("quitó una tarea que se repite", "repeat", "gray"),
     E.TAREA_CREADA: EventStyle("creó", "plus-circle", "green"),
     E.TAREA_MODIFICADA: EventStyle("editó", "pencil"),
     E.TAREA_ESTADO_CAMBIADO: EventStyle("cambió el estado de", "arrow-repeat"),
@@ -91,6 +97,14 @@ FIELD_LABELS = {
     "nombre": "Nombre",
     "descripcion": "Descripción",
     "documento": "Documento",
+    "regla": "Regla",
+    "cuando": "Cuándo",
+    "condiciones": "Si",
+    "acciones": "Qué hace",
+    "recurrente": "Tarea",
+    "cadencia": "Se repite",
+    "proxima": "La próxima",
+    "situacion": "Situación",
     "recuperada": "Recuperó la versión",
     "detalle": "Detalle",
     "respuesta": "Qué se hará",
@@ -159,7 +173,7 @@ FIELD_LABELS = {
 # De un texto largo se dice que cambió, no qué decía.
 _LONG_TEXTS = {"descripcion", "objetivo", "detalle", "respuesta"}
 # Dicen de cuál se trata aunque lo que cambió sea otro de sus datos.
-_NAMES = {"sprint", "version", "documento"}
+_NAMES = {"sprint", "version", "documento", "regla", "recurrente"}
 
 
 def record_event(
@@ -173,11 +187,18 @@ def record_event(
     new: dict | None = None,
     context: dict | None = None,
 ) -> ProjectHistory:
+    """Anota un evento. Con un `SystemActor` lo hizo el sistema, y su contexto dice por qué."""
+    system = isinstance(actor, SystemActor)
+
+    if system:
+        context = {**(context or {}), **actor.context}
+
     entry = ProjectHistory(
         proyecto_id=project.id,
         tarea_id=None if task is None else task.id,
         raid_id=None if raid is None else raid.id,
-        actor_usuario_id=actor.id,
+        actor_tipo=(ActorType.SISTEMA if system else ActorType.USUARIO).value,
+        actor_usuario_id=None if system else actor.id,
         tipo_evento=ProjectEvent(event).value,
         valor_anterior=old or None,
         valor_nuevo=new or None,
@@ -245,15 +266,24 @@ def raid_events(item) -> list[ProjectHistory]:
 def shown_event(entry: ProjectHistory) -> dict:
     """Un evento como lo muestran las pantallas."""
     style = STYLES[ProjectEvent(entry.tipo_evento)]
+    actor = entry.actor
 
     return {
         "entry": entry,
+        "author": "Sistema" if actor is None else f"{actor.nombre} {actor.apellido}",
         "phrase": style.phrase,
         "icon": style.icon,
         "tone": style.tone,
-        "lines": describe(entry),
+        "lines": describe(entry) + _cause(entry.contexto or {}),
         "reason": (entry.contexto or {}).get("motivo"),
     }
+
+
+def _cause(context: dict) -> list[str]:
+    """Qué regla o qué tarea que se repite hizo que el sistema actuara."""
+    causes = {"regla": "Por la regla", "recurrente": "Por la tarea que se repite"}
+
+    return [f"{label} «{context[key]}»" for key, label in causes.items() if key in context]
 
 
 def describe(entry: ProjectHistory) -> list[str]:

@@ -302,6 +302,7 @@ El modelo se organiza en los siguientes dominios:
 | Planificación (`v2.1.0`) | `tareas_dependencias`, `lineas_base`, `lineas_base_tareas`, `plantillas_proyecto` |
 | Seguimiento y portafolios (`v2.3.0`) | `actualizaciones_estado`, `portafolios`, `portafolios_proyectos` |
 | Documentos y registro (`v2.3.0`) | `documentos_proyecto`, `documentos_proyecto_versiones`, `registro_raid` |
+| Reglas y tareas que se repiten (`v2.3.0`) | `automatizaciones`, `ejecuciones_automatizacion`, `tareas_recurrentes`, `tareas_recurrentes_responsables`, `tareas_recurrentes_etiquetas` |
 | Sprints (`v2.2.0`) | `sprints`, `tareas_sprints` |
 | Versiones y errores escalados (`v2.2.0`) | `versiones`, `errores_escalados` |
 | Vínculos de las tareas (`v2.0.0`) | `tareas_tickets`, `tareas_activos` |
@@ -1319,6 +1320,32 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 - **La base exige lo que cambia según el tipo:** qué estados admite, qué medidas lleva, y que lo cerrado diga quién y cuándo.
 - **El nivel no se guarda** (RN-246).
 - **`historial_proyecto.raid_id`** une un evento con su elemento. Es una clave compuesta con el proyecto: un evento no puede apuntar a otro proyecto.
+
+## 13 ter.18 Reglas de un proyecto (`v2.3.0`)
+
+> Migración `create_automations_and_recurring_tasks` (entrega 6). Reglas en `06`, RN-250 a RN-254.
+
+| Tabla | Contenido |
+| --- | --- |
+| `automatizaciones` | Una regla: `nombre`, `evento` y `categoria`; una columna por condición (`condicion_*`) y por acción (`accion_*`); `encendida`, `encendida_desde`, `activo`, `version`, y quién y cuándo. |
+| `ejecuciones_automatizacion` | Cada vez que actuó: la regla, la tarea, `usuario_id` (de quién fue el cambio, si fue de alguien), `fecha_vencida`, `hecho` y `omitido`. De solo añadir. |
+
+- **Columnas con clave foránea y no un JSON con la regla.** El catálogo es cerrado y corto. Así la base impide que una regla nombre una etiqueta de otro proyecto o un estado que no existe.
+- **Un índice único** por regla, tarea y `fecha_vencida` hace imposible actuar dos veces por el mismo vencimiento, aunque haya dos planificadores.
+- **`hecho` y `omitido` guardan frases** («la pasó a «En revisión»»): cuentan lo que pasó aquel día aunque después cambien los nombres.
+- **`historial_proyecto.actor_tipo`** dice si el autor fue una persona o `SISTEMA`. Con `SISTEMA`, `actor_usuario_id` es nulo, y la base exige que coincidan.
+
+## 13 ter.19 Tareas que se repiten (`v2.3.0`)
+
+> La misma migración. Reglas en `06`, RN-255 a RN-257.
+
+| Tabla | Contenido |
+| --- | --- |
+| `tareas_recurrentes` | Cómo nace la tarea (`titulo`, `descripcion`, `tipo_id`, `prioridad_id`, `plazo`), cada cuánto (`frecuencia`, `cada`, `dias_semana` de 1 a 7, `dia_mes`, `fecha_inicio`, `fecha_fin`), `proxima_fecha`, `en_marcha`, `activo` y `version`. |
+| `tareas_recurrentes_responsables` y `tareas_recurrentes_etiquetas` | A quiénes se asigna y qué etiquetas lleva. |
+
+- **`tareas.recurrente_id` y `tareas.fecha_ocurrencia`** dicen de dónde salió una tarea. Son únicas juntas: una fecha no se crea dos veces.
+- **`proxima_fecha` se guarda** para que el planificador encuentre lo que toca con una consulta. Es la fecha del calendario: si no es laboral, se mueve al crear la tarea.
 
 ---
 

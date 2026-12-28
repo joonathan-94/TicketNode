@@ -16,6 +16,11 @@ from .ausencia import DayPart as DayPart
 from .auth_event import AuthEvent as AuthEvent
 from .auth_event import AuthEventType as AuthEventType
 from .auth_event import AuthFailure as AuthFailure
+from .automatizacion import Automatizacion as Automatizacion
+from .automatizacion import EjecucionAutomatizacion as EjecucionAutomatizacion
+from .automatizacion import RuleEvent as RuleEvent
+from .automatizacion import RuleNotice as RuleNotice
+from .automatizacion import RuleSprint as RuleSprint
 from .calendario_laboral import CalendarioLaboral as CalendarioLaboral
 from .calendario_laboral import Feriado as Feriado
 from .calendario_laboral import HorarioLaboral as HorarioLaboral
@@ -80,6 +85,10 @@ from .tarea import TareaObservador as TareaObservador
 from .tarea import TareaPaso as TareaPaso
 from .tarea import TareaResponsable as TareaResponsable
 from .tarea import TareaTicket as TareaTicket
+from .tarea_recurrente import Frequency as Frequency
+from .tarea_recurrente import TareaRecurrente as TareaRecurrente
+from .tarea_recurrente import TareaRecurrenteEtiqueta as TareaRecurrenteEtiqueta
+from .tarea_recurrente import TareaRecurrenteResponsable as TareaRecurrenteResponsable
 from .ticket import Ticket as Ticket
 from .ticket_history import HistoryVisibility as HistoryVisibility
 from .ticket_history import TicketEvent as TicketEvent

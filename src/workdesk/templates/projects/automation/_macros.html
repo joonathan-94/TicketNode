@@ -1,0 +1,34 @@
+{# Lo que comparten las pantallas de las reglas de un proyecto. #}
+
+{# La regla con palabras: `told` es lo que arma `automation_routes.py`. #}
+{% macro rule_text(told) %}
+    <dl class="rule-text">
+        <dt>Cuándo</dt>
+        <dd>{{ told.when }}</dd>
+        {% if told.conditions %}
+            <dt>Solo si</dt>
+            <dd>{% for text in told.conditions %}<span class="d-block text-break">{{ text }}</span>{% endfor %}</dd>
+        {% endif %}
+        <dt>Entonces</dt>
+        <dd>{% for text in told.actions %}<span class="d-block text-break">{{ text }}</span>{% endfor %}</dd>
+    </dl>
+{% endmacro %}
+
+{% macro rule_state(rule) %}<span class="badge badge-soft badge-dot badge-tone-{{ 'green' if rule.encendida else 'gray' }}">{{ 'Encendida' if rule.encendida else 'Apagada' }}</span>{% endmacro %}
+
+{# Un botón que envía un solo valor. #}
+{% macro switch(action, value, text, icon, css="btn-outline-secondary btn-sm", label=none) %}
+    <form method="post" action="{{ action }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="valor" value="{{ value }}">
+        <button class="btn {{ css }}" type="submit" {% if label %}aria-label="{{ label }}"{% endif %}><i class="bi bi-{{ icon }} me-1" aria-hidden="true"></i>{{ text }}</button>
+    </form>
+{% endmacro %}
+
+{# Lo que una regla hizo o haría: una línea por acción, con su motivo si no se puede. #}
+{% macro outcome(text, reason=none) %}
+    <span class="rule-outcome{% if reason %} rule-outcome--skipped{% endif %}">
+        <i class="bi bi-{{ 'dash-circle' if reason else 'check-circle' }}" aria-hidden="true"></i>
+        <span class="text-break">{% if reason %}<span class="visually-hidden">No: </span>{% endif %}{{ text }}{% if reason %} <span class="d-block small text-secondary">{{ reason }}</span>{% endif %}</span>
+    </span>
+{% endmacro %}

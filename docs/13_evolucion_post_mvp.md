@@ -830,6 +830,8 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 **Dependencias.** EVO-23 y el planificador (`v0.5.0`). **Esfuerzo:** alto. **Versión:** `v2.3.0`.
 
+**Estado.** Hecha en la entrega 6 de `v2.3.0` (reglas en `06`, RN-250 a RN-257). Lo que estaba sin decidir: una regla nace apagada y se enciende después de ver qué haría; una tarea que se repite se crea aunque la anterior siga sin terminar; la programa cualquiera que participe en el proyecto; y un campo sirve de condición si es una lista, una persona o una casilla. El motor actúa sobre tareas: para los tickets (EVO-07 y EVO-45) se reutilizan la cadena con su límite, la prueba y el cálculo de fechas, y faltan sus propias condiciones y acciones.
+
 ### Ideas a evaluar (no comprometidas)
 
 **EVO-30 — Seguimiento de horas reales.** Registrar las horas trabajadas por tarea para compararlas con la estimación. Se evaluará cuando haya estimaciones en uso: el riesgo es la percepción de vigilancia y la carga administrativa para el personal. Si se hace, comparte tabla con el registro de tiempo de los tickets (EVO-37) y son datos personales (P6): solo agregados para el Supervisor, nunca un ranking de personas.
@@ -885,7 +887,7 @@ Las de `v2.0.0` a `v2.2.0` ya existen y están en `09_modelo_de_datos.md`, secci
 | `ausencias` | Ausencias del personal (EVO-08) |
 | `actualizaciones_estado`, `portafolios` y `portafolios_proyectos` | Seguimiento y portafolios (EVO-29 y EVO-55) |
 | `documentos_proyecto` y `registro_raid` | Documentos y registro RAID (EVO-56) |
-| `automatizaciones`, `ejecuciones_automatizacion` y `tareas_recurrentes` | Automatizaciones y recurrentes (EVO-57) |
+| `automatizaciones`, `ejecuciones_automatizacion` y `tareas_recurrentes` (con sus responsables y etiquetas) | Automatizaciones y recurrentes (EVO-57) |
 | `historial_proyecto` y `historial_tarea` | Historiales inmutables |
 | Comentarios y adjuntos | Se reutilizan o adaptan los de los tickets |
 

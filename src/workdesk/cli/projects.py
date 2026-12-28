@@ -15,7 +15,8 @@ def register(app: Flask) -> None:
         demostración, vincula cada tarea con los suyos. No duplica los proyectos ya cargados: les
         agrega lo terminado, las horas, los vínculos, las dependencias, la línea base, cómo iban, los
         sprints, las versiones, los errores que escalaron los tickets, los documentos, los registros de
-        riesgos y decisiones, las plantillas y los portafolios que falten. No se ejecuta con APP_ENV=production.
+        riesgos y decisiones, las reglas, las tareas que se repiten, las plantillas y los portafolios
+        que falten. No se ejecuta con APP_ENV=production.
         """
 
         if current_app.config["APP_ENV"] == "production":
@@ -41,6 +42,8 @@ def register(app: Flask) -> None:
             f"Errores escalados: {result.reports}. "
             f"Documentos: {result.documents}. "
             f"Riesgos y decisiones: {result.register}. "
+            f"Reglas: {result.rules}. "
+            f"Tareas que se repiten: {result.recurring}. "
             f"Plantillas: {result.templates}. "
             f"Portafolios: {result.portfolios}. "
             f"Tareas de tickets: {result.ticket_tasks}."

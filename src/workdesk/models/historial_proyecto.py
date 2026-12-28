@@ -3,6 +3,7 @@ from enum import StrEnum
 
 from sqlalchemy import (
     BigInteger,
+    CheckConstraint,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
@@ -17,6 +18,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..extensions import db
+from .admin_audit_log import ActorType
 
 
 class ProjectEvent(StrEnum):
@@ -37,6 +39,7 @@ class ProjectEvent(StrEnum):
     PROYECTO_ESTADOS_MODIFICADOS = "PROYECTO_ESTADOS_MODIFICADOS"
     PROYECTO_ETIQUETAS_MODIFICADAS = "PROYECTO_ETIQUETAS_MODIFICADAS"
     PROYECTO_CAMPOS_MODIFICADOS = "PROYECTO_CAMPOS_MODIFICADOS"
+    PROYECTO_REGLAS_MODIFICADAS = "PROYECTO_REGLAS_MODIFICADAS"
     LINEA_BASE_GUARDADA = "LINEA_BASE_GUARDADA"
     ESTADO_PUBLICADO = "ESTADO_PUBLICADO"
     SPRINT_CREADO = "SPRINT_CREADO"
@@ -59,6 +62,9 @@ class ProjectEvent(StrEnum):
     ERROR_RECIBIDO = "ERROR_RECIBIDO"
     ERROR_ACEPTADO = "ERROR_ACEPTADO"
     ERROR_RECHAZADO = "ERROR_RECHAZADO"
+    RECURRENTE_PROGRAMADA = "RECURRENTE_PROGRAMADA"
+    RECURRENTE_MODIFICADA = "RECURRENTE_MODIFICADA"
+    RECURRENTE_QUITADA = "RECURRENTE_QUITADA"
 
     TAREA_CREADA = "TAREA_CREADA"
     TAREA_MODIFICADA = "TAREA_MODIFICADA"
@@ -96,6 +102,9 @@ class ProjectHistory(db.Model):
 
     Con `tarea_id`, el evento es de esa tarea; con `raid_id`, de ese riesgo, supuesto, problema o
     decisión. Una sola tabla: la actividad del proyecto es siempre la de todo junto.
+
+    Lo que hace una regla o una tarea que se repite lo hace el sistema: no tiene persona, y el
+    `contexto` dice cuál fue (`regla` o `recurrente`).
     """
 
     __tablename__ = "historial_proyecto"
@@ -111,6 +120,11 @@ class ProjectHistory(db.Model):
             ["registro_raid.proyecto_id", "registro_raid.id"],
             name="fk_historial_proyecto_raid_del_proyecto",
             ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "(actor_tipo = 'SISTEMA' AND actor_usuario_id IS NULL) "
+            "OR (actor_tipo = 'USUARIO' AND actor_usuario_id IS NOT NULL)",
+            name="ck_historial_proyecto_actor_coherente",
         ),
         Index(
             "ix_historial_proyecto_raid_fecha",
@@ -138,8 +152,14 @@ class ProjectHistory(db.Model):
     fecha_hora: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
-    actor_usuario_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("usuarios.id", ondelete="RESTRICT"), nullable=False
+    actor_tipo: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default=ActorType.USUARIO.value,
+        server_default=ActorType.USUARIO.value,
+    )
+    actor_usuario_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("usuarios.id", ondelete="RESTRICT"), nullable=True
     )
     tipo_evento: Mapped[str] = mapped_column(String(50), nullable=False)
     # Lo que cambió, con nombres y no con ids.

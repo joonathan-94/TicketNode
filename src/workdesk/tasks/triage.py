@@ -212,11 +212,8 @@ def accept_report(report: ErrorEscalado, sprint_id: int | None, *, actor: User) 
         },
         report.ticket,
         actor=actor,
+        sprint_id=sprint_id,
     )
-
-    if sprint_id is not None:
-        service.set_sprint(task, sprint_id, actor=actor)
-
     _accepted(report, task, actor)
 
     return task

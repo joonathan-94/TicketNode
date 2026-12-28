@@ -2150,7 +2150,7 @@ Las dos mediciones son del mismo día y del mismo equipo, una después de la otr
 
 ### Proyectos IV (`v2.3.0`)
 
-En desarrollo. El alcance está en `13`, sección 8 (EVO-08, EVO-27, EVO-29 y EVO-55 a EVO-57); las reglas en `06`, desde RN-225; y los permisos en `03`, secciones 17 ter a 17 septies.
+En desarrollo. El alcance está en `13`, sección 8 (EVO-08, EVO-27, EVO-29 y EVO-55 a EVO-57); las reglas en `06`, desde RN-225; y los permisos en `03`, secciones 17 ter a 17 octies.
 
 | Entrega | Qué deja |
 | --- | --- |
@@ -2159,7 +2159,7 @@ En desarrollo. El alcance está en `13`, sección 8 (EVO-08, EVO-27, EVO-29 y EV
 | 3. Salud e informes ✓ | Contar cómo va cada proyecto, la salud que sale de sus fechas, el recordatorio semanal, el panel de Supervisión, las descargas y el informe para imprimir (PR #136) |
 | 4. Portafolios ✓ | Agrupar proyectos que persiguen lo mismo y ver juntos su avance, su salud y sus fechas en una hoja de ruta (PR #137) |
 | 5. Documentos y registro RAID ✓ | Las páginas de un proyecto, con todas sus versiones, y sus riesgos, supuestos, problemas y decisiones (PR #138) |
-| 6. Automatizaciones y recurrentes | Reglas de un catálogo cerrado y tareas que se repiten |
+| 6. Automatizaciones y recurrentes ✓ | Reglas de un catálogo cerrado, que se prueban antes de encenderlas, y tareas que se repiten (PR #139) |
 | 7. Cierre | La revisión total, las capturas, la escala y la versión `2.3.0` |
 
 ### Tiempo real: evaluación posterior al MVP

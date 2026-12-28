@@ -119,6 +119,8 @@ class AuditAction(StrEnum):
     # Lo mismo, con una etiqueta o un campo personalizado.
     PROYECTO_ETIQUETAS_MODIFICADAS = "PROYECTO_ETIQUETAS_MODIFICADAS"
     PROYECTO_CAMPOS_MODIFICADOS = "PROYECTO_CAMPOS_MODIFICADOS"
+    # Una regla del proyecto creada, cambiada, encendida, apagada o quitada.
+    PROYECTO_REGLAS_MODIFICADAS = "PROYECTO_REGLAS_MODIFICADAS"
     # Plantillas de proyecto (`entidad_tipo` es "plantilla_proyecto"; `detalle`, su nombre).
     PLANTILLA_CREADA = "PLANTILLA_CREADA"
     PLANTILLA_MODIFICADA = "PLANTILLA_MODIFICADA"

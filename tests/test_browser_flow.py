@@ -2,9 +2,10 @@
 accesibilidad en los dos temas y en el celular (docs/11, 41.1 octies)."""
 
 import pytest
+from sqlalchemy import func
 
 from src.workdesk.extensions import db
-from src.workdesk.models import Proyecto
+from src.workdesk.models import Proyecto, Tarea
 from src.workdesk.seeds.demo_projects_data import NETWORK, PORTAL
 from tests import test_browser, test_browser_gantt
 from tests.test_browser import (
@@ -44,15 +45,22 @@ def visitor(app, plan, live_server, browser):
     assert [error for seen in problems for error in seen.errors] == []
 
 
-def test_the_stages_and_the_times_are_read_with_the_mouse_and_the_keyboard(visitor):
+def test_the_stages_and_the_times_are_read_with_the_mouse_and_the_keyboard(app, visitor):
     page = visitor(NETWORK)
+
+    # Las que se repiten y ya se hicieron se suman a las 14 de siempre; dependen del día.
+    with app.app_context():
+        repeated = db.session.scalar(
+            db.select(func.count(Tarea.fecha_fin_real)).where(Tarea.recurrente_id.is_not(None))
+        )
+
     stages = chart(page, "Cuántas hay en cada etapa")
     plot, tip = stages.locator(".sprint-chart__plot"), stages.locator(".sprint-chart__tip")
 
     expect(tip).to_be_hidden()
     plot.press("End")
     expect(tip).to_contain_text("3 En curso")
-    expect(tip).to_contain_text("14 Hechas en el período")
+    expect(tip).to_contain_text(f"{14 + repeated} Hechas en el período")
     plot.hover(position={"x": 2, "y": 60})
     expect(tip).to_contain_text("0 Hechas en el período")
 

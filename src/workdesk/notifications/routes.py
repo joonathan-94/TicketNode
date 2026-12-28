@@ -34,6 +34,8 @@ _PROJECT_PAGES = {
     NotificationEvent.ERROR_RECIBIDO: ("projects.triage_page", {}),
     NotificationEvent.RAID_ASIGNADO: ("projects.raid_list_page", {"ver": "mios"}),
     NotificationEvent.RAID_POR_REVISAR: ("projects.raid_list_page", {"ver": "revisar"}),
+    # El de una sola tarea abre esa tarea.
+    NotificationEvent.AVISO_DE_REGLA: ("projects.list_page", {}),
 }
 
 _ASSET_LISTS = {

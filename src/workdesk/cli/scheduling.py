@@ -27,7 +27,8 @@ def register(app: Flask) -> None:
     def run_scheduler_command(once: bool, interval: int | None) -> None:
         """Avisa de los SLA próximos a vencer o vencidos, cierra los tickets Resueltos que
         nadie validó y avisa de los activos con la vida útil cumplida o la garantía por vencer
-        y de las tareas que vencen, y recuerda contar cómo van los proyectos de equipo.
+        y de las tareas que vencen, recuerda contar cómo van los proyectos de equipo, crea las
+        tareas que se repiten y aplica las reglas a las tareas que vencieron.
 
         Sin opciones se queda en marcha y repite las tareas cada pocos segundos (se
         detiene con Ctrl+C). Con --once las ejecuta una vez. Las tareas se pueden
@@ -38,33 +39,9 @@ def register(app: Flask) -> None:
         # planificador está en marcha (ver `logging_config.py`).
         use_log_file(current_app, SCHEDULER_LOG_FILE)
 
-        def report(result: SchedulerResult) -> None:
-            click.echo(
-                f"SLA próximo a vencer: {result.warnings}. "
-                f"SLA vencido: {result.breaches}. "
-                f"Tickets cerrados automáticamente: {result.closed}. "
-                f"Errores: {result.failures}."
-            )
-
-            if result.assets:
-                click.echo(f"Avisos de activos: {result.assets}.")
-
-            if result.tasks:
-                click.echo(f"Avisos de tareas: {result.tasks}.")
-
-            if result.projects:
-                click.echo(f"Proyectos por contar cómo van: {result.projects}.")
-
-            if result.reviews:
-                click.echo(f"Riesgos y decisiones por revisar: {result.reviews}.")
-
-            if result.retained:
-                noun = "elemento eliminado" if result.retained == 1 else "elementos eliminados"
-                click.echo(f"Retención: {result.retained} {noun}.")
-
         if once:
             result = run_once()
-            report(result)
+            _report(result)
 
             if result.failures:
                 raise click.ClickException(
@@ -83,7 +60,38 @@ def register(app: Flask) -> None:
             # En el bucle solo se informa cuando hubo algo que hacer.
             run_loop(
                 wait,
-                on_result=lambda result: report(result) if any(vars(result).values()) else None,
+                on_result=lambda result: _report(result) if any(vars(result).values()) else None,
             )
         except KeyboardInterrupt:
             click.echo("Planificador detenido.")
+
+
+def _report(result: SchedulerResult) -> None:
+    click.echo(
+        f"SLA próximo a vencer: {result.warnings}. "
+        f"SLA vencido: {result.breaches}. "
+        f"Tickets cerrados automáticamente: {result.closed}. "
+        f"Errores: {result.failures}."
+    )
+
+    if result.assets:
+        click.echo(f"Avisos de activos: {result.assets}.")
+
+    if result.tasks:
+        click.echo(f"Avisos de tareas: {result.tasks}.")
+
+    if result.projects:
+        click.echo(f"Proyectos por contar cómo van: {result.projects}.")
+
+    if result.reviews:
+        click.echo(f"Riesgos y decisiones por revisar: {result.reviews}.")
+
+    if result.created:
+        click.echo(f"Tareas creadas porque se repiten: {result.created}.")
+
+    if result.rules:
+        click.echo(f"Reglas aplicadas a tareas vencidas: {result.rules}.")
+
+    if result.retained:
+        noun = "elemento eliminado" if result.retained == 1 else "elementos eliminados"
+        click.echo(f"Retención: {result.retained} {noun}.")

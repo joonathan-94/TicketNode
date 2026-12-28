@@ -49,6 +49,7 @@ from ..security import (
     can_view_project,
     is_responsible_supervisor,
 )
+from ..system_actor import SystemActor
 from .preferences import Audience, is_enabled
 from .service import notify_many
 
@@ -577,6 +578,33 @@ def notify_tasks_due(tasks: list[Tarea], *, overdue: bool) -> None:
         )
 
 
+def rule_notice_people(task: Tarea, people: list[User], cause_id: int | None) -> list[User]:
+    """A quiénes de `people` les llegaría el aviso de una regla. Nadie, si el Administrador lo
+    apagó."""
+    if not is_enabled(E.AVISO_DE_REGLA, Audience.PROYECTO):
+        return []
+
+    return [person for person in _viewers(task, people) if person.id != cause_id]
+
+
+def notify_rule(rule: str, what: str, tasks: list[Tarea], person: User) -> None:
+    """Lo que una regla pide avisar: a cada persona, uno solo por regla. `what` es lo que pasó con
+    la tarea: «venció sin terminar»."""
+    one = len(tasks) == 1
+    _send(
+        Audience.PROYECTO,
+        E.AVISO_DE_REGLA,
+        [person],
+        title=_short(rule),
+        message=(
+            f"La tarea {_task_label(tasks[0])} {what}."
+            if one
+            else f"{len(tasks)} tareas del proyecto {tasks[0].proyecto.codigo}: {_codes(tasks)}."
+        ),
+        **(_about(tasks[0]) if one else {"project": tasks[0].proyecto}),
+    )
+
+
 def _in_charge(task: Tarea) -> list[User]:
     if task.ticket is not None:
         return _technicians(task.ticket)
@@ -782,17 +810,25 @@ def _active_people(role: RoleCode) -> list[User]:
     )
 
 
-def _others(people: list[User], actor: User | None) -> list[User]:
-    """Las personas menos quien hizo el cambio (`actor` es None si fue el sistema:
-    entonces nadie se excluye)."""
-    return [person for person in people if actor is None or person.id != actor.id]
+def _others(people: list[User], actor: User | SystemActor | None) -> list[User]:
+    """Las personas menos quien hizo el cambio: lo está viendo en la pantalla. Nadie se excluye si
+    fue el sistema por su cuenta; con una regla, quien la puso en marcha."""
+    if isinstance(actor, SystemActor):
+        done_by = actor.cause_id
+    else:
+        done_by = None if actor is None else actor.id
+
+    return [person for person in people if person.id != done_by]
 
 
 def _is_staff(user: User) -> bool:
     return user.rol.codigo in _STAFF_ROLE_CODES
 
 
-def _name(user: User) -> str:
+def _name(user: User | SystemActor) -> str:
+    if isinstance(user, SystemActor):
+        return user.name
+
     return f"{user.nombre} {user.apellido}".strip()
 
 

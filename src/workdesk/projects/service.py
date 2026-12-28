@@ -12,6 +12,7 @@ from ..cleaning import clean_optional_reason, clean_required_reason
 from ..extensions import db
 from ..formatting import local_day
 from ..models import (
+    Automatizacion,
     CampoPersonalizado,
     EstadoTareaProyecto,
     Etiqueta,
@@ -363,6 +364,12 @@ def delete_project(project: Proyecto, *, actor: User, reason=None) -> None:
 
     try:
         with db.session.begin_nested():
+            # Las reglas nombran estados, etiquetas y opciones: van primero.
+            db.session.execute(
+                delete(Automatizacion)
+                .where(Automatizacion.proyecto_id == project.id)
+                .execution_options(synchronize_session=False)
+            )
             fields = db.select(CampoPersonalizado.id).where(
                 CampoPersonalizado.proyecto_id == project.id
             )

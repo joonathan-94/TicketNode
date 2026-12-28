@@ -155,6 +155,9 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_rich_text",
         "test_project_documents",
         "test_project_raid",
+        "test_project_rules",
+        "test_recurring_tasks",
+        "test_automation_screens",
         "test_seed_demo_projects",
     ),
     # Los dashboards por rol y la carga de trabajo (v0.6.0).
@@ -245,6 +248,7 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_browser_health",
         "test_browser_portfolios",
         "test_browser_documents",
+        "test_browser_automation",
         "test_browser_views",
         "test_browser_work",
         "test_browser_productivity",

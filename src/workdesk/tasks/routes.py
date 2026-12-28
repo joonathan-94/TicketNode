@@ -63,6 +63,7 @@ from .access import (
     task_url,
     visible_task,
 )
+from .cadence import cadence_text
 from .comments import (
     add_comment,
     delete_comment,
@@ -193,6 +194,8 @@ def _task_context(task) -> dict:
         "finish_hint": _finish_hint(task, subtasks, ticket_links) if can_edit else None,
         "finish_state": _done_state(task),
         "following": is_following(current_user, task),
+        # De qué tarea que se repite salió, con cada cuánto lo hace.
+        "recurring": None if task.recurrente is None else cadence_text(task.recurrente),
         "comments": _comment_rows(task),
         "max_comment": MAX_COMMENT_LENGTH,
         "max_step": MAX_STEP_LENGTH,
@@ -353,6 +356,7 @@ def new_task(public_id: int):
             "parent": parent,
             "label_ids": form.etiquetas.data,
             "custom": {field.clave: form[field.clave].data for field in fields},
+            "sprint_id": form.sprint.data,
         }
 
         try:
@@ -361,9 +365,6 @@ def new_task(public_id: int):
                 if ticket is None
                 else create_task_for_ticket(project, form.raw(), ticket, **data)
             )
-
-            if form.sprint.data is not None:
-                service.set_sprint(task, form.sprint.data, actor=current_actor())
 
             db.session.commit()
         except ProjectDataError as error:

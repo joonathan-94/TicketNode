@@ -10,9 +10,11 @@ from src.workdesk.formatting import local_day
 from src.workdesk.models import (
     ActualizacionEstado,
     AdminAuditLog,
+    Automatizacion,
     Comment,
     DocumentoProyecto,
     DocumentoVersion,
+    EjecucionAutomatizacion,
     ErrorEscalado,
     Mencion,
     Notificacion,
@@ -24,6 +26,7 @@ from src.workdesk.models import (
     Sprint,
     Tarea,
     TareaDependencia,
+    TareaRecurrente,
     TareaSprint,
     TareaTicket,
     TaskCategory,
@@ -50,6 +53,7 @@ from src.workdesk.seeds import (
     seed_roles,
 )
 from src.workdesk.seeds.demo_assets_data import DEMO_ASSETS
+from src.workdesk.seeds.demo_automation import DEMO_AUTOMATION
 from src.workdesk.seeds.demo_documents import DEMO_PAPERS
 from src.workdesk.seeds.demo_portfolios import DEMO_PORTFOLIOS
 from src.workdesk.seeds.demo_projects import _all_tasks
@@ -475,6 +479,32 @@ def test_the_projects_bring_their_documents_and_their_register(loaded):
     )
     again = seed_demo_projects(NOW)
     assert (again.documents, again.register) == (0, 0)
+
+
+def test_the_projects_bring_their_rules_and_what_repeats(loaded):
+    rules = db.session.scalars(db.select(Automatizacion)).all()
+    items = db.session.scalars(db.select(TareaRecurrente)).all()
+    demos = DEMO_AUTOMATION.values()
+
+    assert (loaded.rules, len(rules)) == (sum(len(d.rules) for d in demos),) * 2
+    assert (loaded.recurring, len(items)) == (sum(len(d.recurring) for d in demos),) * 2
+    assert {rule.encendida for rule in rules} == {True, False}
+
+    backups = next(item for item in items if "respaldos" in item.titulo)
+    created = db.session.scalars(
+        db.select(Tarea).where(Tarea.recurrente_id == backups.id).order_by(Tarea.id)
+    ).all()
+    today = local_day(NOW)
+    assert len(created) >= 3 and backups.proxima_fecha > today
+    # Todas hechas menos la última, que no está atrasada, y cada una se contó.
+    assert [task.terminada for task in created] == [True] * (len(created) - 1) + [False]
+    assert created[-1].fecha_fin >= today
+    runs = db.session.scalars(db.select(EjecucionAutomatizacion)).all()
+    assert [run.tarea_id for run in runs] == [task.id for task in created[:-1]]
+    assert all(run.hecho and run.fecha_hora <= NOW for run in runs)
+
+    again = seed_demo_projects(NOW)
+    assert (again.rules, again.recurring) == (0, 0)
 
 
 # --- Lo que falta, lo que ya estaba y lo que alguien cambió ------------------------------------

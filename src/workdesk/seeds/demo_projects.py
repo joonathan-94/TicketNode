@@ -9,7 +9,7 @@ Un proyecto se reconoce por su nombre: volver a ejecutarla no duplica ni toca lo
 completa lo que se pudo cargar después: los vínculos con los tickets y los equipos de demostración,
 las dependencias entre las tareas, la línea base, cómo iban los proyectos, los sprints, las
 versiones, los errores que escalaron los tickets, los documentos, los registros de riesgos y
-decisiones, las plantillas y los portafolios.
+decisiones, las reglas, las tareas que se repiten, las plantillas y los portafolios.
 """
 
 from collections import defaultdict
@@ -27,9 +27,11 @@ from ..formatting import local_day, start_of_local_day
 from ..models import (
     Activo,
     ActualizacionEstado,
+    Automatizacion,
     Comment,
     DocumentoProyecto,
     DocumentoVersion,
+    EjecucionAutomatizacion,
     ErrorEscalado,
     Grupo,
     LineaBase,
@@ -50,9 +52,11 @@ from ..models import (
     Tarea,
     TareaActivo,
     TareaDependencia,
+    TareaRecurrente,
     TareaResponsable,
     TareaSprint,
     TareaTicket,
+    TaskCategory,
     Ticket,
     TicketHistory,
     TipoProyecto,
@@ -70,6 +74,7 @@ from ..projects.labels import active_labels, add_label
 from ..projects.members import add_member
 from ..projects.raid import close_raid, register_raid
 from ..projects.releases import create_release, publish_release
+from ..projects.rules import add_rule, switch_rule
 from ..projects.saved_views import save_view, view_params
 from ..projects.service import (
     ACTIONS,
@@ -91,14 +96,18 @@ from ..security import CLOSED_STATE, RESOLVED_STATE
 from ..sla.periods import current_time
 from ..sla.work_calendar import resolve_work_calendar
 from ..tasks import service
+from ..tasks.cadence import next_date
 from ..tasks.comments import add_comment
 from ..tasks.dependency_changes import add_dependency
 from ..tasks.links import link_asset, link_ticket
+from ..tasks.recurring import add_recurring, create_due, pause_recurring
 from ..tasks.releases import put_in_release
 from ..tasks.sprints import put_in_sprint
 from ..tasks.triage import reject_report, report_error
+from ..tasks.workdays import Workdays
 from ..tickets.service import TicketRuleError
 from ..tickets.tasks import add_task, set_done
+from .demo_automation import DEMO_AUTOMATION, DemoRecurring, DemoRule
 from .demo_documents import DEMO_PAPERS, DemoDocument, DemoRaid
 from .demo_portfolios import seed_demo_portfolios
 from .demo_projects_data import (
@@ -146,6 +155,9 @@ _STAMPED = (
     DocumentoVersion.fecha_hora,
     RegistroRaid.fecha_creacion,
     RegistroRaid.fecha_cierre,
+    Automatizacion.fecha_creacion,
+    EjecucionAutomatizacion.fecha_hora,
+    TareaRecurrente.fecha_creacion,
     TicketHistory.fecha_hora,
 )
 
@@ -170,6 +182,8 @@ class DemoProjectsResult:
     reports: int = 0
     documents: int = 0
     register: int = 0
+    rules: int = 0
+    recurring: int = 0
     templates: int = 0
     portfolios: int = 0
     warnings: list[str] = field(default_factory=list)
@@ -208,6 +222,7 @@ def seed_demo_projects(now: datetime | None = None) -> DemoProjectsResult:
         result.releases = _add_releases(base.users, stored)
         result.reports = _add_reports(base.users, stored, now)
         result.documents, result.register = _add_papers(base, stored)
+        result.rules, result.recurring = _add_automation(base, stored, now)
         result.ticket_tasks = _add_ticket_tasks(base, now)
         result.templates = seed_demo_templates(base.users[MARCELA])
         result.portfolios = seed_demo_portfolios(base.users[MARCELA])
@@ -1101,6 +1116,131 @@ def _tell_raid(demo: DemoRaid, project: Proyecto, base: _Base, moment) -> None:
         )
         _stamp(moment(day, 16))
         _stamp_modified([item], moment(day, 16))
+
+
+def _add_automation(
+    base: _Base, stored: dict[tuple[str, str], Tarea], now: datetime
+) -> tuple[int, int]:
+    """Las reglas y las tareas que se repiten de los proyectos que no tienen; devuelve cuántas."""
+    rules = recurring = 0
+
+    for item in DEMO_PROJECTS:
+        demos = DEMO_AUTOMATION.get(item.name)
+        project = next((t.proyecto for (name, _title), t in stored.items() if name == item.name), None)
+
+        if demos is None or project is None or project.solo_lectura:
+            continue
+
+        if not _has_any(Automatizacion, project):
+            for demo in demos.rules:
+                _tell_rule(demo, project, base)
+                rules += 1
+
+        if not _has_any(TareaRecurrente, project):
+            for demo in demos.recurring:
+                _tell_recurring(demo, project, base, now)
+                recurring += 1
+
+    db.session.expire_all()
+
+    return rules, recurring
+
+
+def _tell_rule(demo: DemoRule, project: Proyecto, base: _Base) -> None:
+    labels = {label.nombre: str(label.id) for label in active_labels(project)}
+    # Cada dato de la regla, con lo que dice cómo se llama lo que nombra.
+    ids = {
+        "condicion_etiqueta": labels,
+        "accion_etiqueta": labels,
+        "condicion_tipo": base.task_types,
+        "condicion_prioridad": base.priorities,
+        "accion_responsable": {name: str(user.id) for name, user in base.users.items()},
+    }
+    chosen = {
+        name: ids[name][value] if name in ids else value
+        for name, value in (demo.only | demo.then).items()
+    }
+    rule = add_rule(
+        project, {"nombre": demo.name, "evento": demo.when, **chosen}, actor=base.users[demo.who]
+    )
+
+    if demo.since is not None:
+        switch_rule(rule, True, actor=base.users[demo.who])
+        rule.encendida_desde = base.days[demo.since]
+
+    moment = start_of_local_day(base.days[demo.day]) + timedelta(hours=10)
+    _stamp(moment)
+    _stamp_modified([rule], moment)
+
+
+def _tell_recurring(demo: DemoRecurring, project: Proyecto, base: _Base, now: datetime) -> None:
+    owner = base.users[demo.who]
+    start = base.days[demo.day]
+    members = {member.usuario_id for member in project.miembros_vigentes}
+    people = [base.users[name] for name in demo.to if base.users[name].id in members]
+    labels = [label.id for label in active_labels(project) if label.nombre in demo.labels]
+    item = add_recurring(
+        project,
+        {
+            "titulo": demo.title,
+            "descripcion": demo.text,
+            "prioridad_id": base.priorities.get(demo.priority),
+            "plazo": str(demo.days),
+            "fecha_inicio": start.isoformat(),
+            **demo.cadence,
+        },
+        actor=owner,
+        assignee_ids=[user.id for user in people],
+        label_ids=labels,
+    )
+    _stamp(start_of_local_day(start) + timedelta(hours=8))
+
+    if demo.paused:
+        pause_recurring(item, True, actor=owner)
+        paused = start_of_local_day(base.days[demo.day + 1]) + timedelta(hours=9)
+        _stamp(paused)
+        _stamp_modified([item], paused)
+
+        return
+
+    # Las que habría creado el planificador, en su día.
+    workdays = Workdays()
+    item.proxima_fecha = next_date(item, start - timedelta(days=1))
+    created: list[Tarea] = []
+
+    while (moment := _creation(item, workdays)) is not None and moment <= now:
+        if created:
+            _finish(created[-1], people, created[-1].fecha_fin)
+
+        created.append(create_due(item.id, local_day(moment)))
+        _stamp(moment)
+
+    # La última queda por hacer, salvo que su plazo ya haya pasado.
+    if created and created[-1].fecha_fin < local_day(now):
+        _finish(created[-1], people, created[-1].fecha_fin)
+
+    db.session.execute(
+        delete(Notificacion).where(Notificacion.tarea_id.in_([task.id for task in created]))
+    )
+
+
+def _creation(item: TareaRecurrente, workdays: Workdays) -> datetime | None:
+    if item.proxima_fecha is None:
+        return None
+
+    return start_of_local_day(workdays.starting(item.proxima_fecha)) + timedelta(hours=8)
+
+
+def _finish(task: Tarea, people: list[User], day: date) -> None:
+    """La hace quien la tiene, el día en que terminaba su plazo."""
+    done = next(s for s in active_states(task.proyecto) if s.categoria == TaskCategory.HECHA)
+    service.change_state(task, done.id, actor=people[0], notify=False)
+    db.session.flush()
+    _write(Tarea, Tarea.id == task.id, {"fecha_inicio_real": day, "fecha_fin_real": day})
+    moment = start_of_local_day(day) + timedelta(hours=15)
+    _stamp(moment)
+    _stamp_modified([task], moment)
+    db.session.expire(task)
 
 
 def _forget_notices(*events: NotificationEvent) -> None:

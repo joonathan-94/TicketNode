@@ -265,7 +265,8 @@ def can_create_task(user, project) -> bool:
 
 def can_contribute(user, project) -> bool:
     """Escribir y corregir documentos, y registrar riesgos, supuestos, problemas y decisiones
-    (docs/06, RN-243 y RN-246): los mismos que pueden crear tareas."""
+    (docs/06, RN-243 y RN-246), y programar tareas que se repiten (RN-255): los mismos que pueden
+    crear tareas."""
     return can_create_task(user, project)
 
 
@@ -283,6 +284,14 @@ def can_edit_raid(user, item) -> bool:
     return can_manage_project(user, item.proyecto) or (
         user.id in (item.usuario_creacion_id, item.responsable_id)
         and _participates_in(user, item.proyecto)
+    )
+
+
+def can_edit_recurring(user, item) -> bool:
+    """Cambiar, pausar y quitar una tarea que se repite (docs/06, RN-255): quien gestiona el
+    proyecto, todas; quien participa, las que programó."""
+    return can_manage_project(user, item.proyecto) or (
+        item.usuario_creacion_id == user.id and _participates_in(user, item.proyecto)
     )
 
 
