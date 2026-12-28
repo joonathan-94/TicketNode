@@ -17,10 +17,13 @@ Qué hace:
    hasta llegar al total pedido. También multiplica los activos (`--assets`), con sus
    entregas, y vincula un equipo a uno de cada dos tickets, y agrega proyectos de 2 000 tareas
    (la meta de `docs/13`) hasta llegar a `--tasks`, con sus personas, comentarios, etiquetas y
-   campos.
+   campos, sus documentos, su registro, sus reglas y lo que contó cada semana, y tres años de
+   ausencias del personal.
 3. Recorre las pantallas principales con un usuario de cada rol, con la aplicación en el
    mismo proceso (sin red ni servidor web), y para cada una anota el tiempo de respuesta
    (mediana y percentil 95 de las repeticiones) y las consultas a la base que hace.
+4. Ejecuta dos pasadas del planificador: la primera encuentra todo lo atrasado y la segunda es la
+   de cada minuto, cuando no hay casi nada que hacer.
 
 Lo que mide es la aplicación (consultas, plantillas y Python), no un navegador ni una red:
 los tiempos dependen del equipo, y lo que se compara entre ejecuciones es el orden de
@@ -55,8 +58,11 @@ from src.workdesk.formatting import local_day
 from src.workdesk.models import Role, User
 from src.workdesk.projects.fields import add_field
 from src.workdesk.projects.labels import add_label
+from src.workdesk.projects.portfolios import create_portfolio
+from src.workdesk.projects.rules import add_rule, switch_rule
 from src.workdesk.projects.service import create_project
 from src.workdesk.projects.sprints import create_sprint, start_sprint
+from src.workdesk.scheduler import run_once
 from src.workdesk.security import hash_password
 from src.workdesk.seeds import (
     seed_catalogs,
@@ -68,6 +74,7 @@ from src.workdesk.seeds import (
     seed_roles,
 )
 from src.workdesk.sla.periods import current_time
+from src.workdesk.tasks.recurring import add_recurring
 from tests.database import checked_database_url
 
 SCHEMA = "wd_scale"
@@ -405,6 +412,97 @@ _RELEASE_SQL = (
 )
 
 
+# Casi un año de contar cómo va cada semana, treinta documentos con cinco versiones y un registro
+# de trescientos elementos, uno de cada tres ya cerrado.
+_RECORDS_SQL = (
+    """
+    INSERT INTO actualizaciones_estado (proyecto_id, salud, texto, salud_calculada, avance,
+                                        fecha_hora, usuario_id)
+    SELECT :project, (ARRAY['EN_PLAZO', 'EN_RIESGO', 'ATRASADO'])[1 + n % 3],
+           repeat('Seguimos con las compras y falta una respuesta del proveedor. ', 5),
+           'EN_PLAZO', 100 - 2 * n, now() - n * interval '7 days', :author
+    FROM generate_series(1, 40) AS n
+    """,
+    """
+    INSERT INTO documentos_proyecto (proyecto_id, numero, tipo, titulo, contenido,
+                                     usuario_creacion_id, version)
+    SELECT :project, n, (ARRAY['ACTA', 'ESPECIFICACION', 'MANUAL', 'OTRO'])[1 + n % 4],
+           'Documento ' || n,
+           repeat(E'## Acuerdos\\n\\n- Revisar el **respaldo** de cada sede\\n- Avisar\\n\\n', 60),
+           :author, 5
+    FROM generate_series(1, 30) AS n
+    """,
+    """
+    INSERT INTO documentos_proyecto_versiones (documento_id, numero, tipo, titulo, contenido,
+                                               usuario_id)
+    SELECT id, n, tipo, titulo, contenido, :author
+    FROM documentos_proyecto CROSS JOIN generate_series(1, 5) AS n
+    WHERE proyecto_id = :project
+    """,
+    """
+    INSERT INTO registro_raid (proyecto_id, numero, tipo, titulo, detalle, probabilidad, impacto,
+                               responsable_id, fecha_revision, estado, fecha_cierre,
+                               cerrado_por_usuario_id, usuario_creacion_id)
+    SELECT :project, n, (ARRAY['RIESGO', 'SUPUESTO', 'PROBLEMA', 'DECISION'])[1 + n % 4],
+           'Elemento ' || n, repeat('Lo que se sabe hasta ahora. ', 8),
+           CASE WHEN n % 4 = 0 THEN 1 + n % 3 END, CASE WHEN n % 2 = 0 THEN 1 + n % 3 END,
+           (CAST(:staff AS bigint[]))[1 + n % cardinality(CAST(:staff AS bigint[]))],
+           current_date + n % 60 - 20, CASE WHEN n % 3 = 0 THEN 'DESCARTADO' ELSE 'ABIERTO' END,
+           CASE WHEN n % 3 = 0 THEN now() END,
+           CASE WHEN n % 3 = 0 THEN CAST(:author AS bigint) END, :author
+    FROM generate_series(1, 300) AS n
+    """,
+)
+
+# Cada tarea de la fase puso en marcha todas las reglas una vez.
+_RUNS_SQL = """
+    INSERT INTO ejecuciones_automatizacion (proyecto_id, automatizacion_id, tarea_id, fecha_hora,
+                                            usuario_id, hecho, omitido)
+    SELECT t.proyecto_id, r.id, t.id, now() - (t.id % 180) * interval '1 day', :author,
+           '["avisó a los Responsables del proyecto"]', '[]'
+    FROM tareas t JOIN automatizaciones r ON r.proyecto_id = t.proyecto_id
+    WHERE t.proyecto_id = :project AND t.nivel = 2
+"""
+
+# Tres días cada mes, tres años hacia atrás y tres meses hacia adelante.
+_ABSENCES_SQL = """
+    INSERT INTO ausencias (usuario_id, motivo, fecha_inicio, fecha_fin, usuario_creacion_id)
+    SELECT u, 'VACACIONES', current_date + n * 30 + 2, current_date + n * 30 + 4, u
+    FROM unnest(CAST(:staff AS bigint[])) AS u CROSS JOIN generate_series(-36, 3) AS n
+"""
+
+
+def add_automation(project, values: dict, *, actor: User, today) -> None:
+    """Seis reglas encendidas, dos de ellas a la espera de lo que vence, y diez tareas que se
+    repiten."""
+    for index, when in enumerate(("CATEGORIA:HECHA", "ASIGNADA", "VENCIDA") * 2, start=1):
+        rule = add_rule(
+            project,
+            {"nombre": f"Regla {index}", "evento": when, "accion_aviso": "GESTION"},
+            actor=actor,
+        )
+        switch_rule(rule, True, actor=actor)
+        rule.encendida_desde = today - timedelta(days=60)
+
+    for index in range(1, 11):
+        add_recurring(
+            project,
+            {
+                "titulo": f"Revisar el respaldo {index}",
+                "frecuencia": "SEMANAL",
+                "cada": "1",
+                "dias_semana": [1 + index % 5],
+                "fecha_inicio": str(today),
+                "plazo": "2",
+            },
+            actor=actor,
+            assignee_ids=[values["staff"][index % len(values["staff"])]],
+        )
+
+    db.session.flush()
+    db.session.execute(text(_RUNS_SQL), values)
+
+
 def add_projects(target: int) -> int:
     """Agrega proyectos de 2 000 tareas hasta llegar a `target`; devuelve cuántas tareas hay."""
     count = text("SELECT count(*) FROM tareas")
@@ -464,9 +562,19 @@ def add_projects(target: int) -> int:
         start_sprint(sprint, actor=admin)
         db.session.flush()
 
-        for statement in _SPRINT_SQL + _FLOW_SQL + _RELEASE_SQL:
+        for statement in _SPRINT_SQL + _FLOW_SQL + _RELEASE_SQL + _RECORDS_SQL:
             db.session.execute(text(statement), values)
 
+        add_automation(project, values, actor=admin, today=today)
+
+    db.session.execute(text("DELETE FROM ausencias"))
+    db.session.execute(text(_ABSENCES_SQL), {"staff": staff})
+    team_projects = text("SELECT id FROM proyectos WHERE metodologia <> 'PERSONAL'")
+    create_portfolio(
+        {"nombre": "Portafolio de escala"},
+        db.session.scalars(team_projects).all(),
+        actor=admin,
+    )
     db.session.commit()
     update_statistics()
 
@@ -532,6 +640,15 @@ def pick_users() -> dict[str, tuple[str, list[str]]]:
             "GROUP BY p.public_id, t.public_id, t.id ORDER BY count(*) DESC, t.id LIMIT 1"
         )
     ).one()
+    portfolio = db.session.scalar(text("SELECT max(id) FROM portafolios"))
+    rule = db.session.scalar(
+        text(
+            "SELECT automatizacion_id FROM ejecuciones_automatizacion e "
+            "JOIN proyectos p ON p.id = e.proyecto_id WHERE p.public_id = :p "
+            "GROUP BY automatizacion_id ORDER BY count(*) DESC, automatizacion_id LIMIT 1"
+        ),
+        {"p": project},
+    )
 
     return {
         "Solicitante": (
@@ -583,6 +700,20 @@ def pick_users() -> dict[str, tuple[str, list[str]]]:
                 f"/projects/{project}/table?q=respaldo&agrupar=responsable",
                 f"/projects/{project}/news",
                 f"/projects/{project}/history",
+                f"/projects/{project}/updates",
+                f"/projects/{project}/report",
+                f"/projects/{project}/documents",
+                f"/projects/{project}/documents?q=respaldo",
+                f"/projects/{project}/documents/1",
+                f"/projects/{project}/raid",
+                f"/projects/{project}/raid/1",
+                f"/projects/{project}/automation",
+                f"/projects/{project}/rules/{rule}",
+                "/projects/portfolios",
+                f"/projects/portfolios/{portfolio}",
+                "/absences",
+                "/absences?cuando=anteriores",
+                f"/workload/people/{busiest_technician.id}",
                 f"/tasks/{task}",
             ],
         ),
@@ -591,6 +722,8 @@ def pick_users() -> dict[str, tuple[str, list[str]]]:
             [
                 "/dashboard",
                 "/workload",
+                "/workload/weekly",
+                "/projects/overview",
                 f"/reassign?origen={busiest_technician.id}",
                 "/reports?periodo=365",
                 "/tickets?sin_actividad=1",
@@ -666,6 +799,23 @@ def measure(app, repeats: int) -> tuple[list[tuple], list[float], list[str]]:
     return rows, all_times, errors
 
 
+def measure_scheduler(app) -> list[float]:
+    """Cuánto tardan dos pasadas seguidas del planificador, en segundos."""
+    times = []
+
+    with app.app_context():
+        for _ in range(2):
+            start = time.perf_counter()
+            result = run_once()
+            times.append(time.perf_counter() - start)
+            db.session.remove()
+
+            if result.failures:
+                raise RuntimeError(f"El planificador tuvo {result.failures} fallos.")
+
+    return times
+
+
 def print_report(sizes: dict[str, int], rows, all_times, repeats: int) -> None:
     print()
     print("  ·  ".join(f"{name}: {size:,}" for name, size in sizes.items()))
@@ -723,6 +873,8 @@ def main() -> int:
 
         if all_times:
             print_report(sizes, rows, all_times, args.repeats)
+            first, usual = measure_scheduler(app)
+            print(f"Planificador: {first:.1f} s la primera pasada y {usual:.2f} s la siguiente")
 
         for error in errors:
             print(f"ERROR: {error}")

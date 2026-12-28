@@ -6,11 +6,12 @@ from itertools import product
 
 import pytest
 from sqlalchemy import text as sql
+from sqlalchemy import update as sql_update
 from sqlalchemy.exc import IntegrityError
 
 from src.workdesk.extensions import db
 from src.workdesk.formatting import local_day
-from src.workdesk.models import RaidLevel, RegistroRaid, User
+from src.workdesk.models import RaidLevel, RegistroRaid, Tarea, User
 from src.workdesk.models.registro_raid import MAX_RAID_TEXT_LENGTH, RAID_KINDS
 from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
 from src.workdesk.projects.history import describe
@@ -40,6 +41,7 @@ from src.workdesk.sla.periods import current_time
 from tests import group_helpers, project_helpers
 from tests.project_helpers import member_of, new_project, team_project, who
 from tests.task_helpers import (
+    assignees,
     event_names,
     events,
     load_project,
@@ -334,6 +336,25 @@ def test_it_decides_with_what_is_saved_and_not_with_what_it_had_read(app, ctx, p
 
     with pytest.raises(ProjectDataError):
         change(ctx, item, responsable_id=str(ctx["tec2"]["id"]))
+
+
+def test_who_leaves_hands_over_what_the_others_just_changed(app, ctx, private):
+    """La página de quitar ya leyó lo que esa persona tenía; mientras tanto, otra lo cambia. Quien
+    lo abrió antes de que cambiara de manos no puede pisarlo."""
+    project = load_project(private)
+    item, task = register(ctx, project, to="tec2"), new_task(ctx, project, to=("tec2",))
+    member = member_of(project, ctx, "tec2")
+    assert (item.version, task.version) == (1, 1)
+
+    with db.engine.begin() as other:
+        for model in (RegistroRaid, Tarea):
+            other.execute(sql_update(model).values(version=2, titulo="Cambiado"))
+
+    remove_member(project, member, actor=who(ctx, "tec"), reassign_to=ctx["tec"]["id"])
+    db.session.commit()
+
+    assert (item.version, task.version) == (3, 3)
+    assert item.responsable_id == ctx["tec"]["id"] and assignees(task) == [ctx["tec"]["username"]]
 
 
 def test_a_finished_project_is_only_read(ctx, private):

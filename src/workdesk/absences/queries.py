@@ -25,7 +25,7 @@ from ..models import (
     User,
     UsuarioGrupo,
 )
-from ..search import escape_like
+from ..search import person_matches
 from ..security import STAFF_ROLES, RoleCode, can_use_absences, has_any_role
 from ..tickets.queries import active_state_condition
 
@@ -130,13 +130,7 @@ def list_absences(user: User, filters: AbsenceFilters, today: date, page: int = 
     text = filters.text.strip()[:MAX_SEARCH_LENGTH]
 
     if text:
-        pattern = f"%{escape_like(text)}%"
-        statement = statement.where(
-            db.or_(
-                User.username.ilike(pattern, escape="\\"),
-                (User.nombre + " " + User.apellido).ilike(pattern, escape="\\"),
-            )
-        )
+        statement = statement.where(person_matches(User, text))
 
     if filters.when == PAST:
         statement = statement.where(Ausencia.fecha_fin < today).order_by(

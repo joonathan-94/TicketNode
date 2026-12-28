@@ -136,8 +136,8 @@ def create_task(
     notify: bool = True,
 ) -> Tarea:
     """Crea una tarea con los textos de `raw` y, por su clave, los de `custom` (sus campos
-    personalizados). Quien la crea empieza a seguirla. Con `sprint_id` nace en ese sprint. Sin `notify`, quien llama avisa a los
-    responsables (al crear varias a la vez, un solo aviso)."""
+    personalizados). Quien la crea empieza a seguirla. Con `sprint_id` nace en ese sprint. Sin
+    `notify`, quien llama avisa a los responsables (al crear varias a la vez, un solo aviso)."""
     open_project(project)
 
     if parent is not None:

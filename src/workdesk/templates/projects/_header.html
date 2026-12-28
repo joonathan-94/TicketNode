@@ -139,7 +139,7 @@
     </div>
 {% endif %}
 
-<nav class="page-tabs" aria-label="Secciones del proyecto">
+<nav class="page-tabs{% if project.usa_flujo %} page-tabs--many{% endif %}" aria-label="Secciones del proyecto">
     {% for key, label, icon, endpoint in [
         ('resumen', 'Resumen', 'info-circle', 'projects.detail'),
     ] + ([('backlog', 'Backlog', 'stack', 'projects.backlog_page')] if project.usa_sprints else []) + [

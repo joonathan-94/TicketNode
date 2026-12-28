@@ -523,7 +523,7 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
-Al pasar de `v2.2.0` a la versión en desarrollo (`v2.3.0`) conviene saber que:
+Al pasar de `v2.2.0` a `v2.3.0` conviene saber que:
 
 - **Cinco migraciones** (`create_absences`, `create_project_status_updates`, `create_portfolios`, `create_project_documents_and_raid` y `create_automations_and_recurring_tasks`): el paso 2 las aplica. Sin ellas fallan las ausencias, la reasignación y los proyectos.
 - **El personal gana la opción «Ausencias»** en el menú. No cambia ningún ticket ni ningún proyecto.

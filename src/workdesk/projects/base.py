@@ -14,11 +14,23 @@ from sqlalchemy.exc import IntegrityError
 
 from ..audit import record_admin_event
 from ..extensions import db
-from ..models import ProjectEvent, Proyecto, Role, User
+from ..models import (
+    CampoPersonalizado,
+    EstadoTareaProyecto,
+    Etiqueta,
+    OpcionCampo,
+    ProjectEvent,
+    Proyecto,
+    Role,
+    User,
+)
 from ..security import STAFF_ROLES
 from .history import has_content, record_event
 
 ENTITY = "proyecto"
+
+# Lo que un proyecto ofrece a sus tareas y alguien puede retirar.
+_OFFERED = (EstadoTareaProyecto, Etiqueta, CampoPersonalizado, OpcionCampo)
 
 
 class ProjectRuleError(ValueError):
@@ -53,6 +65,12 @@ def lock_project(project: Proyecto) -> Proyecto:
 
     if found is None:
         raise ProjectRuleError("El proyecto ya no existe.")
+
+    # Volver a pedir una lista no actualiza los elementos que la sesión ya tenía: un estado recién
+    # desactivado seguiría pareciendo en uso.
+    for item in list(db.session.identity_map.values()):
+        if isinstance(item, _OFFERED):
+            db.session.expire(item)
 
     db.session.expire(project, ["miembros_vigentes", "estados_tarea", "etiquetas", "campos"])
 

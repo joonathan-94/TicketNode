@@ -347,6 +347,7 @@ def open_raid_of(user: User, project: Proyecto | None = None) -> list[RegistroRa
         .where(RegistroRaid.responsable_id == user.id, _open())
         .options(joinedload(RegistroRaid.proyecto))
         .order_by(RegistroRaid.proyecto_id, RegistroRaid.numero)
+        .execution_options(populate_existing=True)
     )
 
     if project is not None:

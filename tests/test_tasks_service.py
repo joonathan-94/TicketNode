@@ -4,6 +4,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 import pytest
+from sqlalchemy import update as sql_update
 from sqlalchemy.exc import IntegrityError
 
 from src.workdesk.extensions import db
@@ -11,7 +12,7 @@ from src.workdesk.formatting import local_day
 from src.workdesk.models import Tarea, TareaResponsable, TaskCategory, TipoTarea
 from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
 from src.workdesk.projects.service import ACTIONS, change_state, set_archived
-from src.workdesk.projects.states import update_state
+from src.workdesk.projects.states import add_state, update_state
 from src.workdesk.security import can_create_task, can_edit_task
 from src.workdesk.sla.periods import current_time
 from src.workdesk.tasks import service
@@ -31,6 +32,8 @@ from tests.task_helpers import (
     events,
     milestone_type,
     move,
+    new_field,
+    new_label,
     new_task,
     notice_types,
     state_of,
@@ -553,3 +556,35 @@ def test_leaving_the_project_ends_the_right_to_edit(ctx, project):
     assert not can_edit_task(who(ctx, "tec2"), task)
     join(ctx, project, "tec2")
     assert can_edit_task(who(ctx, "tec2"), task)
+
+
+@pytest.mark.parametrize("kind", ["estado", "etiqueta", "campo"])
+def test_what_somebody_just_put_away_is_no_longer_accepted(ctx, project, kind):
+    """La página ya leyó lo que el proyecto ofrece; otra persona lo retira antes del cambio."""
+    task = new_task(ctx, project)
+    label = new_label(ctx, project, "Compras")
+    field = new_field(ctx, project, "Costo")
+    review = add_state(
+        project,
+        {"nombre": "En pruebas", "categoria": "EN_CURSO", "tono": "purple"},
+        actor=who(ctx, "tec"),
+    )
+    db.session.commit()
+    assert {review.activo, label.activo, field.activo} == {True}
+    assert review in project.estados_tarea and label in project.etiquetas and field in project.campos
+    gone = {"estado": review, "etiqueta": label, "campo": field}[kind]
+
+    with db.engine.begin() as other:
+        model = type(gone)
+        other.execute(sql_update(model).where(model.id == gone.id).values(activo=False))
+
+    if kind == "campo":
+        # Lo que venga de un campo archivado se ignora, como en cualquier formulario.
+        assert not new_task(ctx, project, custom={field.clave: "120"}).valores
+        return
+
+    with pytest.raises(ProjectRuleError):
+        if kind == "estado":
+            service.change_state(task, review.id, actor=who(ctx, "tec"))
+        else:
+            new_task(ctx, project, label_ids=[label.id])

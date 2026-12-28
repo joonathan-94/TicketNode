@@ -245,7 +245,7 @@
     color: var(--wd-text-primary);
 }
 
-/* Un proyecto Scrum tiene trece: sin iconos y más juntas caben al lado de la barra lateral. */
+/* Al lado de la barra lateral caben sin iconos y más juntas. */
 @media (max-width: 1399.98px) {
     .page-tabs__tab {
         padding-inline: 9px;
@@ -254,6 +254,15 @@
     .page-tabs__tab .bi {
         display: none;
     }
+}
+
+/* Un proyecto Kanban tiene doce y uno Scrum, trece: con iconos no caben ni en una pantalla ancha. */
+.page-tabs--many .page-tabs__tab {
+    padding-inline: 9px;
+}
+
+.page-tabs--many .page-tabs__tab .bi {
+    display: none;
 }
 
 /* Si aun así no caben, en una pantalla mediana pasan a otra fila. En el celular se deslizan. */

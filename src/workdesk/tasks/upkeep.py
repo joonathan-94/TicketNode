@@ -48,6 +48,8 @@ def _open_assignments(user: User):
         )
         .options(joinedload(TareaResponsable.tarea).joinedload(Tarea.proyecto))
         .order_by(TareaResponsable.tarea_id)
+        # La página que pregunta a quién pasan ya las leyó, y otra persona pudo cambiarlas.
+        .execution_options(populate_existing=True)
     )
 
 
@@ -160,7 +162,9 @@ def move_tasks(
     """Pasa todas las tareas de un estado a otro de la misma categoría: para el avance, las
     fechas y los avisos no cambia nada."""
     tasks = db.session.scalars(
-        db.select(Tarea).where(Tarea.proyecto_id == project.id, Tarea.estado_id == state.id)
+        db.select(Tarea)
+        .where(Tarea.proyecto_id == project.id, Tarea.estado_id == state.id)
+        .execution_options(populate_existing=True)
     ).all()
 
     for task in tasks:

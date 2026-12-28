@@ -102,15 +102,18 @@ def test_a_rule_is_tried_turned_on_and_removed(page, data):
     expect(page.get_by_text("La regla «Avisar lo que se asigna» se quitó.")).to_be_visible()
 
 
-def test_the_tabs_of_a_scrum_project_fit_in_one_row(data, live_server, browser):
+@pytest.mark.parametrize("person, kind, count", [(FRANCISCA, "scrum", 13), (MARCELA, "kanban", 12)])
+def test_the_tabs_of_a_project_fit_in_one_row(data, live_server, browser, person, kind, count):
     page, _problems = test_browser.open_page(browser, live_server)
-    test_browser.enter(page, FRANCISCA)
-    page.set_viewport_size({"width": 1366, "height": 768})
-    page.goto(f"/projects/{data['scrum']}/automation")
-    tops = page.locator(".page-tabs__tab").evaluate_all(
-        "tabs => tabs.map(tab => tab.getBoundingClientRect().top)"
-    )
-    assert len(tops) == 13 and len(set(tops)) == 1
+    test_browser.enter(page, person)
+    page.goto(f"{data['url'] if kind == 'kanban' else f'/projects/{data["scrum"]}'}/automation")
+
+    for width in (1366, 1440, 1536, 1680, 1920):
+        page.set_viewport_size({"width": width, "height": 900})
+        tops = page.locator(".page-tabs__tab").evaluate_all(
+            "tabs => tabs.map(tab => tab.getBoundingClientRect().top)"
+        )
+        assert len(tops) == count and len(set(tops)) == 1, width
 
 
 def test_it_does_not_need_javascript(data, live_server, browser):

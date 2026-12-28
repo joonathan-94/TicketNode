@@ -21,8 +21,8 @@ from ..models import AbsenceReason, Ausencia, AwayPeriod, DayPart, User
 from ..models.ausencia import MAX_ABSENCE_DETAIL_LENGTH
 from ..notifications.events import notify_absence
 from ..query_params import parse_date
-from ..security import can_manage_absences_of
 from ..sla.periods import current_time
+from .queries import managed_people_condition
 
 ENTITY = "ausencia"
 FIELDS = ("motivo", "fecha_inicio", "fecha_fin", "jornada", "detalle")
@@ -119,22 +119,29 @@ def _check_dates(first: date, last: date, current: Ausencia | None, problems: di
 
 
 def _lock_person(user_id: int) -> User | None:
-    """Bloquea a la persona y la relee, con sus grupos: con eso se decide quién la gestiona.
+    """Bloquea a la persona y la relee.
 
     `key_share` deja que otras transacciones sigan guardando lo que apunta a ella (un comentario,
     una asignación), que nada tiene que ver con sus ausencias.
     """
-    person = db.session.scalar(
+    return db.session.scalar(
         db.select(User)
         .where(User.id == user_id)
         .with_for_update(key_share=True, of=User)
         .execution_options(populate_existing=True)
     )
 
-    if person is not None:
-        db.session.expire(person, ["membresias_vigentes"])
 
-    return person
+def _manages(actor: User, person: User) -> bool:
+    """Se pregunta a la base, ya con el bloqueo: los grupos que la sesión leyó antes pueden haber
+    cambiado de personas o de Supervisores."""
+    return bool(
+        db.session.scalar(
+            db.select(
+                db.exists().where(User.id == person.id, managed_people_condition(actor))
+            )
+        )
+    )
 
 
 def _reload(absence: Ausencia, actor: User, expected_version: int | None) -> None:
@@ -144,7 +151,7 @@ def _reload(absence: Ausencia, actor: User, expected_version: int | None) -> Non
     if absence.anulada:
         raise AbsenceRuleError("Esta ausencia ya fue anulada.")
 
-    if not can_manage_absences_of(actor, person):
+    if not _manages(actor, person):
         raise AbsenceRuleError("Ya no puedes cambiar las ausencias de esta persona.")
 
     if absence.version != expected_version:
@@ -187,7 +194,7 @@ def create_absence(user_id: int | None, raw: Mapping, *, actor: User) -> Ausenci
     values = clean_absence_data(raw)
     person = None if user_id is None else _lock_person(user_id)
 
-    if person is None or not can_manage_absences_of(actor, person):
+    if person is None or not _manages(actor, person):
         raise AbsenceDataError({"usuario_id": "Elige una persona de la lista."})
 
     _check_free(person.id, _period(values))

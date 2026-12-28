@@ -274,7 +274,8 @@ def _shown(
 
     if end is not None and not project.solo_lectura:
         # Si ya pasó su término y sigue en curso, dura por lo menos hasta hoy.
-        latest = max(filter(None, (last, today if project.estado == ProjectState.EN_CURSO else None)), default=end)
+        running = project.estado == ProjectState.EN_CURSO
+        latest = max(end, last or end, today if running else end)
         until = latest if latest > end else None
 
     return PortfolioProject(

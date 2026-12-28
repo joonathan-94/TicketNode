@@ -1,8 +1,8 @@
 """Genera las capturas de pantalla de la documentación (`docs/assets/screenshots/`).
 
 Con WorkDesk en marcha sobre una instalación de demostración (`seed-demo`,
-`seed-demo-tickets`, `seed-demo-articles`, `seed-demo-assets`, `seed-demo-projects` y
-`seed-demo-notifications`, más un Administrador):
+`seed-demo-tickets`, `seed-demo-articles`, `seed-demo-assets`, `seed-demo-projects`,
+`seed-demo-absences` y `seed-demo-notifications`, más un Administrador):
 
     python scripts/capture_screenshots.py --base http://127.0.0.1:5000 \\
         --demo-password CONTRASEÑA_DEMO --admin elliot.alderson --admin-password CONTRASEÑA_ADMIN
@@ -62,6 +62,8 @@ SCRUM_PROJECT = "Sistema de inventario de la bodega"
 SPRINTS_PROJECT = "Portal de trámites internos"  # el que tiene más sprints cerrados
 SAVED_VIEW = "Compras y entregas"
 EXAMPLE_TASK = "Comprar los notebooks de Ventas y Bodega"
+EXAMPLE_PORTFOLIO = "Modernización de las sucursales"
+EXAMPLE_RULE = "Contar lo que se cierra de seguridad"
 
 # --- Presentación ---------------------------------------------------------------------------
 
@@ -504,6 +506,47 @@ def capture_agile(cap: Capture, password: str, shots: dict[str, Path]) -> None:
     shots["phone_sprints"] = cap.take(phone, "phone-sprints")
 
 
+def open_portfolio(page, base: str) -> None:
+    page.goto(f"{base}/projects/portfolios")
+    page.get_by_role("link", name=EXAMPLE_PORTFOLIO).first.click()
+    page.wait_for_url(re.compile(r"/portfolios/\d+$"))
+
+
+def capture_portfolio(cap: Capture, password: str, shots: dict[str, Path]) -> None:
+    """El portafolio, las personas y lo que un proyecto hace solo (`v2.3.0`)."""
+    supervisor = cap.login(SUPERVISOR, password)
+    supervisor.goto(f"{cap.base}/absences")
+    shots["absences"] = cap.take(supervisor, "absences")
+    supervisor.goto(f"{cap.base}/workload/weekly")
+    shots["weekly"] = cap.take(supervisor, "weekly")
+    supervisor.goto(f"{cap.base}/projects/overview")
+    shots["overview"] = cap.take(supervisor, "overview")
+    open_portfolio(supervisor, cap.base)
+    shots["portfolio"] = cap.take(supervisor, "portfolio")
+
+    open_project(supervisor, cap.base, CLASSIC_PROJECT, "documents/1")
+    shots["document"] = cap.take(supervisor, "document")
+    open_project(supervisor, cap.base, CLASSIC_PROJECT, "raid")
+    shots["raid"] = cap.take(supervisor, "raid")
+    open_project(supervisor, cap.base, KANBAN_PROJECT, "automation")
+    supervisor.get_by_role("link", name=EXAMPLE_RULE).click()
+    supervisor.wait_for_url(re.compile(r"/rules/\d+$"))
+    shots["rule"] = cap.take(supervisor, "rule")
+
+    dark = cap.login(SUPERVISOR, password, scheme="dark")
+    open_portfolio(dark, cap.base)
+    dark.locator(".roadmap").first.evaluate(
+        "(map) => window.scrollBy(0, map.closest('.card').getBoundingClientRect().top - 16)"
+    )
+    shots["dark_portfolio"] = cap.take(dark, "dark-portfolio")
+
+    phone = cap.login(SUPERVISOR, password, PHONE, mobile=True)
+    phone.goto(f"{cap.base}/workload/weekly")
+    shots["phone_weekly"] = cap.take(phone, "phone-weekly")
+    open_project(phone, cap.base, CLASSIC_PROJECT, "raid")
+    shots["phone_raid"] = cap.take(phone, "phone-raid")
+
+
 def capture_admin(cap: Capture, username: str, password: str, shots: dict[str, Path]) -> None:
     base = cap.base
     admin = cap.login(username, password)
@@ -554,6 +597,7 @@ def capture(cap: Capture, args) -> dict[str, Path]:
     capture_projects(cap, args.demo_password, shots)
     capture_planning(cap, args.demo_password, shots)
     capture_agile(cap, args.demo_password, shots)
+    capture_portfolio(cap, args.demo_password, shots)
     capture_admin(cap, args.admin, args.admin_password, shots)
     capture_phone(cap, args.demo_password, shots)
     capture_dark(cap, args.demo_password, shots)
@@ -599,6 +643,14 @@ FRAMED = (
     ("39-version-y-sus-notas", "release", "/projects/3/releases/2"),
     ("40-errores-por-revisar", "triage", "/projects/3/triage"),
     ("41-metricas-de-flujo-oscuro", "dark_flow", "/projects/2/flow"),
+    ("43-portafolio", "portfolio", "/projects/portfolios/1"),
+    ("44-panel-de-proyectos", "overview", "/projects/overview"),
+    ("45-carga-por-semana", "weekly", "/workload/weekly"),
+    ("46-ausencias", "absences", "/absences"),
+    ("47-riesgos-y-decisiones", "raid", "/projects/1/raid"),
+    ("48-documento", "document", "/projects/1/documents/1"),
+    ("49-regla", "rule", "/projects/2/rules/1"),
+    ("50-hoja-de-ruta-oscuro", "dark_portfolio", "/projects/portfolios/1"),
 )
 
 
@@ -631,7 +683,7 @@ def present(cap: Capture, s: dict[str, Path]) -> None:
     )
 
     # Dos celulares: en oscuro, el dashboard y un ticket de la Solicitante; los proyectos, la
-    # planificación y el trabajo ágil.
+    # planificación, el trabajo ágil, y la carga con el registro.
     stage_w = 1060
 
     for name, keys in (
@@ -639,6 +691,7 @@ def present(cap: Capture, s: dict[str, Path]) -> None:
         ("30-proyectos-en-el-celular", ("phone_my_tasks", "phone_board")),
         ("36-planificacion-en-el-celular", ("phone_gantt", "phone_calendar")),
         ("42-agil-en-el-celular", ("phone_backlog", "phone_sprints")),
+        ("51-seguimiento-en-el-celular", ("phone_weekly", "phone_raid")),
     ):
         phones = "".join(
             phone_html(s[key], 390, 844, f"margin:0 26px;transform:translateY({shift}px)")

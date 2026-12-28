@@ -20,7 +20,7 @@ from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from enum import StrEnum
 
-from sqlalchemy import case, func, or_
+from sqlalchemy import case, func
 from sqlalchemy.orm import aliased
 
 from .. import settings
@@ -50,7 +50,7 @@ from ..models import (
 from ..models.tarea import FINISHED_CATEGORIES
 from ..models.tipo_tarea import MILESTONE_CODE
 from ..projects.queries import visible_projects_condition
-from ..search import escape_like
+from ..search import person_matches
 from ..tasks.workdays import Workdays
 
 WEEKS = 6
@@ -242,13 +242,7 @@ def list_people(user: User, filters: LoadFilters, page: int = 1):
     text = filters.text.strip()[:MAX_SEARCH_LENGTH]
 
     if text:
-        pattern = f"%{escape_like(text)}%"
-        statement = statement.where(
-            or_(
-                User.username.ilike(pattern, escape="\\"),
-                (User.nombre + " " + User.apellido).ilike(pattern, escape="\\"),
-            )
-        )
+        statement = statement.where(person_matches(User, text))
 
     if filters.group_id is not None:
         statement = statement.where(

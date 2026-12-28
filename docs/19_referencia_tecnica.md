@@ -955,7 +955,7 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 Reglas en `docs/06` (RN-225 a RN-229), permisos en `docs/03` (17 ter), tabla en `docs/09` (10.4) y pantallas en `docs/11` (41.1 nonies).
 
 - **`models/ausencia.py`:** `Ausencia` y `AwayPeriod`, que es solo cuándo falta alguien (los días y la jornada). Las demás pantallas reciben `AwayPeriod`, así que el motivo no puede llegar a ellas por descuido. También sabe si se pisa con otro y cuántos días laborales son.
-- **`absences/service.py`:** `create_absence`, `update_absence` y `cancel_absence`. Cada una bloquea primero a la persona ausente (`FOR NO KEY UPDATE`, que no frena a quien le asigna un ticket) y relee la ausencia y los grupos: así no se registran dos a la vez y se decide con los permisos de ese momento.
+- **`absences/service.py`:** `create_absence`, `update_absence` y `cancel_absence`. Cada una bloquea primero a la persona ausente (`FOR NO KEY UPDATE`, que no frena a quien le asigna un ticket) y relee la ausencia: así no se registran dos a la vez. Si se puede gestionar se le pregunta a la base (`_manages`, con `managed_people_condition`), que ve los grupos y sus Supervisores de ese momento.
 - **`absences/queries.py`:** `managed_people_condition` y `visible_absences_condition` son el equivalente en SQL de `can_manage_absences_of` y `can_view_absence`, y una prueba compara cada persona con cada ausencia. `list_absences` devuelve filas sin motivo para quien no lo puede ver: la plantilla no tiene que esconder nada.
 - **Lo que usan otras pantallas:** `away_people` (ausente ahora o en los próximos 14 días), en la reasignación, y `periods_between`, en `projects/availability.py`, que calcula los días que pierde un sprint.
 - **Avisos:** un solo evento, `AUSENCIA`, con dos destinatarios (`Audience.SUPERVISORES` y `Audience.AUSENTE`), que se apagan por separado. Abre el listado. En la configuración de notificaciones, `AUSENTE` comparte con `PROYECTO` la columna «Personas implicadas»: nunca coinciden en un evento, y una columna más no cabía en una tablet.
@@ -974,7 +974,7 @@ Reglas en `docs/06` (RN-225 a RN-229), permisos en `docs/03` (17 ter), tabla en 
 - **`states.py`:** los estados de partida de cada metodología (`DEFAULT_STATES`) y su alta, edición, orden, desactivación y reactivación. Desactivar uno con tareas exige `move_to`, de la misma categoría.
 - **`labels.py` y `fields.py`:** las etiquetas y los campos personalizados: alta, edición, orden y archivo. Sus rutas están en `data_routes.py` y comparten con los estados `item_page` y `run_setting` (`settings_routes.py`).
 - **`validation.py`** (`clean_project_data`): la única fuente de las reglas de los datos. El formulario no lleva validadores.
-- **Concurrencia:** toda operación bloquea primero el proyecto (`lock_project`) y después a las personas (`lock_staff`), siempre en ese orden. Editar compara `version`.
+- **Concurrencia:** toda operación bloquea primero el proyecto (`lock_project`) y después a las personas (`lock_staff`), siempre en ese orden. Editar compara `version`. Tras esperar el bloqueo, `lock_project` hace releer lo que el proyecto ofrece (estados, etiquetas, campos y sus opciones): no basta con releer la lista, porque la sesión devuelve los mismos objetos que ya tenía.
 - **Eliminar** borra la configuración y después el proyecto. Se ofrece solo si `has_content` es falso, y las claves foráneas `RESTRICT` lo rechazarían igual.
 - **Interruptor:** con `PROJECTS_ENABLED` apagado, un `before_request` de los blueprints `projects`, `tasks` y `my_tasks` responde 404 (`require_module_on`) y `navigation.py` quita la opción del menú.
 - **Auditoría:** cada cambio queda en `auditoria_administrativa` (acciones `PROYECTO_*`) y, desde que el proyecto tiene contenido, también en su historial.
@@ -1142,7 +1142,7 @@ Reglas en `docs/06` (RN-243 a RN-249), permisos en `docs/03` (17 septies), tabla
 - **Dos personas en un documento:** `update_document` compara la versión con el proyecto bloqueado. Si cambió, el error va en el campo del texto y la ruta devuelve el formulario con lo escrito y la versión actual, para que insistir sea una decisión y no un accidente.
 - **`models/registro_raid.py`:** `RAID_KINDS` dice, para cada tipo, sus nombres, sus preguntas y sus estados. La restricción de la base sale de ahí mismo.
 - **`projects/raid.py`:** `level_expression` es el equivalente en SQL de `RegistroRaid.nivel`, y una prueba los compara en todas las combinaciones. `list_raid` y `raid_counts` comparten sus condiciones, así cada cifra coincide con su lista.
-- **Quién sale:** `remove_member` pasa lo abierto con `hand_over_raid`, en la misma transacción que sus tareas.
+- **Quién sale:** `remove_member` pasa lo abierto con `hand_over_raid`, en la misma transacción que sus tareas. Los dos traspasos releen lo que cambian (`populate_existing`): si no, la versión nueva se calcularía desde una vieja y otra persona podría guardar encima sin aviso.
 - **Los formularios** usan `ChoiceTextField` para lo que se elige en una lista y se guarda como número. Con un campo de texto normal, lo guardado no se ve elegido al editar.
 - **A qué página lleva cada aviso de un proyecto** lo dice `_PROJECT_PAGES` (`notifications/routes.py`); los que no están ahí abren el Resumen.
 
