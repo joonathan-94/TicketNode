@@ -1,0 +1,145 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, empty_state, kpi_card %}
+{% from "projects/_macros.html" import day, health_badge, progress as progress_bar, project_state, task_dates %}
+{% from "projects/portfolios/_macros.html" import dates, hidden_note %}
+
+{% block title %}{{ portfolio.nombre }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-roadmap.css') }}">
+{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        ("Portafolios", url_for('projects.portfolios')),
+        (portfolio.nombre, None),
+    ]) }}
+
+    <header class="page-header">
+        <div>
+            <h1 class="page-title text-break">{{ portfolio.nombre }}</h1>
+            {% if portfolio.descripcion %}<p class="page-description project-goal text-break">{{ portfolio.descripcion }}</p>{% endif %}
+            {% if summary.end %}<p class="small text-secondary mb-0 mt-2">El último proyecto termina el {{ day(summary.end) }}.</p>{% endif %}
+        </div>
+
+        {# Cada ruta comprueba la autorización por su cuenta. #}
+        {% if can_manage %}
+            <div class="d-flex flex-wrap gap-2">
+                <form method="post" action="{{ url_for('projects.archive_portfolio' if portfolio.activo else 'projects.restore_portfolio', portfolio_id=portfolio.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-outline-secondary" type="submit">
+                        <i class="bi bi-{{ 'archive' if portfolio.activo else 'arrow-counterclockwise' }} me-1" aria-hidden="true"></i>
+                        {{ 'Archivar' if portfolio.activo else 'Restaurar' }}
+                    </button>
+                </form>
+                <a class="btn btn-primary" href="{{ url_for('projects.edit_portfolio', portfolio_id=portfolio.id) }}">
+                    <i class="bi bi-pencil me-1" aria-hidden="true"></i>
+                    Editar
+                </a>
+            </div>
+        {% endif %}
+    </header>
+
+    {% if not portfolio.activo %}
+        <div class="alert alert-secondary">Está archivado: solo lo ven los Supervisores y los Administradores. Sus proyectos siguen igual.</div>
+    {% endif %}
+
+    {% if summary.projects %}
+        {% if summary.hidden %}<div class="alert alert-info">{{ hidden_note(summary.hidden) }}</div>{% endif %}
+
+        {% set levels = dict(summary.levels) %}
+        {% set late, risk = levels.get('ATRASADO', 0), levels.get('EN_RIESGO', 0) %}
+        <section class="kpi-grid" aria-label="Situación del portafolio">
+            {{ kpi_card("Avance", summary.percent ~ " %", "Según la duración de cada proyecto", icon="graph-up") }}
+            {{ kpi_card("Proyectos terminados", summary.finished ~ " de " ~ summary.counted|length, "Sin contar los cancelados", icon="check2-square", tone="success") }}
+            {{ kpi_card("Atrasados", late, "Según sus fechas", icon="exclamation-triangle", tone="danger", alert=late > 0) }}
+            {{ kpi_card("En riesgo", risk, "Según sus fechas", icon="exclamation-circle", tone="warning", alert=risk > 0) }}
+        </section>
+
+        {% if roadmap %}{% include "projects/portfolios/_roadmap.html" %}
+        {% else %}<div class="alert alert-secondary">La hoja de ruta aparece cuando alguno de sus proyectos tiene fechas.</div>{% endif %}
+
+        <section class="card mb-4" aria-labelledby="portfolio-projects-title">
+            <div class="card-body pb-0"><h2 class="h6 mb-0" id="portfolio-projects-title">Proyectos</h2></div>
+            <div class="table-responsive">
+                <table class="table table-stack align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Proyecto</th>
+                            <th scope="col">Según sus fechas</th>
+                            <th scope="col">Avance</th>
+                            <th scope="col">Fechas</th>
+                            {# Entre 768 y 1199 px no cabe; está en «Próximos hitos». #}
+                            <th scope="col" class="d-md-none d-xl-table-cell">Próximo hito</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in summary.projects %}
+                            {% set project = item.project %}
+                            <tr>
+                                <th scope="row">
+                                    <a class="text-break" href="{{ url_for('projects.detail', public_id=project.public_id) }}">{{ project.nombre }}</a>
+                                    <span class="d-block small text-secondary fw-normal">{{ project.codigo }}{% if project.grupo %} · {{ project.grupo.nombre }}{% endif %}</span>
+                                    <span class="d-flex flex-wrap gap-1 mt-1">
+                                        {{ project_state(project) }}
+                                        {% if project.archivado %}<span class="badge badge-soft badge-soft-neutral">Archivado</span>{% endif %}
+                                    </span>
+                                    {% if not item.counts %}<span class="d-block small text-secondary fw-normal">No cuenta en el avance</span>{% endif %}
+                                </th>
+                                <td>
+                                    {% if item.health.level %}
+                                        {{ health_badge(item.health.level) }}
+                                        {% for reason in item.health.reasons %}<span class="d-block small text-secondary">{{ reason }}</span>{% endfor %}
+                                    {% else %}—{% endif %}
+                                </td>
+                                <td>{{ progress_bar(item.percent, "Avance de " ~ project.codigo) }}</td>
+                                <td class="small">
+                                    {% if item.start %}
+                                        {{ dates(item) }}
+                                        {% if item.until %}<span class="d-block project-late">Se extiende hasta el <span class="text-nowrap">{{ day(item.until) }}</span></span>{% endif %}
+                                    {% else %}Sin fechas{% endif %}
+                                </td>
+                                <td class="d-md-none d-xl-table-cell">
+                                    {% set milestone = item.next_milestone %}
+                                    {% if milestone %}
+                                        <a class="text-break" href="{{ url_for('tasks.detail', public_id=milestone.public_id) }}">{{ milestone.titulo }}</a>
+                                        <span class="d-block small text-secondary">{{ task_dates(milestone, today) }}</span>
+                                    {% else %}—{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% if milestones %}
+            <section class="card" aria-labelledby="portfolio-milestones-title">
+                <div class="card-body">
+                    <h2 class="h6 mb-2" id="portfolio-milestones-title">Próximos hitos</h2>
+                    <ul class="row-list">
+                        {% for project, task in milestones %}
+                            <li>
+                                <i class="bi bi-{{ task.icono }} task-row__icon" aria-hidden="true"></i>
+                                <span class="row-list__main">
+                                    <a class="task-row__title" href="{{ url_for('tasks.detail', public_id=task.public_id) }}">{{ task.titulo }}</a>
+                                    <span class="d-block small text-secondary">{{ project.codigo }} {{ project.nombre }}</span>
+                                </span>
+                                <span class="small">{{ task_dates(task, today) }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </section>
+        {% endif %}
+    {% elif summary.hidden %}
+        {{ empty_state("No puedes ver ninguno de sus proyectos.", "Tiene " ~ summary.hidden ~ (", privado o de otro grupo." if summary.hidden == 1 else ", privados o de otros grupos."), icon="lock", boxed=True) }}
+    {% else %}
+        {% call empty_state("Todavía no tiene proyectos.", "Agrega los que persiguen este objetivo.", icon="collection", boxed=True) %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('projects.edit_portfolio', portfolio_id=portfolio.id) }}">Agregar proyectos</a>
+        {% endcall %}
+    {% endif %}
+{% endblock %}

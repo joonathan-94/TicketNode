@@ -12,6 +12,7 @@ from . import data_routes as data_routes
 from . import export_routes as export_routes
 from . import flow_routes as flow_routes
 from . import planning_routes as planning_routes
+from . import portfolio_routes as portfolio_routes
 from . import release_routes as release_routes
 from . import routes as routes
 from . import saved_view_routes as saved_view_routes

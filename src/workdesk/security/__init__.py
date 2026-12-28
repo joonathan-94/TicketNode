@@ -34,6 +34,7 @@ from .authorization import can_manage_assets as can_manage_assets
 from .authorization import can_manage_assignments as can_manage_assignments
 from .authorization import can_manage_group_members as can_manage_group_members
 from .authorization import can_manage_groups as can_manage_groups
+from .authorization import can_manage_portfolios as can_manage_portfolios
 from .authorization import can_manage_project as can_manage_project
 from .authorization import can_manage_relations as can_manage_relations
 from .authorization import can_manage_requesters as can_manage_requesters
@@ -63,6 +64,7 @@ from .authorization import (
     can_view_internal_activity as can_view_internal_activity,
 )
 from .authorization import can_view_load_of as can_view_load_of
+from .authorization import can_view_portfolio as can_view_portfolio
 from .authorization import can_view_project as can_view_project
 from .authorization import can_view_reports as can_view_reports
 from .authorization import can_view_system as can_view_system

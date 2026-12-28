@@ -328,6 +328,8 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 | Registrar, corregir y anular las ausencias de otra persona, y ver su motivo | ❌ | ❌ | ✅ (8) | ✅ |
 | Ver la carga por semana, de tickets y tareas | ❌ | ⚠️ La suya | ✅ (8) | ✅ |
 | Contar cómo va un proyecto | ❌ | ✅ (5) | ✅ (5) | ✅ |
+| Ver un portafolio | ❌ | ⚠️ Si ve alguno de sus proyectos | ✅ | ✅ |
+| Crear, cambiar y archivar portafolios | ❌ | ❌ | ✅ | ✅ |
 | Ver el panel de proyectos | ❌ | ❌ | ✅ (4) | ✅ |
 
 > **Nota:** La matriz representa la autorización general. Las condiciones exactas bajo las cuales una acción puede ejecutarse serán especificadas posteriormente en los requisitos funcionales.
@@ -745,6 +747,21 @@ Son las mismas personas cuyas ausencias puede gestionar cada uno. La carga de lo
 | Descargar las tareas de un proyecto | Si ve el proyecto | Si ve el proyecto | ✅ |
 
 Nada de esto muestra un proyecto a quien no lo veía. El panel no incluye los personales, ni siquiera al Administrador.
+
+---
+
+# 17 sexies. Portafolios (`v2.3.0`)
+
+> Reglas en `06_reglas_de_negocio.md`, RN-239 a RN-242.
+
+| Acción | Técnico | Supervisor | Administrador |
+| --- | --- | --- | --- |
+| Ver un portafolio en uso | Si ve alguno de sus proyectos | ✅ | ✅ |
+| Ver los archivados | ❌ | ✅ | ✅ |
+| Crear, cambiar, archivar y restaurar | ❌ | ✅ | ✅ |
+| Agregar un proyecto | ❌ | Los que ve | Todos |
+
+Los personales no se agregan. Un portafolio no da acceso a sus proyectos: cada persona ve ahí los que ya veía, y para los demás solo se dice cuántos son.
 
 ---
 

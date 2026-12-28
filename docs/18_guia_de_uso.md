@@ -381,6 +381,18 @@ La primera tarjeta del **Resumen**, **Cómo va**, tiene dos partes: lo que cuent
 
 Un Supervisor o el Administrador abre **Proyectos → Panel** para ver todos sus proyectos abiertos a la vez, con lo que necesita atención primero. Los indicadores y las fichas filtran la tabla: los atrasados, los que tienen tareas vencidas o sin responsable, los que nadie ha tocado en dos semanas o los que llevan más de una sin contar cómo van. Cada número abre esas tareas. Los proyectos personales no aparecen.
 
+### Los portafolios
+
+Un portafolio reúne proyectos que persiguen algo en común, por ejemplo «Modernización de las sucursales». Se abren desde **Proyectos → Portafolios**.
+
+- **Arriba, las cifras:** cuánto han avanzado juntos, cuántos terminaron y cuántos van atrasados o en riesgo. Un proyecto largo pesa más que uno corto, y los cancelados no cuentan.
+- **La hoja de ruta:** una barra por proyecto con su avance, sus hitos y la línea de hoy. Si un proyecto se pasa de su término, lo que sobra se ve en rojo. Elige **Próximos 3, 6 o 12 meses** para acercarte, y señala una barra o un hito para ver sus fechas.
+- **Ves los proyectos que ya podías ver.** Si tiene otros, la página dice cuántos, sin nombrarlos, y no cuentan en tus cifras. Un Técnico ve un portafolio cuando puede ver alguno de sus proyectos.
+- **Armarlos** es de un Supervisor o del Administrador, con **Nuevo portafolio**. Un proyecto puede estar en varios, y eso no cambia nada en él. Los personales no se agregan.
+- **Archivar** uno no toca sus proyectos. Queda en la vista **Archivados**, desde donde se restaura.
+
+En el Resumen de cada proyecto, **Datos del proyecto** dice en qué portafolios está.
+
 ### El Gantt
 
 Cada tarea con fechas es una barra, y las flechas dicen qué depende de qué.
@@ -579,7 +591,7 @@ Carga cinco proyectos con 82 tareas, de todas las formas de trabajar. Las fechas
 | Portal de trámites internos | Scrum, privado | Cinco sprints cerrados, uno en curso y uno planificado, para ver las **Métricas**, y cuatro versiones con sus notas |
 | Certificación de redes | Personal, privado | El plan de una sola persona, `valentina.pizarro` |
 
-Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las estimaciones en horas, las dependencias y los sprints a los proyectos que cargaste con una versión anterior. Carga además seis plantillas, para tener la galería con contenido. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
+Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las estimaciones en horas, las dependencias y los sprints a los proyectos que cargaste con una versión anterior. Carga además seis plantillas, para tener la galería con contenido, y dos portafolios: «Modernización de las sucursales» y «Menos papel y planillas». Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
 
 ### Ausencias de demostración
 
@@ -939,6 +951,16 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 6. En **Lista**, filtra por «Sin terminar» y pulsa **Exportar → Excel**: el archivo trae solo esas tareas, con las fechas como fechas.
 7. Como `diego.soto`, abre **Proyectos**: no hay **Panel**, y `/projects/overview` responde 403. En la renovación lee cómo va, pero no lo puede contar.
 8. Como Administrador, en **Administración → Proyectos**, sube a `20` el porcentaje de «En riesgo» y guarda: los proyectos que solo tenían una tarea vencida pasan a «En plazo». Restablece el valor.
+
+**Los portafolios,** también con los de demostración:
+
+1. Como `marcela.rojas`, abre **Proyectos → Portafolios**: hay dos. En «Menos papel y planillas» dice «Y 1 proyecto más que no puedes ver».
+2. Abre «Modernización de las sucursales»: tres proyectos con sus barras, sus hitos y la línea de hoy. Pulsa **Próximos 3 meses** y después **Todo**.
+3. Vuelve a la lista y abre «Menos papel y planillas»: el aviso está arriba y las cifras son solo del proyecto que ves. Pulsa **Editar**: dice que hay otro y que se queda como está.
+4. Pulsa **Cancelar**, vuelve a **Portafolios** y pulsa **Nuevo portafolio**. Llámalo `Modernización de las sucursales`: dice que ese nombre ya existe. Cámbialo por `Prueba`, marca dos proyectos y créalo.
+5. En su página, pulsa **Archivar**. En **Portafolios → Archivados** está, y **Restaurar** lo devuelve.
+6. Como `diego.soto`, abre **Portafolios**: solo están los que tienen algún proyecto suyo, sin **Editar** ni **Nuevo portafolio**.
+7. Como Administrador, abre «Menos papel y planillas»: se ven los dos proyectos, y el avance es otro.
 
 ### 9. El detalle del ticket, los archivos y el celular
 

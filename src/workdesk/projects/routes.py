@@ -45,6 +45,7 @@ from .base import ProjectDataError, ProjectRuleError, full_name
 from .forms import ActionForm, ProjectForm, RowForm
 from .health import health_of, project_health
 from .history import has_content, recent_events, shown_event
+from .portfolio_view import portfolios_of
 from .queries import DEFAULT_VIEW, VIEWS, ProjectFilters
 from .service import (
     ACTIONS,
@@ -160,6 +161,7 @@ def detail(public_id: int):
         overdue=[task for task in own if task.fecha_fin and task.fecha_fin < today],
         blocked=[task for task in attention if task.bloqueada],
         events=[shown_event(entry) for entry in recent_events(project, RECENT_EVENTS)],
+        portfolios=portfolios_of(project),
         # Un Técnico solo ve su propia carga (RN-231).
         can_see_load=can_lead_team_projects(current_user),
     )

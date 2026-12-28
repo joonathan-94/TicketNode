@@ -71,6 +71,7 @@ ROLE_POLICIES = {
     "Usar una plantilla de proyecto": security.can_use_projects,
     "Ver el panel de proyectos": security.can_lead_team_projects,
     "Crear, cambiar y archivar plantillas de proyecto": security.can_manage_templates,
+    "Crear, cambiar y archivar portafolios": security.can_manage_portfolios,
     "Gestionar las tareas de un ticket": security.can_manage_ticket_tasks,
 }
 
@@ -104,6 +105,7 @@ OBJECT_ROWS = {
     "Gestionar membresías de grupos propios": "tests/test_groups_service.py",
     "Ver los equipos propios": "tests/test_assets_screens.py",
     "Ver un proyecto": "tests/test_projects_members.py",
+    "Ver un portafolio": "tests/test_portfolios.py",
     "Gestionar un proyecto": "tests/test_projects_members.py",
     "Crear tareas en un proyecto": "tests/test_tasks_service.py",
     "Editar una tarea": "tests/test_tasks_service.py",

@@ -2588,6 +2588,38 @@ Las reglas de EVO-29. Un proyecto tiene dos opiniones, y se muestran juntas: la 
 * Las columnas de sprint y versión aparecen solo en los proyectos que los usan, y cada campo personalizado tiene la suya.
 * **El informe** reúne en una hoja el objetivo, cómo va, las cifras, los próximos hitos, lo que necesita atención, el avance de cada tarea principal y las personas. Está pensado para imprimirlo o guardarlo como PDF antes de una reunión. Sale siempre con los colores claros.
 
+## RN-239 — Portafolios (`v2.3.0`)
+
+* **Qué es.** Un grupo de proyectos que persiguen algo en común, con un nombre y una descripción. Un proyecto puede estar en varios, y estar en uno no cambia nada en él.
+* **Quién los gestiona.** Cualquier Supervisor y el Administrador, como las plantillas (RN-209).
+* **Qué se agrega.** Proyectos que esa persona puede ver y que no estén archivados. Nunca los personales (RN-221). Si un proyecto pasa a ser personal, desaparece de sus portafolios.
+* **El nombre no se repite** entre los que están en uso, sin distinguir mayúsculas.
+* **No se eliminan: se archivan,** y se pueden restaurar. Sus proyectos siguen igual.
+* Todo cambio queda en la auditoría, con los proyectos que entraron y salieron.
+
+## RN-240 — Qué ve cada persona en un portafolio (`v2.3.0`)
+
+* Un Supervisor y el Administrador ven todos los portafolios. Un Técnico, los que están en uso y tienen **algún proyecto que ya podía ver**.
+* **Un portafolio no da acceso a sus proyectos.** Cada persona ve solo los que ya veía, y el avance, la salud y la hoja de ruta se calculan con esos. Por eso dos personas pueden ver cifras distintas.
+* La página **avisa cuántos más tiene**, sin nombrarlos.
+* **Al cambiar un portafolio,** los proyectos que esa persona no ve se quedan como están, y se le dice cuántos son.
+
+## RN-241 — Avance y salud de un portafolio (`v2.3.0`)
+
+* **El avance** es el promedio de sus proyectos. Cada uno pesa según los días laborales que dura, como las tareas en un proyecto (RN-194). Uno sin fechas pesa un día y uno completado vale 100 %.
+* **No cuentan** los cancelados ni los que se archivaron sin terminar. Se muestran igual, y se dice que no cuentan.
+* **La salud no se resume en un solo color.** Se dice cuántos proyectos hay en cada nivel (RN-235): con un proyecto atrasado entre ocho, un único color exageraría o escondería el problema.
+* **Las fechas** de cada proyecto son las previstas y, si le faltan, las de sus tareas. Uno terminado muestra cuándo terminó de verdad.
+* Todo se calcula al abrir la página; no se guarda.
+
+## RN-242 — Hoja de ruta (`v2.3.0`)
+
+* Es una línea de tiempo con una barra por proyecto, su avance, sus hitos y el día de hoy.
+* **Un proyecto abierto se pasa de su término** si alguna tarea termina después o si sigue en curso cuando la fecha ya pasó. Se dibuja aparte de lo previsto.
+* **Los hitos** se muestran como cumplidos, vencidos o por cumplir. Los cancelados no aparecen, y en un proyecto que ya no está abierto solo se ven los cumplidos: los demás no van a llegar.
+* Se ve completa o solo los próximos 3, 6 o 12 meses, desde el mes actual. La página dice cuántos proyectos quedan fuera de ese período y cuántos no tienen fechas.
+* No se edita: las fechas se cambian en cada proyecto.
+
 ---
 
 # 24. Auditoría administrativa

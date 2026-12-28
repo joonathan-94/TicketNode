@@ -22,6 +22,10 @@
                 Panel
             </a>
         {% endif %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('projects.portfolios') }}">
+            <i class="bi bi-collection me-1" aria-hidden="true"></i>
+            Portafolios
+        </a>
         {{ export_buttons('projects.export_projects', filters.params()) }}
         <a class="btn btn-primary" href="{{ url_for('projects.new_project') }}">
             <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>

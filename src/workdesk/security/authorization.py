@@ -178,6 +178,26 @@ def can_save_as_template(user, project) -> bool:
     return can_manage_templates(user) and can_manage_project(user, project)
 
 
+def can_manage_portfolios(user) -> bool:
+    """Crear, cambiar y archivar portafolios: Supervisor y Administrador (docs/06, RN-239)."""
+    return has_any_role(user, RoleCode.SUPERVISOR, RoleCode.ADMINISTRADOR)
+
+
+def can_view_portfolio(user, portfolio) -> bool:
+    """Quien los gestiona ve todos; el resto del personal, los que están en uso y tienen algún
+    proyecto que ya puede ver. Dentro, cada persona ve solo esos.
+
+    `visible_portfolios_condition` (`projects/portfolio_view.py`) es su equivalente en SQL y un test
+    comprueba que coinciden.
+    """
+    if can_manage_portfolios(user):
+        return True
+
+    return portfolio.activo and any(
+        can_view_project(user, project) for project in portfolio.proyectos
+    )
+
+
 def can_delete_projects(user) -> bool:
     """Eliminar un proyecto que nunca tuvo contenido: solo el Administrador."""
     return has_any_role(user, RoleCode.ADMINISTRADOR)

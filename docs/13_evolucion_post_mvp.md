@@ -808,6 +808,8 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 **Dependencias.** EVO-22, EVO-26 y EVO-29. **Esfuerzo:** medio. **Versión:** `v2.3.0`.
 
+**Estado.** Hecha en la entrega 4 de `v2.3.0` (reglas en `06`, RN-239 a RN-242). Lo que estaba sin decidir: un Técnico ve un portafolio si ya puede ver alguno de sus proyectos; las cifras se calculan con los proyectos que ve cada persona y se avisa cuántos más hay; y la salud se cuenta por nivel, sin un único veredicto.
+
 ### EVO-56 — Documentos del proyecto y registro RAID
 
 **Qué es.**

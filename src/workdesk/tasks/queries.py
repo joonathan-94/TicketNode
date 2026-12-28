@@ -16,6 +16,7 @@ from ..models import (
     Tarea,
     TareaObservador,
     TareaResponsable,
+    TaskCategory,
     Ticket,
     TipoTarea,
     User,
@@ -209,6 +210,29 @@ def project_milestones(project: Proyecto, today: date, *, count: int) -> list[Ta
             .limit(count)
         )
     )
+
+
+def dated_milestones(projects) -> dict[int, list[Tarea]]:
+    """Los hitos con fecha de cada proyecto, por su id y en orden: también los cumplidos, pero no
+    los cancelados."""
+    found: dict[int, list[Tarea]] = {project.id: [] for project in projects}
+
+    for task in db.session.scalars(
+        db.select(Tarea)
+        .join(Tarea.estado)
+        .join(Tarea.tipo)
+        .where(
+            Tarea.proyecto_id.in_(found),
+            Tarea.fecha_fin.is_not(None),
+            TipoTarea.codigo == MILESTONE_CODE,
+            EstadoTareaProyecto.categoria != TaskCategory.CANCELADA.value,
+        )
+        .options(contains_eager(Tarea.estado), contains_eager(Tarea.tipo))
+        .order_by(Tarea.fecha_fin, Tarea.id)
+    ):
+        found[task.proyecto_id].append(task)
+
+    return found
 
 
 def _milestones(*conditions):

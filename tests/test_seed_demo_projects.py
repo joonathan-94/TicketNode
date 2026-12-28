@@ -15,6 +15,7 @@ from src.workdesk.models import (
     Mencion,
     Notificacion,
     PlantillaProyecto,
+    Portafolio,
     ProjectHistory,
     Proyecto,
     Sprint,
@@ -30,6 +31,7 @@ from src.workdesk.models import (
     VistaGuardada,
 )
 from src.workdesk.projects.baselines import compare, list_baselines
+from src.workdesk.projects.portfolio_view import summaries_of
 from src.workdesk.projects.releases import list_releases, release_tasks, unfinished
 from src.workdesk.projects.service import ACTIONS, change_state
 from src.workdesk.projects.sprints import list_sprints, sprint_load
@@ -45,6 +47,7 @@ from src.workdesk.seeds import (
     seed_roles,
 )
 from src.workdesk.seeds.demo_assets_data import DEMO_ASSETS
+from src.workdesk.seeds.demo_portfolios import DEMO_PORTFOLIOS
 from src.workdesk.seeds.demo_projects import _all_tasks
 from src.workdesk.seeds.demo_projects_data import (
     CERTIFICATION,
@@ -543,6 +546,28 @@ def test_the_command_reports_and_refuses_production(app, seeded_catalogs):
 
     assert result.exit_code != 0
     assert "producción" in result.output
+
+
+# --- Los portafolios --------------------------------------------------------------------------
+
+
+def test_the_demo_portfolios_are_loaded_once(loaded):
+    assert loaded.portfolios == len(DEMO_PORTFOLIOS) == 2
+    user = db.session.scalar(db.select(User).where(User.username == "marcela.rojas"))
+    portfolios = list(db.session.scalars(db.select(Portafolio).order_by(Portafolio.id)))
+    shown = summaries_of(portfolios, user, local_day(NOW))
+
+    # El segundo enseña cómo se ve uno con un proyecto ajeno.
+    assert [
+        ({item.project.nombre for item in shown[each.id].projects}, shown[each.id].hidden)
+        for each in portfolios
+    ] == [({RENEWAL.name, NETWORK.name, INVENTORY.name}, 0), ({INVENTORY.name}, 1)]
+
+    # Uno que alguien archivó no vuelve.
+    portfolios[0].activo = False
+    db.session.commit()
+
+    assert seed_demo_projects(NOW).portfolios == 0
 
 
 # --- Las plantillas ---------------------------------------------------------------------------
