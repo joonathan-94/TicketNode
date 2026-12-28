@@ -300,6 +300,7 @@ El modelo se organiza en los siguientes dominios:
 | Proyectos (`v2.0.0`) | `tipos_proyecto`, `proyectos`, `proyectos_miembros`, `proyectos_favoritos`, `estados_tarea_proyecto` |
 | Tareas (`v2.0.0`) | `tipos_tarea`, `tareas`, `tareas_responsables`, `tareas_verificacion`, `tareas_observadores`, `menciones`, `historial_proyecto` |
 | Planificación (`v2.1.0`) | `tareas_dependencias`, `lineas_base`, `lineas_base_tareas`, `plantillas_proyecto` |
+| Seguimiento y portafolios (`v2.3.0`) | `actualizaciones_estado`, `portafolios`, `portafolios_proyectos` |
 | Sprints (`v2.2.0`) | `sprints`, `tareas_sprints` |
 | Versiones y errores escalados (`v2.2.0`) | `versiones`, `errores_escalados` |
 | Vínculos de las tareas (`v2.0.0`) | `tareas_tickets`, `tareas_activos` |
@@ -1272,6 +1273,20 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 - **`salud_calculada` y `avance` son la foto de ese día.** Es lo único de la salud que se guarda; la de hoy siempre se calcula. `salud_calculada` queda vacía si entonces no se podía calcular.
 - **Índice** por proyecto e identificador: la última de cada uno se lee sin recorrer las demás.
 - **`seguimiento_desde` no sube la versión del proyecto.** La cambia el planificador, y no debe rechazar lo que alguien esté editando. La migración la pone en el día en que se aplica para los que ya están en curso: así nadie recibe un recordatorio de golpe.
+
+## 13 ter.15 Portafolios (`v2.3.0`)
+
+> Migración `create_portfolios` (entrega 4). Reglas en `06`, RN-239 a RN-242.
+
+| Tabla | Contenido |
+| --- | --- |
+| `portafolios` | `nombre` (hasta 100), `descripcion` (hasta 500), `activo`, `version`, y quién lo creó y cuándo. |
+| `portafolios_proyectos` | Qué proyectos tiene cada uno (N:M). Su clave son las dos columnas. |
+
+- **El nombre es único** sin distinguir mayúsculas, solo entre los activos (índice único parcial).
+- **Nada calculado se guarda:** ni el avance, ni la salud, ni las fechas.
+- **`portafolios_proyectos` no tiene historial.** Qué entró y qué salió queda en la auditoría.
+- **Eliminar un proyecto vacío** borra sus filas aquí en la misma transacción. Ninguna clave foránea borra en cascada.
 
 ---
 

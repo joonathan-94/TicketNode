@@ -16,6 +16,7 @@ from ..models import (
     EstadoTareaProyecto,
     Etiqueta,
     OpcionCampo,
+    PortafolioProyecto,
     ProjectRole,
     ProjectState,
     ProjectVisibility,
@@ -372,6 +373,7 @@ def delete_project(project: Proyecto, *, actor: User, reason=None) -> None:
             )
 
             for model in (
+                PortafolioProyecto,
                 ProyectoFavorito,
                 ProyectoMiembro,
                 EstadoTareaProyecto,

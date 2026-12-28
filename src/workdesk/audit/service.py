@@ -124,6 +124,12 @@ class AuditAction(StrEnum):
     PLANTILLA_MODIFICADA = "PLANTILLA_MODIFICADA"
     PLANTILLA_ARCHIVADA = "PLANTILLA_ARCHIVADA"
     PLANTILLA_RESTAURADA = "PLANTILLA_RESTAURADA"
+    # Portafolios (`entidad_tipo` es "portafolio"; `detalle`, su nombre). Modificarlo dice además
+    # qué proyectos entraron y cuáles salieron.
+    PORTAFOLIO_CREADO = "PORTAFOLIO_CREADO"
+    PORTAFOLIO_MODIFICADO = "PORTAFOLIO_MODIFICADO"
+    PORTAFOLIO_ARCHIVADO = "PORTAFOLIO_ARCHIVADO"
+    PORTAFOLIO_RESTAURADO = "PORTAFOLIO_RESTAURADO"
 
     # Ausencias del personal (`entidad_tipo` es "ausencia"; `detalle`, de quién). Guardan las
     # fechas y nunca el motivo: la auditoría se conserva siempre y puede ser un dato de salud.

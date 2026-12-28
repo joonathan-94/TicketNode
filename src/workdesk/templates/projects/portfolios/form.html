@@ -1,0 +1,46 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import checkbox_list_field, text_field, textarea_field %}
+
+{% set title = "Editar portafolio" if portfolio else "Nuevo portafolio" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    {% set back = url_for('projects.portfolio_detail', portfolio_id=portfolio.id) if portfolio else url_for('projects.portfolios') %}
+    {% set crumbs = [("Proyectos", url_for('projects.index')), ("Portafolios", url_for('projects.portfolios'))] %}
+    {{ breadcrumb(crumbs + ([(portfolio.nombre, back), ("Editar", None)] if portfolio else [("Nuevo", None)])) }}
+    {{ page_header(title, "Un proyecto puede estar en varios portafolios. Ponerlo en uno no cambia nada en él, ni quién lo ve.") }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            {% if portfolio %}<input type="hidden" name="version" value="{{ form.version.data }}">{% endif %}
+            {{ text_field(form.nombre, required=True, maxlength=max_name, autofocus=True) }}
+            {{ textarea_field(form.descripcion, maxlength=max_description, rows=3, counter=True, hint="El objetivo que comparten sus proyectos.") }}
+            {{ checkbox_list_field(
+                form.proyectos,
+                options,
+                "Proyectos",
+                hint="Los que puedes ver, sin los personales.",
+                empty_text="No hay proyectos que puedas agregar.",
+                filter_text="Filtrar por nombre o número",
+            ) }}
+            {% if hidden %}
+                <p class="small text-secondary">
+                    {% if hidden == 1 %}Tiene además un proyecto que no puedes ver. Se queda como está.
+                    {% else %}Tiene además {{ hidden }} proyectos que no puedes ver. Se quedan como están.{% endif %}
+                </p>
+            {% endif %}
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if portfolio else 'Crear portafolio' }}</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/char-counter.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/common/checklist-filter.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,95 @@
+{# La hoja de ruta (docs/11, 41.1 duodecies). La geometría viene de `projects/roadmap.py`, en
+   porcentajes. Lo que dibuja lo dice también la tabla de proyectos, más abajo. #}
+{% from "projects/_macros.html" import day, health_badge, project_state %}
+{% from "projects/portfolios/_macros.html" import project_count %}
+
+{% macro grid(roadmap) %}
+    {% for band in roadmap.bands if band.x %}<line class="roadmap__grid" x1="{{ band.x }}%" x2="{{ band.x }}%" y1="0" y2="100%"></line>{% endfor %}
+{% endmacro %}
+
+{# En palabras, para quien no ve el dibujo. #}
+{% macro told(lane) -%}
+    {%- set item = lane.item -%}
+    {{ item.project.nombre }}: del {{ day(item.start) }} al {{ day(item.end) }}
+    {%- if item.until %}, y se extiende hasta el {{ day(item.until) }}{% endif %}. Avance: {{ item.percent }} %.
+    {%- if lane.marks %} Hitos: {% for mark in lane.marks %}{{ mark.task.titulo }}, {{ day(mark.task.fecha_fin) }}{{ '; ' if not loop.last else '.' }}{% endfor %}{% endif -%}
+{%- endmacro %}
+
+<section class="card mb-4" aria-labelledby="roadmap-title">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 mb-0" id="roadmap-title">Hoja de ruta</h2>
+            <nav class="chip-group" aria-label="Período de la hoja de ruta">
+                {% for key, label in periods.items() %}
+                    <a class="chip" href="{{ url_for('projects.portfolio_detail', portfolio_id=portfolio.id, periodo=key if key != 'todo' else none) }}" {% if key == period %}aria-current="true"{% endif %}>{{ label }}</a>
+                {% endfor %}
+            </nav>
+        </div>
+
+        {% if roadmap.lanes %}
+            <div class="roadmap">
+                <div class="roadmap__row roadmap__row--axis" aria-hidden="true">
+                    <span></span>
+                    <svg class="roadmap__axis" width="100%" height="24">
+                        {{ grid(roadmap) }}
+                        {% for band in roadmap.bands if band.label %}<text class="roadmap__text" x="{{ band.middle }}%" y="15" text-anchor="middle">{{ band.label }}</text>{% endfor %}
+                    </svg>
+                </div>
+
+                <ul class="roadmap__rows">
+                    {% for lane in roadmap.lanes %}
+                        {% set item = lane.item %}
+                        {% set project = item.project %}
+                        <li class="roadmap__row">
+                            <div class="roadmap__name">
+                                <a class="text-break" href="{{ url_for('projects.detail', public_id=project.public_id) }}">{{ project.nombre }}</a>
+                                <span class="roadmap__state">{% if item.health.level %}{{ health_badge(item.health.level) }}{% else %}{{ project_state(project) }}{% endif %}</span>
+                            </div>
+                            <svg class="roadmap__lane{% if not item.counts %} roadmap__lane--off{% endif %}" width="100%" height="44" role="img" aria-label="{{ told(lane) }}">
+                                {{ grid(roadmap) }}
+                                {# Un dibujo dentro de otro corta lo que se sale del período. #}
+                                <svg width="100%" height="100%" aria-hidden="true">
+                                {% if lane.tail %}<rect class="roadmap__tail" x="{{ lane.tail[0] }}%" y="15" width="{{ lane.tail[1] }}%" height="14"><title>Se extiende hasta el {{ day(item.until) }}</title></rect>{% endif %}
+                                {% if lane.bar %}
+                                    <g>
+                                        <title>{{ project.nombre }}: {{ day(item.start) }} a {{ day(item.end) }}. Avance: {{ item.percent }} %</title>
+                                        <rect class="roadmap__bar" x="{{ lane.bar[0] }}%" y="13" width="{{ lane.bar[1] }}%" height="18" rx="4"></rect>
+                                        {% if lane.done %}<rect class="roadmap__done" x="{{ lane.done[0] }}%" y="13" width="{{ lane.done[1] }}%" height="18" rx="4"></rect>{% endif %}
+                                    </g>
+                                {% endif %}
+                                </svg>
+                                {% if roadmap.today is not none %}<line class="roadmap__today" x1="{{ roadmap.today }}%" x2="{{ roadmap.today }}%" y1="0" y2="100%"></line>{% endif %}
+                                {% for mark in lane.marks %}
+                                    <svg class="roadmap__mark roadmap__mark--{{ mark.kind }}" x="{{ mark.x }}%" y="22" aria-hidden="true">
+                                        <title>{{ mark.task.titulo }}: {{ day(mark.task.fecha_fin) }}{{ {'done': ' (cumplido)', 'late': ' (vencido)', 'next': ''}[mark.kind] }}</title>
+                                        <path d="M 0 -8 L 8 0 L 0 8 L -8 0 Z"></path>
+                                    </svg>
+                                {% endfor %}
+                            </svg>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            {% set kinds = roadmap.lanes|map(attribute='marks')|sum(start=[])|map(attribute='kind')|unique|list %}
+            <ul class="roadmap__legend">
+                <li><span class="roadmap-key roadmap-key--bar" aria-hidden="true"></span>Previsto</li>
+                <li><span class="roadmap-key roadmap-key--done" aria-hidden="true"></span>Avance</li>
+                {% if roadmap.lanes|selectattr('tail')|list %}<li><span class="roadmap-key roadmap-key--tail" aria-hidden="true"></span>Se pasa de su término</li>{% endif %}
+                {% if 'next' in kinds %}<li><span class="roadmap-key roadmap-key--mark roadmap-key--next" aria-hidden="true"></span>Hito por cumplir</li>{% endif %}
+                {% if 'late' in kinds %}<li><span class="roadmap-key roadmap-key--mark roadmap-key--late" aria-hidden="true"></span>Hito vencido</li>{% endif %}
+                {% if 'done' in kinds %}<li><span class="roadmap-key roadmap-key--mark roadmap-key--done" aria-hidden="true"></span>Hito cumplido</li>{% endif %}
+                {% if roadmap.today is not none %}<li><span class="roadmap-key roadmap-key--today" aria-hidden="true"></span>Hoy</li>{% endif %}
+            </ul>
+        {% else %}
+            <p class="text-secondary mb-0">Ningún proyecto cae en este período.</p>
+        {% endif %}
+
+        {% if roadmap.outside or roadmap.undated %}
+            <p class="small text-secondary mb-0 mt-2">
+                {% if roadmap.outside %}{{ project_count(roadmap.outside|length) }} fuera de este período.{% endif %}
+                {% if roadmap.undated %}{{ project_count(roadmap.undated|length) }} sin fechas: {{ 'aparecerá' if roadmap.undated|length == 1 else 'aparecerán' }} aquí cuando {{ 'tenga' if roadmap.undated|length == 1 else 'tengan' }} alguna.{% endif %}
+            </p>
+        {% endif %}
+    </div>
+</section>

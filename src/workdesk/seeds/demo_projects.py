@@ -8,7 +8,7 @@ las suyas). Como los servicios anotan la hora actual, cada hecho se fecha en cua
 Un proyecto se reconoce por su nombre: volver a ejecutarla no duplica ni toca lo que ya existe. Solo
 completa lo que se pudo cargar después: los vínculos con los tickets y los equipos de demostración,
 las dependencias entre las tareas, la línea base, cómo iban los proyectos, los sprints, las
-versiones, los errores que escalaron los tickets y las plantillas.
+versiones, los errores que escalaron los tickets, las plantillas y los portafolios.
 """
 
 from collections import defaultdict
@@ -92,6 +92,7 @@ from ..tasks.sprints import put_in_sprint
 from ..tasks.triage import reject_report, report_error
 from ..tickets.service import TicketRuleError
 from ..tickets.tasks import add_task, set_done
+from .demo_portfolios import seed_demo_portfolios
 from .demo_projects_data import (
     DEMO_PROJECTS,
     DEMO_TICKET_TASKS,
@@ -156,6 +157,7 @@ class DemoProjectsResult:
     releases: int = 0
     reports: int = 0
     templates: int = 0
+    portfolios: int = 0
     warnings: list[str] = field(default_factory=list)
 
 
@@ -193,6 +195,7 @@ def seed_demo_projects(now: datetime | None = None) -> DemoProjectsResult:
         result.reports = _add_reports(base.users, stored, now)
         result.ticket_tasks = _add_ticket_tasks(base, now)
         result.templates = seed_demo_templates(base.users[MARCELA])
+        result.portfolios = seed_demo_portfolios(base.users[MARCELA])
         db.session.commit()
     except (ProjectDataError, ProjectRuleError, TicketRuleError) as error:
         db.session.rollback()

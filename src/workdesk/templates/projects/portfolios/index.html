@@ -1,0 +1,75 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, empty_state, page_header, pagination_nav %}
+{% from "projects/_macros.html" import day, progress as progress_bar %}
+{% from "projects/portfolios/_macros.html" import level_counts, project_count %}
+
+{% block title %}Portafolios{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([("Proyectos", url_for('projects.index')), ("Portafolios", None)]) }}
+
+    {% call page_header(
+        "Portafolios",
+        "Proyectos que persiguen algo en común, con su avance y su hoja de ruta.",
+    ) %}
+        {% if can_manage %}
+            <a class="btn btn-primary" href="{{ url_for('projects.new_portfolio') }}">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                Nuevo portafolio
+            </a>
+        {% endif %}
+    {% endcall %}
+
+    {% if can_manage %}
+        <nav class="chip-group mb-3" aria-label="Qué portafolios ver">
+            <a class="chip" href="{{ url_for('projects.portfolios') }}" {% if not archived %}aria-current="true"{% endif %}>En uso</a>
+            <a class="chip" href="{{ url_for('projects.portfolios', vista='archivados') }}" {% if archived %}aria-current="true"{% endif %}>Archivados</a>
+        </nav>
+    {% endif %}
+
+    {% if pagination.items %}
+        <div class="project-grid">
+            {% for portfolio in pagination.items %}
+                {% set summary = summaries[portfolio.id] %}
+                <a class="project-card" href="{{ url_for('projects.portfolio_detail', portfolio_id=portfolio.id) }}">
+                    <span class="project-card__name">{{ portfolio.nombre }}</span>
+                    {% if portfolio.descripcion %}<span class="project-card__text">{{ portfolio.descripcion }}</span>{% endif %}
+
+                    {% if summary.projects %}
+                        <span class="project-card__progress">
+                            {{ progress_bar(summary.percent, "Avance de " ~ portfolio.nombre) }}
+                            <span class="small">{{ summary.finished }} de {{ project_count(summary.counted|length) }} {{ 'terminado' if summary.counted|length == 1 else 'terminados' }}</span>
+                        </span>
+                        {% if summary.levels %}<span class="project-card__meta">{{ level_counts(summary) }}</span>{% endif %}
+                    {% endif %}
+
+                    <span class="project-card__foot">
+                        <span>
+                            {% if summary.end %}El último termina el <span class="text-nowrap">{{ day(summary.end) }}</span>
+                            {% elif summary.projects %}Sin fecha de término
+                            {% elif summary.hidden %}Con proyectos que no puedes ver
+                            {% else %}Todavía sin proyectos{% endif %}
+                            {% if summary.projects and summary.hidden %}<span class="d-block">Y {{ project_count(summary.hidden) }} más que no puedes ver</span>{% endif %}
+                        </span>
+                    </span>
+                </a>
+            {% endfor %}
+        </div>
+
+        {{ pagination_nav(pagination, 'projects.portfolios', {'vista': 'archivados' if archived else none}) }}
+    {% elif archived %}
+        {% call empty_state("No hay portafolios archivados.", icon="archive", boxed=True) %}
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.portfolios') }}">Ver los que están en uso</a>
+        {% endcall %}
+    {% elif can_manage %}
+        {% call empty_state("Todavía no hay portafolios.", "Reúne los proyectos de un mismo objetivo para ver juntos su avance y sus fechas.", icon="collection", boxed=True) %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('projects.new_portfolio') }}">Nuevo portafolio</a>
+        {% endcall %}
+    {% else %}
+        {{ empty_state("Ninguno de tus proyectos está en un portafolio.", "Los arman los Supervisores y los Administradores. Aquí aparecen los que tienen algún proyecto que puedes ver.", icon="collection", boxed=True) }}
+    {% endif %}
+{% endblock %}

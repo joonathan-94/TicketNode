@@ -165,6 +165,10 @@
                             <dt class="col-sm-5 text-secondary fw-normal">Empezó</dt>
                             <dd class="col-sm-7">{{ day(project.fecha_inicio_real) }}</dd>
                         {% endif %}
+                        {% if portfolios %}
+                            <dt class="col-sm-5 text-secondary fw-normal">{{ 'Portafolio' if portfolios|length == 1 else 'Portafolios' }}</dt>
+                            <dd class="col-sm-7">{% for portfolio in portfolios %}<a class="d-block text-break" href="{{ url_for('projects.portfolio_detail', portfolio_id=portfolio.id) }}">{{ portfolio.nombre }}</a>{% endfor %}</dd>
+                        {% endif %}
                         <dt class="col-sm-5 text-secondary fw-normal">Creado</dt>
                         <dd class="col-sm-7 mb-0">{{ project.fecha_creacion|local_datetime }}</dd>
                     </dl>

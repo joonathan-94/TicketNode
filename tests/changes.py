@@ -65,7 +65,7 @@ FILES: dict[str, tuple[str, ...]] = {
 }
 _PROJECT_MODELS = (
     "actualizacion_estado", "campo", "dependencia", "etiqueta", "historial_proyecto", "linea_base", "plantilla",
-    "proyecto", "sprint", "tarea", "tipo_proyecto", "tipo_tarea", "vista_guardada",
+    "portafolio", "proyecto", "sprint", "tarea", "tipo_proyecto", "tipo_tarea", "vista_guardada",
 )
 MODELS: dict[str, tuple[str, ...]] = {
     "activo": ("assets",),

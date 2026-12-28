@@ -525,13 +525,14 @@ Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe en
 
 Al pasar de `v2.2.0` a la versión en desarrollo (`v2.3.0`) conviene saber que:
 
-- **Dos migraciones** (`create_absences` y `create_project_status_updates`): el paso 2 las aplica. Sin ellas fallan las ausencias, la reasignación y los proyectos.
+- **Tres migraciones** (`create_absences`, `create_project_status_updates` y `create_portfolios`): el paso 2 las aplica. Sin ellas fallan las ausencias, la reasignación y los proyectos.
 - **El personal gana la opción «Ausencias»** en el menú. No cambia ningún ticket ni ningún proyecto.
 - **Hay una quinta política de retención,** la de las ausencias antiguas. Empieza apagada.
 - **La carga de trabajo gana la pestaña «Por semana»,** que suma tickets y tareas en horas. Cada ticket activo cuenta 2 horas: se cambia en **Administración → Carga y planificador**.
 - **Cada proyecto en curso muestra su salud** («En plazo», «En riesgo» o «Atrasado»), calculada con sus fechas. Los límites se cambian en **Administración → Proyectos**.
 - **Los Responsables de los proyectos de equipo reciben un recordatorio semanal** para contar cómo van. El primero llega una semana después de actualizar. Se apaga en **Administración → Notificaciones**.
-- **Los datos de demostración ganan estimaciones en horas y la historia de cómo iban tres proyectos.** Si ya los cargaste, repite `seed-demo-projects`: agrega lo que falta y no toca nada más.
+- **Los proyectos ganan los portafolios,** en **Proyectos → Portafolios**. Empiezan vacíos: los arma un Supervisor o el Administrador.
+- **Los datos de demostración ganan estimaciones en horas, la historia de cómo iban tres proyectos y dos portafolios.** Si ya los cargaste, repite `seed-demo-projects`: agrega lo que falta y no toca nada más.
 
 Al pasar de `v2.1.0` a `v2.2.0` conviene saber que:
 
@@ -896,6 +897,12 @@ POST      /projects/<id>/triage/open
 GET POST  /projects/<id>/triage/<report_id>/accept
 GET POST  /projects/<id>/triage/<report_id>/join
 GET POST  /projects/<id>/triage/<report_id>/reject
+GET       /projects/portfolios
+GET POST  /projects/portfolios/new
+GET       /projects/portfolios/<portfolio_id>
+GET POST  /projects/portfolios/<portfolio_id>/edit
+POST      /projects/portfolios/<portfolio_id>/archive
+POST      /projects/portfolios/<portfolio_id>/restore
 GET       /projects/overview
 GET       /projects/export
 GET       /projects/<id>/updates
@@ -1028,7 +1035,7 @@ El detalle de un ticket (`/tickets/<public_id>`) lo ve el personal en todos los 
 
 Si el usuario tiene una contraseña temporal pendiente de cambio, el sistema solo le permite acceder a `/account/password` y cerrar sesión hasta que la cambie.
 
-`/dashboard` muestra un resumen distinto según el rol (el Solicitante, el del personal con «Mi trabajo» para el Técnico y un bloque más para el Administrador). `/workload` es solo del personal; en `/workload/weekly` y `/workload/people/<person_id>` cada persona ve su carga, Supervisión la de su equipo y el Administrador la de todos (la de otra persona responde 404). `/reassign` y `/projects/overview` son solo del Supervisor y el Administrador: los demás roles reciben un 403.
+`/dashboard` muestra un resumen distinto según el rol (el Solicitante, el del personal con «Mi trabajo» para el Técnico y un bloque más para el Administrador). `/workload` es solo del personal; en `/workload/weekly` y `/workload/people/<person_id>` cada persona ve su carga, Supervisión la de su equipo y el Administrador la de todos (la de otra persona responde 404). `/reassign`, `/projects/overview` y crear o cambiar un portafolio son solo del Supervisor y el Administrador: los demás roles reciben un 403. Un Técnico ve un portafolio en uso si ya puede ver alguno de sus proyectos; los demás responden 404.
 
 ---
 

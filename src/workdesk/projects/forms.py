@@ -134,6 +134,16 @@ class TemplateForm(RuledForm):
         return {"nombre": self.nombre.data, "descripcion": self.descripcion.data}
 
 
+class PortfolioForm(RuledForm):
+    nombre = StringField("Nombre")
+    descripcion = TextAreaField("Qué se busca")
+    proyectos = IdListField("Proyectos")
+    version = OptionalIntegerField("Versión")
+
+    def raw(self) -> dict:
+        return {"nombre": self.nombre.data, "descripcion": self.descripcion.data}
+
+
 class MemberForm(FlaskForm):
     usuario = OptionalIntegerField("Persona")
     papel = StringField("Papel")

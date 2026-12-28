@@ -3682,6 +3682,22 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 
 ---
 
+## 41.1 duodecies. Portafolios y hoja de ruta (`v2.3.0`)
+
+> Reglas en `06`, RN-239 a RN-242.
+
+- **La lista** (`/projects/portfolios`) se abre desde la portada de los proyectos y usa sus mismas tarjetas: avance, cuántos terminaron, cuántos hay en cada nivel de salud y cuándo termina el último.
+- **La página de un portafolio** va de lo general al detalle: cuatro indicadores, la hoja de ruta, la tabla de proyectos y los próximos hitos.
+- **Lo que no se ve se avisa arriba,** antes de las cifras, porque cambia cómo se leen.
+- **La hoja de ruta** es un dibujo SVG hecho en el servidor, en porcentajes: ocupa el ancho que haya sin JavaScript. Según lo que abarque, sus divisiones son meses, trimestres o años.
+- **Cada barra** es lo previsto en un tono claro y su avance en azul. Lo que se pasa del término va a continuación, en rojo y con el borde punteado. Los hitos son rombos, verdes si se cumplieron, rojos si vencieron y morados si faltan. La línea de hoy es naranja. La leyenda explica solo lo que aparece en el dibujo.
+- **Junto a cada nombre** está su nivel de salud o, si no lo tiene, su estado.
+- **Para quien no ve el dibujo,** cada fila lo dice en palabras, y la tabla de abajo tiene los mismos datos.
+- **En el celular,** el nombre pasa encima de su barra y la tabla se vuelve tarjetas. En una tablet, la tabla deja fuera «Próximo hito», que está en su propia lista.
+- **Elegir los proyectos** usa la lista de casillas con filtro de los demás formularios.
+
+---
+
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)
 
 Una pasada sobre todo el sistema para que se sienta como un producto terminado: serio, sobrio y sutil. Sin fuentes nuevas (se mantiene la del sistema), sin librerías y sin nada externo: HTML, CSS, el Bootstrap que ya estaba y JavaScript propio, todo como mejora progresiva.

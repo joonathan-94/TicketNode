@@ -1,0 +1,19 @@
+{% from "projects/_macros.html" import day %}
+
+{# Cuántos proyectos hay en cada nivel, desde el peor. #}
+{% macro level_counts(summary) %}
+    {%- for level, count in summary.levels %}
+        <span class="badge badge-soft badge-tone-{{ level.tone }}"><i class="bi bi-{{ level.icon }}" aria-hidden="true"></i> {{ count }} {{ level.label|lower }}</span>
+    {%- endfor -%}
+{% endmacro %}
+
+{% macro project_count(count) %}{{ count }} {{ 'proyecto' if count == 1 else 'proyectos' }}{% endmacro %}
+
+{# Una fecha no se corta entre dos líneas. #}
+{% macro dates(item) %}<span class="text-nowrap">{{ day(item.start) }}</span> a <span class="text-nowrap">{{ day(item.end) }}</span>{% endmacro %}
+
+{# Los que tiene y esta persona no puede ver. #}
+{% macro hidden_note(count) -%}
+    {%- if count == 1 %}Hay un proyecto más que no puedes ver: no cuenta en estas cifras.
+    {%- else %}Hay {{ count }} proyectos más que no puedes ver: no cuentan en estas cifras.{% endif -%}
+{%- endmacro %}
