@@ -1,0 +1,26 @@
+{# Un texto ya separado en partes (`rich_text.py`, `text_blocks`). `with_bold` escapa cada línea.
+   Con `anchors`, cada título tiene su ancla (`apartado-1`...) para el índice. #}
+{% macro rich_text(blocks, anchors=False) %}
+    <div class="rich-text">
+        {% set titles = namespace(count=0) %}
+        {% for block in blocks %}
+            {% if block.kind == 'titulo' %}
+                {% set titles.count = titles.count + 1 %}
+                <h3 class="rich-text__title"{% if anchors %} id="apartado-{{ titles.count }}"{% endif %}>{{ block.lines[0]|with_bold }}</h3>
+            {% elif block.kind == 'lista' %}<ul class="rich-text__list">{% for line in block.lines %}<li>{{ line|with_bold }}</li>{% endfor %}</ul>
+            {% elif block.kind == 'pasos' %}<ol class="rich-text__list" start="{{ block.start }}">{% for line in block.lines %}<li>{{ line|with_bold }}</li>{% endfor %}</ol>
+            {% else %}<p>{% for line in block.lines %}{{ line|with_bold }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>{% endif %}
+        {% endfor %}
+    </div>
+{% endmacro %}
+
+{# El índice, si hay al menos dos títulos. #}
+{% macro contents_list(blocks) %}
+    {% set titles = blocks|selectattr('kind', 'equalto', 'titulo')|list %}
+    {% if titles|length > 1 %}
+        <nav class="rich-text__index" aria-label="En esta página">
+            <p class="small fw-semibold mb-1">En esta página</p>
+            <ol>{% for title in titles %}<li><a href="#apartado-{{ loop.index }}">{{ title.lines[0]|with_bold }}</a></li>{% endfor %}</ol>
+        </nav>
+    {% endif %}
+{% endmacro %}

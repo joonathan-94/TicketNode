@@ -1,0 +1,69 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import select_field, text_field, textarea_field %}
+
+{% set heading = "Editar documento" if document else "Nuevo documento" %}
+{% block title %}{{ heading }} · {{ project.codigo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ("Documentos", url_for('projects.documents_page', public_id=project.public_id)),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading, project.codigo ~ " · " ~ project.nombre) }}
+
+    {% if not document and request.method == 'GET' %}
+        <nav class="chip-group mb-3" aria-label="Con qué empezar">
+            <span class="small text-secondary">Empezar con:</span>
+            {% for code, label in types %}
+                <a class="chip" href="{{ url_for('projects.document_new', public_id=project.public_id, tipo=code) }}" {% if code == form.tipo.data %}aria-current="true"{% endif %}>{{ label if code != 'OTRO' else 'En blanco' }}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+
+    <form class="card" method="post" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            {% if document %}<input type="hidden" name="version" value="{{ form.version.data }}">{% endif %}
+
+            <div class="row">
+                <div class="col-md-8">{{ text_field(form.titulo, required=True, maxlength=max_title, autofocus=True) }}</div>
+                <div class="col-md-4">{{ select_field(form.tipo, types, required=True) }}</div>
+            </div>
+
+            {# Ponen los signos por la persona. Los muestra projects/text-format.js. #}
+            <div class="format-bar" role="group" aria-label="Formato del texto" data-format-for="{{ form.contenido.id }}" hidden>
+                <button class="btn btn-outline-secondary btn-sm" type="button" data-format="title"><i class="bi bi-type-h2" aria-hidden="true"></i> Título</button>
+                <button class="btn btn-outline-secondary btn-sm" type="button" data-format="list"><i class="bi bi-list-ul" aria-hidden="true"></i> Lista</button>
+                <button class="btn btn-outline-secondary btn-sm" type="button" data-format="steps"><i class="bi bi-list-ol" aria-hidden="true"></i> Pasos</button>
+                <button class="btn btn-outline-secondary btn-sm" type="button" data-format="bold"><i class="bi bi-type-bold" aria-hidden="true"></i> Negrita</button>
+            </div>
+
+            {{ textarea_field(
+                form.contenido,
+                required=True,
+                rows=20,
+                maxlength=max_content,
+                counter=True,
+                hint="«## » al empezar la línea hace un título, «- » una lista y «1. » unos pasos; entre **dos asteriscos**, negrita.",
+            ) }}
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary" type="submit">{{ 'Guardar' if document else 'Crear documento' }}</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/char-counter.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/text-format.js') }}"></script>
+{% endblock %}

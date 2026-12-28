@@ -29,6 +29,13 @@ from .service import (
 
 LIST_ENDPOINT = "notifications.list_notifications_page"
 
+# Qué página de su proyecto abre cada aviso. Los demás, el Resumen.
+_PROJECT_PAGES = {
+    NotificationEvent.ERROR_RECIBIDO: ("projects.triage_page", {}),
+    NotificationEvent.RAID_ASIGNADO: ("projects.raid_list_page", {"ver": "mios"}),
+    NotificationEvent.RAID_POR_REVISAR: ("projects.raid_list_page", {"ver": "revisar"}),
+}
+
 _ASSET_LISTS = {
     NotificationEvent.ACTIVO_VIDA_UTIL_CUMPLIDA: CYCLE_REVIEW,
     NotificationEvent.ACTIVO_GARANTIA_POR_VENCER: CYCLE_WARRANTY,
@@ -94,8 +101,9 @@ def _target(notification: Notificacion) -> str | None:
         return url_for("tasks.detail", public_id=notification.tarea.public_id)
 
     if notification.proyecto is not None:
-        # El único aviso de un proyecto es el de un error que espera.
-        return url_for("projects.triage_page", public_id=notification.proyecto.public_id)
+        endpoint, params = _PROJECT_PAGES.get(notification.tipo_evento, ("projects.detail", {}))
+
+        return url_for(endpoint, public_id=notification.proyecto.public_id, **params)
 
     if notification.tipo_evento in TASK_NOTIFICATION_EVENTS:
         return url_for("projects.index")

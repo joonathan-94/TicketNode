@@ -19,6 +19,7 @@ from .base import (
     lock_staff,
     require_editable,
 )
+from .raid import hand_over_raid, open_raid_of
 
 TEAM_LEAD_MESSAGE = (
     "En un proyecto de equipo, el Responsable debe ser Supervisor o Administrador."
@@ -105,14 +106,17 @@ def remove_member(
     reason=None,
     reassign_to: int | None = None,
 ) -> None:
-    """Quita a una persona. Si tiene tareas sin terminar, pasan a `reassign_to`, que debe
-    participar en el proyecto."""
+    """Quita a una persona. Si tiene tareas sin terminar o algo del registro a su cargo, pasa a
+    `reassign_to`, que debe participar en el proyecto."""
     user = _lock_member(project, member)
     _require_another_lead(project, member)
 
-    if unfinished_tasks_of(project, user):
+    items = open_raid_of(user, project)
+
+    if items or unfinished_tasks_of(project, user):
         successor = _successor(project, member, reassign_to)
         hand_over(project, user, successor, actor=actor)
+        hand_over_raid(items, successor, actor=actor)
 
     _close(member, actor)
     db.session.flush()
@@ -127,7 +131,7 @@ def remove_member(
 
 
 def successors(project: Proyecto, member: ProyectoMiembro) -> list[User]:
-    """Quiénes pueden recibir las tareas de esa persona."""
+    """Quiénes pueden recibir el trabajo de esa persona."""
     return [
         m.usuario for m in project.miembros_vigentes if m.id != member.id and m.usuario.activo
     ]
@@ -141,7 +145,7 @@ def _successor(project: Proyecto, member: ProyectoMiembro, user_id: int | None) 
             return found
 
     raise ProjectRuleError(
-        f"{full_name(member.usuario)} tiene tareas sin terminar: elige a quién pasan."
+        f"{full_name(member.usuario)} tiene trabajo sin terminar: elige a quién pasa."
     )
 
 
@@ -166,7 +170,8 @@ def removal_blocker(project: Proyecto, member: ProyectoMiembro) -> str | None:
 def adjust_memberships(user: User, *, actor: User, reason: str) -> None:
     """Ajusta las participaciones de `user` a su nuevo rol. Quien llama ya lo cambió.
 
-    - Quien pasa a ser Solicitante deja todos sus proyectos y sus tareas sin terminar.
+    - Quien pasa a ser Solicitante deja todos sus proyectos, sus tareas sin terminar y lo que
+      tenía a su cargo en sus registros.
     - Quien pasa a ser Técnico sigue en los de equipo que dirigía, pero como Miembro.
     """
     # Escribe antes el cambio de rol: bloquea la cuenta y, si alguien la estaba agregando a un
@@ -180,6 +185,7 @@ def adjust_memberships(user: User, *, actor: User, reason: str) -> None:
 
     if leaves:
         release_tasks(user, actor=actor)
+        hand_over_raid(open_raid_of(user), None, actor=actor)
 
     statement = (
         db.select(ProyectoMiembro)

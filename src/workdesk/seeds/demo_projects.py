@@ -8,7 +8,8 @@ las suyas). Como los servicios anotan la hora actual, cada hecho se fecha en cua
 Un proyecto se reconoce por su nombre: volver a ejecutarla no duplica ni toca lo que ya existe. Solo
 completa lo que se pudo cargar después: los vínculos con los tickets y los equipos de demostración,
 las dependencias entre las tareas, la línea base, cómo iban los proyectos, los sprints, las
-versiones, los errores que escalaron los tickets, las plantillas y los portafolios.
+versiones, los errores que escalaron los tickets, los documentos, los registros de riesgos y
+decisiones, las plantillas y los portafolios.
 """
 
 from collections import defaultdict
@@ -27,6 +28,8 @@ from ..models import (
     Activo,
     ActualizacionEstado,
     Comment,
+    DocumentoProyecto,
+    DocumentoVersion,
     ErrorEscalado,
     Grupo,
     LineaBase,
@@ -41,6 +44,8 @@ from ..models import (
     ProjectVisibility,
     Proyecto,
     ProyectoMiembro,
+    RaidType,
+    RegistroRaid,
     Sprint,
     Tarea,
     TareaActivo,
@@ -59,9 +64,11 @@ from ..models import (
 )
 from ..projects.base import ProjectDataError, ProjectRuleError
 from ..projects.baselines import list_baselines, save_baseline
+from ..projects.documents import create_document, update_document
 from ..projects.fields import active_fields, add_field
 from ..projects.labels import active_labels, add_label
 from ..projects.members import add_member
+from ..projects.raid import close_raid, register_raid
 from ..projects.releases import create_release, publish_release
 from ..projects.saved_views import save_view, view_params
 from ..projects.service import (
@@ -92,6 +99,7 @@ from ..tasks.sprints import put_in_sprint
 from ..tasks.triage import reject_report, report_error
 from ..tickets.service import TicketRuleError
 from ..tickets.tasks import add_task, set_done
+from .demo_documents import DEMO_PAPERS, DemoDocument, DemoRaid
 from .demo_portfolios import seed_demo_portfolios
 from .demo_projects_data import (
     DEMO_PROJECTS,
@@ -134,6 +142,10 @@ _STAMPED = (
     VersionProyecto.fecha_terminada,
     ErrorEscalado.fecha_creacion,
     ErrorEscalado.fecha_revision,
+    DocumentoProyecto.fecha_creacion,
+    DocumentoVersion.fecha_hora,
+    RegistroRaid.fecha_creacion,
+    RegistroRaid.fecha_cierre,
     TicketHistory.fecha_hora,
 )
 
@@ -156,6 +168,8 @@ class DemoProjectsResult:
     sprints: int = 0
     releases: int = 0
     reports: int = 0
+    documents: int = 0
+    register: int = 0
     templates: int = 0
     portfolios: int = 0
     warnings: list[str] = field(default_factory=list)
@@ -193,6 +207,7 @@ def seed_demo_projects(now: datetime | None = None) -> DemoProjectsResult:
         result.sprints += _add_sprints(base.users, stored)
         result.releases = _add_releases(base.users, stored)
         result.reports = _add_reports(base.users, stored, now)
+        result.documents, result.register = _add_papers(base, stored)
         result.ticket_tasks = _add_ticket_tasks(base, now)
         result.templates = seed_demo_templates(base.users[MARCELA])
         result.portfolios = seed_demo_portfolios(base.users[MARCELA])
@@ -988,6 +1003,104 @@ def _add_reports(
             added += 1
 
     return added
+
+
+def _add_papers(base: _Base, stored: dict[tuple[str, str], Tarea]) -> tuple[int, int]:
+    """Los documentos y el registro de los proyectos que no tienen; devuelve cuántos de cada uno."""
+    documents = register = 0
+
+    for item in DEMO_PROJECTS:
+        papers = DEMO_PAPERS.get(item.name)
+        project = next((t.proyecto for (name, _title), t in stored.items() if name == item.name), None)
+
+        if papers is None or project is None or project.solo_lectura or project.fecha_inicio is None:
+            continue
+
+        # Desde el inicio del proyecto, como la línea base.
+        days = _Days(project.fecha_inicio)
+
+        def moment(day: int, hour: int, days=days, item=item) -> datetime:
+            return start_of_local_day(days[day - item.start]) + timedelta(hours=hour)
+
+        if not _has_any(DocumentoProyecto, project):
+            for demo in papers.documents:
+                _tell_document(demo, project, base.users, moment)
+                documents += 1
+
+        if not _has_any(RegistroRaid, project):
+            for demo in papers.register:
+                _tell_raid(demo, project, base, moment)
+                register += 1
+
+    _forget_notices(NotificationEvent.RAID_ASIGNADO)
+    db.session.expire_all()
+
+    return documents, register
+
+
+def _has_any(model, project: Proyecto) -> bool:
+    return db.session.scalar(db.select(db.exists().where(model.proyecto_id == project.id)))
+
+
+def _tell_document(demo: DemoDocument, project: Proyecto, users: dict[str, User], moment) -> None:
+    content = demo.content
+    document = create_document(
+        project,
+        {"tipo": demo.kind, "titulo": demo.title, "contenido": content},
+        actor=users[demo.who],
+    )
+    _stamp(moment(demo.day, 12))
+
+    for day, who, before, after in demo.edits:
+        content = content.replace(before, after)
+        update_document(
+            document,
+            {"tipo": demo.kind, "titulo": demo.title, "contenido": content},
+            actor=users[who],
+            expected_version=document.version,
+        )
+        _stamp(moment(day, 15))
+        _stamp_modified([document], moment(day, 15))
+
+
+def _tell_raid(demo: DemoRaid, project: Proyecto, base: _Base, moment) -> None:
+    owner = base.users[demo.owner].id if demo.owner else None
+
+    # Quien salió del proyecto ya no puede tener nada a su cargo.
+    if owner not in {member.usuario_id for member in project.miembros_vigentes}:
+        owner = None
+
+    # Una decisión que ya se había tomado se registra así, sin nada que cerrar después.
+    taken = demo.kind == RaidType.DECISION and demo.closed is not None
+    item = register_raid(
+        project,
+        demo.kind,
+        {
+            "titulo": demo.title,
+            "detalle": demo.detail,
+            "respuesta": demo.answer,
+            "probabilidad": str(demo.odds) if demo.odds else None,
+            "impacto": str(demo.impact) if demo.impact else None,
+            "responsable_id": str(owner) if owner else None,
+            "tomada": taken,
+        },
+        actor=base.users[demo.who],
+    )
+
+    # La regla pide hoy o después; aquí «hoy» es el día de la carga, que puede ser otro.
+    if demo.review is not None:
+        item.fecha_revision = base.days[demo.review]
+        db.session.flush()
+
+    _stamp(moment(demo.day, 11))
+
+    if demo.closed and not taken:
+        day, who, state, result = demo.closed
+        close_raid(
+            item, state, result, actor=base.users[who], expected_version=item.version
+        )
+        _stamp(moment(day, 16))
+        _stamp_modified([item], moment(day, 16))
 
 
 def _forget_notices(*events: NotificationEvent) -> None:

@@ -27,12 +27,15 @@ from .baselines import list_baselines
 from .forms import StatusForm
 from .health import project_health
 from .overview import ALL, OVERVIEW_VIEWS, load_overview
+from .raid import open_threats
 from .routes import page_context
 from .status_updates import latest_update, publish_status, status_updates
 
 PAGE_SIZE = 25
 # Cuántos hitos trae el informe.
 REPORT_MILESTONES = 10
+# Y cuántos riesgos y problemas abiertos.
+REPORT_THREATS = 10
 
 
 # --- El panel --------------------------------------------------------------------------------
@@ -166,4 +169,5 @@ def report_page(public_id: int):
         milestones=project_milestones(project, today, count=REPORT_MILESTONES),
         tasks=top_level_tasks(project),
         attention=tasks_needing_attention(project, today),
+        threats=[] if project.solo_lectura else open_threats(project, REPORT_THREATS),
     )

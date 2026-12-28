@@ -1,0 +1,16 @@
+{# Lo que comparten las pantallas del registro, el Resumen y el informe de un proyecto. #}
+{% from "projects/_macros.html" import day %}
+
+{% macro raid_level(item) %}
+    {%- if item.nivel %}<span class="badge badge-soft badge-tone-{{ item.nivel.tone }}"><i class="bi bi-{{ item.nivel.icon }}" aria-hidden="true"></i> {{ item.nivel.label }}</span>{% endif -%}
+{% endmacro %}
+
+{% macro raid_state(item) %}<span class="badge badge-soft badge-dot badge-tone-{{ item.tono }}">{{ item.estado_nombre }}</span>{% endmacro %}
+
+{% macro raid_review(item, today) %}
+    {%- if item.fecha_revision %}{{ day(item.fecha_revision) }}
+        {%- if item.por_revisar(today) %} <span class="{{ 'task-today' if item.fecha_revision == today else 'project-late' }}">{{ 'Es hoy' if item.fecha_revision == today else 'Por revisar' }}</span>{% endif %}
+    {%- else %}—{% endif -%}
+{% endmacro %}
+
+{% macro raid_person(item) %}{% if item.responsable %}{{ item.responsable.nombre }} {{ item.responsable.apellido }}{% else %}Nadie{% endif %}{% endmacro %}

@@ -11,6 +11,8 @@ from src.workdesk.models import (
     ActualizacionEstado,
     AdminAuditLog,
     Comment,
+    DocumentoProyecto,
+    DocumentoVersion,
     ErrorEscalado,
     Mencion,
     Notificacion,
@@ -18,6 +20,7 @@ from src.workdesk.models import (
     Portafolio,
     ProjectHistory,
     Proyecto,
+    RegistroRaid,
     Sprint,
     Tarea,
     TareaDependencia,
@@ -47,6 +50,7 @@ from src.workdesk.seeds import (
     seed_roles,
 )
 from src.workdesk.seeds.demo_assets_data import DEMO_ASSETS
+from src.workdesk.seeds.demo_documents import DEMO_PAPERS
 from src.workdesk.seeds.demo_portfolios import DEMO_PORTFOLIOS
 from src.workdesk.seeds.demo_projects import _all_tasks
 from src.workdesk.seeds.demo_projects_data import (
@@ -445,6 +449,32 @@ def test_a_project_loaded_before_the_releases_gets_them(loaded):
 
     again = seed_demo_projects(NOW)
     assert (again.releases, again.reports) == (loaded.releases, loaded.reports)
+
+
+def test_the_projects_bring_their_documents_and_their_register(loaded):
+    documents = db.session.scalars(db.select(DocumentoProyecto)).all()
+    register = db.session.scalars(db.select(RegistroRaid)).all()
+
+    assert (loaded.documents, len(documents)) == (sum(len(p.documents) for p in DEMO_PAPERS.values()),) * 2
+    assert (loaded.register, len(register)) == (sum(len(p.register) for p in DEMO_PAPERS.values()),) * 2
+    assert {item.tipo for item in register} == {"RIESGO", "SUPUESTO", "PROBLEMA", "DECISION"}
+
+    for item in register:
+        assert item.fecha_creacion <= (item.fecha_cierre or NOW) <= NOW
+
+    for document in documents:
+        dates = db.session.scalars(
+            db.select(DocumentoVersion.fecha_hora)
+            .where(DocumentoVersion.documento_id == document.id)
+            .order_by(DocumentoVersion.numero)
+        ).all()
+        assert len(dates) == document.version and dates == sorted(dates) and dates[-1] <= NOW
+
+    assert not db.session.scalar(
+        db.select(db.func.count(Notificacion.id)).where(Notificacion.tipo_evento == "RAID_ASIGNADO")
+    )
+    again = seed_demo_projects(NOW)
+    assert (again.documents, again.register) == (0, 0)
 
 
 # --- Lo que falta, lo que ya estaba y lo que alguien cambió ------------------------------------

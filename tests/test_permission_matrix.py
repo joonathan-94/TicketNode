@@ -122,6 +122,10 @@ OBJECT_ROWS = {
     "Registrar, corregir y anular las ausencias": "tests/test_absences_service.py",
     "Ver la carga por semana": "tests/test_workload_weekly.py",
     "Contar cómo va un proyecto": "tests/test_project_status.py",
+    "Escribir y corregir los documentos": "tests/test_project_documents.py",
+    "Archivar y restaurar un documento": "tests/test_project_documents.py",
+    "Registrar un riesgo": "tests/test_project_raid.py",
+    "Cambiar, cerrar y volver a abrir": "tests/test_project_raid.py",
 }
 
 

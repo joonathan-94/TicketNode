@@ -301,6 +301,7 @@ El modelo se organiza en los siguientes dominios:
 | Tareas (`v2.0.0`) | `tipos_tarea`, `tareas`, `tareas_responsables`, `tareas_verificacion`, `tareas_observadores`, `menciones`, `historial_proyecto` |
 | Planificación (`v2.1.0`) | `tareas_dependencias`, `lineas_base`, `lineas_base_tareas`, `plantillas_proyecto` |
 | Seguimiento y portafolios (`v2.3.0`) | `actualizaciones_estado`, `portafolios`, `portafolios_proyectos` |
+| Documentos y registro (`v2.3.0`) | `documentos_proyecto`, `documentos_proyecto_versiones`, `registro_raid` |
 | Sprints (`v2.2.0`) | `sprints`, `tareas_sprints` |
 | Versiones y errores escalados (`v2.2.0`) | `versiones`, `errores_escalados` |
 | Vínculos de las tareas (`v2.0.0`) | `tareas_tickets`, `tareas_activos` |
@@ -1287,6 +1288,37 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 - **Nada calculado se guarda:** ni el avance, ni la salud, ni las fechas.
 - **`portafolios_proyectos` no tiene historial.** Qué entró y qué salió queda en la auditoría.
 - **Eliminar un proyecto vacío** borra sus filas aquí en la misma transacción. Ninguna clave foránea borra en cascada.
+
+## 13 ter.16 Documentos de un proyecto (`v2.3.0`)
+
+> Migración `create_project_documents_and_raid` (entrega 5). Reglas en `06`, RN-243 a RN-245.
+
+| Tabla | Contenido |
+| --- | --- |
+| `documentos_proyecto` | `numero` (único en su proyecto), `tipo`, `titulo`, `contenido`, `activo`, `version`, y quién y cuándo. |
+| `documentos_proyecto_versiones` | Cada versión completa: `numero`, `tipo`, `titulo`, `contenido`, quién y cuándo. De solo añadir. |
+
+- **Se guarda el texto completo y no las diferencias.** Ocupa más, pero una versión se lee con una consulta y no depende de que las anteriores estén bien.
+- **`version`** es el número de la última guardada y, a la vez, el control de quien edita con un texto viejo. Archivar no la sube.
+- **La búsqueda** es la de texto en español de la base de conocimiento, sin índice propio: se busca dentro de un proyecto, que tiene pocos documentos.
+
+## 13 ter.17 Registro de un proyecto (`v2.3.0`)
+
+> La misma migración. Reglas en `06`, RN-246 a RN-249.
+
+`registro_raid` es una sola tabla para los cuatro tipos: comparten casi todo y se listan juntos.
+
+| Columnas | Contenido |
+| --- | --- |
+| `numero`, `tipo`, `titulo`, `detalle`, `respuesta` | Qué es. `respuesta` es lo que se hará con él: cómo evitarlo, comprobarlo o resolverlo, o por qué se decidió. |
+| `probabilidad`, `impacto` | De 1 a 3. Las dos en un riesgo, solo el impacto en un problema y ninguna en los demás. |
+| `responsable_id`, `fecha_revision`, `revision_avisada` | Quién está a cargo, cuándo revisarlo y para qué fecha ya se avisó. |
+| `estado`, `resultado`, `fecha_cierre`, `cerrado_por_usuario_id` | En qué quedó. |
+| `version` | Control de edición. |
+
+- **La base exige lo que cambia según el tipo:** qué estados admite, qué medidas lleva, y que lo cerrado diga quién y cuándo.
+- **El nivel no se guarda** (RN-246).
+- **`historial_proyecto.raid_id`** une un evento con su elemento. Es una clave compuesta con el proyecto: un evento no puede apuntar a otro proyecto.
 
 ---
 

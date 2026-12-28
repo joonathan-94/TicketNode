@@ -53,7 +53,7 @@ def test_nobody_leaves_with_unfinished_tasks(ctx, project):
     actor, member = who(ctx, "tec"), member_of(project, ctx, "tec2")
 
     for wrong in (None, ctx["tec2"]["id"], ctx["sup"]["id"]):
-        with pytest.raises(ProjectRuleError, match="elige a quién pasan"):
+        with pytest.raises(ProjectRuleError, match="elige a quién pasa"):
             remove_member(project, member, actor=actor, reassign_to=wrong)
 
         db.session.rollback()

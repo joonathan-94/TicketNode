@@ -2620,6 +2620,64 @@ Las reglas de EVO-29. Un proyecto tiene dos opiniones, y se muestran juntas: la 
 * Se ve completa o solo los próximos 3, 6 o 12 meses, desde el mes actual. La página dice cuántos proyectos quedan fuera de ese período y cuántos no tienen fechas.
 * No se edita: las fechas se cambian en cada proyecto.
 
+## RN-243 — Documentos de un proyecto (`v2.3.0`)
+
+* **Qué son.** Páginas escritas dentro del proyecto: un acta, una especificación, un manual u otra. Cada una tiene su número, un título (hasta 200 caracteres) y su texto (hasta 20 000).
+* **Quién escribe.** Cualquiera que participe en el proyecto o lo gestione, también en los documentos de otra persona. Los lee quien ve el proyecto.
+* **No se eliminan: se archivan.** Lo hace quien gestiona el proyecto o quien escribió el documento. Uno archivado se lee, pero no cambia hasta que se restaura.
+* **Se buscan** por su título y su texto, sin distinguir tildes ni mayúsculas, y se filtran por tipo.
+* Un proyecto con documentos o con algo en su registro ya no se puede eliminar (RN-192).
+
+## RN-244 — Formato de un documento (`v2.3.0`)
+
+* **Se entienden cuatro cosas:** `## ` al empezar una línea es un título; `- `, una lista; `1. `, unos pasos; y lo que va entre `**` y `**`, negrita. Lo demás se muestra tal como se escribió.
+* **Nunca se interpreta HTML.** Es el mismo cuidado que con los artículos de la base de conocimiento.
+* Con dos títulos o más, el documento muestra un índice.
+* Las notas de una versión del producto (RN-216) usan el mismo formato.
+
+## RN-245 — Versiones de un documento (`v2.3.0`)
+
+* **Cada vez que se guarda queda una versión completa,** con quién y cuándo, también la primera. Ninguna se modifica ni se borra. Guardar sin cambios no crea otra.
+* **Recuperar una versión anterior** crea una nueva con ese texto: no borra las que vinieron después.
+* **Si otra persona guardó mientras alguien escribía,** se le avisa y su texto sigue en pantalla. Si decide guardar igual, queda como la versión siguiente, y la otra se conserva.
+
+## RN-246 — Registro de un proyecto (`v2.3.0`)
+
+Reúne lo que puede afectar al proyecto y no es una tarea. Se conoce como RAID, por sus nombres en inglés.
+
+| Tipo | Qué es | Cómo termina |
+| --- | --- | --- |
+| Riesgo | Algo que podría pasar | Ocurrió, o ya no es un riesgo |
+| Supuesto | Algo que se da por cierto sin comprobarlo | Confirmado, o no era cierto |
+| Problema | Algo que ya está pasando | Resuelto o descartado |
+| Decisión | Algo que se decidió o hay que decidir | Tomada o descartada |
+
+* **La numeración es una sola** por proyecto, para los cuatro.
+* **Una persona a cargo,** opcional, que tiene que participar en el proyecto. Se le avisa.
+* **El nivel de un riesgo** sale de multiplicar su probabilidad por su impacto, cada uno de 1 a 3: desde 6 es Alto y desde 3, Medio. El de un problema es su impacto, porque ya ocurrió. Se calcula y no se guarda. Un supuesto y una decisión no tienen nivel.
+* No hay presupuesto ni costos.
+
+## RN-247 — Cerrar y volver a abrir algo del registro (`v2.3.0`)
+
+* **Registra** quien participa o gestiona. **Cambia, cierra y vuelve a abrir** quien gestiona, quien lo registró o quien lo tiene a cargo.
+* **Cerrar exige decir en qué quedó y qué pasó.** Una decisión que ya se tomó se puede registrar así de una vez, y entonces exige el porqué.
+* **Lo cerrado no cambia** hasta que se vuelve a abrir. Al abrirlo se borra ese cierre, que queda en el historial.
+* **Un riesgo que ocurrió** ofrece registrar el problema que dejó, con lo que ya se sabía de él.
+* Nada del registro se borra.
+
+## RN-248 — El registro cuando alguien sale del proyecto (`v2.3.0`)
+
+* **Al quitar a una persona,** lo que tenga abierto en el registro pasa, junto con sus tareas, a quien se elija.
+* **Si deja de ser del personal** (RN-191), queda sin nadie a cargo.
+* Lo que ya estaba cerrado sigue diciendo quién lo tuvo.
+
+## RN-249 — Fecha de revisión (`v2.3.0`)
+
+* **Opcional, para lo que está abierto.** Tiene que ser hoy o una fecha futura. Una que ya pasó no impide cambiar los demás datos.
+* **Ese día se avisa una vez** a quien está a cargo o, si no hay nadie, a los Responsables del proyecto. Varios elementos de un proyecto son un solo aviso por persona.
+* **Con otra fecha se vuelve a avisar.**
+* No se avisa en días no laborales (se hace el siguiente), ni en proyectos terminados o archivados.
+
 ---
 
 # 24. Auditoría administrativa

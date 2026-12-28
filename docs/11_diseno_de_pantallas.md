@@ -3425,7 +3425,7 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 - **Menú:** «Proyectos» y «Mis tareas».
 - **Portada:** cuatro indicadores de proyectos (En curso, Por empezar, En pausa y Término vencido; hasta `v2.2.0`, «Atrasados»), que abren el listado que cuentan; búsqueda, cinco filtros y siete vistas rápidas; y tarjetas, 12 por página, con los favoritos primero. Se abre en «Abiertos». Cada tarjeta muestra su avance. Sobre la búsqueda, «Mis próximas tareas» (tres) y «Próximos hitos» (los de los siguientes 30 días, hasta cuatro), solo si hay algo que mostrar. La maqueta los ponía a la derecha; arriba no angostan las tarjetas y en el celular se ven primero.
 - **Crear y editar:** los tres bloques de la maqueta. La metodología se elige en tarjetas con su botón de opción a la vista. A un Técnico no se le muestran «Quién lo ve» ni «Grupo».
-- **El proyecto:** encabezado con la estrella, «Editar», la acción que corresponde al estado y «Más acciones». Un proyecto terminado o archivado muestra un aviso con la fecha y, si se canceló, el motivo. Pestañas: **Resumen**, **Lista**, **Tablero**, **Tabla**, **Archivos**, **Historial** y **Configuración** (personas, estados, etiquetas y campos).
+- **El proyecto:** encabezado con la estrella, «Editar», la acción que corresponde al estado y «Más acciones». Un proyecto terminado o archivado muestra un aviso con la fecha y, si se canceló, el motivo. Pestañas: **Resumen**, **Lista**, **Tablero**, **Tabla**, **Archivos** (desde `v2.3.0`, dentro de **Documentos**), **Historial** y **Configuración** (personas, estados, etiquetas y campos).
 - **Resumen:** cuatro indicadores (avance, tareas hechas, las que vencen hoy con las atrasadas, y bloqueadas), «Necesitan atención» (atrasadas, que vencen hoy o bloqueadas), «Avance por tarea principal» (la maqueta decía «por fase», pero no todos los proyectos tienen fases), la actividad reciente, los datos, los tickets y equipos vinculados y las personas.
 - **La tarea** (`/tasks/<n>`): una página completa. Descripción, subtareas, lista de verificación y, en pestañas, la conversación, los archivos y el historial; a la derecha, los datos, con el cambio de estado y el avance a mano, y «Tickets y equipos», con «Gestionar».
 - **Lista** (`/projects/<n>/list`): el árbol completo, con las tareas que tienen subtareas en una fila destacada que se pliega. Lo plegado se recuerda mientras dure la pestaña del navegador. La última fila crea una tarea con su título y Enter. Muestra las primeras 500 tareas; si hay más, dice cuántas y ofrece «Mostrar todas» (`?todas=1`).
@@ -3695,6 +3695,22 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 - **Para quien no ve el dibujo,** cada fila lo dice en palabras, y la tabla de abajo tiene los mismos datos.
 - **En el celular,** el nombre pasa encima de su barra y la tabla se vuelve tarjetas. En una tablet, la tabla deja fuera «Próximo hito», que está en su propia lista.
 - **Elegir los proyectos** usa la lista de casillas con filtro de los demás formularios.
+
+---
+
+## 41.1 terdecies. Documentos y registro de un proyecto (`v2.3.0`)
+
+> Reglas en `06`, RN-243 a RN-249.
+
+- **Dos pestañas nuevas.** **Documentos** reúne las páginas y los archivos, en dos vistas: así no hacía falta una más. **Riesgos** abre el registro. Un proyecto Scrum, el que más pestañas tiene, queda con doce y caben en 1366 px.
+- **La lista de documentos** muestra el tipo, el título, quién lo tocó por última vez y en qué versión va, con búsqueda y filtro por tipo.
+- **Un documento** se lee en una columna de ancho cómodo. Con dos títulos o más, el índice va arriba; a la derecha, sus versiones. Una versión anterior lo dice en un aviso y ofrece **Recuperar esta**.
+- **Al escribir,** cuatro botones ponen los signos del formato: Título, Lista, Pasos y Negrita. Se pulsan otra vez para quitarlos, y Ctrl + Z los deshace. Sin JavaScript no aparecen y la ayuda bajo el campo dice qué escribir. Cada tipo ofrece un esquema para no empezar en blanco.
+- **El registro** pone primero lo más grave. Fichas para los cuatro tipos y vistas **Abiertos**, **Por revisar**, **A mi cargo** y **Cerrados**, con sus cantidades. En el celular, cada fila es una tarjeta.
+- **El nivel** lleva color, icono y texto: rojo Alto, ámbar Medio, gris Bajo.
+- **Las palabras cambian con el tipo.** Un riesgo pregunta «Qué haremos para evitarlo o reducirlo» y una decisión, «Por qué, y qué otras opciones había».
+- **Cerrar y archivar** se abren en el modal de siempre, y sin JavaScript, en su página.
+- **En el Resumen,** la tarjeta «Riesgos y problemas» muestra los cinco más graves, y el informe para imprimir, hasta diez.
 
 ---
 

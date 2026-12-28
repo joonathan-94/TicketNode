@@ -114,7 +114,7 @@
 {% endmacro %}
 
 {# El historial de un proyecto o de una tarea (`projects/history.py`, `shown_event`). Con
-   `with_task`, cada evento nombra su tarea. #}
+   `with_task`, cada evento nombra su tarea, o su riesgo o decisión. #}
 {% macro event_list(events, with_task=True) %}
     <ol class="timeline">
         {% for event in events %}
@@ -132,6 +132,10 @@
                             <a href="{{ url_for('tasks.detail', public_id=entry.tarea.public_id) }}">{{ entry.tarea.codigo }} {{ entry.tarea.titulo }}</a>
                         {% elif entry.tarea %}
                             la tarea
+                        {% elif entry.raid and not with_task %}
+                            {{ entry.raid.nombre }}
+                        {% elif entry.raid %}
+                            <a href="{{ url_for('projects.raid_page', public_id=entry.raid.proyecto.public_id, number=entry.raid.numero) }}">{{ entry.raid.nombre }} · {{ entry.raid.titulo }}</a>
                         {% elif entry.tipo_evento.startswith('ARCHIVO') %}
                             el proyecto
                         {% endif %}

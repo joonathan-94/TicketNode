@@ -202,34 +202,6 @@ def release_notes(release: VersionProyecto, tasks: Iterable[Tarea]) -> str:
     return release.notas or generated_notes(tasks)
 
 
-def note_blocks(text: str) -> list[tuple[str, list[str]]]:
-    """Las notas en partes para mostrarlas: `("titulo" | "lista" | "texto", líneas)`. Solo se
-    entienden los apartados («## ») y las listas («- »); lo demás se muestra tal cual."""
-    blocks: list[tuple[str, list[str]]] = []
-    open_block = None
-
-    for line in map(str.strip, text.split("\n")):
-        if not line:
-            open_block = None
-            continue
-
-        kind, content = "texto", line
-
-        if line.startswith("#") and line.lstrip("#").startswith(" "):
-            kind, content = "titulo", line.lstrip("#").strip()
-        elif line.startswith(("- ", "* ")):
-            kind, content = "lista", line[2:].strip()
-
-        if kind == open_block and kind != "titulo":
-            blocks[-1][1].append(content)
-        else:
-            blocks.append((kind, [content]))
-
-        open_block = kind
-
-    return blocks
-
-
 def exported_notes(release: VersionProyecto, notes: str, published: date | None) -> str:
     """El texto de las notas para llevarlo a otra parte, con su encabezado."""
     head = [f"# {release.proyecto.nombre} {release.nombre}"]

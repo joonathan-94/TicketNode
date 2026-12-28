@@ -411,7 +411,7 @@ Abre esa dirección en el navegador e inicia sesión con el Administrador que cr
 
 ## Ejecutar el planificador
 
-Los avisos de SLA («próximo a vencer» y «vencido»), el cierre automático de los tickets Resueltos que nadie valida, los avisos de los activos (vida útil cumplida y garantía por vencer), los de las tareas de un proyecto (por vencer y vencidas) y el recordatorio semanal de contar cómo va cada proyecto de equipo los hace un proceso aparte, `run-scheduler`: **la aplicación web no los hace sola**. Es un comando de WorkDesk, sin instalar nada más. Ábrelo en **otra terminal**, con el entorno virtual activado y desde la raíz del proyecto, y déjalo abierto mientras uses WorkDesk:
+Los avisos de SLA («próximo a vencer» y «vencido»), el cierre automático de los tickets Resueltos que nadie valida, los avisos de los activos (vida útil cumplida y garantía por vencer), los de las tareas de un proyecto (por vencer y vencidas) los de lo que toca revisar en el registro de un proyecto y el recordatorio semanal de contar cómo va cada proyecto de equipo los hace un proceso aparte, `run-scheduler`: **la aplicación web no los hace sola**. Es un comando de WorkDesk, sin instalar nada más. Ábrelo en **otra terminal**, con el entorno virtual activado y desde la raíz del proyecto, y déjalo abierto mientras uses WorkDesk:
 
 ```bash
 python -m flask --app src.workdesk run-scheduler
@@ -525,14 +525,15 @@ Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe en
 
 Al pasar de `v2.2.0` a la versión en desarrollo (`v2.3.0`) conviene saber que:
 
-- **Tres migraciones** (`create_absences`, `create_project_status_updates` y `create_portfolios`): el paso 2 las aplica. Sin ellas fallan las ausencias, la reasignación y los proyectos.
+- **Cuatro migraciones** (`create_absences`, `create_project_status_updates`, `create_portfolios` y `create_project_documents_and_raid`): el paso 2 las aplica. Sin ellas fallan las ausencias, la reasignación y los proyectos.
 - **El personal gana la opción «Ausencias»** en el menú. No cambia ningún ticket ni ningún proyecto.
 - **Hay una quinta política de retención,** la de las ausencias antiguas. Empieza apagada.
 - **La carga de trabajo gana la pestaña «Por semana»,** que suma tickets y tareas en horas. Cada ticket activo cuenta 2 horas: se cambia en **Administración → Carga y planificador**.
 - **Cada proyecto en curso muestra su salud** («En plazo», «En riesgo» o «Atrasado»), calculada con sus fechas. Los límites se cambian en **Administración → Proyectos**.
 - **Los Responsables de los proyectos de equipo reciben un recordatorio semanal** para contar cómo van. El primero llega una semana después de actualizar. Se apaga en **Administración → Notificaciones**.
 - **Los proyectos ganan los portafolios,** en **Proyectos → Portafolios**. Empiezan vacíos: los arma un Supervisor o el Administrador.
-- **Los datos de demostración ganan estimaciones en horas, la historia de cómo iban tres proyectos y dos portafolios.** Si ya los cargaste, repite `seed-demo-projects`: agrega lo que falta y no toca nada más.
+- **Cada proyecto gana dos pestañas:** **Documentos**, que ahora contiene también los archivos, y **Riesgos**, con sus riesgos, supuestos, problemas y decisiones. El planificador avisa cuando toca revisar uno.
+- **Los datos de demostración ganan estimaciones en horas, la historia de cómo iban tres proyectos, dos portafolios, cinco documentos y once elementos del registro.** Si ya los cargaste, repite `seed-demo-projects`: agrega lo que falta y no toca nada más.
 
 Al pasar de `v2.1.0` a `v2.2.0` conviene saber que:
 
@@ -867,6 +868,21 @@ GET POST  /projects/<id>/views/new
 GET POST  /projects/<id>/views/<view_id>/edit
 POST      /projects/<id>/views/<view_id>/update
 GET POST  /projects/<id>/views/<view_id>/delete
+GET       /projects/<id>/documents
+GET POST  /projects/<id>/documents/new
+GET       /projects/<id>/documents/<number>
+GET POST  /projects/<id>/documents/<number>/edit
+GET POST  /projects/<id>/documents/<number>/archive
+GET POST  /projects/<id>/documents/<number>/restore
+GET       /projects/<id>/documents/<number>/download
+GET       /projects/<id>/documents/<number>/versions/<version>
+GET POST  /projects/<id>/documents/<number>/versions/<version>/recover
+GET       /projects/<id>/raid
+GET POST  /projects/<id>/raid/new
+GET       /projects/<id>/raid/<number>
+GET POST  /projects/<id>/raid/<number>/edit
+GET POST  /projects/<id>/raid/<number>/close
+GET POST  /projects/<id>/raid/<number>/reopen
 GET       /projects/<id>/files
 POST      /projects/<id>/files/add
 GET       /projects/<id>/files/archive

@@ -149,7 +149,8 @@
         ('gantt', 'Gantt', 'bar-chart-steps', 'projects.gantt_page'),
     ] + ([('metricas', 'Métricas', 'graph-up', 'projects.metrics_page' if project.usa_sprints else 'projects.flow_page')] if project.usa_flujo else [])
       + ([('versiones', 'Versiones', 'box-seam', 'projects.releases_page')] if project.usa_versiones else []) + [
-        ('archivos', 'Archivos', 'paperclip', 'projects.files_page'),
+        ('documentos', 'Documentos', 'file-text', 'projects.documents_page'),
+        ('registro', 'Riesgos', 'shield-exclamation', 'projects.raid_list_page'),
         ('historial', 'Historial', 'clock-history', 'projects.history_page'),
     ] + ([('configuracion', 'Configuración', 'sliders', 'projects.settings_page')] if can_manage else []) %}
         <a

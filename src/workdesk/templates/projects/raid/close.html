@@ -1,0 +1,33 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import select_field, textarea_field %}
+
+{# Cerrar un elemento del registro. Con JavaScript se abre en un modal (common/confirm-modal.js). #}
+{% set heading = "Cerrar " ~ item.nombre|lower %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ("Riesgos y decisiones", url_for('projects.raid_list_page', public_id=project.public_id)),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading, item.titulo) }}
+
+    <form data-confirm class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            <input type="hidden" name="version" value="{{ form.version.data }}">
+
+            {{ select_field(form.estado, item.clase.outcomes.items(), placeholder="Elige", required=True) }}
+            {{ textarea_field(form.resultado, required=True, rows=4, maxlength=max_text, hint="En una o dos frases, para quien lo lea después.") }}
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary" type="submit">Cerrar {{ item.clase.label|lower }}</button>
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

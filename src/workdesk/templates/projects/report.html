@@ -1,6 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import breadcrumb %}
 {% from "projects/_macros.html" import day, health_badge, project_state, task_dates, tone_badge %}
+{% from "projects/raid/_macros.html" import raid_level, raid_person %}
 
 {# El proyecto en una hoja, para una reunión (docs/11, 41.1 undecies). Al imprimir queda solo la
    hoja (css/project-report.css), siempre con el tema claro. #}
@@ -100,6 +101,25 @@
                                 <td class="text-break">{{ task.codigo }} {{ task.titulo }}{% if task.bloqueada %}<span class="d-block small">Bloqueada: {{ task.motivo_bloqueo }}</span>{% endif %}</td>
                                 <td>{{ people(task) }}</td>
                                 <td>{{ dates(task) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        {% endif %}
+
+        {% if threats %}
+            <section aria-labelledby="r-threats">
+                <h2 class="h6" id="r-threats">Riesgos y problemas abiertos</h2>
+                <table class="table table-sm table-stack align-middle mb-0">
+                    <thead><tr><th scope="col">De qué se trata</th><th scope="col">Nivel</th><th scope="col">Qué se está haciendo</th><th scope="col">A cargo de</th></tr></thead>
+                    <tbody>
+                        {% for item in threats %}
+                            <tr>
+                                <td class="text-break">{{ item.clase.label }}: {{ item.titulo }}</td>
+                                <td>{{ raid_level(item) }}</td>
+                                <td class="text-break">{{ item.respuesta or '—' }}</td>
+                                <td>{{ raid_person(item) }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>

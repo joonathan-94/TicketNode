@@ -818,6 +818,8 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 **Dependencias.** EVO-22. **Esfuerzo:** medio. **Versión:** `v2.3.0`.
 
+**Estado.** Hecha en la entrega 5 de `v2.3.0` (reglas en `06`, RN-243 a RN-249). Lo que estaba sin decidir: escribe todo el que participa, porque ninguna versión se pierde; el formato tiene títulos, listas, pasos y negrita, sin HTML; y el nivel de un riesgo se calcula con su probabilidad y su impacto.
+
 ### EVO-57 — Automatizaciones de proyecto y tareas recurrentes
 
 **Qué es.**

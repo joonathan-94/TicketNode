@@ -42,6 +42,7 @@ from .query_params import IdConverter
 from .reassignment import bp as reassignment_bp
 from .reports import bp as reports_bp
 from .responses import register_fetch_redirects
+from .rich_text import with_bold
 from .security import can_manage_users
 from .security.headers import register_security_headers
 from .security.request_checks import register_request_checks
@@ -168,6 +169,8 @@ def _register_template_helpers(app: Flask) -> None:
     app.add_template_filter(reading_time, "reading_time")
     # El largo de una barra como clase de `static/css/sizes.css` (sin estilos en línea).
     app.add_template_filter(percent_step, "pct")
+    # Una línea de un documento, escapada y con sus negritas (`rich_text.py`).
+    app.add_template_filter(with_bold, "with_bold")
     # Iniciales de una persona para el avatar de un comentario.
     app.add_template_filter(user_initials, "initials")
 

@@ -30,6 +30,9 @@ from .configuracion import ConfigDataType as ConfigDataType
 from .configuracion import Configuracion as Configuracion
 from .dependencia import DependencyType as DependencyType
 from .dependencia import TareaDependencia as TareaDependencia
+from .documento_proyecto import DocumentoProyecto as DocumentoProyecto
+from .documento_proyecto import DocumentoVersion as DocumentoVersion
+from .documento_proyecto import DocumentType as DocumentType
 from .edit_lock import TicketEditLock as TicketEditLock
 from .error_escalado import ErrorEscalado as ErrorEscalado
 from .error_escalado import ReportState as ReportState
@@ -62,6 +65,10 @@ from .proyecto import Proyecto as Proyecto
 from .proyecto import ProyectoFavorito as ProyectoFavorito
 from .proyecto import ProyectoMiembro as ProyectoMiembro
 from .proyecto import TaskCategory as TaskCategory
+from .registro_raid import RaidLevel as RaidLevel
+from .registro_raid import RaidState as RaidState
+from .registro_raid import RaidType as RaidType
+from .registro_raid import RegistroRaid as RegistroRaid
 from .role import Role as Role
 from .sprint import Sprint as Sprint
 from .sprint import SprintState as SprintState

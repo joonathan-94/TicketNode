@@ -1,0 +1,87 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state, pagination_nav %}
+{% from "projects/raid/_macros.html" import raid_level, raid_person, raid_review, raid_state %}
+
+{# El registro de un proyecto: riesgos, supuestos, problemas y decisiones (docs/11, 41.1 terdecies). #}
+{% block title %}Riesgos y decisiones de {{ project.codigo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% macro to(kind, view) %}{{ url_for('projects.raid_list_page', public_id=project.public_id, tipo=kind or none, ver=view if view != 'abiertos' else none) }}{% endmacro %}
+
+{% block content %}
+    {% set tab = 'registro' %}
+    {% include "projects/_header.html" %}
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h2 class="h5 mb-1">Riesgos y decisiones</h2>
+            <p class="small text-secondary mb-0">
+                {{ filters.kind and kinds[filters.kind].about or 'Lo que podría salir mal, lo que damos por cierto, lo que ya está pasando y lo que decidimos.' }}
+            </p>
+        </div>
+        {% if can_write %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('projects.raid_new', public_id=project.public_id, tipo=filters.kind or none) }}">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                Registrar
+            </a>
+        {% endif %}
+    </div>
+
+    <nav class="chip-group mb-2" aria-label="Qué tipo ver">
+        <a class="chip" href="{{ to(none, filters.view) }}" {% if not filters.kind %}aria-current="true"{% endif %}>Todo ({{ by_kind.values()|sum }})</a>
+        {% for code, info in kinds.items() %}
+            <a class="chip" href="{{ to(code.value, filters.view) }}" {% if filters.kind == code %}aria-current="true"{% endif %}><i class="bi bi-{{ info.icon }}" aria-hidden="true"></i> {{ info.plural }} ({{ by_kind.get(code, 0) }})</a>
+        {% endfor %}
+    </nav>
+    <nav class="chip-group mb-3" aria-label="Cuáles ver">
+        {% for key, label in views.items() %}
+            <a class="chip" href="{{ to(filters.kind and filters.kind.value, key) }}" {% if key == filters.view %}aria-current="true"{% endif %}>{{ label }} ({{ by_view[key] }})</a>
+        {% endfor %}
+    </nav>
+
+    {% if pagination.items %}
+        {% set closed = filters.view == 'cerrados' %}
+        <div class="card">
+            <table class="table table-stack align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">De qué se trata</th>
+                        <th scope="col">Nivel</th>
+                        <th scope="col">A cargo de</th>
+                        <th scope="col">{{ 'Cerrado el' if closed else 'Revisar el' }}</th>
+                        <th scope="col">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in pagination.items %}
+                        <tr>
+                            <th scope="row" class="fw-normal text-break">
+                                <a class="task-row__title" href="{{ url_for('projects.raid_page', public_id=project.public_id, number=item.numero) }}">{{ item.titulo }}</a>
+                                <span class="d-block small text-secondary"><i class="bi bi-{{ item.clase.icon }}" aria-hidden="true"></i> {{ item.nombre }}</span>
+                            </th>
+                            <td>{{ raid_level(item) if item.nivel else '—' }}</td>
+                            <td>{{ raid_person(item) }}</td>
+                            <td>{{ item.fecha_cierre|local_datetime if closed else raid_review(item, today) }}</td>
+                            <td>{{ raid_state(item) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {{ pagination_nav(pagination, 'projects.raid_list_page', {'public_id': project.public_id, 'tipo': filters.kind and filters.kind.value, 'ver': filters.view if filters.view != 'abiertos' else none}) }}
+    {% elif filters.view != 'abiertos' or filters.kind %}
+        {{ empty_state("No hay nada aquí", "Elige otro tipo u otra vista para ver el resto.", icon="shield-check", boxed=True) }}
+    {% else %}
+        {% call empty_state(
+            "Nada pendiente en el registro",
+            "Anota aquí lo que podría complicar el proyecto y lo que se va decidiendo, con alguien a cargo y un día para volver a mirarlo.",
+            icon="shield-check",
+            boxed=True,
+        ) %}
+            {% if can_write %}<a class="btn btn-outline-primary btn-sm" href="{{ url_for('projects.raid_new', public_id=project.public_id) }}">Registrar un riesgo</a>{% endif %}
+        {% endcall %}
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{# Lo que reúne la pestaña «Documentos»: lo escrito aquí y los archivos subidos. #}
+<nav class="chip-group mb-3" aria-label="Qué documentos ver">
+    <a class="chip" href="{{ url_for('projects.documents_page', public_id=project.public_id) }}" {% if part == 'paginas' %}aria-current="true"{% endif %}><i class="bi bi-file-text" aria-hidden="true"></i> Páginas</a>
+    <a class="chip" href="{{ url_for('projects.files_page', public_id=project.public_id) }}" {% if part == 'archivos' %}aria-current="true"{% endif %}><i class="bi bi-paperclip" aria-hidden="true"></i> Archivos</a>
+</nav>

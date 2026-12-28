@@ -13,8 +13,10 @@
 {% endblock %}
 
 {% block content %}
-    {% set tab = 'archivos' %}
+    {% set tab = 'documentos' %}
     {% include "projects/_header.html" %}
+    {% set part = 'archivos' %}
+    {% include "projects/documents/_parts.html" %}
 
     <section class="card" id="archivos" aria-labelledby="files-title">
         <div class="card-body">

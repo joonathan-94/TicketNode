@@ -7,6 +7,7 @@ from .authorization import TEAM_PROJECT as TEAM_PROJECT
 from .authorization import RoleCode as RoleCode
 from .authorization import admin_only as admin_only
 from .authorization import can_access_groups as can_access_groups
+from .authorization import can_archive_document as can_archive_document
 from .authorization import can_assign_self as can_assign_self
 from .authorization import can_attach_files as can_attach_files
 from .authorization import can_change_priority as can_change_priority
@@ -16,6 +17,7 @@ from .authorization import can_choose_requesters as can_choose_requesters
 from .authorization import can_close_directly as can_close_directly
 from .authorization import can_close_exceptionally as can_close_exceptionally
 from .authorization import can_comment_publicly as can_comment_publicly
+from .authorization import can_contribute as can_contribute
 from .authorization import can_create_article as can_create_article
 from .authorization import can_create_task as can_create_task
 from .authorization import can_create_ticket as can_create_ticket
@@ -25,6 +27,7 @@ from .authorization import can_delete_comment as can_delete_comment
 from .authorization import can_delete_projects as can_delete_projects
 from .authorization import can_edit_article as can_edit_article
 from .authorization import can_edit_comment as can_edit_comment
+from .authorization import can_edit_raid as can_edit_raid
 from .authorization import can_edit_task as can_edit_task
 from .authorization import can_edit_ticket as can_edit_ticket
 from .authorization import can_lead_team_projects as can_lead_team_projects

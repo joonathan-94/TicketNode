@@ -232,7 +232,7 @@ Al importar usuarios, la última pantalla muestra la contraseña temporal de cad
 - **Nuevo proyecto** pide solo el nombre y la forma de trabajo: Clásico, Kanban, Scrum o Personal. De ella salen los estados de partida, que después se cambian. Quien lo crea queda como Responsable.
 - **Quién lo ve.** Uno *privado*, sus participantes y los Administradores. Uno *de equipo*, además, los Supervisores de su grupo. Solo un Supervisor o el Administrador crea proyectos de equipo.
 - **Empezar, Pausar, Completar y Cancelar** están en el encabezado. Cancelar pide un motivo. Un proyecto terminado no admite cambios hasta **Reabrir**.
-- **El resumen** dice cuánto avanzó, qué está atrasado o bloqueado y qué pasó últimamente. **Archivos** reúne los del proyecto y los de sus tareas, e **Historial**, todo lo que ocurrió.
+- **El resumen** dice cuánto avanzó, qué está atrasado o bloqueado y qué pasó últimamente. **Documentos** guarda sus páginas y sus archivos, **Riesgos**, lo que puede afectarlo, e **Historial**, todo lo que ocurrió.
 - **Archivar** lo saca del listado sin cambiar su estado. Se encuentra con la vista **Archivados**.
 - **La estrella** pone un proyecto primero en tu lista. Nadie más la ve.
 - **Configuración**, solo para quien gestiona el proyecto, agrega y quita personas, ordena los estados de las tareas y define las etiquetas y los campos. Siempre queda un Responsable, y al menos un estado «Por hacer», uno «Hecha» y uno «Cancelada».
@@ -392,6 +392,29 @@ Un portafolio reúne proyectos que persiguen algo en común, por ejemplo «Moder
 - **Archivar** uno no toca sus proyectos. Queda en la vista **Archivados**, desde donde se restaura.
 
 En el Resumen de cada proyecto, **Datos del proyecto** dice en qué portafolios está.
+
+### Los documentos
+
+La pestaña **Documentos** de un proyecto tiene dos vistas: **Páginas**, lo que el equipo escribe ahí mismo, y **Archivos**, los que se subieron al proyecto y a sus tareas.
+
+- **Nuevo documento:** elige si es un acta, una especificación, un manual u otro. Los tres primeros traen un esquema para no empezar en blanco.
+- **El formato:** los botones **Título**, **Lista**, **Pasos** y **Negrita** ponen los signos por ti. También puedes escribirlos: `## ` hace un título, `- ` una lista, `1. ` unos pasos y `**así**`, negrita.
+- **Todos los que participan** pueden corregir cualquier documento. No se pierde nada: a la derecha están todas las versiones, con quién y cuándo. Abre una y pulsa **Recuperar esta** para volver a ella.
+- **Si alguien guardó mientras escribías,** WorkDesk te avisa y tu texto sigue ahí. Si guardas otra vez, queda como la versión siguiente.
+- **Descargar** entrega el texto en un archivo `.md`. **Archivar** lo saca de la lista sin borrarlo.
+
+### Los riesgos, los problemas y las decisiones
+
+La pestaña **Riesgos** guarda lo que puede afectar al proyecto y no es una tarea:
+
+- **Riesgo:** algo que podría pasar. Dices qué tan probable es y cuánto afectaría, y WorkDesk calcula si es Alto, Medio o Bajo.
+- **Supuesto:** algo que das por cierto sin haberlo comprobado.
+- **Problema:** algo que ya está pasando.
+- **Decisión:** lo que se decidió, o falta decidir, y por qué. Sirve meses después, cuando nadie recuerda el motivo.
+
+Cada uno puede tener una persona a cargo y una fecha para volver a mirarlo: ese día le llega un aviso. Al terminar, pulsa **Cerrar** y cuenta en qué quedó. Si un riesgo ocurrió, **Registrar el problema que dejó** abre el formulario con lo que ya sabías.
+
+Lo abierto más grave se ve también en el Resumen del proyecto y en su informe.
 
 ### El Gantt
 
@@ -591,7 +614,7 @@ Carga cinco proyectos con 82 tareas, de todas las formas de trabajar. Las fechas
 | Portal de trámites internos | Scrum, privado | Cinco sprints cerrados, uno en curso y uno planificado, para ver las **Métricas**, y cuatro versiones con sus notas |
 | Certificación de redes | Personal, privado | El plan de una sola persona, `valentina.pizarro` |
 
-Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las estimaciones en horas, las dependencias y los sprints a los proyectos que cargaste con una versión anterior. Carga además seis plantillas, para tener la galería con contenido, y dos portafolios: «Modernización de las sucursales» y «Menos papel y planillas». Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
+Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las estimaciones en horas, las dependencias y los sprints a los proyectos que cargaste con una versión anterior. Carga además seis plantillas, para tener la galería con contenido, y dos portafolios: «Modernización de las sucursales» y «Menos papel y planillas». Cuatro de los proyectos traen además documentos y riesgos, problemas o decisiones. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
 
 ### Ausencias de demostración
 
@@ -961,6 +984,17 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 5. En su página, pulsa **Archivar**. En **Portafolios → Archivados** está, y **Restaurar** lo devuelve.
 6. Como `diego.soto`, abre **Portafolios**: solo están los que tienen algún proyecto suyo, sin **Editar** ni **Nuevo portafolio**.
 7. Como Administrador, abre «Menos papel y planillas»: se ven los dos proyectos, y el avance es otro.
+
+**Los documentos y los riesgos,** también con los de demostración:
+
+1. Como `diego.soto`, abre «Renovación de equipos de la sucursal» y la pestaña **Documentos**: hay dos páginas. Abre «Cómo cambiar un equipo, paso a paso»: tiene un índice y dos versiones.
+2. Abre la **Versión 1**: arriba dice que no es la actual. Pulsa **Recuperar esta** y confirma: ahora hay tres.
+3. Pulsa **Editar**, elige unas líneas y prueba los botones **Lista** y **Negrita**. Guarda.
+4. Con el mismo documento abierto en **Editar**, entra en otro navegador como `felipe.araya`, cambia algo y guarda. Vuelve al primero y guarda: te avisa y tu texto sigue ahí. Guarda otra vez.
+5. En la pestaña **Riesgos** están los tres abiertos, el más grave primero. En **Cerrados**, un riesgo que ocurrió y una decisión tomada.
+6. Abre el riesgo de perder archivos y pulsa **Cerrar**. Elige **Ocurrió**, cuenta qué pasó y confirma. Pulsa **Registrar el problema que dejó**: el formulario ya trae el título, lo que pasó y su impacto.
+7. Abre la decisión de comprar los equipos: la registró otra persona, así que no ves **Volver a abrir**.
+8. En el **Resumen** aparece la tarjeta «Riesgos y problemas», y en **Datos del proyecto → Informe para imprimir**, la misma lista.
 
 ### 9. El detalle del ticket, los archivos y el celular
 

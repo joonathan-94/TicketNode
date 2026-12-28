@@ -239,15 +239,6 @@ def test_the_notes_group_what_is_done_by_type(team, scrum):
     )
 
 
-def test_note_blocks_only_understand_headings_and_lists():
-    assert releases.note_blocks("## Uno\n- a\n* b\n\n- c\nTexto <b>\n#sin espacio\n") == [
-        ("titulo", ["Uno"]),
-        ("lista", ["a", "b"]),
-        ("lista", ["c"]),
-        ("texto", ["Texto <b>", "#sin espacio"]),
-    ]
-
-
 def test_untouched_notes_keep_following_the_tasks_and_corrected_ones_do_not(team, scrum):
     release, actor = new_release(team, scrum), who(team, "tec")
     done_task(team, scrum, "Primera", release)

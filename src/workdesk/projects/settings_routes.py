@@ -28,6 +28,7 @@ from .members import (
     remove_member,
     successors,
 )
+from .raid import open_raid_of
 from .routes import after_change, confirm_page, page_context
 from .service import set_receives_errors
 from .states import (
@@ -147,16 +148,18 @@ def member_remove(public_id: int, member_id: int):
     name = full_name(member.usuario)
     message = f"{name} deja de participar en el proyecto. Lo que hizo se conserva."
     tasks = unfinished_tasks_of(project, member.usuario)
+    items = open_raid_of(member.usuario, project)
     choice = None
 
-    if tasks:
-        message += (
-            f" Tiene {count_tasks(len(tasks))} sin terminar: elige quién sigue con ese trabajo."
-        )
+    if tasks or items:
+        pending = [count_tasks(len(tasks)) + " sin terminar"] if tasks else []
+        pending += [f"{len(items)} del registro a su cargo"] if items else []
+        message += f" Tiene {' y '.join(pending)}: elige quién sigue con ese trabajo."
         choice = {
-            "label": "Pasar sus tareas a",
+            "label": "Pasar su trabajo a" if items else "Pasar sus tareas a",
             "options": [(user.id, full_name(user)) for user in successors(project, member)],
-            "names": [f"{task.codigo} {task.titulo}" for task in tasks],
+            "names": [f"{task.codigo} {task.titulo}" for task in tasks]
+            + [f"{item.nombre}: {item.titulo}" for item in items],
         }
 
     return confirm_page(
