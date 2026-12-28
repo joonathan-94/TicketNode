@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong>Mesa de ayuda de TI que corre en tu propia red: cada pedido de soporte con responsable, plazo e historial, sin nube ni pago por usuario.</strong><br>
-  Versión 2.2.0 · Python, Flask y PostgreSQL · 7118 pruebas automáticas · Licencia MIT
+  Versión 2.3.0 · Python, Flask y PostgreSQL · 7125 pruebas automáticas · Licencia MIT
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@
   <tr>
     <td align="center" width="33%"><h3>100 % local</h3><strong>Tus datos no salen de tu red</strong><br>Sin nube, sin servicios externos y sin pago por usuario</td>
     <td align="center" width="33%"><h3>&lt; 0,5 s</h3><strong>Ágil aun con mucho historial</strong><br>El servidor responde el 95 % de las veces en menos, con 20 000 tickets</td>
-    <td align="center" width="33%"><h3>7118</h3><strong>Pruebas automáticas</strong><br>Avisan si un cambio rompe algo que ya funcionaba</td>
+    <td align="center" width="33%"><h3>7125</h3><strong>Pruebas automáticas</strong><br>Avisan si un cambio rompe algo que ya funcionaba</td>
   </tr>
   <tr>
     <td align="center"><h3>237</h3><strong>Requisitos documentados</strong><br>Seguidos uno a uno hasta su código y sus pruebas</td>
@@ -45,7 +45,7 @@ Cuando algo falla en una organización (la impresora no imprime, la VPN no conec
 
 El mismo equipo también tiene trabajo que no nace de un pedido: renovar computadores, mejorar la red, preparar un sistema. Para eso están los **proyectos**, con sus tareas, sus fechas y sus responsables, unidos a los tickets y a los equipos que les dan origen.
 
-Está construido de punta a punta (requisitos, diseño, código, pruebas y documentación) en quince versiones y más de ciento treinta Pull Requests, cada entrega con su rama y sus pruebas.
+Está construido de punta a punta (requisitos, diseño, código, pruebas y documentación) en dieciséis versiones y ciento cuarenta Pull Requests, cada entrega con su rama y sus pruebas.
 
 ### Lo que lo hace distinto
 
@@ -58,6 +58,9 @@ Está construido de punta a punta (requisitos, diseño, código, pruebas y docum
 - **Los plazos de un proyecto se ven antes de que fallen.** Un Gantt propio une las tareas con flechas que no se enredan. Al mover una, muestra cuáles se desplazan antes de guardar, y dice qué tareas no pueden atrasarse sin mover la entrega.
 - **Un error va del ticket al equipo que lo corrige, y vuelve.** Soporte lo escala, el equipo del sistema lo acepta o lo rechaza con un motivo y, al publicar la versión que lo corrige, quien atiende el ticket recibe el aviso. Las notas de la versión se escriben con lo que se terminó.
 - **Los equipos ágiles saben si van a llegar.** Backlog, sprints y métricas que empiezan con una frase clara, «faltan 10 puntos, 3,6 más que a un ritmo parejo», y siempre son del equipo: ninguna mide a una persona.
+- **Se sabe a quién le cabe más trabajo.** Tickets y tareas se suman en horas por semana y se comparan con las que cada persona tiene de verdad, sin feriados ni vacaciones. Todo el equipo ve quién falta; el motivo, solo quien lo gestiona.
+- **Varios proyectos se miran juntos sin mostrar de más.** Un portafolio reúne el avance, la salud y las fechas de los que persiguen lo mismo. Cada persona ve solo los que ya podía ver, y se le avisa cuántos más hay.
+- **Lo que se repite se hace solo, y se sabe por qué.** Las reglas de un proyecto muestran qué harían antes de encenderlas, y lo que hacen queda en el historial con el nombre de la regla.
 - **Se puede recuperar.** Respaldos firmados de la base y de los adjuntos, que se comprueban antes de restaurar; la restauración se hace entera o no se hace.
 - **Claro u oscuro, a elección de cada persona.** El tema oscuro cubre todas las pantallas con contraste AA comprobado en el navegador, y la elección se guarda en la cuenta («Según el sistema» sigue al equipo).
 
@@ -220,6 +223,40 @@ Si el plazo hubiera estado por vencer, Diego habría recibido un aviso y el dash
   <br><em>Sin sprints también se mide: cuánto tarda una tarea y dónde se acumula el trabajo.</em>
 </p>
 
+### Las personas, los portafolios y lo que se hace solo
+
+<p align="center">
+  <img src="docs/assets/screenshots/43-portafolio.jpg" alt="Un portafolio con su avance, su salud y la hoja de ruta de sus tres proyectos" width="100%">
+  <br><em>Un portafolio: los proyectos que persiguen lo mismo, con su avance, su salud y sus fechas en una hoja de ruta.</em>
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/45-carga-por-semana.jpg" alt="Horas de tickets y tareas de cada persona en las próximas seis semanas"></td>
+    <td width="50%"><img src="docs/assets/screenshots/44-panel-de-proyectos.jpg" alt="Panel de proyectos con su salud según las fechas y lo que contó cada equipo"></td>
+  </tr>
+  <tr>
+    <td align="center">A quién le cabe más trabajo: tickets y tareas, sin contar los días que falta</td>
+    <td align="center">Todos los proyectos: lo que dicen sus fechas junto a lo que cuenta su equipo</td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/screenshots/49-regla.jpg" alt="Una regla de un proyecto con lo que haría y lo que ya hizo"></td>
+    <td><img src="docs/assets/screenshots/47-riesgos-y-decisiones.jpg" alt="Riesgos, supuestos, problemas y decisiones de un proyecto"></td>
+  </tr>
+  <tr>
+    <td align="center">Una regla muestra qué haría antes de encenderla, y después, qué hizo</td>
+    <td align="center">Lo que puede salir mal y lo que se decidió, con quién lo tiene a cargo</td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/screenshots/48-documento.jpg" alt="El acta de una reunión, con su índice y sus versiones"></td>
+    <td><img src="docs/assets/screenshots/46-ausencias.jpg" alt="Ausencias del personal, con el motivo reservado para quien no debe verlo"></td>
+  </tr>
+  <tr>
+    <td align="center">Actas y manuales junto al proyecto, sin perder ninguna versión</td>
+    <td align="center">Quién falta y hasta cuándo; el motivo, solo para quien lo gestiona</td>
+  </tr>
+</table>
+
 ### Quien pide ayuda y quien administra
 
 <table>
@@ -259,7 +296,7 @@ Si el plazo hubiera estado por vencer, Diego habría recibido un aviso y el dash
   </tr>
 </table>
 
-Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [inicio de sesión](docs/assets/screenshots/02-inicio-de-sesion.jpg), la [base de conocimiento](docs/assets/screenshots/11-base-de-conocimiento.jpg), la [administración](docs/assets/screenshots/14-administracion.jpg), el [celular en oscuro](docs/assets/screenshots/20-movil-oscuro.jpg), un [tablero Scrum en oscuro](docs/assets/screenshots/29-tablero-oscuro.jpg), los [proyectos](docs/assets/screenshots/30-proyectos-en-el-celular.jpg), la [planificación](docs/assets/screenshots/36-planificacion-en-el-celular.jpg) y el [trabajo ágil](docs/assets/screenshots/42-agil-en-el-celular.jpg) en el celular. Se generan con [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py) contra una instalación de demostración, así que se pueden repetir cuando la interfaz cambie.
+Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [inicio de sesión](docs/assets/screenshots/02-inicio-de-sesion.jpg), la [base de conocimiento](docs/assets/screenshots/11-base-de-conocimiento.jpg), la [administración](docs/assets/screenshots/14-administracion.jpg), el [celular en oscuro](docs/assets/screenshots/20-movil-oscuro.jpg), un [tablero Scrum](docs/assets/screenshots/29-tablero-oscuro.jpg) y una [hoja de ruta](docs/assets/screenshots/50-hoja-de-ruta-oscuro.jpg) en oscuro, y en el celular, los [proyectos](docs/assets/screenshots/30-proyectos-en-el-celular.jpg), la [planificación](docs/assets/screenshots/36-planificacion-en-el-celular.jpg), el [trabajo ágil](docs/assets/screenshots/42-agil-en-el-celular.jpg) y el [seguimiento](docs/assets/screenshots/51-seguimiento-en-el-celular.jpg). Se generan con [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py) contra una instalación de demostración, así que se pueden repetir cuando la interfaz cambie.
 
 ---
 
@@ -273,7 +310,7 @@ Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [in
 | **Concurrencia y consistencia** | Control optimista por versión, bloqueo de filas en orden para evitar bloqueos mutuos, un único camino que escribe el estado y pruebas con dos hilos. | [`docs/10`](docs/10_arquitectura.md) |
 | **Seguridad** | Argon2id, inicio de sesión sin filtrar qué cuentas existen, CSRF, política de contenido sin nada en línea, adjuntos validados por su firma y autorización comprobada en cada ruta. | [`SECURITY.md`](SECURITY.md) |
 | **Diseño de software** | Monolito modular con `create_app()`, un paquete por área, reglas de visibilidad que son a la vez condición SQL y política Python, comparadas por una prueba. | [`docs/19`](docs/19_referencia_tecnica.md) |
-| **Pruebas** | 7118 pruebas contra PostgreSQL real, mutaciones, siete redes de seguridad y un navegador de verdad que recorre cada pantalla con cada rol. | [`docs/17`](docs/17_calidad_y_pruebas.md) |
+| **Pruebas** | 7125 pruebas contra PostgreSQL real, mutaciones, siete redes de seguridad y un navegador de verdad que recorre cada pantalla con cada rol. | [`docs/17`](docs/17_calidad_y_pruebas.md) |
 | **Interfaz y accesibilidad** | Design System con tokens, tema claro y oscuro con contraste AA, auditoría propia de contraste, foco y tamaño de controles, responsive. | [`docs/11`](docs/11_diseno_de_pantallas.md) |
 | **Operación** | Respaldos firmados con restauración atómica, planificador de avisos y cierre automático, configuración desde la web y logs con petición y cuenta. | [`docs/16`](docs/16_instalacion_y_operacion.md) |
 | **Método y documentación** | Requisitos antes que código, cada requisito con su estado y su prueba, y el relato de cada entrega con sus errores. | [`docs/15`](docs/15_trazabilidad_del_mvp.md) y [`docs/14`](docs/14_historial_de_implementacion.md) |
@@ -395,13 +432,13 @@ Con [`scripts/measure_scale.py`](scripts/measure_scale.py), que carga la demostr
 
 | Datos | Mediana | Percentil 95 | Pantalla más lenta | Consultas por pantalla |
 | --- | --- | --- | --- | --- |
-| 20 088 tickets, 103 788 eventos, 2016 activos y 20 087 tareas (2000 por proyecto) | 84 ms | 417 ms | 603 ms (reasignar el trabajo de una persona) | como mucho 30, sin crecer con los datos |
+| 20 088 tickets, 103 788 eventos, 2016 activos y 20 091 tareas (2000 por proyecto) | 58 ms | 308 ms | 833 ms (el estado del sistema, que mide el disco; le sigue el reporte de un año, con 353) | como mucho 30, sin crecer con los datos |
 
 En una prueba de carga con 25 personas a la vez y sin pausas entre clics, el servidor atendió 45 peticiones por segundo con una mediana de 0,5 s y ningún error. Cualquiera puede repetir la medición con `python scripts/measure_scale.py`.
 
 ### Calidad
 
-- **7118 pruebas automáticas** contra un PostgreSQL real, que se ejecutan en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA en el tema claro y en el oscuro, sin desplazamiento lateral en el celular.
+- **7125 pruebas automáticas** contra un PostgreSQL real, que se ejecutan en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA en el tema claro y en el oscuro, sin desplazamiento lateral en el celular.
 - **Pruebas con mutaciones:** cada protección importante se rompió a propósito para comprobar que su prueba falla.
 - **Siete redes de seguridad** que cubren solas lo nuevo: toda ruta exige sesión y CSRF; toda ruta comprueba el rol y la propiedad del ticket; toda pantalla carga con los datos de demostración y dentro de un presupuesto de consultas; las migraciones coinciden con los modelos; ninguna clave foránea borra en cascada y ninguna tabla de eventos acepta cambios; los documentos coinciden con el código; y un navegador recorre cada pantalla con cada rol.
 - **Accesibilidad propia:** una auditoría escrita para el proyecto mide en el navegador el contraste real de cada texto, el foco y el tamaño de los controles. La primera pasada encontró 670 textos por debajo de AA; hoy no queda ninguno.
@@ -431,6 +468,7 @@ Aparecieron al medir o al escribir las pruebas (el relato completo está en [`do
 - **La rotación de logs fallaba en Windows** cuando la aplicación y el planificador escribían el mismo archivo: 16 rotaciones fallidas y un archivo perdido en la prueba. Ahora cada proceso escribe el suyo.
 - **Quitar a alguien recién agregado podía fallar.** Con dos personas trabajando a la vez, el término de una participación quedaba unos milisegundos antes que su inicio y la base lo rechazaba: el término se tomaba de cuando empezó la operación, no de cuando terminó de esperar. Aparecía una vez cada muchas; ahora una prueba lo provoca siempre.
 - **Una versión podía publicarse con una tarea sin hacer.** Si alguien la reabría justo mientras otra persona publicaba, la decisión usaba lo leído antes de esperar su turno. Ahora se lee otra vez después de la espera, y dos pruebas lo provocan.
+- **Una tarea podía pasar a un estado que ya no existía.** Si otra persona lo retiraba en ese instante, la lista se volvía a leer, pero la aplicación devolvía los objetos que ya tenía en memoria, con el dato viejo. Ahora se descartan al esperar el turno.
 - **La huella de la sesión confiaba en una cabecera que cualquiera puede inventar** (`X-Forwarded-For`). Ahora usa la dirección real de la conexión.
 - **Una auditoría de accesibilidad se saltaba lo que ya tenía el foco.** Por eso nunca midió la cruz que cierra el menú del celular, que tenía el anillo de foco casi invisible; la propia herramienta de medición se corrigió y apareció el fallo.
 
@@ -553,7 +591,7 @@ WorkDesk es **100 % local o de intranet**, por decisión del proyecto: no envía
 
 Tampoco hace, por ahora: vista previa de PDF, actualizaciones en tiempo real (la campana consulta cada 30 segundos), excepciones manuales de SLA ni impacto y urgencia como campos separados de la prioridad.
 
-La versión 2.0 trajo el núcleo de los proyectos. La hoja de ruta los completa con la planificación (dependencias, un Gantt propio y calendario, 2.1), los sprints (2.2) y los portafolios (2.3); después siguen más productividad, autoservicio y automatización en los tickets: [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
+Los proyectos están completos: su núcleo (2.0), la planificación (2.1), el trabajo ágil (2.2) y los portafolios, las personas y las reglas (2.3). Lo que sigue vuelve a los tickets, con más productividad, autoservicio y automatización: [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
 
 ---
 

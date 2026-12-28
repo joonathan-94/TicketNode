@@ -5,7 +5,7 @@ comprueba que coinciden. No se publica en `/health`, que cualquiera puede consul
 versión exacta solo le sirve a quien busca un fallo conocido de esa versión.
 
 Sigue el versionado semántico (`MAYOR.MENOR.PARCHE`) y coincide con la etiqueta de Git de la
-publicación (`v2.2.0`).
+publicación (`v2.3.0`).
 """
 
-VERSION = "2.2.0"
+VERSION = "2.3.0"

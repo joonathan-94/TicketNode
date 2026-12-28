@@ -257,7 +257,7 @@
             {{ summary.technicians_with_work }}
             {{ 'técnico tiene' if summary.technicians_with_work == 1 else 'técnicos tienen' }}
             tickets activos
-            {%- if summary.high_load_technicians %} y {{ summary.high_load_technicians }} están con carga alta{% endif %}.
+            {%- if summary.high_load_technicians %} y {{ summary.high_load_technicians }} {{ 'está' if summary.high_load_technicians == 1 else 'están' }} con carga alta{% endif %}.
             Un ticket puede tener varios técnicos y cuenta en cada uno de ellos: la suma de
             esta tabla puede ser mayor que el total de tickets activos
             ({{ summary.active }}). No es un error.

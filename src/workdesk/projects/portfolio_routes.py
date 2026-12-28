@@ -6,7 +6,7 @@ from flask_login import current_user
 
 from ..extensions import db
 from ..formatting import local_day
-from ..models import Portafolio
+from ..models import Portafolio, ProjectMethod
 from ..models.portafolio import (
     MAX_PORTFOLIO_DESCRIPTION_LENGTH,
     MAX_PORTFOLIO_NAME_LENGTH,
@@ -140,7 +140,11 @@ def edit_portfolio(portfolio_id: int):
         form,
         options,
         portfolio=portfolio,
-        hidden=sum(project.id not in options for project in portfolio.proyectos),
+        # Uno que pasó a ser Personal ya no cuenta en el portafolio, así que tampoco se nombra.
+        hidden=sum(
+            project.id not in options and project.metodologia != ProjectMethod.PERSONAL
+            for project in portfolio.proyectos
+        ),
     )
 
 

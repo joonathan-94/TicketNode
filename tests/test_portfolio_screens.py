@@ -6,7 +6,7 @@ import re
 import pytest
 
 from src.workdesk.extensions import db
-from src.workdesk.models import Portafolio
+from src.workdesk.models import Portafolio, Proyecto
 from src.workdesk.projects.portfolios import set_portfolio_archived
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, team_project, who
@@ -95,6 +95,22 @@ def test_a_hidden_project_leaves_no_trace(client, team, made):
     login(client, team["sup2"])
     page = plain_text(client.get(made["url"]))
     assert "No puedes ver ninguno de sus proyectos. Tiene 2, privados o de otros grupos." in page
+
+
+def test_one_that_became_personal_is_not_announced_when_editing(client, app, team, made):
+    login(client, team["sup"])
+    edit_url = f"{made['url']}/edit"
+    assert "que no puedes ver" in text(client.get(edit_url))
+
+    with app.app_context():
+        db.session.execute(
+            db.update(Proyecto)
+            .where(Proyecto.nombre.contains("Secreto"))
+            .values(metodologia="PERSONAL")
+        )
+        db.session.commit()
+
+    assert "que no puedes ver" not in text(client.get(edit_url))
 
 
 def test_its_page(client, team, made):

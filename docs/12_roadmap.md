@@ -2150,7 +2150,7 @@ Las dos mediciones son del mismo día y del mismo equipo, una después de la otr
 
 ### Proyectos IV (`v2.3.0`)
 
-En desarrollo. El alcance está en `13`, sección 8 (EVO-08, EVO-27, EVO-29 y EVO-55 a EVO-57); las reglas en `06`, desde RN-225; y los permisos en `03`, secciones 17 ter a 17 octies.
+El alcance está en `13`, sección 8 (EVO-08, EVO-27, EVO-29 y EVO-55 a EVO-57); las reglas en `06`, desde RN-225; y los permisos en `03`, secciones 17 ter a 17 octies.
 
 | Entrega | Qué deja |
 | --- | --- |
@@ -2160,7 +2160,17 @@ En desarrollo. El alcance está en `13`, sección 8 (EVO-08, EVO-27, EVO-29 y EV
 | 4. Portafolios ✓ | Agrupar proyectos que persiguen lo mismo y ver juntos su avance, su salud y sus fechas en una hoja de ruta (PR #137) |
 | 5. Documentos y registro RAID ✓ | Las páginas de un proyecto, con todas sus versiones, y sus riesgos, supuestos, problemas y decisiones (PR #138) |
 | 6. Automatizaciones y recurrentes ✓ | Reglas de un catálogo cerrado, que se prueban antes de encenderlas, y tareas que se repiten (PR #139) |
-| 7. Cierre | La revisión total, las capturas, la escala y la versión `2.3.0` |
+| 7. Cierre ✓ | La revisión total con tres fallos entre dos personas corregidos, nueve capturas nuevas, la escala medida y la versión `2.3.0` (PR #140) |
+
+| | Al empezar (`v2.2.0`) | Al cerrar (`v2.3.0`) |
+| --- | --- | --- |
+| Pruebas | 6521 | 7125 (la suite completa no se ejecutó al cerrar) |
+| Tablas y migraciones | 64 y 47 | 76 y 52 |
+| Respuesta por pantalla, con 20 088 tickets y unas 20 000 tareas | mediana 58 ms, p95 276 ms (52 pantallas) | mediana 58 ms, p95 308 ms (68 pantallas) |
+
+Las dos mediciones son del mismo día y del mismo equipo, una después de la otra.
+
+**Cierre de la versión.** `v2.3.0` cumple lo planificado y completa el módulo de proyectos: se sabe quién falta y a quién le cabe más trabajo, cómo va cada proyecto y cómo van juntos los que persiguen lo mismo, dónde quedó escrito lo que se acordó, y WorkDesk hace solo lo que un equipo repite. Todo lo previsto para los proyectos (EVO-08, EVO-22 a EVO-29 y EVO-50 a EVO-57) está hecho. Lo siguiente es `v2.4.0`, que vuelve a los tickets. El relato está en `docs/14` (hito `v2.3.0`).
 
 ### Tiempo real: evaluación posterior al MVP
 
@@ -2182,7 +2192,7 @@ Adoptar cualquiera de las dos cambia una decisión arquitectónica vigente, así
 
 **Decisión (2026-12-05): sigue pospuesto, a evaluar con un caso real.** En su lugar llega el aviso de novedades (`13`, EVO-41): la página abierta pregunta cada 30 segundos si hubo cambios y muestra «Hay novedades — Recargar». Cubre el caso de dos personas con el mismo ticket o el mismo tablero abiertos sin cambiar la arquitectura.
 
-El tiempo real tampoco es la respuesta a la lentitud: una conexión persistente no hace más rápida ninguna consulta y, con muchas personas conectadas, pesa más que preguntar de vez en cuando. Si algo se vuelve lento, se mide y se optimiza: las consultas y sus índices (`EXPLAIN`), las consultas por página (que ya vigila `test_pages_smoke`) y los procesos del servidor. La última medición (`v2.2.0`, entrega 5, con 20 088 tickets, 2016 activos y 20 087 tareas) dio una mediana de 84 ms y un p95 de 417 ms por pantalla, igual que la versión anterior medida el mismo día.
+El tiempo real tampoco es la respuesta a la lentitud: una conexión persistente no hace más rápida ninguna consulta y, con muchas personas conectadas, pesa más que preguntar de vez en cuando. Si algo se vuelve lento, se mide y se optimiza: las consultas y sus índices (`EXPLAIN`), las consultas por página (que ya vigila `test_pages_smoke`) y los procesos del servidor. La última medición (`v2.3.0`, entrega 7, con 20 088 tickets, 2016 activos y 20 091 tareas) dio una mediana de 58 ms y un p95 de 308 ms por pantalla; la versión anterior, medida el mismo día, 58 y 276.
 
 ### Tema oscuro (`v1.1.0`)
 
@@ -2205,7 +2215,7 @@ La regla para el desarrollo de interfaz sigue siendo usar siempre tokens (`docs/
 
 # 33. Próximo paso inmediato
 
-`v0.1.0` a `v2.2.0` están integradas en `main` y etiquetadas:
+`v0.1.0` a `v2.3.0` están integradas en `main` y etiquetadas:
 
 ```text
 main
@@ -2226,6 +2236,7 @@ main
 → v2.0.0 integrado (PR #112 a #119) y etiquetado: el núcleo de los proyectos
 → v2.1.0 integrado (PR #120 a #128) y etiquetado: la planificación
 → v2.2.0 integrado (PR #129 a #133) y etiquetado: el trabajo ágil
+→ v2.3.0 integrado (PR #134 a #140) y etiquetado: portafolios, personas y automatización
 ```
 
 El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). `v2.0.0`, el núcleo de los proyectos, se hizo en ocho: el análisis y las maquetas (`docs/v200-projects-design`, PR #112), los proyectos con sus personas (`feature/v200-projects`, PR #113), las tareas (`feature/v200-tasks`, PR #114), las vistas Lista y Tablero (`feature/v200-views`, PR #115), «Mis tareas» con los vínculos (`feature/v200-my-tasks`, PR #116), las etiquetas, los campos y la vista Tabla (`feature/v200-fields`, PR #117) y las vistas guardadas, la búsqueda y las acciones masivas (`feature/v200-productivity`, PR #118) y el cierre (`chore/v200-closing`, PR #119). `v2.1.0`, la planificación de los proyectos, empezó con su diseño y un prototipo del Gantt (`docs/v210-gantt-design`, PR #120; sección 32). En cada versión se repite lo que funcionó en las diez fases del MVP:

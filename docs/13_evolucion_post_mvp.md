@@ -869,7 +869,7 @@ La ola se reparte en cuatro versiones, cada una utilizable por sí sola. Cada en
 
 ### Entidades previstas (orientativo)
 
-Las de `v2.0.0` a `v2.2.0` ya existen y están en `09_modelo_de_datos.md`, sección 13 ter, y `ausencias`, en la 10.4. Las demás no se incorporan hasta abordar cada versión.
+Todas existen desde `v2.3.0` y están en `09_modelo_de_datos.md`, sección 13 ter, y `ausencias`, en la 10.4. `historial_tarea` no hizo falta: el proyecto y sus tareas comparten `historial_proyecto`.
 
 | Entidad | Para qué |
 | --- | --- |
@@ -893,7 +893,7 @@ Las de `v2.0.0` a `v2.2.0` ya existen y están en `09_modelo_de_datos.md`, secci
 
 ### Escala y seguridad
 
-- **Metas de escala:** 2 000 tareas en un proyecto, un tablero con 500 tarjetas y un Gantt con 500 tareas, con un p95 por debajo de 300 ms por pantalla, medido con `scripts/measure_scale.py` ampliado y `EXPLAIN` sobre las consultas nuevas. Al cerrar `v2.0.0`, con 2000 tareas por proyecto, ninguna pantalla del módulo pasa de 240 ms; al cerrar `v2.1.0`, el Gantt de un proyecto así responde en 146 ms; y al cerrar `v2.2.0`, su backlog en 126 ms y sus métricas de flujo de medio año en 146 ms, con el equipo más ocupado. La jerarquía se lee con consultas recursivas (CTE) y cada vista tiene su presupuesto de consultas, como las pantallas de tickets.
+- **Metas de escala:** 2 000 tareas en un proyecto, un tablero con 500 tarjetas y un Gantt con 500 tareas, con un p95 por debajo de 300 ms por pantalla, medido con `scripts/measure_scale.py` ampliado y `EXPLAIN` sobre las consultas nuevas. Al cerrar `v2.0.0`, con 2000 tareas por proyecto, ninguna pantalla del módulo pasa de 240 ms; al cerrar `v2.1.0`, el Gantt de un proyecto así responde en 146 ms; y al cerrar `v2.2.0`, su backlog en 126 ms y sus métricas de flujo de medio año en 146 ms, con el equipo más ocupado. Al cerrar `v2.3.0`, un portafolio con diez de esos proyectos responde en 136 ms y la carga por semana del equipo, en 80. La jerarquía se lee con consultas recursivas (CTE) y cada vista tiene su presupuesto de consultas, como las pantallas de tickets.
 - **Seguridad:** cada condición de visibilidad tiene su versión SQL y su política Python, con un test que comprueba que coinciden (la misma regla que en los tickets); 404 si no se puede ver y 403 si no se puede actuar; CSRF en cada petición de JavaScript; la política de contenido sin nada en línea; los valores de los campos personalizados se validan por tipo; y lo administrativo va a la auditoría.
 
 ### Puntos de diseño que quedan abiertos
@@ -963,6 +963,10 @@ Las de `v2.0.0` a `v2.2.0` ya existen y están en `09_modelo_de_datos.md`, secci
 | 2026-12-27 | Las ausencias las registra cada persona, sin aprobación, y también su Supervisor. El personal ve los días; el motivo, solo quien la gestiona, y nunca llega a la auditoría, a los avisos ni al historial de un ticket. No cambian solas ni la asignación ni la capacidad de un sprint. |
 | 2026-12-27 | La carga por semana suma lo que queda de cada tarea en horas y 2 horas por ticket activo (configurable), frente a las horas del calendario laboral sin las ausencias. Un proyecto que no se puede ver aporta solo sus horas. Cada persona ve la suya; Supervisión, la de su equipo. Los avisos al asignar nunca impiden asignar. |
 | 2026-12-27 | La salud de un proyecto se calcula y no se guarda: tareas vencidas sobre las que quedan (10 % en riesgo, 25 % atrasado) y días laborales de desviación frente a la última línea base (3 y 10), configurables. Convive con lo que cuenta quien lo gestiona, que no se corrige ni se borra. El recordatorio semanal es solo para los proyectos de equipo, y el panel no incluye los personales. |
+| 2026-12-27 | En un portafolio, cada persona ve los proyectos que ya podía ver y se le avisa cuántos más hay. Las cifras se calculan con los que ve. |
+| 2026-12-27 | Los documentos de un proyecto los escribe todo el que participa, porque ninguna versión se pierde. El formato es propio y corto (títulos, listas, pasos y negrita), sin HTML. |
+| 2026-12-27 | Una regla nace apagada y se enciende después de ver qué haría. Una tarea que se repite se crea aunque la anterior siga abierta, y la define cualquiera que participe en el proyecto. |
+| 2026-12-28 | `v2.3.0` cerrada en siete entregas. El módulo de proyectos queda completo, y `v2.4.0` vuelve a los tickets. |
 
 ---
 

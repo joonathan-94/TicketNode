@@ -35,6 +35,7 @@ from src.workdesk.models import (
     Ausencia,
     AwayPeriod,
     DayPart,
+    GrupoSupervisor,
     Notificacion,
     User,
     UsuarioGrupo,
@@ -287,13 +288,14 @@ def test_someone_else_changed_it_meanwhile(team):
         db.session.rollback()
 
 
-def test_a_supervisor_who_lost_the_person_meanwhile_cannot_change_it(team):
+@pytest.mark.parametrize("model", [UsuarioGrupo, GrupoSupervisor])
+def test_a_supervisor_who_lost_the_person_meanwhile_cannot_change_it(team, model):
     absence, boss = absent(team), user(team, "sup")
-    # Ya leyó a la persona con su grupo; después la sacan de él.
+    # Ya leyó a la persona con su grupo; después la sacan de él, o le quitan el grupo al Supervisor.
     assert can_manage_absences_of(boss, absence.usuario)
 
     with db.engine.begin() as other:
-        other.execute(update(UsuarioGrupo).values(fecha_fin=db.func.now()))
+        other.execute(update(model).values(fecha_fin=db.func.now()))
 
     with pytest.raises(AbsenceRuleError, match="Ya no puedes"):
         update_absence(absence, raw(7), actor=boss, expected_version=1)

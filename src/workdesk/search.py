@@ -8,7 +8,7 @@ extensión: con el diccionario español y, además, con las palabras sin tildes 
 el texto pasado por `translate`). Una coincidencia en cualquiera de las dos vale.
 """
 
-from sqlalchemy import cast, func, literal
+from sqlalchemy import cast, func, literal, or_
 from sqlalchemy.dialects.postgresql import REGCONFIG
 
 ACCENTED = "áàäâéèëêíìïîóòöôúùüûñ"
@@ -24,6 +24,17 @@ def escape_like(text: str) -> str:
     """
     return (
         text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    )
+
+
+def person_matches(person, text: str):
+    """La condición «su usuario o su nombre completo contienen `text`». `person` es `User` o un
+    alias suyo."""
+    pattern = f"%{escape_like(text)}%"
+
+    return or_(
+        person.username.ilike(pattern, escape="\\"),
+        (person.nombre + " " + person.apellido).ilike(pattern, escape="\\"),
     )
 
 

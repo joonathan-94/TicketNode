@@ -15,6 +15,8 @@ import pytest
 
 from src.workdesk.seeds.demo import DEMO_USERS
 from src.workdesk.seeds.demo_assets_data import DEMO_ASSETS
+from src.workdesk.seeds.demo_automation import DEMO_AUTOMATION
+from src.workdesk.seeds.demo_portfolios import DEMO_PORTFOLIOS
 from src.workdesk.seeds.demo_projects_data import (
     DEMO_PROJECTS,
     INVENTORY,
@@ -30,9 +32,9 @@ JPEG = b"\xff\xd8\xff"
 
 # El tamaño máximo de todas las capturas juntas y de cada una (una imagen de más de 1 MB casi
 # siempre es una foto o un degradado que conviene guardar como JPEG). El total subió de 3 a 4 MB
-# con las tres capturas del tema oscuro (`v1.1.0`), a 5 con las seis de la planificación (`v2.1.0`) y
-# a 6 con las seis del trabajo ágil (`v2.2.0`).
-MAX_TOTAL_BYTES = 6 * 1024 * 1024
+# con las tres capturas del tema oscuro (`v1.1.0`), a 5 con las seis de la planificación (`v2.1.0`),
+# a 6 con las seis del trabajo ágil (`v2.2.0`) y a 7 con las nueve de los portafolios (`v2.3.0`).
+MAX_TOTAL_BYTES = 7 * 1024 * 1024
 MAX_EACH_BYTES = 1024 * 1024
 
 
@@ -90,6 +92,8 @@ def test_the_projects_the_script_opens_exist_in_the_demonstration():
     assert (capture.SCRUM_LEAD, capture.SPRINTS_LEAD) == (INVENTORY.lead, PORTAL.lead)
     assert capture.SAVED_VIEW in {view.name for view in RENEWAL.views}
     assert capture.EXAMPLE_TASK in tasks
+    assert capture.EXAMPLE_PORTFOLIO in {item.name for item in DEMO_PORTFOLIOS}
+    assert capture.EXAMPLE_RULE in {rule.name for rule in DEMO_AUTOMATION[NETWORK.name].rules}
 
 
 def test_a_screen_with_the_name_of_the_system_user_is_never_captured(monkeypatch):

@@ -3460,7 +3460,7 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 - **Portada** (`/projects`, maqueta 14): cuatro indicadores, los proyectos en tarjetas con su avance, y a la derecha las próximas tareas de la persona y los hitos cercanos. Empieza por los que están en curso, con los favoritos primero.
 - **Crear proyecto** (`/projects/new`, 15): tres bloques. Solo el nombre y la metodología son obligatorios. Quien lo crea queda como Responsable. Un Técnico no ve la opción «De equipo».
 - **El proyecto** (`/projects/<n>`): el mismo encabezado en todas sus pestañas. Cada una es una dirección propia, así que funcionan sin JavaScript y se pueden compartir.
-  - **Resumen** (16): avance, tareas hechas, las que vencen y las bloqueadas; avance por fase, actividad, datos, miembros y vínculos. La salud y las actualizaciones de estado llegan en `v2.3.0`.
+  - **Resumen** (16): avance, tareas hechas, las que vencen y las bloqueadas; avance por fase, actividad, datos, miembros y vínculos. La salud y las actualizaciones de estado llegaron en `v2.3.0` (41.1 undecies).
   - **Lista** (17): las tareas en árbol, con las fases plegables. La última fila crea una tarea con su título y Enter.
   - **Tablero** (18 y 24): una columna por estado activo. Una tarea con subtareas no es una tarjeta: su nombre encabeza las de sus subtareas. Los estados de la categoría *Cancelada* no ocupan columna. «2 / 3» es el límite de tareas en curso; al pasarlo, cambia de color y avisa.
   - **Tabla** (20): columnas a elección, también los campos personalizados, agrupadas y con edición en la celda. Al seleccionar varias aparece la barra de acciones.
@@ -3718,7 +3718,7 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 
 > Reglas en `06`, RN-250 a RN-257.
 
-- **Una sola pestaña, «Automatización»,** con lo que el proyecto hace solo: primero las tareas que se repiten, que usa todo el equipo, y debajo las reglas. La ve quien ve el proyecto, porque explica por qué una tarea cambió sin que nadie la tocara. En una ventana de menos de 1400 px las pestañas van más juntas, para que las trece de un proyecto Scrum quepan en una fila.
+- **Una sola pestaña, «Automatización»,** con lo que el proyecto hace solo: primero las tareas que se repiten, que usa todo el equipo, y debajo las reglas. La ve quien ve el proyecto, porque explica por qué una tarea cambió sin que nadie la tocara. En una ventana de menos de 1400 px las pestañas van más juntas y sin iconos. Las doce de un proyecto Kanban y las trece de uno Scrum van así en cualquier ancho: con iconos no caben en una fila.
 - **Una regla se lee como una frase:** «Cuándo», «Solo si» y «Entonces», igual en su tarjeta que en su página.
 - **La página de una regla** muestra qué haría ahora con las tareas que cumplen las condiciones, y debajo lo que ha hecho. Una marca verde es algo que se haría o se hizo; un guion gris, lo que no, con el motivo al lado.
 - **Una regla nueva lleva a esa página,** apagada. **Encender** es el botón principal solo mientras está apagada.
