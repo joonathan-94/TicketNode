@@ -48,6 +48,14 @@ class ProjectEvent(StrEnum):
     VERSION_MODIFICADA = "VERSION_MODIFICADA"
     VERSION_PUBLICADA = "VERSION_PUBLICADA"
     VERSION_DESCARTADA = "VERSION_DESCARTADA"
+    DOCUMENTO_CREADO = "DOCUMENTO_CREADO"
+    DOCUMENTO_MODIFICADO = "DOCUMENTO_MODIFICADO"
+    DOCUMENTO_ARCHIVADO = "DOCUMENTO_ARCHIVADO"
+    DOCUMENTO_RESTAURADO = "DOCUMENTO_RESTAURADO"
+    RAID_REGISTRADO = "RAID_REGISTRADO"
+    RAID_MODIFICADO = "RAID_MODIFICADO"
+    RAID_CERRADO = "RAID_CERRADO"
+    RAID_REABIERTO = "RAID_REABIERTO"
     ERROR_RECIBIDO = "ERROR_RECIBIDO"
     ERROR_ACEPTADO = "ERROR_ACEPTADO"
     ERROR_RECHAZADO = "ERROR_RECHAZADO"
@@ -86,8 +94,8 @@ class ProjectHistoryImmutableError(Exception):
 class ProjectHistory(db.Model):
     """El historial de un proyecto y de sus tareas, de solo añadir.
 
-    Con `tarea_id`, el evento es de esa tarea. Una sola tabla: la actividad del proyecto es
-    siempre la suya y la de sus tareas juntas.
+    Con `tarea_id`, el evento es de esa tarea; con `raid_id`, de ese riesgo, supuesto, problema o
+    decisión. Una sola tabla: la actividad del proyecto es siempre la de todo junto.
     """
 
     __tablename__ = "historial_proyecto"
@@ -97,6 +105,19 @@ class ProjectHistory(db.Model):
             ["tareas.proyecto_id", "tareas.id"],
             name="fk_historial_proyecto_tarea_del_proyecto",
             ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["proyecto_id", "raid_id"],
+            ["registro_raid.proyecto_id", "registro_raid.id"],
+            name="fk_historial_proyecto_raid_del_proyecto",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "ix_historial_proyecto_raid_fecha",
+            "raid_id",
+            "fecha_hora",
+            "id",
+            postgresql_where=text("raid_id IS NOT NULL"),
         ),
         Index("ix_historial_proyecto_proyecto_fecha", "proyecto_id", "fecha_hora", "id"),
         Index(
@@ -113,6 +134,7 @@ class ProjectHistory(db.Model):
         BigInteger, ForeignKey("proyectos.id", ondelete="RESTRICT"), nullable=False
     )
     tarea_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    raid_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     fecha_hora: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
@@ -130,6 +152,11 @@ class ProjectHistory(db.Model):
     tarea = relationship(
         "Tarea",
         primaryjoin="foreign(ProjectHistory.tarea_id) == Tarea.id",
+        viewonly=True,
+    )
+    raid = relationship(
+        "RegistroRaid",
+        primaryjoin="foreign(ProjectHistory.raid_id) == RegistroRaid.id",
         viewonly=True,
     )
 

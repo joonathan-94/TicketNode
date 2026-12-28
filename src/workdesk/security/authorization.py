@@ -263,6 +263,29 @@ def can_create_task(user, project) -> bool:
     return can_manage_project(user, project) or _participates_in(user, project)
 
 
+def can_contribute(user, project) -> bool:
+    """Escribir y corregir documentos, y registrar riesgos, supuestos, problemas y decisiones
+    (docs/06, RN-243 y RN-246): los mismos que pueden crear tareas."""
+    return can_create_task(user, project)
+
+
+def can_archive_document(user, document) -> bool:
+    """Archivar un documento o volver a usarlo: quien gestiona el proyecto y quien lo escribió, si
+    sigue participando."""
+    return can_manage_project(user, document.proyecto) or (
+        document.usuario_creacion_id == user.id and _participates_in(user, document.proyecto)
+    )
+
+
+def can_edit_raid(user, item) -> bool:
+    """Cambiar, cerrar y reabrir algo del registro: quien gestiona el proyecto, todo; quien
+    participa, lo que registró o tiene a su cargo."""
+    return can_manage_project(user, item.proyecto) or (
+        user.id in (item.usuario_creacion_id, item.responsable_id)
+        and _participates_in(user, item.proyecto)
+    )
+
+
 def can_change_saved_view(user, view, project) -> bool:
     """Cambiar o eliminar una vista guardada que la persona ve: la propia, quien la creó; la
     compartida, quien gestiona el proyecto."""

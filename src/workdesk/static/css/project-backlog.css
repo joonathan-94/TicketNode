@@ -326,33 +326,20 @@
     }
 }
 
-/* --- Las notas de una versión y los errores escalados ---------------------- */
-
-.release-notes {
+/* Las notas de una versión (`projects.css`, `.rich-text`). */
+.backlog-section > .rich-text {
     padding: 16px;
 
     border-top: 1px solid var(--wd-border);
 
     font-size: 0.9375rem;
-
-    overflow-wrap: anywhere;
 }
 
-.release-notes > :last-child {
-    margin-bottom: 0;
-}
-
-.release-notes__title {
-    margin: 0 0 8px;
-
+.backlog-section > .rich-text .rich-text__title {
     font-size: 0.9375rem;
-    font-weight: 600;
 }
 
-.release-notes__list {
-    margin: 0 0 16px;
-    padding-left: 20px;
-}
+/* --- Los errores escalados -------------------------------------------------- */
 
 .triage-text {
     max-height: 240px;

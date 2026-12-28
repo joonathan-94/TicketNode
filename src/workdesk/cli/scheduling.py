@@ -55,6 +55,9 @@ def register(app: Flask) -> None:
             if result.projects:
                 click.echo(f"Proyectos por contar cómo van: {result.projects}.")
 
+            if result.reviews:
+                click.echo(f"Riesgos y decisiones por revisar: {result.reviews}.")
+
             if result.retained:
                 noun = "elemento eliminado" if result.retained == 1 else "elementos eliminados"
                 click.echo(f"Retención: {result.retained} {noun}.")

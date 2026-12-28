@@ -1,6 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import empty_state, kpi_card, priority_badge, state_badge %}
 {% from "projects/_macros.html" import avatar, day, event_list, health_badge, method_icon, task_row %}
+{% from "projects/raid/_macros.html" import raid_level, raid_person, raid_review %}
 
 {% block title %}{{ project.codigo }} {{ project.nombre }}{% endblock %}
 
@@ -174,6 +175,29 @@
                     </dl>
                 </div>
             </section>
+
+            {% if threats %}
+                <section class="card mb-4" aria-labelledby="threats-title">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                            <h2 class="h6 mb-0" id="threats-title">Riesgos y problemas</h2>
+                            <a class="small" href="{{ url_for('projects.raid_list_page', public_id=project.public_id) }}">Ver el registro</a>
+                        </div>
+                        <ul class="row-list">
+                            {% for item in threats %}
+                                <li>
+                                    <i class="bi bi-{{ item.clase.icon }} task-row__icon" aria-hidden="true"></i>
+                                    <span class="row-list__main">
+                                        <a class="task-row__title" href="{{ url_for('projects.raid_page', public_id=project.public_id, number=item.numero) }}">{{ item.titulo }}</a>
+                                        <span class="task-row__meta"><span>{{ item.clase.label }}</span><span>{{ raid_person(item) if item.responsable else 'Sin nadie a cargo' }}</span>{% if item.por_revisar(today) %}<span>{{ raid_review(item, today) }}</span>{% endif %}</span>
+                                    </span>
+                                    {{ raid_level(item) }}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </section>
+            {% endif %}
 
             {% if milestones %}
                 <section class="card mb-4" aria-labelledby="milestones-title">

@@ -56,6 +56,8 @@ class NotificationEvent(StrEnum):
     VERSION_PUBLICADA = "VERSION_PUBLICADA"
     AUSENCIA = "AUSENCIA"
     ESTADO_POR_PUBLICAR = "ESTADO_POR_PUBLICAR"
+    RAID_ASIGNADO = "RAID_ASIGNADO"
+    RAID_POR_REVISAR = "RAID_POR_REVISAR"
 
 
 NOTIFICATION_EVENT_LABELS = {
@@ -86,6 +88,8 @@ NOTIFICATION_EVENT_LABELS = {
     NotificationEvent.VERSION_PUBLICADA: "Versión publicada",
     NotificationEvent.AUSENCIA: "Ausencia del personal",
     NotificationEvent.ESTADO_POR_PUBLICAR: "Cómo va un proyecto, por contar",
+    NotificationEvent.RAID_ASIGNADO: "Riesgo o decisión a cargo",
+    NotificationEvent.RAID_POR_REVISAR: "Riesgo o decisión por revisar",
 }
 
 # Icono de Bootstrap Icons de cada evento (docs/11, sección 12).
@@ -117,6 +121,8 @@ NOTIFICATION_EVENT_ICONS = {
     NotificationEvent.VERSION_PUBLICADA: "box-seam",
     NotificationEvent.AUSENCIA: "person-dash",
     NotificationEvent.ESTADO_POR_PUBLICAR: "megaphone",
+    NotificationEvent.RAID_ASIGNADO: "shield-exclamation",
+    NotificationEvent.RAID_POR_REVISAR: "calendar-event",
 }
 
 # Los avisos de activos: sin un activo concreto, son de varios a la vez.
@@ -222,7 +228,7 @@ class Notificacion(db.Model):
         nullable=True,
     )
 
-    # El proyecto que tiene algo por revisar (RN-219).
+    # El proyecto del que habla el aviso (RN-219, RN-236 y RN-249).
     proyecto_id: Mapped[int | None] = mapped_column(
         BigInteger,
         ForeignKey("proyectos.id", ondelete="RESTRICT"),

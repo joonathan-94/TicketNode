@@ -1,0 +1,82 @@
+{% extends "layouts/app.html" %}
+{% from "_rich_text.html" import contents_list, rich_text %}
+
+{# Un documento. `shown` es él mismo o una de sus versiones anteriores. #}
+{% set old = shown.numero if shown is not sameas document else none %}
+{% block title %}{{ shown.titulo }} · {{ project.codigo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% macro to(endpoint) %}{{ url_for('projects.' ~ endpoint, public_id=project.public_id, number=document.numero, **kwargs) }}{% endmacro %}
+
+{% block content %}
+    {% set tab = 'documentos' %}
+    {% include "projects/_header.html" %}
+
+    <p class="mb-3"><a href="{{ url_for('projects.documents_page', public_id=project.public_id) }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Todos los documentos</a></p>
+
+    {% if old and old != document.version %}
+        <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span>Estás viendo la versión {{ old }}, del {{ shown.fecha_hora|local_datetime }}. La actual es la {{ document.version }}.</span>
+            <span class="d-flex flex-wrap gap-3">
+                <a class="alert-link" href="{{ to('document_page') }}">Ver la actual</a>
+                {% if can_edit %}<a class="alert-link" href="{{ to('document_recover', version=old) }}" data-confirm-modal>Recuperar esta</a>{% endif %}
+            </span>
+        </div>
+    {% elif not document.activo %}
+        <div class="alert alert-secondary">Este documento está archivado: se puede leer, pero no cambiar.</div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <article class="card" aria-labelledby="document-title">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                        <div class="project-document__head">
+                            <h2 class="h4 mb-1 text-break" id="document-title">{{ shown.titulo }}</h2>
+                            <p class="small text-secondary mb-0"><i class="bi bi-{{ shown.icono }}" aria-hidden="true"></i> {{ shown.tipo_nombre }}</p>
+                        </div>
+                        {% if not old %}
+                            <div class="d-flex flex-wrap gap-2">
+                                {% if can_edit %}
+                                    <a class="btn btn-primary btn-sm" href="{{ to('document_edit') }}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar</a>
+                                {% endif %}
+                                <a class="btn btn-outline-secondary btn-sm" href="{{ to('document_download') }}" download><i class="bi bi-download me-1" aria-hidden="true"></i>Descargar</a>
+                                {% if can_archive %}
+                                    <a class="btn btn-outline-secondary btn-sm" href="{{ to('document_archive', archived=document.activo) }}" data-confirm-modal><i class="bi bi-archive me-1" aria-hidden="true"></i>{{ 'Archivar' if document.activo else 'Volver a usar' }}</a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {{ contents_list(blocks) }}
+                    {{ rich_text(blocks, anchors=True) }}
+                </div>
+            </article>
+        </div>
+
+        <div class="col-lg-4">
+            <section class="card" aria-labelledby="versions-title">
+                <div class="card-body">
+                    <h2 class="h6 mb-2" id="versions-title">Versiones</h2>
+                    <ol class="row-list project-document__versions">
+                        {% for version in versions %}
+                            {% set current = version.numero == document.version %}
+                            <li>
+                                <span class="row-list__main">
+                                    <a
+                                        href="{{ to('document_page') if current else to('document_version_page', version=version.numero) }}"
+                                        {% if version.numero == (old or document.version) %}aria-current="page"{% endif %}
+                                    >Versión {{ version.numero }}{{ ' (la actual)' if current }}</a>
+                                    <span class="d-block small text-secondary">{{ version.usuario.nombre }} {{ version.usuario.apellido }}, {{ version.fecha_hora|local_datetime }}</span>
+                                </span>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}

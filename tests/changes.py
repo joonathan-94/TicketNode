@@ -62,10 +62,11 @@ FILES: dict[str, tuple[str, ...]] = {
     "src/workdesk/retention.py": ("backups",),
     "src/workdesk/exports.py": ("reports",),
     "src/workdesk/attached_files.py": ("tickets", "projects"),
+    "src/workdesk/rich_text.py": ("projects",),
 }
 _PROJECT_MODELS = (
-    "actualizacion_estado", "campo", "dependencia", "etiqueta", "historial_proyecto", "linea_base", "plantilla",
-    "portafolio", "proyecto", "sprint", "tarea", "tipo_proyecto", "tipo_tarea", "vista_guardada",
+    "actualizacion_estado", "campo", "dependencia", "documento_proyecto", "etiqueta", "historial_proyecto", "linea_base",
+    "plantilla", "portafolio", "proyecto", "registro_raid", "sprint", "tarea", "tipo_proyecto", "tipo_tarea", "vista_guardada",
 )
 MODELS: dict[str, tuple[str, ...]] = {
     "activo": ("assets",),

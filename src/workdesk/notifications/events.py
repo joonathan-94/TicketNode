@@ -32,6 +32,7 @@ from ..models import (
     ErrorEscalado,
     NotificationEvent,
     Proyecto,
+    RegistroRaid,
     Role,
     StateAction,
     Tarea,
@@ -650,6 +651,52 @@ def notify_status_pending(project: Proyecto) -> None:
         ),
         project=project,
     )
+
+
+def notify_raid_assigned(item: RegistroRaid, actor: User, person: User) -> None:
+    """A quien queda a cargo de un riesgo, un supuesto, un problema o una decisión (RN-248)."""
+    _send(
+        Audience.PROYECTO,
+        E.RAID_ASIGNADO,
+        _others([person], actor),
+        title=f"Tienes a cargo: {item.nombre.lower()}",
+        message=(
+            f"{_name(actor)} te dejó a cargo de «{_short(item.titulo)}» en el proyecto "
+            f"«{_short(item.proyecto.nombre)}»."
+        ),
+        project=item.proyecto,
+    )
+
+
+def notify_raid_reviews(items: list[RegistroRaid]) -> None:
+    """Llegó el día de revisarlos: un aviso por persona y proyecto. Lo que no tiene a nadie a cargo
+    se avisa a los Responsables del proyecto (RN-249)."""
+    due: dict[tuple[User, Proyecto], list[RegistroRaid]] = {}
+
+    for item in items:
+        project = item.proyecto
+        people = [item.responsable] if item.responsable else []
+        people = [user for user in people if user.activo and can_view_project(user, project)] or [
+            member.usuario for member in project.miembros_vigentes if member.es_responsable
+        ]
+
+        for person in people:
+            due.setdefault((person, project), []).append(item)
+
+    for (person, project), own in due.items():
+        where = f"en el proyecto «{_short(project.nombre)}»"
+        _send(
+            Audience.PROYECTO,
+            E.RAID_POR_REVISAR,
+            [person],
+            title="Por revisar",
+            message=(
+                f"Toca revisar «{_short(own[0].titulo)}» {where}."
+                if len(own) == 1
+                else f"Hay {len(own)} riesgos, problemas o decisiones por revisar {where}."
+            ),
+            project=project,
+        )
 
 
 def notify_error_reviewed(report: ErrorEscalado, actor: User) -> None:

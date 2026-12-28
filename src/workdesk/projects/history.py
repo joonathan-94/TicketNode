@@ -49,6 +49,14 @@ STYLES = {
     E.VERSION_MODIFICADA: EventStyle("editó una versión", "pencil"),
     E.VERSION_PUBLICADA: EventStyle("publicó una versión", "box-seam", "purple"),
     E.VERSION_DESCARTADA: EventStyle("descartó una versión", "x-circle", "gray"),
+    E.DOCUMENTO_CREADO: EventStyle("escribió un documento", "file-text", "green"),
+    E.DOCUMENTO_MODIFICADO: EventStyle("cambió un documento", "file-text"),
+    E.DOCUMENTO_ARCHIVADO: EventStyle("archivó un documento", "archive", "gray"),
+    E.DOCUMENTO_RESTAURADO: EventStyle("volvió a usar un documento", "file-text"),
+    E.RAID_REGISTRADO: EventStyle("registró", "shield-exclamation", "orange"),
+    E.RAID_MODIFICADO: EventStyle("editó", "pencil"),
+    E.RAID_CERRADO: EventStyle("cerró", "check-circle", "green"),
+    E.RAID_REABIERTO: EventStyle("volvió a abrir", "arrow-counterclockwise"),
     E.ERROR_RECIBIDO: EventStyle("escaló un error desde un ticket", "bug", "orange"),
     E.ERROR_ACEPTADO: EventStyle("aceptó un error escalado:", "bug", "green"),
     E.ERROR_RECHAZADO: EventStyle("rechazó un error escalado", "bug", "gray"),
@@ -82,6 +90,10 @@ FIELD_LABELS = {
     "titulo": "Título",
     "nombre": "Nombre",
     "descripcion": "Descripción",
+    "documento": "Documento",
+    "recuperada": "Recuperó la versión",
+    "detalle": "Detalle",
+    "respuesta": "Qué se hará",
     "sprint": "Sprint",
     "version": "Versión",
     "error": "Error",
@@ -96,6 +108,11 @@ FIELD_LABELS = {
     "estado": "Estado",
     "estado_id": "Estado",
     "avance": "Avance",
+    "resultado": "En qué quedó",
+    "probabilidad": "Probabilidad",
+    "impacto": "Impacto",
+    "responsable": "A cargo de",
+    "fecha_revision": "Revisar el",
     "fecha_inicio": "Inicio previsto",
     "fecha_fin": "Término previsto",
     "fecha_prevista": "Fecha prevista",
@@ -140,7 +157,9 @@ FIELD_LABELS = {
 }
 
 # De un texto largo se dice que cambió, no qué decía.
-_LONG_TEXTS = {"descripcion", "objetivo"}
+_LONG_TEXTS = {"descripcion", "objetivo", "detalle", "respuesta"}
+# Dicen de cuál se trata aunque lo que cambió sea otro de sus datos.
+_NAMES = {"sprint", "version", "documento"}
 
 
 def record_event(
@@ -149,6 +168,7 @@ def record_event(
     project,
     actor,
     task=None,
+    raid=None,
     old: dict | None = None,
     new: dict | None = None,
     context: dict | None = None,
@@ -156,6 +176,7 @@ def record_event(
     entry = ProjectHistory(
         proyecto_id=project.id,
         tarea_id=None if task is None else task.id,
+        raid_id=None if raid is None else raid.id,
         actor_usuario_id=actor.id,
         tipo_evento=ProjectEvent(event).value,
         valor_anterior=old or None,
@@ -187,7 +208,11 @@ def _events(project):
     return (
         db.select(ProjectHistory)
         .where(ProjectHistory.proyecto_id == project.id)
-        .options(joinedload(ProjectHistory.actor), joinedload(ProjectHistory.tarea))
+        .options(
+            joinedload(ProjectHistory.actor),
+            joinedload(ProjectHistory.tarea),
+            joinedload(ProjectHistory.raid),
+        )
         .order_by(ProjectHistory.fecha_hora.desc(), ProjectHistory.id.desc())
     )
 
@@ -205,6 +230,12 @@ def project_events(project, page: int):
 def task_events(task) -> list[ProjectHistory]:
     return list(
         db.session.scalars(_events(task.proyecto).where(ProjectHistory.tarea_id == task.id))
+    )
+
+
+def raid_events(item) -> list[ProjectHistory]:
+    return list(
+        db.session.scalars(_events(item.proyecto).where(ProjectHistory.raid_id == item.id))
     )
 
 
@@ -233,8 +264,7 @@ def describe(entry: ProjectHistory) -> list[str]:
         if field not in old and field not in new:
             continue
 
-        if field in ("sprint", "version") and old.get(field) == new.get(field):
-            # Se editó otro de sus datos: el nombre solo dice de cuál se trata.
+        if field in _NAMES and old.get(field) == new.get(field):
             lines.append(f"{label}: {new[field]}")
         elif field in _LONG_TEXTS:
             lines.append(f"{label}: texto actualizado")

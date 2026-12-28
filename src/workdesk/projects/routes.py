@@ -16,7 +16,7 @@ from ..models.proyecto import (
 from ..query_params import choice_arg, page_arg
 from ..security import (
     RoleCode,
-    can_create_task,
+    can_contribute,
     can_delete_projects,
     can_lead_team_projects,
     can_manage_project,
@@ -47,6 +47,7 @@ from .health import health_of, project_health
 from .history import has_content, recent_events, shown_event
 from .portfolio_view import portfolios_of
 from .queries import DEFAULT_VIEW, VIEWS, ProjectFilters
+from .raid import open_threats
 from .service import (
     ACTIONS,
     HAS_CONTENT_MESSAGE,
@@ -67,6 +68,7 @@ RECENT_EVENTS = 6
 # Lo que muestran los bloques de la portada.
 HOME_TASKS = 3
 HOME_MILESTONES = 4
+HOME_THREATS = 5
 MILESTONE_DAYS = 30
 
 # --- Portada y resumen ----------------------------------------------------------------------
@@ -162,6 +164,7 @@ def detail(public_id: int):
         blocked=[task for task in attention if task.bloqueada],
         events=[shown_event(entry) for entry in recent_events(project, RECENT_EVENTS)],
         portfolios=portfolios_of(project),
+        threats=[] if project.solo_lectura else open_threats(project, HOME_THREATS),
         # Un Técnico solo ve su propia carga (RN-231).
         can_see_load=can_lead_team_projects(current_user),
     )
@@ -170,6 +173,7 @@ def detail(public_id: int):
 def page_context(project) -> dict:
     """Lo que necesita la cabecera común de las pantallas de un proyecto."""
     can_manage = can_manage_project(current_user, project)
+    can_write = can_contribute(current_user, project) and not project.solo_lectura
 
     return {
         "project": project,
@@ -177,7 +181,9 @@ def page_context(project) -> dict:
         "is_favorite": project.id in queries.favorite_ids(current_user, [project]),
         "can_manage": can_manage,
         "can_delete": can_delete_projects(current_user) and not has_content(project),
-        "can_add_task": can_create_task(current_user, project) and not project.solo_lectura,
+        "can_add_task": can_write,
+        # Escribir documentos y registrar riesgos: los mismos que pueden crear tareas.
+        "can_write": can_write,
         "can_save_template": can_save_as_template(current_user, project),
         "actions": available_actions(project) if can_manage else [],
         "waiting_errors": queries.waiting_errors(project),
@@ -518,6 +524,24 @@ def confirm_operation(project, operation, *, back: str, choice=None, **texts):
 
     return render_template(
         "projects/confirm.html", project=project, form=form, choice=choice, back=back, **texts
+    )
+
+
+def turn_back(back: str, message):
+    """Deshace lo que hubiera a medias, dice por qué no se pudo y vuelve a `back`."""
+    db.session.rollback()
+    flash(str(message), "error")
+
+    return redirect(back)
+
+
+def stop_if_read_only(project, back: str):
+    """La vuelta a `back` si el proyecto no admite cambios, o None si se puede seguir."""
+    if not project.solo_lectura:
+        return None
+
+    return turn_back(
+        back, "Este proyecto no admite cambios mientras esté terminado o archivado."
     )
 
 

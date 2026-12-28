@@ -1,6 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "projects/_macros.html" import task_row %}
-{% from "projects/_release_macros.html" import release_badge, release_date, release_load, release_notes %}
+{% from "projects/_release_macros.html" import release_badge, release_date, release_load %}
+{% from "_rich_text.html" import rich_text %}
 
 {# Una versión: qué sale en ella, cuánto falta y sus notas. #}
 {% block title %}Versión {{ release.nombre }} · {{ project.codigo }}{% endblock %}
@@ -67,7 +68,7 @@
                             <p class="backlog-section__goal text-secondary">{{ 'Corregidas a mano: ya no cambian con las tareas.' if release.notas else 'Se generan con las tareas terminadas.' }}</p>
                         {% endif %}
                     </header>
-                    {% if notes %}{{ release_notes(notes) }}
+                    {% if notes %}{{ rich_text(notes) }}
                     {% else %}<p class="backlog-section__empty">{{ 'Se escriben solas con las tareas que se terminen.' if release.planificada else 'No tiene notas.' }}</p>{% endif %}
                 </section>
             </div>

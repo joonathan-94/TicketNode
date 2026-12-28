@@ -16,6 +16,7 @@ from ..models.version_proyecto import (
     MAX_RELEASE_NAME_LENGTH,
     MAX_RELEASE_NOTES_LENGTH,
 )
+from ..rich_text import text_blocks
 from ..security import current_actor
 from . import bp
 from .access import managed_project, return_url, staff_only, visible_project
@@ -27,7 +28,6 @@ from .releases import (
     exported_notes,
     get_release,
     list_releases,
-    note_blocks,
     planned_releases,
     publish_blocker,
     publish_release,
@@ -72,7 +72,7 @@ def release_page(public_id: int, number: int):
         release=release,
         load=release_loads([release])[release.id],
         tasks=tasks,
-        notes=note_blocks(release_notes(release, tasks)),
+        notes=text_blocks(release_notes(release, tasks)),
         can_plan=_can_plan(context),
     )
 
@@ -232,21 +232,22 @@ def release_notes_download(public_id: int, number: int):
         release_notes(release, release_tasks(release)),
         local_day(release.fecha_terminada) if release.publicada else None,
     )
+
+    return text_download(text, f"notas-{project.codigo}", release.nombre, release.numero)
+
+
+def text_download(text: str, prefix: str, name: str, number: int) -> Response:
+    """Un texto como archivo `.md`. En su nombre van solo caracteres que cualquier sistema acepta;
+    si no queda ninguno, `number`."""
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "-", plain)[:80].strip("-.")
     response = Response(text, mimetype="text/markdown")
     response.headers["Content-Disposition"] = (
-        f'attachment; filename="{_file_name(release)}.md"'
+        f'attachment; filename="{prefix}-{safe or number}.md"'
     )
     response.headers["Cache-Control"] = "no-store"
 
     return response
-
-
-def _file_name(release) -> str:
-    """El nombre del archivo, solo con caracteres que cualquier sistema acepta."""
-    plain = unicodedata.normalize("NFKD", release.nombre).encode("ascii", "ignore").decode()
-    safe = re.sub(r"[^A-Za-z0-9._-]+", "-", plain).strip("-.")
-
-    return f"notas-{release.proyecto.codigo}-{safe or release.numero}"
 
 
 # --- Publicar y descartar --------------------------------------------------------------------

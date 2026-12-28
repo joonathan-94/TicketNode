@@ -5,6 +5,8 @@ from wtforms.validators import Length, Optional
 from ..catalogs.forms import OptionalIntegerField
 from ..cleaning import MAX_REASON_LENGTH, parse_int, strip_text
 from .base import ProjectDataError
+from .documents import FIELDS as DOCUMENT_FIELDS
+from .raid import FIELDS as RAID_FIELDS
 from .releases import FIELDS as RELEASE_FIELDS
 from .sprints import FIELDS as SPRINT_FIELDS
 from .validation import FIELDS
@@ -117,6 +119,46 @@ class NotesForm(RuledForm):
 class StatusForm(RuledForm):
     salud = StringField("Cómo va")
     texto = TextAreaField("Qué está pasando")
+
+
+class DocumentForm(RuledForm):
+    tipo = StringField("Qué es")
+    titulo = StringField("Título")
+    contenido = TextAreaField("Contenido")
+    version = OptionalIntegerField("Versión")
+
+    def raw(self) -> dict:
+        return {name: self[name].data for name in DOCUMENT_FIELDS}
+
+
+class ChoiceTextField(StringField):
+    """Un número que se elige en una lista: sus opciones son textos, como lo que envía el
+    navegador, y lo guardado tiene que ser comparable con ellas."""
+
+    def process_data(self, value) -> None:
+        super().process_data(None if value is None else str(value))
+
+
+class RaidForm(RuledForm):
+    titulo = StringField("De qué se trata")
+    detalle = TextAreaField("Detalle")
+    probabilidad = ChoiceTextField("Qué tan probable es")
+    impacto = ChoiceTextField("Cuánto afectaría")
+    respuesta = TextAreaField("Respuesta")
+    responsable_id = ChoiceTextField("Quién está a cargo")
+    fecha_revision = StringField("Volver a revisarlo el")
+    # Solo al registrar una decisión.
+    tomada = BooleanField("Ya está tomada")
+    version = OptionalIntegerField("Versión")
+
+    def raw(self) -> dict:
+        return {name: self[name].data for name in (*RAID_FIELDS, "tomada")}
+
+
+class RaidCloseForm(RuledForm):
+    estado = StringField("En qué quedó")
+    resultado = TextAreaField("Qué pasó")
+    version = OptionalIntegerField("Versión")
 
 
 class JoinForm(FlaskForm):
