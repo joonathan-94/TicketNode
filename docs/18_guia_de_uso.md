@@ -146,7 +146,7 @@ Los gráficos se dibujan en el servidor, sin librerías ni JavaScript. Las defin
 
 ## Exportar a CSV y Excel
 
-El listado de tickets, los reportes y la auditoría tienen dos botones, **CSV** y **Excel**, que descargan **exactamente lo que se ve**: los mismos filtros, la misma pestaña, el mismo orden y solo lo que tu rol puede ver. Un Solicitante exporta sus tickets, sin datos internos; un Técnico exporta los reportes con solo su fila en la tabla por técnico; solo el Administrador exporta la auditoría.
+El listado de tickets, los reportes, la auditoría y los proyectos tienen dos botones, **CSV** y **Excel**, que descargan **exactamente lo que se ve**: los mismos filtros, la misma pestaña, el mismo orden y solo lo que tu rol puede ver. Un Solicitante exporta sus tickets, sin datos internos; un Técnico exporta los reportes con solo su fila en la tabla por técnico; solo el Administrador exporta la auditoría. Las tareas de un proyecto se descargan desde su Lista o su Tabla, con el menú **Exportar**.
 
 - **Excel (XLSX)** se abre directamente, con las fechas como fechas y una hoja por sección en los reportes.
 - **CSV** va en UTF-8 y separado por comas, para importarlo en otra herramienta. En una hoja de cálculo configurada en español, abrirlo con doble clic puede dejar todo en una columna: usa Excel o la opción «Importar» de tu hoja de cálculo.
@@ -367,6 +367,19 @@ Son para los proyectos **Scrum** y **Kanban**, en la pestaña **Versiones**. Una
 - **Escalar:** en el ticket, **Escalar a desarrollo** propone el título y la descripción. No necesitas participar en el proyecto.
 - **Revisar:** el proyecto muestra un aviso con los que esperan. **Aceptar** crea la tarea, vinculada al ticket; **Ya hay una tarea** la vincula a una que existe; **Rechazar** pide el motivo, que se lee en el ticket.
 - **Cuando se publica la corrección,** quien atiende el ticket recibe un aviso y el ticket sugiere resolverlo. Lo decide una persona.
+
+### Contar cómo va
+
+La primera tarjeta del **Resumen**, **Cómo va**, tiene dos partes: lo que cuenta quien gestiona el proyecto y lo que dicen sus fechas.
+
+- **Contarlo:** pulsa **Contar cómo va**, elige *En plazo*, *En riesgo* o *Atrasado* y escribe una o dos frases. No se puede cambiar después: si algo cambia, cuéntalo de nuevo. Todas quedan en **Ver todas las actualizaciones**.
+- **Según sus fechas:** WorkDesk mira cuántas de las tareas que quedan están vencidas y cuánto se corrió el término desde la última línea base. Siempre dice por qué. Si no coincide con lo que contaste, no está mal: tú sabes cosas que las fechas no dicen.
+- **Un recordatorio por semana:** en los proyectos de equipo en curso, sus Responsables reciben un aviso si pasan siete días sin contarlo.
+- **Para una reunión:** en **Datos del proyecto**, pulsa **Informe para imprimir**. Es una hoja con todo lo importante, que también puedes guardar como PDF.
+
+### El panel de los proyectos
+
+Un Supervisor o el Administrador abre **Proyectos → Panel** para ver todos sus proyectos abiertos a la vez, con lo que necesita atención primero. Los indicadores y las fichas filtran la tabla: los atrasados, los que tienen tareas vencidas o sin responsable, los que nadie ha tocado en dos semanas o los que llevan más de una sin contar cómo van. Cada número abre esas tareas. Los proyectos personales no aparecen.
 
 ### El Gantt
 
@@ -915,6 +928,17 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 4. Como `diego.soto`, en otro navegador, tienes dos avisos, uno por la asignación y otro por el cambio de estado, y no seis. Ves la vista `Cotizaciones`, pero no la puedes cambiar ni eliminar.
 5. Deja abierto el **Tablero** como `marcela.rojas`. Como `diego.soto`, mueve una tarea. En menos de 30 segundos aparece «Hay novedades» en la otra ventana: pulsa **Recargar**.
 6. Pulsa `?` para ver los atajos. En la Lista, prueba `j`, `j`, `x` y `/`. En **Mi cuenta**, desactívalos: dejan de funcionar y el botón del teclado desaparece.
+
+**Cómo van los proyectos,** con los de demostración cargados:
+
+1. Como `marcela.rojas`, abre **Proyectos → Panel**: «Mejoras de la red y el wifi» dice «En riesgo» según sus fechas, pero lo que contaron fue «En plazo», y hace más de una semana.
+2. Pulsa **1 vencida** en esa fila: se abre la Lista con esa tarea.
+3. Vuelve al panel y abre «Renovación de equipos de la sucursal». En **Cómo va**, pulsa **Contar cómo va**: «En riesgo» ya está elegido. Publícalo sin texto: pide una frase. Escríbela y publica.
+4. Pulsa **Ver todas las actualizaciones**: la tuya está arriba, con el avance de hoy.
+5. En **Datos del proyecto**, abre **Informe para imprimir** y pulsa **Imprimir**: en la vista previa no están el menú ni los botones.
+6. En **Lista**, filtra por «Sin terminar» y pulsa **Exportar → Excel**: el archivo trae solo esas tareas, con las fechas como fechas.
+7. Como `diego.soto`, abre **Proyectos**: no hay **Panel**, y `/projects/overview` responde 403. En la renovación lee cómo va, pero no lo puede contar.
+8. Como Administrador, en **Administración → Proyectos**, sube a `20` el porcentaje de «En riesgo» y guarda: los proyectos que solo tenían una tarea vencida pasan a «En plazo». Restablece el valor.
 
 ### 9. El detalle del ticket, los archivos y el celular
 

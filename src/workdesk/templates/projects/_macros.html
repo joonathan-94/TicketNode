@@ -2,6 +2,12 @@
     <span class="badge badge-soft badge-dot badge-tone-{{ project.estado_tono }}">{{ project.estado_nombre }}</span>
 {% endmacro %}
 
+{# Cómo va un proyecto: `level` es un `ProjectHealth`. El icono y el nombre dicen lo mismo que el
+   color. #}
+{% macro health_badge(level) %}
+    <span class="badge badge-soft badge-tone-{{ level.tone }}"><i class="bi bi-{{ level.icon }}" aria-hidden="true"></i> {{ level.label }}</span>
+{% endmacro %}
+
 {% macro day(value) %}{{ value.strftime('%d-%m-%Y') }}{% endmacro %}
 
 {# Unas fechas que no son las que la tarea tiene ahora: las de una vista previa o una línea base. #}

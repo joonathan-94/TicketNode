@@ -198,6 +198,10 @@ def update_project(
     if not changed:
         return False
 
+    if changed.get("visibilidad") == ProjectVisibility.DE_EQUIPO:
+        # Desde ahora se recuerda contar cómo va: la semana empieza hoy.
+        project.seguimiento_desde = local_day(current_time())
+
     if (
         changed.get("visibilidad") == ProjectVisibility.DE_EQUIPO
         and not check_team_leads(project)
@@ -282,6 +286,10 @@ def change_state(project: Proyecto, action: ProjectAction, *, actor: User, reaso
 
     if action.target == ProjectState.EN_CURSO and project.fecha_inicio_real is None:
         project.fecha_inicio_real = today
+
+    if action.target == ProjectState.EN_CURSO:
+        # Al empezar, reanudar o reabrir, hay una semana para contar cómo va.
+        project.seguimiento_desde = today
 
     project.fecha_fin_real = today if project.terminado else None
     project.motivo_cancelacion = reason if action.needs_reason else None

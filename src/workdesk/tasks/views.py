@@ -318,7 +318,7 @@ def task_list(
     for node in tree:
         children[node.tarea_padre_id].append(node.id)
 
-    shown = _with_ancestors(tree, _matching(project, filters, today))
+    shown = _with_ancestors(tree, matching_tasks(project, filters, today))
     ordered: list[int] = []
 
     def visit(parent_id: int | None) -> None:
@@ -357,7 +357,8 @@ def task_list(
     )
 
 
-def _matching(project: Proyecto, filters: TaskFilters, today: date) -> set[int] | None:
+def matching_tasks(project: Proyecto, filters: TaskFilters, today: date) -> set[int] | None:
+    """Los ids de las que cumplen los filtros, o None si no hay ninguno puesto."""
     if not filters.narrowed:
         return None
 

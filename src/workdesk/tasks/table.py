@@ -36,8 +36,9 @@ from ..models import (
     VersionProyecto,
 )
 from ..models.campo import MAX_FIELD_NUMBER, VALUE_COLUMNS
+from ..pagination import paginate_list
 from ..projects.fields import active_fields
-from ..query_params import page_arg, parse_date
+from ..query_params import parse_date
 from ..search import escape_like
 from ..security import can_edit_task
 from .custom import CHECKED, CUSTOM_OPTIONS
@@ -264,18 +265,6 @@ class Table:
     pagination: Pagination
 
 
-class _Pages(Pagination):
-    """Las páginas de una lista que ya se conoce entera."""
-
-    def _query_items(self):
-        ids = self._query_args["ids"]
-
-        return ids[self._query_offset : self._query_offset + self.per_page]
-
-    def _query_count(self) -> int:
-        return len(self._query_args["ids"])
-
-
 def load_table(
     project: Proyecto,
     filters: TaskFilters,
@@ -287,12 +276,7 @@ def load_table(
 ) -> Table:
     found = _ordered(project, filters, options, today)
     numbers = _numbers(project, options.columns, found)
-    pages = _Pages(
-        ids=[row.id for row in found],
-        page=min(page_arg(), max(1, -(-len(found) // PAGE_SIZE))),
-        per_page=PAGE_SIZE,
-        max_per_page=PAGE_SIZE,
-    )
+    pages = paginate_list([row.id for row in found], PAGE_SIZE)
     rows = _rows(project, pages.items, options, user=user, editable=editable)
     names = _group_names(project, options.group, {row.grupo for row in found})
     groups = []

@@ -1,0 +1,54 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state, pagination_nav %}
+{% from "projects/_macros.html" import health_badge %}
+
+{# Todas las actualizaciones de un proyecto, la más nueva primero (docs/11, 41.1 undecies). #}
+{% block title %}Cómo ha ido · {{ project.codigo }} {{ project.nombre }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% block content %}
+    {% set tab = 'resumen' %}
+    {% include "projects/_header.html" %}
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 mb-0">Cómo ha ido</h2>
+        {% if can_manage and not project.solo_lectura %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('projects.update_new', public_id=project.public_id) }}" data-confirm-modal>
+                <i class="bi bi-megaphone me-1" aria-hidden="true"></i>
+                Contar cómo va
+            </a>
+        {% endif %}
+    </div>
+
+    {% if pagination.items %}
+        <div class="card">
+            <ol class="card-body status-updates">
+                {% for entry in pagination.items %}
+                    <li>
+                        <p class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            {{ health_badge(entry.nivel) }}
+                            <span class="small text-secondary">{{ entry.usuario.nombre }} {{ entry.usuario.apellido }}, <time datetime="{{ entry.fecha_hora.isoformat() }}">{{ entry.fecha_hora|local_datetime }}</time></span>
+                        </p>
+                        <p class="project-goal mb-2">{{ entry.texto }}</p>
+                        <p class="small text-secondary mb-0">
+                            Avance de ese día: {{ entry.avance }} %.
+                            {% if entry.nivel_calculado and entry.nivel_calculado != entry.nivel %}Según sus fechas estaba «{{ entry.nivel_calculado.label }}».{% endif %}
+                        </p>
+                    </li>
+                {% endfor %}
+            </ol>
+        </div>
+
+        {{ pagination_nav(pagination, 'projects.updates_page', {'public_id': project.public_id}) }}
+    {% else %}
+        {{ empty_state(
+            "Todavía nadie ha contado cómo va",
+            "Quien gestiona el proyecto lo cuenta en una o dos frases, y aquí queda la historia.",
+            icon="megaphone",
+            boxed=True,
+        ) }}
+    {% endif %}
+{% endblock %}

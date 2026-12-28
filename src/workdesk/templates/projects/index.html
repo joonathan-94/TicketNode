@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header, empty_state, kpi_card, pagination_nav %}
+{% from "_ui_macros.html" import page_header, empty_state, export_buttons, kpi_card, pagination_nav %}
 {% from "_form_macros.html" import filter_select %}
-{% from "projects/_macros.html" import avatar, day, method_icon, progress as progress_bar, project_state, task_dates %}
+{% from "projects/_macros.html" import avatar, day, health_badge, method_icon, progress as progress_bar, project_state, task_dates %}
 
 {% block title %}Proyectos{% endblock %}
 
@@ -16,6 +16,13 @@
         "Todos los proyectos del personal." if sees_all
         else "Los proyectos en los que participas y los de tus equipos.",
     ) %}
+        {% if can_see_overview %}
+            <a class="btn btn-outline-secondary" href="{{ url_for('projects.overview_page') }}">
+                <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>
+                Panel
+            </a>
+        {% endif %}
+        {{ export_buttons('projects.export_projects', filters.params()) }}
         <a class="btn btn-primary" href="{{ url_for('projects.new_project') }}">
             <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
             Nuevo proyecto
@@ -26,7 +33,7 @@
         {{ kpi_card("En curso", totals.active, "Con trabajo en marcha", url_for('projects.index', estado='EN_CURSO'), icon="play-circle") }}
         {{ kpi_card("Por empezar", totals.planned, "Planificados", url_for('projects.index', estado='PLANIFICADO'), icon="calendar-event", tone="purple") }}
         {{ kpi_card("En pausa", totals.paused, "Detenidos por ahora", url_for('projects.index', estado='EN_PAUSA'), icon="pause-circle", tone="warning") }}
-        {{ kpi_card("Atrasados", totals.late, "Pasó su término previsto", url_for('projects.index', vista='atrasados'), icon="exclamation-triangle", tone="danger", alert=totals.late > 0) }}
+        {{ kpi_card("Término vencido", totals.late, "Siguen abiertos", url_for('projects.index', vista='atrasados'), icon="exclamation-triangle", tone="danger", alert=totals.late > 0) }}
     </section>
 
     {% if next_tasks or milestones %}
@@ -143,6 +150,7 @@
 
                     <span class="project-card__meta">
                         {{ project_state(project) }}
+                        {% if health[project.id].level %}{{ health_badge(health[project.id].level) }}{% endif %}
                         {% if project.archivado %}<span class="badge badge-soft badge-soft-neutral">Archivado</span>{% endif %}
                         {% if project.sin_responsable_activo %}<span class="badge badge-soft badge-soft-warning">Sin responsable activo</span>{% endif %}
                     </span>

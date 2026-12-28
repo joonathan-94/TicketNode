@@ -55,6 +55,7 @@ class NotificationEvent(StrEnum):
     ERROR_REVISADO = "ERROR_REVISADO"
     VERSION_PUBLICADA = "VERSION_PUBLICADA"
     AUSENCIA = "AUSENCIA"
+    ESTADO_POR_PUBLICAR = "ESTADO_POR_PUBLICAR"
 
 
 NOTIFICATION_EVENT_LABELS = {
@@ -84,6 +85,7 @@ NOTIFICATION_EVENT_LABELS = {
     NotificationEvent.ERROR_REVISADO: "Error revisado",
     NotificationEvent.VERSION_PUBLICADA: "Versión publicada",
     NotificationEvent.AUSENCIA: "Ausencia del personal",
+    NotificationEvent.ESTADO_POR_PUBLICAR: "Cómo va un proyecto, por contar",
 }
 
 # Icono de Bootstrap Icons de cada evento (docs/11, sección 12).
@@ -114,6 +116,7 @@ NOTIFICATION_EVENT_ICONS = {
     NotificationEvent.ERROR_REVISADO: "bug",
     NotificationEvent.VERSION_PUBLICADA: "box-seam",
     NotificationEvent.AUSENCIA: "person-dash",
+    NotificationEvent.ESTADO_POR_PUBLICAR: "megaphone",
 }
 
 # Los avisos de activos: sin un activo concreto, son de varios a la vez.

@@ -98,8 +98,9 @@
 
 /* Cada fila es una tarjeta y cada celda lleva delante el nombre de su columna
    (`data-label`, que escribe common/table-stack.js). Sin JavaScript, la tabla se
-   desplaza de lado. */
-@media (max-width: 767.98px) {
+   desplaza de lado. Solo en la pantalla: una hoja de papel mide menos que 768 px, y en ella
+   una tabla se lee mejor como tabla. */
+@media screen and (max-width: 767.98px) {
     .table-stack.is-labelled,
     .table-stack.is-labelled > tbody,
     .table-stack.is-labelled > tbody > tr,

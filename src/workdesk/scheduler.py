@@ -7,7 +7,7 @@ tareas de esta fase son consultas a la base de datos que se pueden repetir sin r
 o en un bucle simple que se deja en un proceso aparte, con el mismo código que la
 aplicación web y la misma base de datos.
 
-Hay cuatro tareas:
+Hay cinco tareas:
 
 - **Avisos de SLA** (`run_sla_notices`): cuando un período de SLA en marcha alcanza su
   umbral de aviso o vence, avisa **una sola vez** a quien corresponde
@@ -22,6 +22,9 @@ Hay cuatro tareas:
 - **Avisos de tareas** (`run_task_notices`): las que vencen el próximo día laboral y las que
   vencieron sin terminar (`tasks/due.py`, RN-197), con un resumen por persona, igual que los de
   activos.
+- **Cómo van los proyectos** (`run_status_reminders`): recuerda a los Responsables de los
+  proyectos de equipo en curso que llevan una semana sin contarlo
+  (`projects/status_updates.py`, RN-236).
 
 **Idempotencia.** Ejecutar una tarea dos veces, o dos planificadores a la vez, no
 duplica nada. Cada elemento se procesa en **su propia transacción**: se bloquea el
@@ -56,8 +59,10 @@ from .notifications.events import (
     notify_assets_warranty_due,
     notify_sla_breach,
     notify_sla_warning,
+    notify_status_pending,
     notify_tasks_due,
 )
+from .projects.status_updates import claim_status_pending
 from .retention import run_retention
 from .security.authorization import RESOLVED_STATE
 from .sla.periods import current_time, sla_enabled
@@ -91,6 +96,8 @@ class SchedulerResult:
     assets: int = 0
     # Tareas avisadas porque vencen o vencieron.
     tasks: int = 0
+    # Proyectos a los que se les recordó contar cómo van.
+    projects: int = 0
     # Lo que borró la retención (`retention.py`), sumando todas sus políticas.
     retained: int = 0
 
@@ -337,6 +344,29 @@ def run_task_notices(now: datetime | None = None) -> tuple[int, int]:
     return announced, failures
 
 
+# --- Cómo van los proyectos ---------------------------------------------------
+
+
+def run_status_reminders(now: datetime | None = None) -> tuple[int, int]:
+    """Recuerda contar cómo van los proyectos. Devuelve cuántos y si falló."""
+    if not value_of(settings.PROJECTS_ENABLED):
+        return 0, 0
+
+    try:
+        projects = claim_status_pending(local_day(now or current_time()))
+
+        for project in projects:
+            notify_status_pending(project)
+
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        logger.exception("No se pudo recordar contar cómo van los proyectos.")
+        return 0, 1
+
+    return len(projects), 0
+
+
 # --- Ejecución ----------------------------------------------------------------
 
 
@@ -351,6 +381,7 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
     closed, close_failures = run_auto_close(now)
     assets, asset_failures = run_asset_notices(now)
     tasks, task_failures = run_task_notices(now)
+    projects, project_failures = run_status_reminders(now)
     _remove_stale_uploads()
     retention = run_retention(now)
     result = SchedulerResult(
@@ -358,10 +389,18 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
         breaches=notices.breaches,
         closed=closed,
         failures=sum(
-            (notice_failures, close_failures, asset_failures, task_failures, retention.failures)
+            (
+                notice_failures,
+                close_failures,
+                asset_failures,
+                task_failures,
+                project_failures,
+                retention.failures,
+            )
         ),
         assets=assets,
         tasks=tasks,
+        projects=projects,
         retained=retention.removed,
     )
     _beat(result)

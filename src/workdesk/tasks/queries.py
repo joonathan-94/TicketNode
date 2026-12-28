@@ -3,7 +3,7 @@
 from datetime import date, timedelta
 
 from sqlalchemy import and_, false, func, or_
-from sqlalchemy.orm import contains_eager, joinedload, selectinload
+from sqlalchemy.orm import aliased, contains_eager, joinedload, selectinload
 
 from ..cleaning import parse_int
 from ..extensions import db
@@ -176,21 +176,87 @@ def assigned_to(user):
     )
 
 
+def next_milestones(projects, today: date) -> dict[int, Tarea]:
+    """El próximo hito sin cumplir de cada proyecto, por el id del proyecto."""
+    place = func.row_number().over(
+        partition_by=Tarea.proyecto_id, order_by=(Tarea.fecha_fin, Tarea.id)
+    )
+    ranked = (
+        _milestones(
+            Tarea.fecha_fin >= today, Tarea.proyecto_id.in_([project.id for project in projects])
+        )
+        .with_only_columns(Tarea.id, place.label("lugar"))
+        .subquery()
+    )
+
+    return {
+        task.proyecto_id: task
+        for task in db.session.scalars(
+            db.select(Tarea)
+            .join(ranked, ranked.c.id == Tarea.id)
+            .where(ranked.c.lugar == 1)
+            .options(joinedload(Tarea.tipo))
+        )
+    }
+
+
+def project_milestones(project: Proyecto, today: date, *, count: int) -> list[Tarea]:
+    """Los próximos hitos sin cumplir de un proyecto."""
+    return list(
+        db.session.scalars(
+            _milestones(Tarea.fecha_fin >= today, Tarea.proyecto_id == project.id)
+            .order_by(Tarea.fecha_fin, Tarea.id)
+            .limit(count)
+        )
+    )
+
+
+def _milestones(*conditions):
+    return (
+        db.select(Tarea)
+        .join(EstadoTareaProyecto, EstadoTareaProyecto.id == Tarea.estado_id)
+        .join(TipoTarea, TipoTarea.id == Tarea.tipo_id)
+        .where(
+            TipoTarea.codigo == MILESTONE_CODE,
+            EstadoTareaProyecto.categoria.not_in([c.value for c in FINISHED_CATEGORIES]),
+            *conditions,
+        )
+        .options(contains_eager(Tarea.tipo))
+    )
+
+
+def unassigned_tasks(projects) -> dict[int, int]:
+    """Cuántas tareas sin terminar no tienen responsable en cada proyecto, por su id. Sin las que
+    tienen subtareas: el trabajo está en ellas."""
+    child = aliased(Tarea)
+
+    return dict(
+        db.session.execute(
+            db.select(Tarea.proyecto_id, func.count(Tarea.id))
+            .join(EstadoTareaProyecto, EstadoTareaProyecto.id == Tarea.estado_id)
+            .where(
+                Tarea.proyecto_id.in_([project.id for project in projects]),
+                EstadoTareaProyecto.categoria.not_in([c.value for c in FINISHED_CATEGORIES]),
+                ~db.exists().where(child.tarea_padre_id == Tarea.id).correlate(Tarea),
+                ~db.exists()
+                .where(
+                    TareaResponsable.tarea_id == Tarea.id,
+                    TareaResponsable.fecha_desasignacion.is_(None),
+                )
+                .correlate(Tarea),
+            )
+            .group_by(Tarea.proyecto_id)
+        ).all()
+    )
+
+
 def upcoming_milestones(user, today: date, *, days: int, count: int) -> list[Tarea]:
     """Los próximos hitos sin cumplir de los proyectos que ve esa persona."""
     return list(
         db.session.scalars(
-            db.select(Tarea)
+            _milestones(Tarea.fecha_fin.between(today, today + timedelta(days=days)))
             .join(Proyecto, Proyecto.id == Tarea.proyecto_id)
-            .join(EstadoTareaProyecto, EstadoTareaProyecto.id == Tarea.estado_id)
-            .join(TipoTarea, TipoTarea.id == Tarea.tipo_id)
-            .where(
-                TipoTarea.codigo == MILESTONE_CODE,
-                Tarea.fecha_fin.between(today, today + timedelta(days=days)),
-                EstadoTareaProyecto.categoria.not_in([c.value for c in FINISHED_CATEGORIES]),
-                editable_project_condition(),
-                visible_projects_condition(user),
-            )
+            .where(editable_project_condition(), visible_projects_condition(user))
             .options(contains_eager(Tarea.proyecto))
             .order_by(Tarea.fecha_fin, Tarea.id)
             .limit(count)

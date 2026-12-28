@@ -220,8 +220,12 @@
    claro, conserva la jerarquía y el significado de cada color (el rojo sigue siendo lo
    destructivo), sin negro puro en las superficies grandes y con contraste AA
    (tests/test_contrast.py). Todo token de color del tema claro tiene aquí su valor, aunque
-   coincida: así uno nuevo no se puede olvidar (tests/test_frontend_conventions.py). */
+   coincida: así uno nuevo no se puede olvidar (tests/test_frontend_conventions.py).
 
+   Solo en la pantalla: lo que se imprime sale siempre con el tema claro. El navegador no
+   imprime los fondos, y un texto claro sobre el papel no se leería. */
+
+@media screen {
 :root[data-wd-theme="dark"] {
     /* Color principal: un azul más claro, porque sobre un fondo oscuro el de siempre no
        llega al contraste AA; el texto encima pasa a ser oscuro (los rellenos se aclaran). */
@@ -357,6 +361,7 @@
     --wd-brand-glow: rgb(59 130 246 / 32%);
     --wd-brand-glow-accent: rgb(6 182 212 / 22%);
     --wd-on-brand-muted: #b8c4d6;
+}
 }
 
 *,

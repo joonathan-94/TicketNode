@@ -1259,6 +1259,20 @@ Cada uno se confirma con `EXPLAIN` y datos de la escala prevista: 2000 tareas en
 - **Un error por revisar no es una fila de `tareas`.** Con un estado «por revisar» en `tareas`, cada consulta del módulo (vistas, avance, sprints, métricas, búsqueda, avisos) habría tenido que excluirlo.
 - **Un ticket espera una vez por proyecto:** índice único parcial sobre los pendientes. Uno aceptado tiene tarea y uno rechazado tiene motivo (CHECK).
 
+## 13 ter.14 Cómo va un proyecto (`v2.3.0`)
+
+> Migración `create_project_status_updates` (entrega 3). Reglas en `06`, RN-234 a RN-236.
+
+| Tabla o columna | Contenido |
+| --- | --- |
+| `actualizaciones_estado` | Proyecto, `salud` (`EN_PLAZO`, `EN_RIESGO` o `ATRASADO`), `texto` (hasta 2000), `salud_calculada`, `avance` (0 a 100), `fecha_hora` y quién la publicó. |
+| `proyectos.seguimiento_desde` | Desde qué día se cuenta la semana del recordatorio. Vacío mientras el proyecto no haya empezado. |
+
+- **De solo añadir,** como el historial: el modelo rechaza cambiar o eliminar una fila.
+- **`salud_calculada` y `avance` son la foto de ese día.** Es lo único de la salud que se guarda; la de hoy siempre se calcula. `salud_calculada` queda vacía si entonces no se podía calcular.
+- **Índice** por proyecto e identificador: la última de cada uno se lee sin recorrer las demás.
+- **`seguimiento_desde` no sube la versión del proyecto.** La cambia el planificador, y no debe rechazar lo que alguien esté editando. La migración la pone en el día en que se aplica para los que ya están en curso: así nadie recibe un recordatorio de golpe.
+
 ---
 
 # 14. Solicitantes
@@ -2146,6 +2160,11 @@ La definición de cada parámetro numérico (su clave, su variable de entorno, s
 | `duplicados.palabras_en_comun` | `DUPLICATE_MIN_WORDS` | 2 | 1 a 5 |
 | `activos.tickets_para_revisar` | `ASSET_REVIEW_TICKETS` | 3 | 0 a 100 (0 deja de contar los tickets) |
 | `activos.aviso_garantia_dias` | `ASSET_WARRANTY_NOTICE_DAYS` | 30 | 0 a 365 (0 desactiva el aviso) |
+| `proyectos.riesgo_vencidas_porcentaje` | `PROJECT_RISK_OVERDUE_PERCENT` | 10 | 1 a 100, menor que el de atraso |
+| `proyectos.atraso_vencidas_porcentaje` | `PROJECT_LATE_OVERDUE_PERCENT` | 25 | 1 a 100 |
+| `proyectos.riesgo_desviacion_dias` | `PROJECT_RISK_DRIFT_DAYS` | 3 | 1 a 365, menor que el de atraso |
+| `proyectos.atraso_desviacion_dias` | `PROJECT_LATE_DRIFT_DAYS` | 10 | 1 a 365 |
+| `proyectos.dias_sin_actividad` | `INACTIVE_PROJECT_DAYS` | 14 | 0 a 365 (0 desactiva la marca «sin actividad» del panel) |
 | `sla.habilitado` | `SLA_ENABLED` | `true` | `true` o `false` |
 | `cierre.auto_cierre_habilitado` | `AUTO_CLOSE_ENABLED` | `true` | `true` o `false` |
 | `ubicaciones.obligatoria` | `LOCATION_REQUIRED` | `false` | `true` o `false` (solo rige con alguna ubicación activa) |

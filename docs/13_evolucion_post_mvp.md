@@ -800,6 +800,8 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 
 **Dependencias.** EVO-22 a EVO-26 y la exportación (`v0.8.0`). **Esfuerzo:** medio. **Versión:** `v2.3.0`.
 
+**Estado.** Hecha en la entrega 3 de `v2.3.0` (reglas en `06`, RN-234 a RN-238). Lo que estaba sin decidir: «En riesgo» empieza con el 10 % de las tareas pendientes vencidas o tres días laborales de desviación, y «Atrasado», con el 25 % o diez días; y el recordatorio semanal es solo para los proyectos de equipo.
+
 ### EVO-55 — Portafolios y hoja de ruta
 
 **Qué es.** Agrupar proyectos en portafolios o programas («Transformación digital 2027») con su avance consolidado, su salud y una **hoja de ruta**: una línea de tiempo con los proyectos y sus hitos. Cada persona ve en un portafolio solo los proyectos que ya puede ver. Toma la parte de portafolios de EVO-32.
@@ -954,6 +956,7 @@ Las de `v2.0.0` a `v2.2.0` ya existen y están en `09_modelo_de_datos.md`, secci
 | 2026-12-27 | Las métricas de flujo dicen cuánto tarda la mitad de las tareas y cuánto casi todas, en lugar de un promedio. `v2.2.0` cerrada en cinco entregas. |
 | 2026-12-27 | Las ausencias las registra cada persona, sin aprobación, y también su Supervisor. El personal ve los días; el motivo, solo quien la gestiona, y nunca llega a la auditoría, a los avisos ni al historial de un ticket. No cambian solas ni la asignación ni la capacidad de un sprint. |
 | 2026-12-27 | La carga por semana suma lo que queda de cada tarea en horas y 2 horas por ticket activo (configurable), frente a las horas del calendario laboral sin las ausencias. Un proyecto que no se puede ver aporta solo sus horas. Cada persona ve la suya; Supervisión, la de su equipo. Los avisos al asignar nunca impiden asignar. |
+| 2026-12-27 | La salud de un proyecto se calcula y no se guarda: tareas vencidas sobre las que quedan (10 % en riesgo, 25 % atrasado) y días laborales de desviación frente a la última línea base (3 y 10), configurables. Convive con lo que cuenta quien lo gestiona, que no se corrige ni se borra. El recordatorio semanal es solo para los proyectos de equipo, y el panel no incluye los personales. |
 
 ---
 

@@ -8,6 +8,7 @@ import pytest
 from src.workdesk.extensions import db
 from src.workdesk.formatting import local_day
 from src.workdesk.models import (
+    ActualizacionEstado,
     AdminAuditLog,
     Comment,
     ErrorEscalado,
@@ -290,6 +291,35 @@ def test_the_renewal_is_compared_with_its_approved_plan(loaded):
             )
 
     assert seed_demo_projects(NOW).baselines == 0
+
+
+def test_the_projects_told_how_they_were_going(loaded):
+    expected = {item.name: item.updates for item in DEMO_PROJECTS if item.updates}
+    assert loaded.updates == sum(map(len, expected.values()))
+    today = local_day(NOW)
+
+    for name, updates in expected.items():
+        found = db.session.scalar(db.select(Proyecto).where(Proyecto.nombre == name))
+        told = list(
+            db.session.scalars(
+                db.select(ActualizacionEstado)
+                .where(ActualizacionEstado.proyecto_id == found.id)
+                .order_by(ActualizacionEstado.id)
+            )
+        )
+        assert [entry.texto for entry in told] == [item.text for item in updates]
+        days = [local_day(entry.fecha_hora) for entry in told]
+        assert days == sorted(days) and found.fecha_inicio <= days[0] and days[-1] < today
+        # La semana corre desde la última, para que el recordatorio también se vea.
+        assert found.seguimiento_desde == days[-1]
+
+
+def test_a_project_loaded_before_the_updates_gets_them(loaded):
+    db.session.execute(db.delete(ActualizacionEstado))
+    db.session.commit()
+
+    assert seed_demo_projects(NOW).updates == loaded.updates
+    assert seed_demo_projects(NOW).updates == 0
 
 
 def test_a_project_loaded_before_gets_its_dependencies_but_not_the_ones_somebody_removed(loaded):

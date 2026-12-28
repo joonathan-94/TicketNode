@@ -110,6 +110,18 @@ class DemoReport:
 
 
 @dataclass(frozen=True)
+class DemoUpdate:
+    """Cómo iba el proyecto, contado por su Responsable. `by_dates` y `percent` son la salud que
+    daban sus fechas y el avance de ese día: hoy ya son otros."""
+
+    day: int
+    health: str
+    by_dates: str
+    percent: int
+    text: str
+
+
+@dataclass(frozen=True)
 class DemoProject:
     name: str
     goal: str
@@ -135,6 +147,7 @@ class DemoProject:
     releases: tuple[DemoRelease, ...] = ()
     # Con alguno, el proyecto recibe errores desde los tickets.
     reports: tuple[DemoReport, ...] = ()
+    updates: tuple[DemoUpdate, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -186,6 +199,15 @@ RENEWAL = DemoProject(
         DemoView("Atrasadas", "lista", {"fecha": ("vencidas",)}),
     ),
     favorite_of=(MARCELA,),
+    updates=(
+        DemoUpdate(-13, "EN_PLAZO", "EN_PLAZO", 28,
+                   "Ya sabemos qué equipos se cambian y el presupuesto quedó aprobado. Seguimos con las cotizaciones."),
+        DemoUpdate(-8, "EN_PLAZO", "EN_PLAZO", 41,
+                   "Cotizaciones listas y el pedido de los notebooks en camino. Sin novedades que preocupen."),
+        DemoUpdate(-2, "EN_RIESGO", "EN_RIESGO", 48,
+                   "El proveedor entrega los notebooks más tarde de lo que prometió y eso corre las "
+                   "instalaciones.\n\nPropongo empezar por Contabilidad, que ya tiene su equipo, mientras llega el resto."),
+    ),
     # El presupuesto se aprobó antes de lo previsto, pero las compras atrasaron todo lo demás.
     baseline=DemoBaseline(
         "Plan aprobado",
@@ -375,6 +397,13 @@ NETWORK = DemoProject(
     members=(VALENTINA, DIEGO),
     group="Soporte Redes",
     priority="MEDIA",
+    updates=(
+        # Hace más de una semana: el planificador lo recuerda.
+        DemoUpdate(-18, "EN_PLAZO", "EN_PLAZO", 46,
+                   "La señal ya está medida y el gabinete de la bodega, ordenado. Ahora vienen los cambios que se notan."),
+        DemoUpdate(-8, "EN_PLAZO", "EN_RIESGO", 58,
+                   "Vamos bien. Falta que llegue el switch nuevo para cerrar lo de la bodega."),
+    ),
     created=-32,
     start=-30,
     end=30,
@@ -598,6 +627,12 @@ PORTAL = DemoProject(
     kind="DESARROLLO",
     lead=FELIPE,
     members=(FRANCISCA, DIEGO),
+    updates=(
+        DemoUpdate(-17, "EN_PLAZO", "EN_PLAZO", 62,
+                   "Los certificados ya se piden desde el portal. Lo próximo es ver quién falta cada semana."),
+        DemoUpdate(-6, "EN_PLAZO", "EN_PLAZO", 75,
+                   "El calendario de ausencias quedó en uso. Empezamos con los avisos."),
+    ),
     created=-58,
     start=-56,
     end=33,

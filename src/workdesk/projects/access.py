@@ -13,10 +13,20 @@ from flask_login import current_user
 from .. import settings
 from ..configuration import value_of
 from ..models import Proyecto
-from ..security import STAFF_ROLES, can_manage_project, can_view_project, roles_required
+from ..security import (
+    STAFF_ROLES,
+    RoleCode,
+    can_manage_project,
+    can_view_project,
+    roles_required,
+)
 from .queries import get_project
 
 staff_only = roles_required(*STAFF_ROLES)
+
+
+# El panel de todos los proyectos (docs/03, sección 17 bis).
+leads_only = roles_required(RoleCode.SUPERVISOR, RoleCode.ADMINISTRADOR)
 
 
 def require_module_on() -> None:

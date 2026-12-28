@@ -259,13 +259,47 @@ GROUPS = (
     SettingsGroup(
         slug="proyectos",
         title="Proyectos",
-        description="El módulo de proyectos del personal.",
+        description="El módulo de proyectos del personal y cuándo un proyecto está en riesgo.",
         fields=(
             SettingField(
                 settings.PROJECTS_ENABLED,
                 "Usar el módulo de proyectos",
                 "Apagado desaparece del menú y nadie puede abrir sus pantallas. Los proyectos se "
                 "conservan y vuelven a verse al encenderlo.",
+            ),
+            SettingField(
+                settings.PROJECT_RISK_OVERDUE_PERCENT,
+                "Tareas vencidas para «En riesgo»",
+                "Qué parte de las tareas sin terminar tiene que estar vencida. Con 10 %, un "
+                "proyecto con 20 tareas sin terminar está en riesgo desde la segunda vencida.",
+                unit="%",
+            ),
+            SettingField(
+                settings.PROJECT_LATE_OVERDUE_PERCENT,
+                "Tareas vencidas para «Atrasado»",
+                "Debe ser mayor que el de «En riesgo».",
+                unit="%",
+            ),
+            SettingField(
+                settings.PROJECT_RISK_DRIFT_DAYS,
+                "Desviación para «En riesgo»",
+                "Cuántos días laborales después de lo que decía su última línea base termina el "
+                "proyecto. Uno sin línea base se mira solo por sus tareas.",
+                unit="días laborales",
+            ),
+            SettingField(
+                settings.PROJECT_LATE_DRIFT_DAYS,
+                "Desviación para «Atrasado»",
+                "Debe ser mayor que la de «En riesgo». Con el término previsto ya pasado, un "
+                "proyecto está atrasado siempre.",
+                unit="días laborales",
+            ),
+            SettingField(
+                settings.INACTIVE_PROJECT_DAYS,
+                "Días para marcar un proyecto «sin actividad»",
+                "Cuántos días sin ningún cambio lleva un proyecto en curso para que el panel lo "
+                "señale. Solo informa; 0 no lo marca.",
+                unit="días",
             ),
         ),
     ),

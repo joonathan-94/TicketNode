@@ -31,6 +31,7 @@ from ..models import (
     Ausencia,
     ErrorEscalado,
     NotificationEvent,
+    Proyecto,
     Role,
     StateAction,
     Tarea,
@@ -42,6 +43,7 @@ from ..security import (
     RESOLVED_STATE,
     STAFF_ROLES,
     RoleCode,
+    can_manage_project,
     can_manage_ticket_tasks,
     can_view_project,
     is_responsible_supervisor,
@@ -626,6 +628,25 @@ def notify_error_reported(report: ErrorEscalado, actor: User) -> None:
         message=(
             f"{_name(actor)} escaló a «{_short(project.nombre)}» un error desde el ticket "
             f"#{report.ticket.public_id}: «{_short(report.titulo)}»."
+        ),
+        project=project,
+    )
+
+
+def notify_status_pending(project: Proyecto) -> None:
+    """A sus Responsables, que pueden publicarlo: en un proyecto de equipo no basta el papel."""
+    _send(
+        Audience.PROYECTO,
+        E.ESTADO_POR_PUBLICAR,
+        [
+            m.usuario
+            for m in project.miembros_vigentes
+            if m.es_responsable and can_manage_project(m.usuario, project)
+        ],
+        title="Cuenta cómo va el proyecto",
+        message=(
+            f"«{_short(project.nombre)}» lleva una semana o más sin novedades de su estado. "
+            "Basta una frase."
         ),
         project=project,
     )

@@ -3423,7 +3423,7 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 **Lo que existe.** Donde difiere de la maqueta, se dice por qué:
 
 - **Menú:** «Proyectos» y «Mis tareas».
-- **Portada:** cuatro indicadores de proyectos (En curso, Por empezar, En pausa y Atrasados), que abren el listado que cuentan; búsqueda, cinco filtros y siete vistas rápidas; y tarjetas, 12 por página, con los favoritos primero. Se abre en «Abiertos». Cada tarjeta muestra su avance. Sobre la búsqueda, «Mis próximas tareas» (tres) y «Próximos hitos» (los de los siguientes 30 días, hasta cuatro), solo si hay algo que mostrar. La maqueta los ponía a la derecha; arriba no angostan las tarjetas y en el celular se ven primero.
+- **Portada:** cuatro indicadores de proyectos (En curso, Por empezar, En pausa y Término vencido; hasta `v2.2.0`, «Atrasados»), que abren el listado que cuentan; búsqueda, cinco filtros y siete vistas rápidas; y tarjetas, 12 por página, con los favoritos primero. Se abre en «Abiertos». Cada tarjeta muestra su avance. Sobre la búsqueda, «Mis próximas tareas» (tres) y «Próximos hitos» (los de los siguientes 30 días, hasta cuatro), solo si hay algo que mostrar. La maqueta los ponía a la derecha; arriba no angostan las tarjetas y en el celular se ven primero.
 - **Crear y editar:** los tres bloques de la maqueta. La metodología se elige en tarjetas con su botón de opción a la vista. A un Técnico no se le muestran «Quién lo ve» ni «Grupo».
 - **El proyecto:** encabezado con la estrella, «Editar», la acción que corresponde al estado y «Más acciones». Un proyecto terminado o archivado muestra un aviso con la fecha y, si se canceló, el motivo. Pestañas: **Resumen**, **Lista**, **Tablero**, **Tabla**, **Archivos**, **Historial** y **Configuración** (personas, estados, etiquetas y campos).
 - **Resumen:** cuatro indicadores (avance, tareas hechas, las que vencen hoy con las atrasadas, y bloqueadas), «Necesitan atención» (atrasadas, que vencen hoy o bloqueadas), «Avance por tarea principal» (la maqueta decía «por fase», pero no todos los proyectos tienen fases), la actividad reciente, los datos, los tickets y equipos vinculados y las personas.
@@ -3663,6 +3663,22 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 - **Un proyecto** enlaza con la carga de sus personas desde la tarjeta de miembros, para Supervisión.
 - **Los avisos al asignar** son los amarillos de siempre, en la página a la que se vuelve. Con más de cuatro, los demás se resumen.
 - **En el celular,** tarjetas: una por persona, con una línea por semana.
+
+---
+
+## 41.1 undecies. La salud, el panel y el informe (`v2.3.0`)
+
+> Reglas en `06`, RN-234 a RN-238.
+
+- **Tres niveles,** cada uno con su texto, su color y su icono: *En plazo* (verde, un visto), *En riesgo* (ámbar, una exclamación) y *Atrasado* (rojo, un triángulo). El color nunca va solo.
+- **«Cómo va»** es la primera tarjeta del Resumen. A la izquierda, lo último que contó quien lo gestiona; a la derecha, «Según sus fechas», con los motivos. Están lado a lado porque pueden no coincidir.
+- **«Contar cómo va»** se abre en una ventana, con el nivel que dicen las fechas ya elegido. Quien publica lo confirma o lo cambia.
+- **En la portada,** cada proyecto en curso lleva su nivel. El indicador «Atrasados» pasó a llamarse «Término vencido»: cuenta otra cosa, y dos números distintos con el mismo nombre confundían.
+- **El panel** (`/projects/overview`) se abre desde la portada. Seis indicadores, las vistas como fichas con su cantidad (las vacías no se ofrecen) y una tabla. «De dónde sale el color» explica los límites vigentes, plegado.
+- **En una tablet,** la tabla del panel deja fuera «Próximo hito» y «Último cambio», que están en cada proyecto. En el celular son tarjetas, con todo.
+- **El informe** (`/projects/<id>/report`) es una sola hoja, sin pestañas. Al imprimir desaparecen el menú y los botones, y las tablas siguen siendo tablas aunque el papel sea angosto.
+- **Lo impreso sale siempre claro:** los colores del tema oscuro se aplican solo en la pantalla (`@media screen`), en toda la aplicación.
+- **Descargar:** en la portada, los dos botones de siempre (CSV y Excel). En la Lista y la Tabla, un menú **Exportar**: dos botones más no cabían junto a los filtros en una tablet.
 
 ---
 

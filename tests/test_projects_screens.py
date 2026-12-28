@@ -244,7 +244,8 @@ def test_the_number_of_queries_does_not_grow_with_the_projects(client, app, team
     client.get("/projects")
 
     for path, budget in (
-        ("/projects", 14),
+        # Una es el término de sus líneas base, para la salud de todos a la vez (RN-235).
+        ("/projects", 15),
         (f"/projects/{numbers[0]}", 20),
         (f"/projects/{numbers[0]}/settings", 14),
     ):

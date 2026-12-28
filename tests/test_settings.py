@@ -107,7 +107,7 @@ def test_the_password_length_is_bounded_on_both_sides():
 
 def test_zero_turns_a_feature_off_only_where_that_makes_sense():
     # 0 apaga la marca de carga alta, las horas de cada ticket, la de «sin actividad reciente», la advertencia de
-    # duplicados, el límite de intentos fallidos por equipo y lo de los activos.
+    # duplicados, el límite de intentos fallidos por equipo, lo de los activos y la marca de un proyecto quieto.
     off_switches = {
         "WORKLOAD_HIGH_ACTIVE_TICKETS",
         "WORKLOAD_HOURS_PER_TICKET",
@@ -116,6 +116,7 @@ def test_zero_turns_a_feature_off_only_where_that_makes_sense():
         "LOGIN_MAX_FAILED_PER_IP",
         "ASSET_REVIEW_TICKETS",
         "ASSET_WARRANTY_NOTICE_DAYS",
+        "INACTIVE_PROJECT_DAYS",
     }
 
     for key in off_switches:
@@ -139,6 +140,15 @@ def test_the_heartbeat_must_be_shorter_than_the_lock_duration():
     config["EDIT_LOCK_HEARTBEAT_SECONDS"] = config["EDIT_LOCK_TTL_SECONDS"]
 
     with pytest.raises(RuntimeError, match="EDIT_LOCK_HEARTBEAT_SECONDS debe ser menor"):
+        validate_settings(config)
+
+
+@pytest.mark.parametrize("what", ["OVERDUE_PERCENT", "DRIFT_DAYS"])
+def test_a_project_is_at_risk_before_it_is_late(what):
+    config = _valid_config()
+    config[f"PROJECT_RISK_{what}"] = config[f"PROJECT_LATE_{what}"]
+
+    with pytest.raises(RuntimeError, match=f"PROJECT_RISK_{what} debe ser menor"):
         validate_settings(config)
 
 

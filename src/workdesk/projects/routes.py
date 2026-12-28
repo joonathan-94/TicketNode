@@ -31,6 +31,7 @@ from ..tasks.links import linked_to_project
 from ..tasks.mine import pending_tasks
 from ..tasks.progress import progress_of, project_progress
 from ..tasks.queries import (
+    project_milestones,
     tasks_needing_attention,
     top_level_tasks,
     upcoming_milestones,
@@ -42,6 +43,7 @@ from . import bp, queries
 from .access import managed_project, staff_only, visible_project
 from .base import ProjectDataError, ProjectRuleError, full_name
 from .forms import ActionForm, ProjectForm, RowForm
+from .health import health_of, project_health
 from .history import has_content, recent_events, shown_event
 from .queries import DEFAULT_VIEW, VIEWS, ProjectFilters
 from .service import (
@@ -55,6 +57,7 @@ from .service import (
     set_favorite,
     update_project,
 )
+from .status_updates import latest_update
 from .template_use import create_from_template
 from .template_view import view_of
 
@@ -73,16 +76,18 @@ MILESTONE_DAYS = 30
 def index():
     types = queries.list_types()
     leads = queries.list_leads(current_user)
-    filters = _read_filters(types, leads)
+    filters = read_project_filters(types, leads)
     today = local_day(current_time())
     pagination = queries.list_projects(current_user, filters, page_arg(), today=today)
+    progress = progress_of(pagination.items)
 
     return render_template(
         "projects/index.html",
         pagination=pagination,
         totals=queries.project_totals(current_user, today=today),
         favorites=queries.favorite_ids(current_user, pagination.items),
-        progress=progress_of(pagination.items),
+        progress=progress,
+        health=health_of(pagination.items, progress, today),
         filters=filters,
         views=VIEWS,
         states=PROJECT_STATE_LABELS,
@@ -97,11 +102,15 @@ def index():
             current_user, today, days=MILESTONE_DAYS, count=HOME_MILESTONES
         ),
         sees_all=has_any_role(current_user, RoleCode.ADMINISTRADOR),
+        can_see_overview=can_lead_team_projects(current_user),
     )
 
 
-def _read_filters(types, leads) -> ProjectFilters:
-    """Los filtros de la URL; un valor que no corresponde se ignora."""
+def read_project_filters(types=None, leads=None) -> ProjectFilters:
+    """Los filtros de la URL; un valor que no corresponde se ignora. `types` y `leads` son las
+    opciones de esos dos, si ya se leyeron."""
+    types = queries.list_types() if types is None else types
+    leads = queries.list_leads(current_user) if leads is None else leads
 
     def option(name: str, valid) -> str:
         value = request.args.get(name, "")
@@ -126,20 +135,29 @@ def detail(public_id: int):
     context = page_context(project)
     workdays = Workdays()
     progress = project_progress(project, workdays)
-    attention = tasks_needing_attention(project, context["today"])
+    today = context["today"]
+    attention = tasks_needing_attention(project, today)
+    # Las cifras, sin las que tienen subtareas: contarían dos veces lo mismo.
+    own = [task for task in attention if not progress.has_children(task.id)]
     tickets, assets = linked_to_project(project)
 
     return render_template(
         "projects/detail.html",
         **context,
         progress=progress,
+        health=project_health(project, progress, today, workdays),
+        update=latest_update(project),
+        can_publish=context["can_manage"] and not project.solo_lectura,
+        milestones=[]
+        if project.solo_lectura
+        else project_milestones(project, today, count=HOME_MILESTONES),
         days_off=days_off(project, progress.nodes, workdays),
         tasks=top_level_tasks(project),
         attention=attention,
         linked_tickets=tickets,
         linked_assets=assets,
-        due_today=[task for task in attention if task.fecha_fin == context["today"]],
-        overdue=[t for t in attention if t.fecha_fin and t.fecha_fin < context["today"]],
+        due_today=[task for task in own if task.fecha_fin == today],
+        overdue=[task for task in own if task.fecha_fin and task.fecha_fin < today],
         blocked=[task for task in attention if task.bloqueada],
         events=[shown_event(entry) for entry in recent_events(project, RECENT_EVENTS)],
         # Un Técnico solo ve su propia carga (RN-231).

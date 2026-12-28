@@ -214,6 +214,9 @@ class Proyecto(ModificationMixin, db.Model):
     fecha_inicio_real: Mapped[date | None] = mapped_column(Date, nullable=True)
     fecha_fin_real: Mapped[date | None] = mapped_column(Date, nullable=True)
     motivo_cancelacion: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Desde cuándo corre la semana para contar cómo va: al ponerse en curso, al publicarlo y al
+    # recordarlo (`projects/status_updates.py`).
+    seguimiento_desde: Mapped[date | None] = mapped_column(Date, nullable=True)
 
     fecha_archivado: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
