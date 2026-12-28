@@ -7,7 +7,7 @@ tareas de esta fase son consultas a la base de datos que se pueden repetir sin r
 o en un bucle simple que se deja en un proceso aparte, con el mismo código que la
 aplicación web y la misma base de datos.
 
-Hay seis tareas:
+Hay ocho tareas:
 
 - **Avisos de SLA** (`run_sla_notices`): cuando un período de SLA en marcha alcanza su
   umbral de aviso o vence, avisa **una sola vez** a quien corresponde
@@ -27,6 +27,11 @@ Hay seis tareas:
   (`projects/status_updates.py`, RN-236).
 - **Revisar los registros** (`run_raid_reviews`): los riesgos, supuestos, problemas y decisiones
   abiertos cuya fecha de revisión llegó (`projects/raid.py`, RN-249).
+- **Tareas que se repiten** (`run_recurring_tasks`): crea las que tocan hoy
+  (`tasks/recurring.py`, RN-257), cada una en su transacción.
+- **Reglas de lo que vence** (`run_overdue_rules`): las de los proyectos que esperan que una tarea
+  venza sin terminar (`tasks/automation.py`, RN-253). La unidad es el proyecto, para que cada persona
+  reciba un solo aviso por regla.
 
 **Idempotencia.** Ejecutar una tarea dos veces, o dos planificadores a la vez, no
 duplica nada. Cada elemento se procesa en **su propia transacción**: se bloquea el
@@ -55,7 +60,7 @@ from .assets.lifecycle import claim_life_over, claim_warranty_due
 from .configuration import forget_cached_settings, initial_value, value_of
 from .extensions import db
 from .formatting import local_day
-from .models import Estado, PeriodoSla, Ticket, TicketEvent
+from .models import Estado, PeriodoSla, Proyecto, Ticket, TicketEvent
 from .notifications.events import (
     notify_assets_life_over,
     notify_assets_warranty_due,
@@ -71,7 +76,9 @@ from .retention import run_retention
 from .security.authorization import RESOLVED_STATE
 from .sla.periods import current_time, sla_enabled
 from .system.heartbeat import record_heartbeat
+from .tasks import automation
 from .tasks.due import claim_due_soon, claim_overdue
+from .tasks.recurring import create_due, due_recurring
 from .tickets.lifecycle import close_automatically
 from .tickets.service import record_ticket_event
 from .tickets.storage import remove_stale_temp_files
@@ -104,6 +111,10 @@ class SchedulerResult:
     projects: int = 0
     # Riesgos, supuestos, problemas y decisiones avisados porque toca revisarlos.
     reviews: int = 0
+    # Tareas creadas por las que se repiten.
+    created: int = 0
+    # Veces que una regla actuó sobre una tarea vencida.
+    rules: int = 0
     # Lo que borró la retención (`retention.py`), sumando todas sus políticas.
     retained: int = 0
 
@@ -393,6 +404,56 @@ def run_raid_reviews(now: datetime | None = None) -> tuple[int, int]:
     return len(items), 0
 
 
+# --- Tareas que se repiten y reglas ---------------------------------------------
+
+
+def run_recurring_tasks(now: datetime | None = None) -> tuple[int, int]:
+    """Crea las tareas que se repiten y tocan hoy. Devuelve cuántas y cuántas fallaron."""
+    if not value_of(settings.PROJECTS_ENABLED):
+        return 0, 0
+
+    today = local_day(now or current_time())
+    created = failures = 0
+
+    for item_id in due_recurring(today):
+        try:
+            task = create_due(item_id, today)
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            failures += 1
+            logger.exception("No se pudo crear la tarea que se repite %s.", item_id)
+            continue
+
+        created += task is not None
+
+    return created, failures
+
+
+def run_overdue_rules(now: datetime | None = None) -> tuple[int, int]:
+    """Las reglas de los proyectos con tareas que vencieron. Devuelve cuántas veces actuó una y en
+    cuántos proyectos falló."""
+    if not value_of(settings.PROJECTS_ENABLED):
+        return 0, 0
+
+    today = local_day(now or current_time())
+    runs = failures = 0
+
+    for project_id in automation.projects_with_overdue(today):
+        try:
+            done = automation.run_overdue_rules(db.session.get(Proyecto, project_id), today)
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            failures += 1
+            logger.exception("No se pudieron aplicar las reglas del proyecto %s.", project_id)
+            continue
+
+        runs += done
+
+    return runs, failures
+
+
 # --- Ejecución ----------------------------------------------------------------
 
 
@@ -409,6 +470,8 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
     tasks, task_failures = run_task_notices(now)
     projects, project_failures = run_status_reminders(now)
     reviews, review_failures = run_raid_reviews(now)
+    created, creation_failures = run_recurring_tasks(now)
+    rules, rule_failures = run_overdue_rules(now)
     _remove_stale_uploads()
     retention = run_retention(now)
     result = SchedulerResult(
@@ -423,6 +486,8 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
                 task_failures,
                 project_failures,
                 review_failures,
+                creation_failures,
+                rule_failures,
                 retention.failures,
             )
         ),
@@ -430,6 +495,8 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
         tasks=tasks,
         projects=projects,
         reviews=reviews,
+        created=created,
+        rules=rules,
         retained=retention.removed,
     )
     _beat(result)

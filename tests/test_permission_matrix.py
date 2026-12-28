@@ -126,6 +126,9 @@ OBJECT_ROWS = {
     "Archivar y restaurar un documento": "tests/test_project_documents.py",
     "Registrar un riesgo": "tests/test_project_raid.py",
     "Cambiar, cerrar y volver a abrir": "tests/test_project_raid.py",
+    "Definir las reglas de un proyecto": "tests/test_automation_screens.py",
+    "Programar una tarea que se repite": "tests/test_automation_screens.py",
+    "Cambiar, pausar y quitar una tarea que se repite": "tests/test_automation_screens.py",
 }
 
 

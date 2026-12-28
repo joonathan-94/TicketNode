@@ -145,6 +145,7 @@ RULES: tuple[NotificationRule, ...] = (
     NotificationRule(
         E.RAID_POR_REVISAR, P, "Llega el día de revisar un riesgo o una decisión a su cargo."
     ),
+    NotificationRule(E.AVISO_DE_REGLA, P, "Una regla de un proyecto pide avisarle."),
     NotificationRule(E.AUSENCIA, V, "Cambian los días en que alguien de su equipo no estará."),
     NotificationRule(
         E.AUSENCIA, Audience.AUSENTE, "Otra persona registra, cambia o anula su ausencia."

@@ -2678,6 +2678,68 @@ Reúne lo que puede afectar al proyecto y no es una tarea. Se conoce como RAID, 
 * **Con otra fecha se vuelve a avisar.**
 * No se avisa en días no laborales (se hace el siguiente), ni en proyectos terminados o archivados.
 
+## RN-250 — Reglas de un proyecto (`v2.3.0`)
+
+Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de listas cerradas: no hay código ni fórmulas.
+
+| Parte | Qué se puede elegir |
+| --- | --- |
+| **Cuándo** (una) | Una tarea pasa a una categoría de estado · recibe un responsable nuevo · vence sin terminar · se crea desde un ticket |
+| **Solo si** (opcional) | El tipo, la prioridad, una etiqueta y un campo del proyecto. Se tienen que cumplir todas |
+| **Entonces** (al menos una) | Ponerle una etiqueta · pasarla al sprint en curso o al próximo · asignarla también a alguien · cambiarle el estado · avisar |
+
+* **La define quien gestiona el proyecto,** hasta 30 por proyecto y con nombres distintos.
+* **Un campo sirve de condición** si es una lista, una persona o una casilla marcada.
+* **Asignar suma** a la persona: no saca a quienes ya estaban.
+* **Avisar** puede ser a los responsables de la tarea, a quienes la siguen o a los Responsables del proyecto.
+* **Lo que una regla nombra puede dejar de servir:** una etiqueta archivada, alguien que salió. Su página lo dice. No se apaga sola.
+
+## RN-251 — Encender una regla (`v2.3.0`)
+
+* **Nace apagada.** Su página muestra qué haría ahora mismo con las tareas que cumplen sus condiciones, sin cambiar nada.
+* **Actúa sobre lo que pase desde que se enciende.** Al cambiar una encendida vale lo mismo, contado desde ese día.
+* **Quitarla no deshace** lo que hizo.
+* Crearla, cambiarla, encenderla, apagarla y quitarla queda en la auditoría.
+
+## RN-252 — Quién aparece como autor (`v2.3.0`)
+
+* **En el historial, el autor es «Sistema»,** con la regla que lo originó.
+* **La página de la regla** guarda cada vez que actuó: cuándo, en qué tarea, por el cambio de quién, qué hizo y qué no pudo hacer. Nada de eso se modifica ni se borra.
+* **A quien hizo el cambio no se le envía un aviso:** se le dice en la pantalla.
+* **Las reglas de siempre valen igual.** Una regla no termina una tarea con subtareas pendientes ni asigna a quien ya salió.
+
+## RN-253 — Reglas de lo que vence (`v2.3.0`)
+
+* Las revisa el planificador, **una sola vez por regla, tarea y fecha de término**. Si la tarea cambia de fecha y vuelve a vencer, actúa otra vez.
+* **Solo cuentan las que vencen desde el día en que se encendió:** encenderla no despierta todo lo atrasado.
+
+## RN-254 — Límites de las reglas (`v2.3.0`)
+
+* **Lo que hace una regla puede poner en marcha otra.** En esa cadena, cada una actúa una sola vez y no actúan más de diez. Lo que no llegó a hacerse queda anotado.
+* **Una acción que no se puede hacer no impide nada:** ni las demás acciones ni el cambio de la persona.
+* **Al cambiar varias tareas a la vez,** cada persona recibe un aviso por regla y no uno por tarea.
+* **Deshacer un cambio no pone en marcha ninguna,** y tampoco deshace lo que hicieron.
+
+## RN-255 — Tareas que se repiten (`v2.3.0`)
+
+* **La programa cualquiera que participe en el proyecto,** hasta 50 por proyecto. Cambia, pausa y quita las suyas; quien gestiona, todas.
+* **Lleva** título, descripción, tipo, prioridad, responsables, etiquetas y los días laborales que hay para terminarla, de 0 a 60.
+* **Cambiarla vale para las próximas.** Las que ya creó no se tocan, tampoco al pausarla o quitarla.
+* Es contenido: un proyecto que tuvo alguna ya no se puede eliminar (RN-192).
+
+## RN-256 — Cada cuánto se repite (`v2.3.0`)
+
+* **Cada día laboral; cada una a doce semanas,** los días que se elijan; **o cada uno a doce meses,** un día del mes. Si el mes es más corto, el último.
+* Las semanas y los meses se cuentan desde la fecha de inicio. La de término es opcional.
+* **Si cae en un día no laboral,** se crea el siguiente que lo sea.
+
+## RN-257 — Crear la que toca (`v2.3.0`)
+
+* **La crea el planificador, una sola vez por fecha,** y avisa a sus responsables. Se crea aunque la anterior siga sin terminar.
+* **Si el planificador estuvo detenido varios días,** se crea una sola, la de hoy, y se sigue desde ahí. Al reanudar una en pausa ocurre lo mismo.
+* **Lo que ya no sirve se omite:** una persona que salió, un tipo o una prioridad desactivados, una etiqueta archivada. La tarea se crea igual.
+* No se crea nada en un proyecto terminado o archivado, ni con el módulo de proyectos apagado.
+
 ---
 
 # 24. Auditoría administrativa
@@ -2835,7 +2897,7 @@ No serán obligatorias en el MVP:
 * Reglas de negocio arbitrariamente creadas por usuarios.
 * Inteligencia artificial para clasificación o gestión.
 
-Estas capacidades podrán incorporarse posteriormente.
+Estas capacidades podrán incorporarse posteriormente. Los proyectos tienen reglas propias desde `v2.3.0`, con un catálogo cerrado (RN-250 a RN-254); los tickets, todavía no.
 
 ---
 

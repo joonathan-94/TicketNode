@@ -2,7 +2,8 @@
 
 Cada tarea pasa por las mismas reglas que si se cambiara sola (`changes.py`), con su permiso y su
 versión. La que no se puede cambiar queda como estaba y no detiene a las demás: `BulkResult` dice
-cuál fue y por qué. Nada hace commit.
+cuál fue y por qué. Las reglas del proyecto actúan al final, sobre las que cambiaron. Nada hace
+commit.
 """
 
 from collections.abc import Iterable
@@ -15,7 +16,7 @@ from ..notifications.events import notify_tasks_assigned, notify_tasks_state
 from ..projects.base import ProjectRuleError
 from ..projects.states import active_states
 from ..security import can_edit_task
-from . import service
+from . import automation, service
 from .changes import Change, change_field
 from .queries import followed_by_person
 
@@ -65,28 +66,29 @@ def change_tasks(
     for number in sorted(versions.keys() - {task.public_id for task in tasks}):
         result.skipped.setdefault("No está en este proyecto", []).append(f"T-{number}")
 
-    for task in _in_order(project, tasks, name, value):
-        before = {assignment.usuario_id for assignment in task.responsables_vigentes}
+    with automation.together():
+        for task in _in_order(project, tasks, name, value):
+            before = {assignment.usuario_id for assignment in task.responsables_vigentes}
 
-        try:
-            with db.session.begin_nested():
-                change = _change_one(task, name, value, mode, actor, versions[task.public_id])
-        except ProjectRuleError as error:
-            result.skipped.setdefault(_reason(error), []).append(task.codigo)
-            continue
+            try:
+                with db.session.begin_nested():
+                    change = _change_one(task, name, value, mode, actor, versions[task.public_id])
+            except ProjectRuleError as error:
+                result.skipped.setdefault(_reason(error), []).append(task.codigo)
+                continue
 
-        (result.unchanged if change.undo is None else result.changed).append(task)
-        result.warning = change.warning or result.warning
+            (result.unchanged if change.undo is None else result.changed).append(task)
+            result.warning = change.warning or result.warning
 
-        for assignment in task.responsables_vigentes:
-            if assignment.usuario_id not in before:
-                result.assigned.setdefault(assignment.usuario, []).append(task)
+            for assignment in task.responsables_vigentes:
+                if assignment.usuario_id not in before:
+                    result.assigned.setdefault(assignment.usuario, []).append(task)
 
-    if name == "status" and result.changed:
-        notify_tasks_state(followed_by_person(result.changed), actor)
+        if name == "status" and result.changed:
+            notify_tasks_state(followed_by_person(result.changed), actor)
 
-    for person, own in result.assigned.items():
-        notify_tasks_assigned(own, actor, person)
+        for person, own in result.assigned.items():
+            notify_tasks_assigned(own, actor, person)
 
     return result
 

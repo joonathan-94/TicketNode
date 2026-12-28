@@ -126,7 +126,7 @@
 
                 <div class="timeline__body">
                     <span class="timeline__event">
-                        <strong>{{ entry.actor.nombre }} {{ entry.actor.apellido }}</strong>
+                        <strong>{{ event.author }}</strong>
                         {{ event.phrase }}
                         {% if entry.tarea and with_task %}
                             <a href="{{ url_for('tasks.detail', public_id=entry.tarea.public_id) }}">{{ entry.tarea.codigo }} {{ entry.tarea.titulo }}</a>

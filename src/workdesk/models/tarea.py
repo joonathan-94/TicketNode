@@ -79,6 +79,12 @@ class Tarea(ModificationMixin, db.Model):
             name="fk_tareas_version_del_proyecto",
             ondelete="RESTRICT",
         ),
+        ForeignKeyConstraint(
+            ["proyecto_id", "recurrente_id"],
+            ["tareas_recurrentes.proyecto_id", "tareas_recurrentes.id"],
+            name="fk_tareas_recurrente_del_proyecto",
+            ondelete="RESTRICT",
+        ),
         CheckConstraint("titulo ~ '\\S'", name="ck_tareas_titulo_no_vacio"),
         CheckConstraint(
             f"nivel BETWEEN 1 AND {MAX_TASK_LEVEL} AND (nivel = 1) = (tarea_padre_id IS NULL)",
@@ -113,6 +119,19 @@ class Tarea(ModificationMixin, db.Model):
         CheckConstraint(
             "ticket_id IS NULL OR version_proyecto_id IS NULL",
             name="ck_tareas_version_de_proyecto",
+        ),
+        CheckConstraint(
+            "(recurrente_id IS NULL) = (fecha_ocurrencia IS NULL) "
+            "AND (recurrente_id IS NULL OR proyecto_id IS NOT NULL)",
+            name="ck_tareas_ocurrencia",
+        ),
+        # Una que se repite crea como máximo una al día, aunque haya dos planificadores a la vez.
+        Index(
+            "uq_tareas_ocurrencia",
+            "recurrente_id",
+            "fecha_ocurrencia",
+            unique=True,
+            postgresql_where=text("recurrente_id IS NOT NULL"),
         ),
         # El tablero (por estado) y la lista (por tarea superior).
         Index("ix_tareas_estado", "proyecto_id", "estado_id", "posicion"),
@@ -187,6 +206,9 @@ class Tarea(ModificationMixin, db.Model):
     )
     # En qué versión sale (RN-217). `version`, más abajo, es otra cosa: cuenta los cambios.
     version_proyecto_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    # La que se repite y el día en que la creó (RN-255).
+    recurrente_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    fecha_ocurrencia: Mapped[date | None] = mapped_column(Date, nullable=True)
     # Con texto, la tarea está bloqueada.
     motivo_bloqueo: Mapped[str | None] = mapped_column(
         String(MAX_BLOCK_REASON_LENGTH), nullable=True
@@ -247,6 +269,11 @@ class Tarea(ModificationMixin, db.Model):
     version_proyecto = relationship(
         "VersionProyecto",
         primaryjoin="foreign(Tarea.version_proyecto_id) == VersionProyecto.id",
+        viewonly=True,
+    )
+    recurrente = relationship(
+        "TareaRecurrente",
+        primaryjoin="foreign(Tarea.recurrente_id) == TareaRecurrente.id",
         viewonly=True,
     )
     # El sprint en el que está o, si se terminó, aquel en que se hizo.

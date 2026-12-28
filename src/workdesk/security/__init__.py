@@ -28,6 +28,7 @@ from .authorization import can_delete_projects as can_delete_projects
 from .authorization import can_edit_article as can_edit_article
 from .authorization import can_edit_comment as can_edit_comment
 from .authorization import can_edit_raid as can_edit_raid
+from .authorization import can_edit_recurring as can_edit_recurring
 from .authorization import can_edit_task as can_edit_task
 from .authorization import can_edit_ticket as can_edit_ticket
 from .authorization import can_lead_team_projects as can_lead_team_projects

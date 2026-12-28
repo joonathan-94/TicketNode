@@ -7,6 +7,10 @@ admite ninguno.
 
 Quién puede hacer cada cosa lo comprueban las rutas con las políticas. Ninguna función hace
 commit: el cambio, su historial y sus avisos se confirman o se deshacen juntos.
+
+**Reglas.** Cambiar el estado, asignar o crear desde un ticket pone en marcha las del proyecto
+(`automation.py`). Es siempre lo último: actúan sobre la tarea ya cambiada. Con `automate=False`, no:
+deshacer un cambio no es un cambio nuevo.
 """
 
 from sqlalchemy import delete, func
@@ -21,6 +25,7 @@ from ..models import (
     ProjectEvent,
     ProjectRole,
     Proyecto,
+    RuleEvent,
     Tarea,
     TareaObservador,
     TareaPaso,
@@ -44,6 +49,7 @@ from ..projects.sprints import open_sprints
 from ..projects.states import active_states
 from ..security import can_manage_project
 from ..sla.periods import current_time
+from . import automation
 from .custom import clean_custom, clean_labels, set_custom, set_labels
 from .dates import BLOCKER as DATES_BLOCKER
 from .dates import has_calculated_dates, update_containers
@@ -126,10 +132,11 @@ def create_task(
     parent: Tarea | None = None,
     label_ids: list[int] = (),
     custom: dict[str, str] | None = None,
+    sprint_id: int | None = None,
     notify: bool = True,
 ) -> Tarea:
     """Crea una tarea con los textos de `raw` y, por su clave, los de `custom` (sus campos
-    personalizados). Quien la crea empieza a seguirla. Sin `notify`, quien llama avisa a los
+    personalizados). Quien la crea empieza a seguirla. Con `sprint_id` nace en ese sprint. Sin `notify`, quien llama avisa a los
     responsables (al crear varias a la vez, un solo aviso)."""
     open_project(project)
 
@@ -187,6 +194,12 @@ def create_task(
 
     update_containers(task, (None, None), actor=actor)
 
+    if sprint_id is not None:
+        set_sprint(task, sprint_id, actor=actor)
+
+    if people:
+        automation.after_change(task, RuleEvent.ASIGNADA, actor=actor)
+
     return task
 
 
@@ -200,6 +213,7 @@ def update_task(
     label_ids: list[int] | None = None,
     custom: dict[str, str] | None = None,
     notify: bool = True,
+    automate: bool = True,
 ) -> bool:
     """Cambia los datos y los responsables. `False`, sin historial, si nada cambió. Sin
     `label_ids` las etiquetas quedan como están, igual que los campos que no vengan en
@@ -260,6 +274,9 @@ def update_task(
 
     if dates != (task.fecha_inicio, task.fecha_fin):
         update_containers(task, dates, actor=actor)
+
+    if added and automate:
+        automation.after_change(task, RuleEvent.ASIGNADA, actor=actor)
 
     return True
 
@@ -449,7 +466,12 @@ def _assign(
 
 
 def change_state(
-    task: Tarea, state_id: int | None, *, actor: User, notify: bool = True
+    task: Tarea,
+    state_id: int | None,
+    *,
+    actor: User,
+    notify: bool = True,
+    automate: bool = True,
 ) -> str | None:
     """Único camino que cambia el estado y las fechas reales. Devuelve un aviso si el estado pasó
     su límite de tareas en curso o si la tarea se adelantó a las que espera: avisa, pero no lo
@@ -463,7 +485,9 @@ def change_state(
     if target.id == task.estado_id:
         raise ProjectRuleError(f"La tarea ya está en «{target.nombre}».")
 
-    _check_family(task, target)
+    if blocker := family_blocker(task, target):
+        raise ProjectRuleError(blocker)
+
     old_state, reason = task.estado, task.motivo_bloqueo
     today = _today()
     finished = target.categoria in FINISHED_CATEGORIES
@@ -513,22 +537,26 @@ def change_state(
     if started and old_state.categoria != target.categoria:
         warnings.append(order_warning(task))
 
+    if automate and old_state.categoria != target.categoria:
+        automation.after_change(
+            task, RuleEvent.CATEGORIA, actor=actor, category=target.categoria
+        )
+
     return " ".join(filter(None, warnings)) or None
 
 
-def _check_family(task: Tarea, target: EstadoTareaProyecto) -> None:
-    """Una tarea terminada no contiene nada sin terminar."""
+def family_blocker(task: Tarea, target: EstadoTareaProyecto) -> str | None:
+    """Por qué no puede pasar a `target`, o None: una tarea terminada no contiene nada sin
+    terminar."""
     if target.categoria in FINISHED_CATEGORIES:
         pending = unfinished_subtasks(task)
 
-        if pending:
-            raise ProjectRuleError(
-                f"Primero hay que terminar o cancelar {_count(pending)}."
-            )
-    elif task.padre is not None and task.padre.terminada:
-        raise ProjectRuleError(
-            f"Está dentro de {task.padre.codigo}, que ya está terminada: primero reabre esa."
-        )
+        return f"Primero hay que terminar o cancelar {_count(pending)}." if pending else None
+
+    if task.padre is not None and task.padre.terminada:
+        return f"Está dentro de {task.padre.codigo}, que ya está terminada: primero reabre esa."
+
+    return None
 
 
 def unfinished_subtasks(task: Tarea) -> int:

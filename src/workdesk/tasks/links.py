@@ -18,6 +18,7 @@ from ..models import (
     Estado,
     ProjectEvent,
     Proyecto,
+    RuleEvent,
     Tarea,
     TareaActivo,
     TareaTicket,
@@ -34,7 +35,7 @@ from ..search import escape_like
 from ..security import CLOSED_STATE
 from ..tickets.service import record_ticket_event
 from ..tickets.versioning import lock_ticket
-from . import service
+from . import automation, service
 from .queries import ROW_OPTIONS, editable_tasks_condition
 
 E = ProjectEvent
@@ -317,6 +318,7 @@ def create_task_for_ticket(project: Proyecto, raw: dict, ticket: Ticket, *, acto
     lock_ticket(ticket)
     task = service.create_task(project, raw, actor=actor, **data)
     link_ticket(task, ticket, actor=actor)
+    automation.after_change(task, RuleEvent.DESDE_TICKET, actor=actor)
 
     return task
 
@@ -360,19 +362,20 @@ def create_tasks_from_assets(
 
     tasks = []
 
-    for asset in assets:
-        title = f"{what} {_asset_label(asset)}"[:MAX_TASK_TITLE_LENGTH]
-        task = service.create_task(
-            project,
-            {"titulo": title, "fecha_fin": due},
-            actor=actor,
-            assignee_ids=assignee_ids,
-            notify=False,
-        )
-        link_asset(task, asset.id, actor=actor)
-        tasks.append(task)
+    with automation.together():
+        for asset in assets:
+            title = f"{what} {_asset_label(asset)}"[:MAX_TASK_TITLE_LENGTH]
+            task = service.create_task(
+                project,
+                {"titulo": title, "fecha_fin": due},
+                actor=actor,
+                assignee_ids=assignee_ids,
+                notify=False,
+            )
+            link_asset(task, asset.id, actor=actor)
+            tasks.append(task)
 
-    for assignment in tasks[0].responsables_vigentes:
-        notify_tasks_assigned(tasks, actor, assignment.usuario)
+        for assignment in tasks[0].responsables_vigentes:
+            notify_tasks_assigned(tasks, actor, assignment.usuario)
 
     return tasks

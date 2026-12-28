@@ -2290,7 +2290,7 @@ python -m flask --app src.workdesk run-scheduler           # bucle: cada SCHEDUL
 python -m flask --app src.workdesk run-scheduler --once    # una pasada (cron / Programador de tareas)
 ```
 
-Desde `v2.3.0` recuerda además contar cómo van los proyectos de equipo (`run_status_reminders`, RN-236): una sola transacción que bloquea los que corresponden, los marca y avisa.
+Desde `v2.3.0` recuerda además contar cómo van los proyectos de equipo (`run_status_reminders`, RN-236): una sola transacción que bloquea los que corresponden, los marca y avisa. También crea las tareas que se repiten (`run_recurring_tasks`, RN-257) y aplica las reglas a las que vencieron (`run_overdue_rules`, RN-253). Son las primeras tareas del planificador que cambian un proyecto, y lo hacen con los mismos servicios que las personas.
 
 No se utilizará Celery para el MVP.
 

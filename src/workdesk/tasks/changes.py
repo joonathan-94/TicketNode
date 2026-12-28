@@ -1,9 +1,10 @@
 """Cambiar un solo dato de una tarea y deshacerlo (docs/06, RN-198).
 
 Las vistas de un proyecto y la página de la tarea cambian un dato sin pasar por el formulario
-completo. Las reglas son las de `service.py`: aquí solo se arma el cambio y se recuerda lo que
-había antes. Deshacer es otro cambio, con su propio evento en el historial; si la tarea cambió
-después, ya no se puede. Nada hace commit.
+completo. Lo que se permite es lo de `service.py`: aquí solo se arma el cambio y se recuerda lo que
+había antes. Deshacer es otro cambio, con su propio evento en el historial, que no pone en marcha
+las reglas del proyecto ni deshace lo que hicieron; si la tarea cambió después, ya no se puede. Nada
+hace commit.
 """
 
 from dataclasses import dataclass
@@ -129,7 +130,7 @@ def undo_change(task: Tarea, undo: dict, *, actor: User) -> str:
     if field == DEPENDENCY:
         _undo_dependency(task, before, actor)
     elif field == "status":
-        service.change_state(task, before["valor"], actor=actor)
+        service.change_state(task, before["valor"], actor=actor, automate=False)
         # Las fechas reales son las de antes: la tarea no se empezó ni se terminó otra vez.
         task.fecha_inicio_real = _day(before["inicio_real"])
         task.fecha_fin_real = _day(before["fin_real"])
@@ -154,7 +155,7 @@ def undo_change(task: Tarea, undo: dict, *, actor: User) -> str:
     elif field == "release":
         service.set_release(task, before["valor"], actor=actor)
     else:
-        _update(task, before, actor, task.version)
+        _update(task, before, actor, task.version, automate=False)
 
     return f"Se deshizo el cambio de {task.codigo}."
 
@@ -178,7 +179,13 @@ def _undo_dependency(task: Tarea, before: dict, actor: User) -> None:
 
 
 def _update(
-    task: Tarea, values: dict, actor: User, version: int | None, *, notify: bool = True
+    task: Tarea,
+    values: dict,
+    actor: User,
+    version: int | None,
+    *,
+    notify: bool = True,
+    automate: bool = True,
 ) -> bool:
     raw = current_raw(task)
 
@@ -194,6 +201,7 @@ def _update(
         label_ids=values.get("etiquetas"),
         custom=values,
         notify=notify,
+        automate=automate,
     )
 
 

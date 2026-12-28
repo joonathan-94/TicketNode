@@ -1,0 +1,91 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import checkbox_list_field, date_field, field_errors, required_mark, select_field, text_field, textarea_field %}
+
+{% set heading = "Editar tarea que se repite" if item else "Programar una tarea" %}
+{% block title %}{{ heading }} · {{ project.codigo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{# Un número corto. #}
+{% macro small_number(field, label, minimum, maximum, hint=none) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ field.id }}">{{ label }}</label>
+        <input class="form-control{% if field.errors %} is-invalid{% endif %}" id="{{ field.id }}" name="{{ field.name }}" type="number" inputmode="numeric" min="{{ minimum }}" max="{{ maximum }}" value="{{ field.data if field.data is not none else '' }}"{% if field.errors %} aria-invalid="true"{% endif %}{% if hint or field.errors %} aria-describedby="{{ field.id ~ '-hint' if hint }} {{ field.id ~ '-error' if field.errors }}"{% endif %}>
+        {% if hint %}<div class="form-text" id="{{ field.id }}-hint">{{ hint }}</div>{% endif %}
+        {{ field_errors(field) }}
+    </div>
+{% endmacro %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ("Automatización", url_for('projects.automation_page', public_id=project.public_id)),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading, "Lo que cambies vale para las próximas: las tareas que ya creó no se tocan." if item else project.codigo ~ " · " ~ project.nombre) }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate data-recurring-form>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            {% if item %}<input type="hidden" name="version" value="{{ form.version.data }}">{% endif %}
+
+            {{ text_field(form.titulo, required=True, maxlength=max_title, autofocus=True, hint="Cada tarea nacerá con este título. Por ejemplo, «Revisar los respaldos».") }}
+            {{ textarea_field(form.descripcion, maxlength=max_description, rows=4, hint="Opcional. Sirve para dejar los pasos escritos.") }}
+
+            <h2 class="h6 border-top pt-3 mb-3">Cuándo</h2>
+            {{ select_field(form.frecuencia, frequencies, placeholder="Elige", required=True) }}
+
+            <div class="row">
+                <div class="col-sm-6" data-shown-for="SEMANAL MENSUAL">
+                    {{ small_number(form.cada, "Cada cuántas semanas o meses", 1, max_every, hint="Con 1, todas las semanas o todos los meses.") }}
+                </div>
+                <div class="col-sm-6" data-shown-for="MENSUAL">
+                    {{ small_number(form.dia_mes, "Qué día del mes", 1, 31, hint="Con 31, el último de cada mes. Solo si se repite por meses.") }}
+                </div>
+            </div>
+
+            <fieldset class="mb-3" data-shown-for="SEMANAL"{% if form.dias_semana.errors %} aria-describedby="dias_semana-error"{% endif %}>
+                <legend class="form-label fs-6">Qué días de la semana <span class="small text-secondary">(solo si se repite por semanas)</span></legend>
+                <div class="d-flex flex-wrap gap-3">
+                    {% for number, name in weekdays %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dias_semana-{{ number }}" name="dias_semana" value="{{ number }}" {% if number in (form.dias_semana.data or []) %}checked{% endif %}>
+                            <label class="form-check-label" for="dias_semana-{{ number }}">{{ name }}</label>
+                        </div>
+                    {% endfor %}
+                </div>
+                {{ field_errors(form.dias_semana) }}
+            </fieldset>
+
+            <div class="row">
+                <div class="col-sm-4">{{ date_field(form.fecha_inicio) }}</div>
+                <div class="col-sm-4">{{ date_field(form.fecha_fin, hint="Opcional.") }}</div>
+                <div class="col-sm-4">{{ small_number(form.plazo, "Días para terminarla", 0, max_days, hint="Días laborales después de crearla. Con 0, el mismo día.") }}</div>
+            </div>
+            <p class="small text-secondary">Si la fecha cae en un día no laboral, se crea el siguiente que lo sea. Se crea aunque la anterior siga sin terminar.</p>
+
+            <h2 class="h6 border-top pt-3 mb-3">Cómo nace</h2>
+            <div class="row">
+                <div class="col-sm-6">{{ select_field(form.tipo_id, types, placeholder="Sin tipo") }}</div>
+                <div class="col-sm-6">{{ select_field(form.prioridad_id, priorities, placeholder="Sin prioridad") }}</div>
+            </div>
+            {{ checkbox_list_field(form.responsables, people, "Responsables", hint="Reciben un aviso cada vez que se crea.") }}
+            {% if labels %}{{ checkbox_list_field(form.etiquetas, labels, "Etiquetas", filter_text="Filtrar por nombre") }}{% endif %}
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if item else 'Programar' }}</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/checklist-filter.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/projects/recurring-form.js') }}"></script>
+{% endblock %}

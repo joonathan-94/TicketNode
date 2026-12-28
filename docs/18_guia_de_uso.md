@@ -416,6 +416,29 @@ Cada uno puede tener una persona a cargo y una fecha para volver a mirarlo: ese 
 
 Lo abierto más grave se ve también en el Resumen del proyecto y en su informe.
 
+### Lo que el proyecto hace solo
+
+La pestaña **Automatización** reúne dos cosas.
+
+**Las tareas que se repiten.** «Revisar los respaldos cada lunes»: la programas una vez y WorkDesk la crea el día que toca, con sus responsables.
+
+- **Programar una tarea:** ponle título, elige cada cuánto (cada día laboral, por semanas o por meses) y cuántos días hay para terminarla.
+- **Si cae en feriado o en fin de semana,** se crea el siguiente día laboral.
+- **Se crea aunque la anterior siga sin terminar,** para que el atraso se vea.
+- **Pausar** la detiene sin perderla. **Quitar** deja de crearlas; las que ya existen se quedan.
+- Cualquiera del proyecto puede programar una y cambiar las suyas. Quien lo gestiona, todas.
+
+**Las reglas.** Hacen algo cuando pasa algo con una tarea. Las define quien gestiona el proyecto, y todos pueden verlas.
+
+1. Pulsa **Nueva regla** y elige **cuándo** actúa: al pasar a un estado, al asignarse, al vencer o al crearse desde un ticket.
+2. Si quieres, dile **solo si** es de cierto tipo, prioridad, etiqueta o campo.
+3. Elige qué hace **entonces**: poner una etiqueta, pasarla a un sprint, asignarla también a alguien, cambiarle el estado o avisar.
+4. La regla queda **apagada** y te muestra qué haría hoy con cada tarea. Si te parece bien, pulsa **Encender**.
+
+Lo que hace una regla aparece en el historial como **Sistema**, con el nombre de la regla. Su página guarda todo lo que ha hecho y lo que no pudo hacer, con el motivo. **Deshacer** un cambio tuyo no deshace lo que hizo una regla.
+
+Las tareas que se repiten y las reglas de lo que vence necesitan el planificador en marcha.
+
 ### El Gantt
 
 Cada tarea con fechas es una barra, y las flechas dicen qué depende de qué.
@@ -614,7 +637,7 @@ Carga cinco proyectos con 82 tareas, de todas las formas de trabajar. Las fechas
 | Portal de trámites internos | Scrum, privado | Cinco sprints cerrados, uno en curso y uno planificado, para ver las **Métricas**, y cuatro versiones con sus notas |
 | Certificación de redes | Personal, privado | El plan de una sola persona, `valentina.pizarro` |
 
-Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las estimaciones en horas, las dependencias y los sprints a los proyectos que cargaste con una versión anterior. Carga además seis plantillas, para tener la galería con contenido, y dos portafolios: «Modernización de las sucursales» y «Menos papel y planillas». Cuatro de los proyectos traen además documentos y riesgos, problemas o decisiones. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
+Si ya cargaste los tickets y los equipos de demostración, une cada tarea con los suyos y agrega cinco tareas internas a dos tickets. Si los cargas después, repite el comando y completa los vínculos. También agrega las estimaciones en horas, las dependencias y los sprints a los proyectos que cargaste con una versión anterior. Carga además seis plantillas, para tener la galería con contenido, y dos portafolios: «Modernización de las sucursales» y «Menos papel y planillas». Cuatro de los proyectos traen además documentos y riesgos, problemas o decisiones, y tres, reglas o tareas que se repiten. Necesita `seed-demo` y `seed-catalogs`, no repite un proyecto ya cargado y no se ejecuta con `APP_ENV=production`.
 
 ### Ausencias de demostración
 
@@ -902,7 +925,7 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 
 **Las métricas de flujo** (con los [proyectos de demostración](#proyectos-de-demostración) recién cargados):
 
-1. Como `marcela.rojas`, abre «Mejoras de la red y el wifi» y la pestaña **Métricas**: el tiempo de ciclo es de 3 días, el de entrega, de 6, y hay 14 tareas terminadas.
+1. Como `marcela.rojas`, abre «Mejoras de la red y el wifi» y la pestaña **Métricas**: el tiempo de ciclo es de 3 días, el de entrega, de 5 o 6, y hay 14 tareas terminadas más las que se repiten, una por semana.
 2. Pasa el mouse por «Cuántas hay en cada etapa», o llega con Tab y usa las flechas: cada día dice cuántas había por empezar, en curso y hechas.
 3. En «Cuánto tardan en hacerse», una tarea tomó entre 11 y 20 días: la que esperó al proveedor de Internet.
 4. Abajo, `Instalar un segundo punto de acceso en la bodega` está marcada: lleva más de lo habitual.
@@ -996,6 +1019,16 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 7. Abre la decisión de comprar los equipos: la registró otra persona, así que no ves **Volver a abrir**.
 8. En el **Resumen** aparece la tarjeta «Riesgos y problemas», y en **Datos del proyecto → Informe para imprimir**, la misma lista.
 
+**Las reglas y las tareas que se repiten,** también con los de demostración:
+
+1. Como `marcela.rojas`, abre «Mejoras de la red y el wifi» y la pestaña **Automatización**. «Revisar los respaldos de los equipos de red» se repite cada lunes y ya creó varias.
+2. Abre la regla «Contar lo que se cierra de seguridad»: abajo está cada vez que actuó.
+3. Pulsa **Nueva regla**. Nombre «Avisar lo que se asigna», cuándo «Una tarea recibe un responsable nuevo» y avisar «A quienes la siguen». Pulsa **Crear y ver qué haría**: está apagada y dice qué haría con cada tarea. Pulsa **Encender**.
+4. En la **Lista**, asigna una tarea a otra persona: abajo aparece qué hizo la regla. En el historial de la tarea, lo que cambia una regla lleva el autor **Sistema**.
+5. Como `diego.soto`, abre la misma pestaña: ve las reglas, pero no puede cambiarlas. Pulsa **Programar una tarea**, elige **Cada día laboral** y guarda.
+6. Ejecuta `run-scheduler --once`: informa de las tareas creadas. Si hoy es laboral, la de Diego ya está en la Lista, creada por Sistema. Ejecútalo otra vez: no crea otra.
+7. Como `matias.fuentes`, abre «Renovación de equipos de la sucursal» y la regla «Lo comprado, a instalar». Está apagada: enciéndela, marca como hecha una tarea de compras y mira lo que cambió.
+
 ### 9. El detalle del ticket, los archivos y el celular
 
 1. **Pestañas.** Abre el ticket #64 como `marcela.rojas`: **Conversación**, **Archivos** e **Historial**. La pestaña elegida queda en la dirección, así que recargar la página la conserva. El historial es una línea de tiempo con un filtro por tipo de evento.
@@ -1007,7 +1040,7 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 
 ### Lo que todavía no verás
 
-- Los avisos de SLA y el cierre automático solo ocurren mientras `run-scheduler` está en marcha (ver [Ejecutar el planificador](16_instalacion_y_operacion.md#ejecutar-el-planificador)). Crear un ticket no avisa a nadie.
+- Los avisos de SLA, el cierre automático y las tareas que se repiten solo ocurren mientras `run-scheduler` está en marcha (ver [Ejecutar el planificador](16_instalacion_y_operacion.md#ejecutar-el-planificador)). Crear un ticket no avisa a nadie.
 - El aviso de quién edita no se actualiza solo: aparece al abrir o recargar la pantalla (la actualización en tiempo real es posterior al MVP).
 - Los dashboards muestran solo cifras exactas: los gráficos y las comparaciones con el período anterior están en **Reportes**.
 - Las excepciones de SLA y los avisos internos de sobrecarga son posteriores al MVP (EVO-33 y EVO-34 en `docs/13`).

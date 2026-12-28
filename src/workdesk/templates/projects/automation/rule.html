@@ -1,0 +1,116 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state, pagination_nav %}
+{% from "projects/automation/_macros.html" import outcome, rule_state, rule_text, switch %}
+
+{% block title %}{{ rule.nombre }} · {{ project.codigo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% block content %}
+    {% set tab = 'automatizacion' %}
+    {% include "projects/_header.html" %}
+
+    <p class="mb-3"><a href="{{ url_for('projects.automation_page', public_id=project.public_id, _anchor='reglas') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Automatización</a></p>
+
+    {% for problem in problems %}<div class="alert alert-warning text-break">{{ problem }}</div>{% endfor %}
+
+    <section class="card mb-4" aria-labelledby="rule-title">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                <div class="project-document__head">
+                    <h2 class="h4 mb-2 text-break" id="rule-title">{{ rule.nombre }}</h2>
+                    {{ rule_state(rule) }}
+                    <span class="small text-secondary ms-1">La creó {{ rule.creado_por.nombre }} {{ rule.creado_por.apellido }}</span>
+                </div>
+                {% if can_manage and not project.solo_lectura %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {{ switch(
+                            url_for('projects.rule_switch', public_id=project.public_id, rule_id=rule.id),
+                            'no' if rule.encendida else 'si',
+                            'Apagar' if rule.encendida else 'Encender',
+                            'toggle-off' if rule.encendida else 'toggle-on',
+                            css='btn-outline-secondary btn-sm' if rule.encendida else 'btn-primary btn-sm',
+                        ) }}
+                        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.rule_edit', public_id=project.public_id, rule_id=rule.id) }}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar</a>
+                        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.rule_remove', public_id=project.public_id, rule_id=rule.id) }}" data-confirm-modal><i class="bi bi-trash me-1" aria-hidden="true"></i>Quitar</a>
+                    </div>
+                {% endif %}
+            </div>
+            {{ rule_text(told) }}
+        </div>
+    </section>
+
+    {% if trial %}
+        <section class="mb-4" aria-labelledby="trial-title">
+            <h2 class="h5 mb-1" id="trial-title">Qué haría ahora</h2>
+            <p class="small text-secondary">
+                Es solo una prueba: no cambia nada.
+                {% if trial.total %}
+                    {{ 'Hay una tarea sin terminar que cumple' if trial.total == 1 else 'Hay ' ~ trial.total ~ ' tareas sin terminar que cumplen' }} las condiciones.
+                    {% if trial.total > trial.tasks|length %}Se muestran {{ trial.tasks|length }}.{% endif %}
+                    {% if rule.evento == 'VENCIDA' %}Esto haría con cada una el día después de su término{% if rule.encendida %}, si vence desde el {{ rule.encendida_desde.strftime('%d-%m-%Y') }}{% endif %}.
+                    {% elif rule.evento == 'DESDE_TICKET' %}Esto haría con una tarea igual que se creara desde un ticket.
+                    {% else %}Esto haría si le pasara a cada una.{% endif %}
+                {% endif %}
+            </p>
+
+            {% if trial.tasks %}
+                <div class="card">
+                    <table class="table table-stack align-top mb-0">
+                        <thead>
+                            <tr><th scope="col">Tarea</th><th scope="col">Estado</th><th scope="col">Qué haría</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for task, steps in trial.tasks %}
+                                <tr>
+                                    <th scope="row" class="fw-normal text-break">
+                                        <a href="{{ url_for('tasks.detail', public_id=task.public_id) }}">{{ task.codigo }} {{ task.titulo }}</a>
+                                        {% if rule.evento == 'VENCIDA' %}<span class="d-block small text-secondary">Termina el {{ task.fecha_fin.strftime('%d-%m-%Y') }}</span>{% endif %}
+                                    </th>
+                                    <td>{{ task.estado.nombre }}</td>
+                                    <td>{% for step in steps %}{{ outcome(step.todo, step.blocker) }}{% endfor %}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                {{ empty_state("Ninguna tarea sin terminar cumple las condiciones", "Cuando haya alguna, aquí se verá qué haría la regla con ella.", icon="search", boxed=True) }}
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <section aria-labelledby="runs-title">
+        <h2 class="h5 mb-3" id="runs-title">Lo que ha hecho</h2>
+
+        {% if pagination.items %}
+            <div class="card">
+                <table class="table table-stack align-top mb-0">
+                    <thead>
+                        <tr><th scope="col">Cuándo</th><th scope="col">Tarea</th><th scope="col">Qué hizo</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for run in pagination.items %}
+                            <tr>
+                                <td>
+                                    {{ run.fecha_hora|local_datetime }}
+                                    <span class="d-block small text-secondary">{% if run.usuario %}Por un cambio de {{ run.usuario.nombre }} {{ run.usuario.apellido }}{% elif run.fecha_vencida %}Venció el {{ run.fecha_vencida.strftime('%d-%m-%Y') }}{% else %}Por una tarea que se repite{% endif %}</span>
+                                </td>
+                                <th scope="row" class="fw-normal text-break"><a href="{{ url_for('tasks.detail', public_id=run.tarea.public_id) }}">{{ run.tarea.codigo }} {{ run.tarea.titulo }}</a></th>
+                                <td>
+                                    {% for text in run.hecho %}{{ outcome(text[0]|upper ~ text[1:]) }}{% endfor %}
+                                    {% for text, reason in run.omitido %}{{ outcome(text, reason) }}{% endfor %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {{ pagination_nav(pagination, 'projects.rule_page', {'public_id': project.public_id, 'rule_id': rule.id}) }}
+        {% else %}
+            {{ empty_state("Todavía no ha actuado", "Cada vez que lo haga quedará aquí, con lo que hizo y lo que no pudo hacer." if rule.encendida else "Está apagada: enciéndela cuando lo que haría te parezca bien.", icon="lightning", boxed=True) }}
+        {% endif %}
+    </section>
+{% endblock %}

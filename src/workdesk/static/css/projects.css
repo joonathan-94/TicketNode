@@ -245,8 +245,12 @@
     color: var(--wd-text-primary);
 }
 
-/* Un proyecto Scrum tiene once: sin iconos caben junto a la barra lateral. */
+/* Un proyecto Scrum tiene trece: sin iconos y más juntas caben al lado de la barra lateral. */
 @media (max-width: 1399.98px) {
+    .page-tabs__tab {
+        padding-inline: 9px;
+    }
+
     .page-tabs__tab .bi {
         display: none;
     }
@@ -882,4 +886,40 @@ button.my-task__check:focus-visible {
 
     font-weight: 600;
     text-decoration: none;
+}
+
+/* Reglas de un proyecto. */
+.rule-text {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 12px;
+
+    margin: 0;
+
+    font-size: 0.875rem;
+}
+
+.rule-text dt {
+    color: var(--wd-text-muted);
+
+    font-weight: 400;
+}
+
+.rule-text dd {
+    margin: 0;
+}
+
+.rule-outcome {
+    display: flex;
+    gap: 8px;
+
+    text-align: left;
+}
+
+.rule-outcome > .bi {
+    color: var(--wd-success-strong);
+}
+
+.rule-outcome--skipped > .bi {
+    color: var(--wd-text-muted);
 }

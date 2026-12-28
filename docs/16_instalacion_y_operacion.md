@@ -411,7 +411,7 @@ Abre esa dirección en el navegador e inicia sesión con el Administrador que cr
 
 ## Ejecutar el planificador
 
-Los avisos de SLA («próximo a vencer» y «vencido»), el cierre automático de los tickets Resueltos que nadie valida, los avisos de los activos (vida útil cumplida y garantía por vencer), los de las tareas de un proyecto (por vencer y vencidas) los de lo que toca revisar en el registro de un proyecto y el recordatorio semanal de contar cómo va cada proyecto de equipo los hace un proceso aparte, `run-scheduler`: **la aplicación web no los hace sola**. Es un comando de WorkDesk, sin instalar nada más. Ábrelo en **otra terminal**, con el entorno virtual activado y desde la raíz del proyecto, y déjalo abierto mientras uses WorkDesk:
+Los avisos de SLA («próximo a vencer» y «vencido»), el cierre automático de los tickets Resueltos que nadie valida, los avisos de los activos (vida útil cumplida y garantía por vencer), los de las tareas de un proyecto (por vencer y vencidas), los de lo que toca revisar en el registro de un proyecto, el recordatorio semanal de contar cómo va cada proyecto de equipo, las tareas que se repiten y las reglas de lo que vence los hace un proceso aparte, `run-scheduler`: **la aplicación web no los hace sola**. Es un comando de WorkDesk, sin instalar nada más. Ábrelo en **otra terminal**, con el entorno virtual activado y desde la raíz del proyecto, y déjalo abierto mientras uses WorkDesk:
 
 ```bash
 python -m flask --app src.workdesk run-scheduler
@@ -517,7 +517,7 @@ Si ya tenías WorkDesk funcionando con una versión anterior (por ejemplo, `v0.3
 | 3 | `python -m flask --app src.workdesk seed-catalogs` | Carga lo estructural que las versiones nuevas necesitan: las transiciones entre estados, los motivos de espera, los tipos de relación entre tickets y los objetivos de SLA de cada prioridad. No duplica nada ni pisa lo que hayas renombrado, editado o desactivado. |
 | 4 | `python -m flask --app src.workdesk sla-rebuild` | Calcula el SLA de los tickets que ya tenías (los anteriores al SLA no lo tienen) y completa la fecha de aviso («próximo a vencer») de los períodos que ya estaban en marcha. Solo toca lo que falta y se puede repetir sin riesgo. |
 | 5 | `python -m flask --app src.workdesk run --debug` | Reinicia WorkDesk. |
-| 6 | `python -m flask --app src.workdesk run-scheduler` | En otra terminal: deja en marcha el planificador (avisos de SLA, de activos y de tareas, y cierre automático). |
+| 6 | `python -m flask --app src.workdesk run-scheduler` | En otra terminal: deja en marcha el planificador (avisos de SLA, de activos y de tareas, cierre automático y tareas que se repiten). |
 
 Si vienes de una versión anterior a la que incluye el planificador, la migración marca como ya avisado lo que los SLA en marcha habían alcanzado, así que la primera ejecución de `run-scheduler` no te avisa de todo lo atrasado. Lo contrario ocurre con `sla-rebuild` (paso 4): los períodos que crea para tickets antiguos empiezan sin marcas, y el planificador avisará una sola vez de los que ya estén vencidos. Las variables nuevas (`AUTO_CLOSE_HOURS` y `SCHEDULER_INTERVAL_SECONDS`) tienen valor por defecto: no hace falta tocar tu `.env`.
 
@@ -525,7 +525,7 @@ Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe en
 
 Al pasar de `v2.2.0` a la versión en desarrollo (`v2.3.0`) conviene saber que:
 
-- **Cuatro migraciones** (`create_absences`, `create_project_status_updates`, `create_portfolios` y `create_project_documents_and_raid`): el paso 2 las aplica. Sin ellas fallan las ausencias, la reasignación y los proyectos.
+- **Cinco migraciones** (`create_absences`, `create_project_status_updates`, `create_portfolios`, `create_project_documents_and_raid` y `create_automations_and_recurring_tasks`): el paso 2 las aplica. Sin ellas fallan las ausencias, la reasignación y los proyectos.
 - **El personal gana la opción «Ausencias»** en el menú. No cambia ningún ticket ni ningún proyecto.
 - **Hay una quinta política de retención,** la de las ausencias antiguas. Empieza apagada.
 - **La carga de trabajo gana la pestaña «Por semana»,** que suma tickets y tareas en horas. Cada ticket activo cuenta 2 horas: se cambia en **Administración → Carga y planificador**.
@@ -533,7 +533,8 @@ Al pasar de `v2.2.0` a la versión en desarrollo (`v2.3.0`) conviene saber que:
 - **Los Responsables de los proyectos de equipo reciben un recordatorio semanal** para contar cómo van. El primero llega una semana después de actualizar. Se apaga en **Administración → Notificaciones**.
 - **Los proyectos ganan los portafolios,** en **Proyectos → Portafolios**. Empiezan vacíos: los arma un Supervisor o el Administrador.
 - **Cada proyecto gana dos pestañas:** **Documentos**, que ahora contiene también los archivos, y **Riesgos**, con sus riesgos, supuestos, problemas y decisiones. El planificador avisa cuando toca revisar uno.
-- **Los datos de demostración ganan estimaciones en horas, la historia de cómo iban tres proyectos, dos portafolios, cinco documentos y once elementos del registro.** Si ya los cargaste, repite `seed-demo-projects`: agrega lo que falta y no toca nada más.
+- **Y una tercera, «Automatización»:** reglas y tareas que se repiten. Empieza vacía. Las tareas que se repiten y las reglas de lo que vence solo funcionan con `run-scheduler` en marcha.
+- **Los datos de demostración ganan estimaciones en horas, la historia de cómo iban tres proyectos, dos portafolios, cinco documentos, once elementos del registro, cuatro reglas y tres tareas que se repiten.** Si ya los cargaste, repite `seed-demo-projects`: agrega lo que falta y no toca nada más.
 
 Al pasar de `v2.1.0` a `v2.2.0` conviene saber que:
 
@@ -877,6 +878,16 @@ GET POST  /projects/<id>/documents/<number>/restore
 GET       /projects/<id>/documents/<number>/download
 GET       /projects/<id>/documents/<number>/versions/<version>
 GET POST  /projects/<id>/documents/<number>/versions/<version>/recover
+GET       /projects/<id>/automation
+GET POST  /projects/<id>/rules/new
+GET       /projects/<id>/rules/<rule_id>
+GET POST  /projects/<id>/rules/<rule_id>/edit
+POST      /projects/<id>/rules/<rule_id>/switch
+GET POST  /projects/<id>/rules/<rule_id>/remove
+GET POST  /projects/<id>/recurring/new
+GET POST  /projects/<id>/recurring/<item_id>/edit
+POST      /projects/<id>/recurring/<item_id>/switch
+GET POST  /projects/<id>/recurring/<item_id>/remove
 GET       /projects/<id>/raid
 GET POST  /projects/<id>/raid/new
 GET       /projects/<id>/raid/<number>

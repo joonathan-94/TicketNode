@@ -3702,7 +3702,7 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 
 > Reglas en `06`, RN-243 a RN-249.
 
-- **Dos pestañas nuevas.** **Documentos** reúne las páginas y los archivos, en dos vistas: así no hacía falta una más. **Riesgos** abre el registro. Un proyecto Scrum, el que más pestañas tiene, queda con doce y caben en 1366 px.
+- **Dos pestañas nuevas.** **Documentos** reúne las páginas y los archivos, en dos vistas: así no hacía falta una más. **Riesgos** abre el registro. Un proyecto Scrum, el que más pestañas tiene, queda con doce y caben en 1366 px (con la de la entrega 6, trece).
 - **La lista de documentos** muestra el tipo, el título, quién lo tocó por última vez y en qué versión va, con búsqueda y filtro por tipo.
 - **Un documento** se lee en una columna de ancho cómodo. Con dos títulos o más, el índice va arriba; a la derecha, sus versiones. Una versión anterior lo dice en un aviso y ofrece **Recuperar esta**.
 - **Al escribir,** cuatro botones ponen los signos del formato: Título, Lista, Pasos y Negrita. Se pulsan otra vez para quitarlos, y Ctrl + Z los deshace. Sin JavaScript no aparecen y la ayuda bajo el campo dice qué escribir. Cada tipo ofrece un esquema para no empezar en blanco.
@@ -3711,6 +3711,20 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 - **Las palabras cambian con el tipo.** Un riesgo pregunta «Qué haremos para evitarlo o reducirlo» y una decisión, «Por qué, y qué otras opciones había».
 - **Cerrar y archivar** se abren en el modal de siempre, y sin JavaScript, en su página.
 - **En el Resumen,** la tarjeta «Riesgos y problemas» muestra los cinco más graves, y el informe para imprimir, hasta diez.
+
+---
+
+## 41.1 quaterdecies. Automatización de un proyecto (`v2.3.0`)
+
+> Reglas en `06`, RN-250 a RN-257.
+
+- **Una sola pestaña, «Automatización»,** con lo que el proyecto hace solo: primero las tareas que se repiten, que usa todo el equipo, y debajo las reglas. La ve quien ve el proyecto, porque explica por qué una tarea cambió sin que nadie la tocara. En una ventana de menos de 1400 px las pestañas van más juntas, para que las trece de un proyecto Scrum quepan en una fila.
+- **Una regla se lee como una frase:** «Cuándo», «Solo si» y «Entonces», igual en su tarjeta que en su página.
+- **La página de una regla** muestra qué haría ahora con las tareas que cumplen las condiciones, y debajo lo que ha hecho. Una marca verde es algo que se haría o se hizo; un guion gris, lo que no, con el motivo al lado.
+- **Una regla nueva lleva a esa página,** apagada. **Encender** es el botón principal solo mientras está apagada.
+- **El formulario de una tarea que se repite** muestra solo lo que pide la frecuencia elegida: los días para las semanas y el día del mes para los meses. Sin JavaScript se ve todo y cada dato dice cuándo hace falta.
+- **Quien provoca una regla lo sabe en el momento,** en el mismo aviso de abajo: «La regla «Avisar lo urgente» actuó en T-12: avisó a Marcela Rojas». Si fueron más de tres veces, un solo aviso las resume.
+- **Una tarea que se repite** lo dice en sus datos («Se repite: Cada lunes»), con un enlace, y figura creada por Sistema.
 
 ---
 

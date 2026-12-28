@@ -335,9 +335,13 @@
                             <dt class="col-sm-5 text-secondary fw-normal">Terminó</dt>
                             <dd class="col-sm-7">{{ day(task.fecha_fin_real) }}</dd>
                         {% endif %}
+                        {% if recurring %}
+                            <dt class="col-sm-5 text-secondary fw-normal">Se repite</dt>
+                            <dd class="col-sm-7"><a href="{{ url_for('projects.automation_page', public_id=project.public_id, _anchor='se-repiten') }}">{{ recurring }}</a></dd>
+                        {% endif %}
                         <dt class="col-sm-5 text-secondary fw-normal">Creada por</dt>
                         <dd class="col-sm-7 mb-0">
-                            {{ task.creador.nombre }} {{ task.creador.apellido }}
+                            {% if recurring %}Sistema{% else %}{{ task.creador.nombre }} {{ task.creador.apellido }}{% endif %}
                             <span class="d-block small text-secondary">{{ task.fecha_creacion|local_datetime }}</span>
                         </dd>
                     </dl>

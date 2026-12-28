@@ -8,6 +8,7 @@ from .base import ProjectDataError
 from .documents import FIELDS as DOCUMENT_FIELDS
 from .raid import FIELDS as RAID_FIELDS
 from .releases import FIELDS as RELEASE_FIELDS
+from .rules import FIELDS as RULE_FIELDS
 from .sprints import FIELDS as SPRINT_FIELDS
 from .validation import FIELDS
 
@@ -159,6 +160,52 @@ class RaidCloseForm(RuledForm):
     estado = StringField("En qué quedó")
     resultado = TextAreaField("Qué pasó")
     version = OptionalIntegerField("Versión")
+
+
+class RuleForm(RuledForm):
+    """Una regla. Cada lista empieza vacía: lo que no se elige no cuenta."""
+
+    nombre = StringField("Nombre")
+    evento = StringField("Cuándo actúa")
+    condicion_tipo = StringField("Solo si el tipo es")
+    condicion_prioridad = StringField("Solo si la prioridad es")
+    condicion_etiqueta = StringField("Solo si tiene la etiqueta")
+    condicion_campo = StringField("Solo si el campo tiene")
+    accion_estado = StringField("Pasarla a")
+    accion_responsable = StringField("Asignarla también a")
+    accion_etiqueta = StringField("Ponerle la etiqueta")
+    accion_sprint = StringField("Pasarla a un sprint")
+    accion_aviso = StringField("Avisar")
+    version = OptionalIntegerField("Versión")
+
+    def raw(self) -> dict:
+        return {name: self[name].data for name in RULE_FIELDS}
+
+
+class RecurringForm(RuledForm):
+    """Una tarea que se repite."""
+
+    titulo = StringField("Título")
+    descripcion = TextAreaField("Descripción")
+    tipo_id = ChoiceTextField("Tipo")
+    prioridad_id = ChoiceTextField("Prioridad")
+    responsables = IdListField("Responsables")
+    etiquetas = IdListField("Etiquetas")
+    frecuencia = StringField("Se repite")
+    cada = ChoiceTextField("Cada cuántas semanas o meses")
+    dias_semana = IdListField("Qué días")
+    dia_mes = ChoiceTextField("Qué día del mes")
+    fecha_inicio = StringField("Desde")
+    fecha_fin = StringField("Hasta")
+    plazo = ChoiceTextField("Días laborales para hacerla")
+    version = OptionalIntegerField("Versión")
+
+    def raw(self) -> dict:
+        return {
+            name: field.data
+            for name, field in self._fields.items()
+            if name not in ("csrf_token", "version", "responsables", "etiquetas")
+        }
 
 
 class JoinForm(FlaskForm):

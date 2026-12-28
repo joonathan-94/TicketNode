@@ -1,0 +1,53 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import select_field, text_field %}
+
+{% set heading = "Editar regla" if rule else "Nueva regla" %}
+{% block title %}{{ heading }} · {{ project.codigo }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ("Automatización", url_for('projects.automation_page', public_id=project.public_id)),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading, project.codigo ~ " · " ~ project.nombre) }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            {% if rule %}<input type="hidden" name="version" value="{{ form.version.data }}">{% endif %}
+
+            {{ text_field(form.nombre, required=True, maxlength=max_name, autofocus=True, hint="Se lee en el historial de cada tarea que cambie. Por ejemplo, «Avisar lo urgente».") }}
+            {{ select_field(form.evento, choices.evento, placeholder="Elige", required=True) }}
+
+            <h2 class="h6 border-top pt-3 mb-1">Solo si…</h2>
+            <p class="small text-secondary">Opcional. Si eliges varias condiciones, la tarea tiene que cumplirlas todas.</p>
+            <div class="row">
+                <div class="col-sm-6">{{ select_field(form.condicion_tipo, choices.condicion_tipo, label="El tipo es", placeholder="Cualquiera") }}</div>
+                <div class="col-sm-6">{{ select_field(form.condicion_prioridad, choices.condicion_prioridad, label="La prioridad es", placeholder="Cualquiera") }}</div>
+                {% if choices.condicion_etiqueta %}<div class="col-sm-6">{{ select_field(form.condicion_etiqueta, choices.condicion_etiqueta, label="Tiene la etiqueta", placeholder="Cualquiera") }}</div>{% endif %}
+                {% if choices.condicion_campo %}<div class="col-sm-6">{{ select_field(form.condicion_campo, choices.condicion_campo, label="Un campo del proyecto vale", placeholder="Cualquiera") }}</div>{% endif %}
+            </div>
+
+            <h2 class="h6 border-top pt-3 mb-1">Entonces…</h2>
+            <p class="small text-secondary">Elige al menos una cosa.</p>
+            <div class="row">
+                <div class="col-sm-6">{{ select_field(form.accion_estado, choices.accion_estado, label="Pasarla al estado", placeholder="No cambiarlo") }}</div>
+                <div class="col-sm-6">{{ select_field(form.accion_responsable, choices.accion_responsable, label="Asignarla también a", placeholder="Nadie más", hint="Se suma a quienes ya la tienen.") }}</div>
+                {% if choices.accion_etiqueta %}<div class="col-sm-6">{{ select_field(form.accion_etiqueta, choices.accion_etiqueta, label="Ponerle la etiqueta", placeholder="Ninguna") }}</div>{% endif %}
+                {% if choices.accion_sprint %}<div class="col-sm-6">{{ select_field(form.accion_sprint, choices.accion_sprint, label="Pasarla a un sprint", placeholder="No moverla") }}</div>{% endif %}
+                <div class="col-sm-6">{{ select_field(form.accion_aviso, choices.accion_aviso, label="Avisar", placeholder="A nadie") }}</div>
+            </div>
+
+            {% if rule and rule.encendida %}<p class="small text-secondary">La regla está encendida: lo que cambies vale para lo que pase desde ahora.</p>{% endif %}
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if rule else 'Crear y ver qué haría' }}</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

@@ -4,13 +4,14 @@ from collections import Counter
 from datetime import date, timedelta
 
 import pytest
-from sqlalchemy import update
+from sqlalchemy import func, update
 
 from src.workdesk.extensions import db
 from src.workdesk.models import (
     EstadoTareaProyecto,
     ProjectEvent,
     ProjectHistory,
+    Tarea,
     TaskCategory,
     TipoTarea,
 )
@@ -390,7 +391,14 @@ def test_the_network_project_has_enough_to_read(loaded):
         test_seed_demo_projects.project(NETWORK), 90, today=NOW.date(), workdays=Workdays()
     )
 
-    assert flow.finished == len(NETWORK_HISTORY) + 3
+    # Las que se repiten y ya se hicieron también cuentan; cuántas son depende del día de la carga.
+    repeated = db.session.scalar(
+        db.select(func.count(Tarea.fecha_fin_real)).where(Tarea.recurrente_id.is_not(None))
+    )
+
+    assert repeated and flow.finished == len(NETWORK_HISTORY) + 3 + repeated
+    # Se marcaron como hechas sin pasar por *En curso*: no cambian lo que tarda una tarea.
+    assert flow.skipped == repeated
     assert flow.cycle.usual and flow.slow_total == 1
     assert max(flow.cycle.days) > flow.cycle.usual
 

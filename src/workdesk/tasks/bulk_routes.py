@@ -85,7 +85,8 @@ def change_many(public_id: int, field: str):
         db.session.rollback()
         flash(str(error), "error")
     else:
-        _tell(result, field)
+        state = next((s.nombre for s in active_states(project) if s.id == value), None)
+        _tell(result, field, state)
         flash_notices(result.assigned)
 
     return redirect(back)
@@ -104,7 +105,8 @@ def _marked(source) -> dict[int, int | None]:
     return found
 
 
-def _tell(result: BulkResult, field: str) -> None:
+def _tell(result: BulkResult, field: str, state: str | None) -> None:
+    """`state` es el estado elegido: una regla del proyecto pudo llevarlas después a otro."""
     changed = len(result.changed)
 
     if changed:
@@ -112,7 +114,6 @@ def _tell(result: BulkResult, field: str) -> None:
         verb = "1 tarea cambió" if changed == 1 else f"{changed} tareas cambiaron"
 
         if field == "status":
-            state = result.changed[0].estado.nombre
             verb = "1 tarea pasó" if changed == 1 else f"{changed} tareas pasaron"
             flash(f"{verb} a «{state}».", "success")
         else:
