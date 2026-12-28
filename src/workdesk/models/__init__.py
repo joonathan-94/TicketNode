@@ -1,6 +1,8 @@
 from .activo import Activo as Activo
 from .activo import ActivoAsignacion as ActivoAsignacion
 from .activo import TicketAsset as TicketAsset
+from .actualizacion_estado import ActualizacionEstado as ActualizacionEstado
+from .actualizacion_estado import ProjectHealth as ProjectHealth
 from .admin_audit_log import AdminAuditLog as AdminAuditLog
 from .article import Article as Article
 from .article import ArticleLinkType as ArticleLinkType

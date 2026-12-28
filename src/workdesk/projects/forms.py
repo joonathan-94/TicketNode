@@ -114,6 +114,11 @@ class NotesForm(RuledForm):
     version = OptionalIntegerField("Versión")
 
 
+class StatusForm(RuledForm):
+    salud = StringField("Cómo va")
+    texto = TextAreaField("Qué está pasando")
+
+
 class JoinForm(FlaskForm):
     tarea = StringField("Tarea")
 

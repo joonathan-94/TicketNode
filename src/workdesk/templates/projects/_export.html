@@ -1,0 +1,14 @@
+{# Descargar las tareas que se ven, con los filtros de la vista (docs/06, RN-238). #}
+<details class="action-menu">
+    <summary class="btn btn-outline-secondary btn-sm"><i class="bi bi-download me-1" aria-hidden="true"></i>Exportar</summary>
+    <ul class="action-menu__list">
+        {% for format, text, icon in [('csv', 'CSV', 'filetype-csv'), ('xlsx', 'Excel', 'file-earmark-spreadsheet')] %}
+            <li>
+                <a class="action-menu__item" href="{{ url_for('projects.export_tasks', formato=format, **dict(params, public_id=project.public_id)) }}">
+                    <i class="bi bi-{{ icon }}" aria-hidden="true"></i>
+                    {{ text }}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+</details>

@@ -2538,6 +2538,58 @@ Las reglas de EVO-27: cuánto trabajo tiene cada persona al sumar sus tickets y 
 
 ---
 
+# 23 quinquies. Cómo van los proyectos (`v2.3.0`)
+
+Las reglas de EVO-29. Un proyecto tiene dos opiniones, y se muestran juntas: la de quien lo gestiona y la que sale de sus fechas. Si no coinciden, eso también dice algo.
+
+## RN-234 — Contar cómo va (`v2.3.0`)
+
+* **Quien gestiona el proyecto** cuenta cómo va: *En plazo*, *En riesgo* o *Atrasado*, con un texto de hasta 2000 caracteres. Las dos cosas son obligatorias.
+* **La lee todo el que ve el proyecto,** en su Resumen, con las anteriores de la más nueva a la más antigua.
+* **No se corrige ni se elimina.** Si algo cambió, se cuenta otra vez. Junto a cada una queda el avance de ese día y lo que decían las fechas.
+* Uno terminado o archivado conserva las suyas, pero no admite más.
+* No se avisa a los demás miembros: se lee al abrir el proyecto.
+
+## RN-235 — La salud según sus fechas (`v2.3.0`)
+
+* Se calcula solo en un proyecto **en curso**, y no se guarda. Decide la peor de estas señales:
+
+| Señal | En riesgo | Atrasado |
+| --- | --- | --- |
+| Tareas vencidas, de las que quedan por terminar | desde el 10 % | desde el 25 % |
+| Días laborales que se corrió el término desde la última línea base | desde 3 | desde 10 |
+| Término previsto del proyecto | — | si ya pasó |
+
+* **El Administrador cambia los cuatro límites.** El de «En riesgo» es siempre menor que el de «Atrasado».
+* **El porcentaje es sobre lo que queda,** no sobre todas las tareas: las ya hechas no esconden un atraso. No cuentan las canceladas ni las que tienen subtareas, porque el trabajo está en ellas.
+* **Se compara con la última línea base** (RN-207), porque es el último plan aprobado. Sin ninguna, solo cuentan las otras dos señales.
+* **Siempre dice por qué,** por ejemplo «2 de 14 tareas sin terminar están vencidas».
+* Si nada tiene fecha de término, no se calcula y se explica.
+
+## RN-236 — El recordatorio semanal (`v2.3.0`)
+
+* Si un proyecto **de equipo y en curso** lleva siete días sin que se cuente cómo va, el planificador se lo recuerda a sus Responsables. Se repite cada semana.
+* **Solo en días laborales.** Lo que se cumple un sábado se recuerda el lunes.
+* **La semana vuelve a empezar** al contarlo, al empezar, reanudar o reabrir el proyecto, y al pasarlo a «De equipo».
+* En uno privado se puede contar cómo va, pero nadie lo recuerda.
+* El Administrador puede apagar este aviso, como los demás (RN-172).
+
+## RN-237 — El panel de los proyectos (`v2.3.0`)
+
+* Es para el Supervisor y el Administrador, y muestra los proyectos abiertos **que ya podían ver**.
+* **No incluye los personales:** seguirlos sería medir a una persona (RN-221).
+* Lo que necesita atención va primero: los atrasados, los que están en riesgo, los demás en curso y, al final, los que no han empezado o están en pausa.
+* Marca además los que tienen tareas vencidas o sin responsable, los que llevan más de una semana sin contar cómo van, y los que están **sin actividad**: en curso y sin ningún cambio en 14 días. Ese plazo lo cambia el Administrador, y con 0 no se marca ninguno.
+* Cada cifra abre las tareas que cuenta.
+
+## RN-238 — Descargar e imprimir (`v2.3.0`)
+
+* **Los proyectos** se descargan desde su portada y **las tareas de uno,** desde su Lista o su Tabla, en CSV o Excel, con los filtros puestos. Rigen las mismas reglas que en las demás exportaciones (RN-180): solo lo que esa persona ve, un máximo de filas y una entrada en la auditoría.
+* Las columnas de sprint y versión aparecen solo en los proyectos que los usan, y cada campo personalizado tiene la suya.
+* **El informe** reúne en una hoja el objetivo, cómo va, las cifras, los próximos hitos, lo que necesita atención, el avance de cada tarea principal y las personas. Está pensado para imprimirlo o guardarlo como PDF antes de una reunión. Sale siempre con los colores claros.
+
+---
+
 # 24. Auditoría administrativa
 
 ## RN-118 — Acciones administrativas

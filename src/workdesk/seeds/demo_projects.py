@@ -7,8 +7,8 @@ las suyas). Como los servicios anotan la hora actual, cada hecho se fecha en cua
 
 Un proyecto se reconoce por su nombre: volver a ejecutarla no duplica ni toca lo que ya existe. Solo
 completa lo que se pudo cargar después: los vínculos con los tickets y los equipos de demostración,
-las dependencias entre las tareas, la línea base, los sprints, las versiones, los errores que
-escalaron los tickets y las plantillas.
+las dependencias entre las tareas, la línea base, cómo iban los proyectos, los sprints, las
+versiones, los errores que escalaron los tickets y las plantillas.
 """
 
 from collections import defaultdict
@@ -25,6 +25,7 @@ from ..extensions import db
 from ..formatting import local_day, start_of_local_day
 from ..models import (
     Activo,
+    ActualizacionEstado,
     Comment,
     ErrorEscalado,
     Grupo,
@@ -78,6 +79,7 @@ from ..projects.sprints import (
     unfinished_tasks,
 )
 from ..projects.states import active_states
+from ..projects.status_updates import latest_update, publish_status
 from ..security import CLOSED_STATE, RESOLVED_STATE
 from ..sla.periods import current_time
 from ..sla.work_calendar import resolve_work_calendar
@@ -110,6 +112,7 @@ DAY_LENGTH = timedelta(hours=8)
 
 # Cuándo quedó cada fila. Todas nacen con la hora en que empezó la transacción (`now()`).
 _STAMPED = (
+    ActualizacionEstado.fecha_hora,
     Proyecto.fecha_creacion,
     ProyectoMiembro.fecha_inicio,
     ProjectHistory.fecha_hora,
@@ -147,6 +150,7 @@ class DemoProjectsResult:
     linked: int = 0
     dependencies: int = 0
     baselines: int = 0
+    updates: int = 0
     estimated: int = 0
     sprints: int = 0
     releases: int = 0
@@ -183,6 +187,7 @@ def seed_demo_projects(now: datetime | None = None) -> DemoProjectsResult:
         result.linked = _link(base.users, now, result, stored)
         result.dependencies = _add_dependencies(base.users, stored)
         result.baselines = _add_baselines(base.users, stored)
+        result.updates = _add_updates(base.users, stored)
         result.sprints += _add_sprints(base.users, stored)
         result.releases = _add_releases(base.users, stored)
         result.reports = _add_reports(base.users, stored, now)
@@ -724,6 +729,41 @@ def _add_baselines(users: dict[str, User], stored: dict[tuple[str, str], Tarea])
 
         _stamp(start_of_local_day(days[item.baseline.day - item.start]) + DAY_START)
         added += 1
+
+    return added
+
+
+def _add_updates(users: dict[str, User], stored: dict[tuple[str, str], Tarea]) -> int:
+    """Cuenta cómo iban los proyectos en los que nadie lo ha hecho; devuelve cuántas veces."""
+    added = 0
+
+    for item in DEMO_PROJECTS:
+        project = next((t.proyecto for (name, _title), t in stored.items() if name == item.name), None)
+
+        if not item.updates or project is None or project.solo_lectura or latest_update(project):
+            continue
+
+        if project.fecha_inicio is None:
+            continue
+
+        # Desde el inicio del proyecto, como la línea base.
+        days = _Days(project.fecha_inicio)
+
+        for told in item.updates:
+            day = days[told.day - item.start]
+            entry = publish_status(project, told.health, told.text, actor=users[item.lead])
+            _write(
+                ActualizacionEstado,
+                ActualizacionEstado.id == entry.id,
+                {"salud_calculada": told.by_dates, "avance": told.percent},
+            )
+            _stamp(start_of_local_day(day) + DAY_START)
+            # La semana corre desde que se contó, no desde que se cargó.
+            _write(Proyecto, Proyecto.id == project.id, {"seguimiento_desde": day})
+            added += 1
+
+    if added:
+        db.session.expire_all()
 
     return added
 

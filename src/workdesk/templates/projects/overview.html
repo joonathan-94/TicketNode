@@ -1,0 +1,125 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, empty_state, kpi_card, page_header, pagination_nav %}
+{% from "projects/_macros.html" import day, health_badge, progress as progress_bar, project_state %}
+{% from "projects/_task_filters.html" import compact_select %}
+
+{# El panel de los proyectos (docs/11, 41.1 undecies): lo que necesita atención, primero. #}
+{% block title %}Panel de proyectos{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-views.css') }}">
+{% endblock %}
+
+{% macro to(key) %}{{ url_for('projects.overview_page', vista=key if key != 'todos' else none, grupo=group_id) }}{% endmacro %}
+
+{% block content %}
+    {{ breadcrumb([("Proyectos", url_for('projects.index')), ("Panel", None)]) }}
+    {{ page_header("Panel de proyectos", "Cómo van los proyectos abiertos que puedes ver. Los personales no aparecen.") }}
+
+    {% set counts = overview.counts %}
+    <section class="kpi-grid" aria-label="Situación de los proyectos">
+        {{ kpi_card("Atrasados", counts['atrasados'], "Según sus fechas", to('atrasados'), icon="exclamation-triangle", tone="danger", alert=counts['atrasados'] > 0) }}
+        {{ kpi_card("En riesgo", counts['en-riesgo'], "Según sus fechas", to('en-riesgo'), icon="exclamation-circle", tone="warning", alert=counts['en-riesgo'] > 0) }}
+        {{ kpi_card("En plazo", counts['en-plazo'], "Según sus fechas", to('en-plazo'), icon="check-circle", tone="success") }}
+        {{ kpi_card("Tareas vencidas", overview.overdue, "En " ~ counts['vencidas'] ~ (" proyecto" if counts['vencidas'] == 1 else " proyectos"), to('vencidas'), icon="calendar-x", tone="danger") }}
+        {{ kpi_card("Tareas sin responsable", overview.unassigned, "En " ~ counts['sin-responsable'] ~ (" proyecto" if counts['sin-responsable'] == 1 else " proyectos"), to('sin-responsable'), icon="person-x", tone="purple") }}
+        {% if inactive_days %}
+            {{ kpi_card("Sin actividad", counts['sin-actividad'], "Sin cambios en " ~ inactive_days ~ (" día" if inactive_days == 1 else " días"), to('sin-actividad'), icon="moon") }}
+        {% endif %}
+    </section>
+
+    <details class="card card-body small mb-3">
+        <summary>De dónde sale el color</summary>
+        <ul class="mb-0 mt-2">
+            <li>«En riesgo» es desde el {{ limits.risk_percent }} % de las tareas sin terminar vencidas, o {{ limits.risk_days }} {{ 'día laboral' if limits.risk_days == 1 else 'días laborales' }} después de lo que decía la última línea base.</li>
+            <li>«Atrasado» es desde el {{ limits.late_percent }} % o {{ limits.late_days }} días laborales, y siempre que ya pasó el término previsto.</li>
+            <li>Solo se calcula en los proyectos en curso. Junto a él se ve lo que contó quien lo gestiona, que puede ser distinto.</li>
+        </ul>
+    </details>
+
+    {% if groups %}
+        <form class="d-flex flex-wrap align-items-center gap-2 mb-3" method="get" action="{{ url_for('projects.overview_page') }}">
+            {% if view != 'todos' %}<input type="hidden" name="vista" value="{{ view }}">{% endif %}
+            {{ compact_select("grupo", "Grupo", groups, group_id, "Todos los grupos") }}
+            <button class="btn btn-outline-secondary btn-sm" type="submit">Filtrar</button>
+        </form>
+    {% endif %}
+
+    <nav class="chip-group mb-3" aria-label="Qué proyectos ver">
+        {% for key, label in views %}
+            <a class="chip" href="{{ to(key) }}" {% if key == view %}aria-current="true"{% endif %}>{{ label }} ({{ counts[key] }})</a>
+        {% endfor %}
+    </nav>
+
+    {% if pagination.items %}
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-stack align-middle mb-0 overview-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Proyecto</th>
+                            <th scope="col">Según sus fechas</th>
+                            <th scope="col">Lo que contaron</th>
+                            <th scope="col">Avance</th>
+                            <th scope="col">Por resolver</th>
+                            {# Entre 768 y 1199 px no caben; están en la página del proyecto. #}
+                            <th scope="col" class="d-md-none d-xl-table-cell">Próximo hito</th>
+                            <th scope="col" class="d-md-none d-xl-table-cell">Último cambio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in pagination.items %}
+                            {% set project = row.project %}
+                            <tr>
+                                <th scope="row">
+                                    <a class="text-break" href="{{ url_for('projects.detail', public_id=project.public_id) }}">{{ project.nombre }}</a>
+                                    <span class="d-block small text-secondary fw-normal">{{ project.codigo }}{% if project.grupo %} · {{ project.grupo.nombre }}{% endif %}</span>
+                                    {% if not row.running %}<span class="d-block mt-1">{{ project_state(project) }}</span>{% endif %}
+                                    {% if project.sin_responsable_activo %}<span class="d-block mt-1"><span class="badge badge-soft badge-soft-warning">Sin responsable activo</span></span>{% endif %}
+                                    {% if row.inactive %}<span class="d-block small fw-normal project-late">Sin actividad</span>{% endif %}
+                                </th>
+                                <td>
+                                    {% if row.health.level %}
+                                        {{ health_badge(row.health.level) }}
+                                        {% for reason in row.health.reasons %}<span class="d-block small text-secondary">{{ reason }}</span>{% endfor %}
+                                    {% elif row.running %}<span class="small text-secondary">Sin fechas para calcularlo</span>
+                                    {% else %}—{% endif %}
+                                </td>
+                                <td>
+                                    {% if row.update %}
+                                        {{ health_badge(row.update.nivel) }}
+                                        <span class="d-block small text-secondary">{{ (row.update.fecha_hora|local_datetime)[:10] }}</span>
+                                    {% elif not row.untold %}—{% endif %}
+                                    {% if row.untold %}<span class="d-block small project-late">Más de una semana sin contarlo</span>{% endif %}
+                                </td>
+                                <td>{{ progress_bar(row.percent, "Avance de " ~ project.codigo) }}</td>
+                                <td>
+                                    {% if row.health.overdue %}<a class="d-block" href="{{ url_for('projects.list_page', public_id=project.public_id, fecha='vencidas') }}" aria-label="{{ row.health.overdue }} {{ 'vencida' if row.health.overdue == 1 else 'vencidas' }} en {{ project.codigo }}">{{ row.health.overdue }} {{ 'vencida' if row.health.overdue == 1 else 'vencidas' }}</a>{% endif %}
+                                    {% if row.unassigned %}<a class="d-block" href="{{ url_for('projects.list_page', public_id=project.public_id, responsable='nadie', estado='sin-terminar') }}" aria-label="{{ row.unassigned }} sin responsable en {{ project.codigo }}">{{ row.unassigned }} sin responsable</a>{% endif %}
+                                    {% if not row.health.overdue and not row.unassigned %}—{% endif %}
+                                </td>
+                                <td class="d-md-none d-xl-table-cell">
+                                    {% if row.milestone %}
+                                        <a class="text-break" href="{{ url_for('tasks.detail', public_id=row.milestone.public_id) }}">{{ row.milestone.titulo }}</a>
+                                        <span class="d-block small text-secondary">{{ day(row.milestone.fecha_fin) }}</span>
+                                    {% else %}—{% endif %}
+                                </td>
+                                <td class="d-md-none d-xl-table-cell"><span class="small text-nowrap">{{ (row.changed|local_datetime)[:10] }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {{ pagination_nav(pagination, 'projects.overview_page', {'vista': view if view != 'todos' else none, 'grupo': group_id}) }}
+    {% elif view != 'todos' %}
+        {% call empty_state("Ningún proyecto está así.", icon="kanban", boxed=True) %}
+            <a class="btn btn-outline-secondary btn-sm" href="{{ to('todos') }}">Ver todos</a>
+        {% endcall %}
+    {% else %}
+        {{ empty_state("No hay proyectos abiertos que puedas ver.", "Aquí aparecen los de equipo de los grupos que supervisas y aquellos en los que participas.", icon="kanban", boxed=True) }}
+    {% endif %}
+{% endblock %}

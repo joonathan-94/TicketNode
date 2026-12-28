@@ -1,0 +1,78 @@
+/* El informe de un proyecto (docs/11, 41.1 undecies). Solo tokens --wd-*. */
+
+.report {
+    display: grid;
+    gap: 20px;
+
+    max-width: 900px;
+}
+
+.report__head {
+    padding-bottom: 12px;
+
+    border-bottom: 1px solid var(--wd-border);
+}
+
+.report__figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+
+    margin: 0;
+}
+
+.report__figures dt {
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.report__figures dd {
+    margin: 0;
+
+    font-weight: 600;
+}
+
+/* Al imprimir queda solo la hoja, sin el resto de la aplicación. */
+@media print {
+    .app-sidebar,
+    .app-topbar,
+    .toast-region,
+    .report-tools {
+        display: none !important;
+    }
+
+    .app-content {
+        padding: 0 !important;
+    }
+
+    .report {
+        display: block;
+
+        max-width: none;
+        padding: 0;
+
+        border: 0;
+
+        box-shadow: none;
+    }
+
+    .report > * + * {
+        margin-top: 16px;
+    }
+
+    /* Las fechas de una tarea, en una línea: caben en una hoja carta o A4. */
+    .report td:not(.text-break) {
+        white-space: nowrap;
+    }
+
+    .report tr,
+    .report__figures > div {
+        break-inside: avoid;
+    }
+
+    .report h2 {
+        break-after: avoid;
+    }
+}

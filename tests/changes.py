@@ -64,7 +64,7 @@ FILES: dict[str, tuple[str, ...]] = {
     "src/workdesk/attached_files.py": ("tickets", "projects"),
 }
 _PROJECT_MODELS = (
-    "campo", "dependencia", "etiqueta", "historial_proyecto", "linea_base", "plantilla",
+    "actualizacion_estado", "campo", "dependencia", "etiqueta", "historial_proyecto", "linea_base", "plantilla",
     "proyecto", "sprint", "tarea", "tipo_proyecto", "tipo_tarea", "vista_guardada",
 )
 MODELS: dict[str, tuple[str, ...]] = {

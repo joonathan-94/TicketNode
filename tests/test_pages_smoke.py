@@ -102,7 +102,12 @@ STAFF_PAGES = [
     "/reports?periodo=365&grupo=1&prioridad=1&categoria=1&tecnico=1",
     "/reports?periodo=personalizado&desde=2026-01-01&hasta=2026-11-18",
 ]
-GROUP_PAGES = ["/groups", "/reassign"]
+GROUP_PAGES = [
+    "/groups",
+    "/reassign",
+    "/projects/overview",
+    "/projects/overview?vista=vencidas&grupo=1",
+]
 ADMIN_PAGES = [
     "/admin",
     "/users",

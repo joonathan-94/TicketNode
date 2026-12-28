@@ -214,6 +214,27 @@ ASSET_WARRANTY_NOTICE_DAYS = IntSetting(
     "ASSET_WARRANTY_NOTICE_DAYS", "activos.aviso_garantia_dias", 30, minimum=0, maximum=365
 )
 
+# La salud que se calcula de un proyecto en curso (RN-235): con cuántas tareas vencidas, en
+# porcentaje de las que quedan, o con cuántos días laborales de atraso frente a su última línea
+# base pasa a «En riesgo» y a «Atrasado».
+PROJECT_RISK_OVERDUE_PERCENT = IntSetting(
+    "PROJECT_RISK_OVERDUE_PERCENT", "proyectos.riesgo_vencidas_porcentaje", 10, maximum=100
+)
+PROJECT_LATE_OVERDUE_PERCENT = IntSetting(
+    "PROJECT_LATE_OVERDUE_PERCENT", "proyectos.atraso_vencidas_porcentaje", 25, maximum=100
+)
+PROJECT_RISK_DRIFT_DAYS = IntSetting(
+    "PROJECT_RISK_DRIFT_DAYS", "proyectos.riesgo_desviacion_dias", 3, maximum=365
+)
+PROJECT_LATE_DRIFT_DAYS = IntSetting(
+    "PROJECT_LATE_DRIFT_DAYS", "proyectos.atraso_desviacion_dias", 10, maximum=365
+)
+# Tras cuántos días sin ningún cambio el panel marca un proyecto en curso como «sin actividad»;
+# 0 no lo marca.
+INACTIVE_PROJECT_DAYS = IntSetting(
+    "INACTIVE_PROJECT_DAYS", "proyectos.dias_sin_actividad", 14, minimum=0, maximum=365
+)
+
 # Interruptores generales. Con el SLA apagado no se muestra ni se avisa; el reloj de cada
 # ticket se sigue calculando para que al encenderlo los datos estén al día.
 SLA_ENABLED = BoolSetting("SLA_ENABLED", "sla.habilitado", True)
@@ -334,6 +355,11 @@ INT_SETTINGS: tuple[IntSetting, ...] = (
     DUPLICATE_MIN_WORDS,
     ASSET_REVIEW_TICKETS,
     ASSET_WARRANTY_NOTICE_DAYS,
+    PROJECT_RISK_OVERDUE_PERCENT,
+    PROJECT_LATE_OVERDUE_PERCENT,
+    PROJECT_RISK_DRIFT_DAYS,
+    PROJECT_LATE_DRIFT_DAYS,
+    INACTIVE_PROJECT_DAYS,
     RETENTION_NOTIFICATIONS_DAYS,
     RETENTION_AUTH_EVENTS_DAYS,
     RETENTION_DELETED_FILES_DAYS,
@@ -343,6 +369,15 @@ INT_SETTINGS: tuple[IntSetting, ...] = (
 
 
 ALL_SETTINGS: tuple[Setting, ...] = INT_SETTINGS + BOOL_SETTINGS
+
+# Los que solo tienen sentido si el primero es menor que el segundo.
+_IN_ORDER = (
+    # Si no, el bloqueo expiraría entre dos renovaciones aunque la persona siga editando.
+    (EDIT_LOCK_HEARTBEAT_SECONDS, EDIT_LOCK_TTL_SECONDS),
+    # Si no, un proyecto pasaría a «Atrasado» sin haber estado «En riesgo».
+    (PROJECT_RISK_OVERDUE_PERCENT, PROJECT_LATE_OVERDUE_PERCENT),
+    (PROJECT_RISK_DRIFT_DAYS, PROJECT_LATE_DRIFT_DAYS),
+)
 
 
 def settings_problems(config) -> list[str]:
@@ -358,14 +393,12 @@ def settings_problems(config) -> list[str]:
         if (message := setting.problem(config[setting.key]))
     ]
 
-    # Con un latido igual o mayor que la duración, el bloqueo expiraría entre dos
-    # renovaciones aunque la persona siga editando.
-    if not problems and (
-        config[EDIT_LOCK_HEARTBEAT_SECONDS.key] >= config[EDIT_LOCK_TTL_SECONDS.key]
-    ):
-        problems.append(
-            f"{EDIT_LOCK_HEARTBEAT_SECONDS.key} debe ser menor que {EDIT_LOCK_TTL_SECONDS.key}."
-        )
+    if not problems:
+        problems = [
+            f"{lower.key} debe ser menor que {higher.key}."
+            for lower, higher in _IN_ORDER
+            if config[lower.key] >= config[higher.key]
+        ]
 
     return problems
 

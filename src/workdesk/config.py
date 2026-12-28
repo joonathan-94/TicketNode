@@ -86,6 +86,13 @@ class Config:
     # termine la garantía (0 desactiva cada uno).
     ASSET_REVIEW_TICKETS = settings.ASSET_REVIEW_TICKETS.from_environment()
     ASSET_WARRANTY_NOTICE_DAYS = settings.ASSET_WARRANTY_NOTICE_DAYS.from_environment()
+    # Proyectos: con qué tareas vencidas y con qué desviación pasan a «En riesgo» y a
+    # «Atrasado», y tras cuántos días se marcan sin actividad (0 no los marca).
+    PROJECT_RISK_OVERDUE_PERCENT = settings.PROJECT_RISK_OVERDUE_PERCENT.from_environment()
+    PROJECT_LATE_OVERDUE_PERCENT = settings.PROJECT_LATE_OVERDUE_PERCENT.from_environment()
+    PROJECT_RISK_DRIFT_DAYS = settings.PROJECT_RISK_DRIFT_DAYS.from_environment()
+    PROJECT_LATE_DRIFT_DAYS = settings.PROJECT_LATE_DRIFT_DAYS.from_environment()
+    INACTIVE_PROJECT_DAYS = settings.INACTIVE_PROJECT_DAYS.from_environment()
     # Interruptores (también en `settings.py`): el SLA, el cierre automático, la ubicación
     # obligatoria al crear un ticket y el módulo de proyectos.
     SLA_ENABLED = settings.SLA_ENABLED.from_environment()

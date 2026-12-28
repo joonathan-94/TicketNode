@@ -79,6 +79,8 @@
             {% if saved_views.current %}<input type="hidden" name="vista" value="{{ saved_views.current.id }}">{% endif %}
         {% endcall %}
 
+        {% include "projects/_export.html" %}
+
         {# Lo muestra projects/task-list.js, que es quien pliega. #}
         <button class="btn btn-outline-secondary btn-sm" type="button" data-collapse-all hidden>
             <i class="bi bi-arrows-collapse me-1" aria-hidden="true"></i><span>Plegar todo</span>

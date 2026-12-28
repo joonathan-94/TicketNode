@@ -227,6 +227,11 @@ Solo `SECRET_KEY` y `DATABASE_URL` son obligatorias para arrancar la aplicación
 | `INACTIVE_TICKET_DAYS` | `7` | Días sin ninguna acción del personal para contar un ticket en trabajo como «sin actividad reciente» en la carga de trabajo (los comentarios del solicitante no cuentan). Solo informa. `0` lo desactiva. |
 | `WORKLOAD_HIGH_ACTIVE_TICKETS` | `10` | A partir de cuántos tickets activos (ni Resueltos ni Cerrados) se marca a un técnico con «carga alta» en la carga de trabajo. Solo informa: nunca bloquea una asignación. `0` desactiva la marca. Debe ser un entero mayor o igual que cero. |
 | `WORKLOAD_HOURS_PER_TICKET` | `2` | Cuántas horas suma cada ticket activo en la carga por semana, de 0 a 40. Es un promedio: un ticket no tiene estimación propia. Con `0` los tickets se cuentan, pero no suman horas. |
+| `PROJECT_RISK_OVERDUE_PERCENT` | `10` | Desde qué porcentaje de tareas vencidas, de las que quedan por terminar, un proyecto está «En riesgo». Debe ser menor que el siguiente. |
+| `PROJECT_LATE_OVERDUE_PERCENT` | `25` | Desde qué porcentaje está «Atrasado». |
+| `PROJECT_RISK_DRIFT_DAYS` | `3` | Desde cuántos días laborales después de lo que decía su última línea base un proyecto está «En riesgo». Debe ser menor que el siguiente. |
+| `PROJECT_LATE_DRIFT_DAYS` | `10` | Desde cuántos días laborales está «Atrasado». |
+| `INACTIVE_PROJECT_DAYS` | `14` | Tras cuántos días sin cambios el panel marca un proyecto en curso como «sin actividad». `0` desactiva la marca. |
 | `EDIT_LOCK_TTL_SECONDS` | `120` | Segundos que dura el bloqueo de edición de un ticket sin renovarse. Debe ser mayor que cero. |
 | `EDIT_LOCK_HEARTBEAT_SECONDS` | `45` | Cada cuántos segundos renueva el bloqueo la pantalla de edición mientras está abierta. Debe ser mayor que cero y menor que `EDIT_LOCK_TTL_SECONDS`. |
 | `LOG_LEVEL` | `DEBUG` en desarrollo, `INFO` en otro entorno | Nivel de detalle del registro técnico. |
@@ -406,7 +411,7 @@ Abre esa dirección en el navegador e inicia sesión con el Administrador que cr
 
 ## Ejecutar el planificador
 
-Los avisos de SLA («próximo a vencer» y «vencido»), el cierre automático de los tickets Resueltos que nadie valida los avisos de los activos (vida útil cumplida y garantía por vencer) y los de las tareas de un proyecto (por vencer y vencidas) los hace un proceso aparte, `run-scheduler`: **la aplicación web no los hace sola**. Es un comando de WorkDesk, sin instalar nada más. Ábrelo en **otra terminal**, con el entorno virtual activado y desde la raíz del proyecto, y déjalo abierto mientras uses WorkDesk:
+Los avisos de SLA («próximo a vencer» y «vencido»), el cierre automático de los tickets Resueltos que nadie valida, los avisos de los activos (vida útil cumplida y garantía por vencer), los de las tareas de un proyecto (por vencer y vencidas) y el recordatorio semanal de contar cómo va cada proyecto de equipo los hace un proceso aparte, `run-scheduler`: **la aplicación web no los hace sola**. Es un comando de WorkDesk, sin instalar nada más. Ábrelo en **otra terminal**, con el entorno virtual activado y desde la raíz del proyecto, y déjalo abierto mientras uses WorkDesk:
 
 ```bash
 python -m flask --app src.workdesk run-scheduler
@@ -520,11 +525,13 @@ Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe en
 
 Al pasar de `v2.2.0` a la versión en desarrollo (`v2.3.0`) conviene saber que:
 
-- **Una migración** (`create_absences`): el paso 2 la aplica y crea una tabla vacía. Sin ella fallan las ausencias, la reasignación y los sprints.
+- **Dos migraciones** (`create_absences` y `create_project_status_updates`): el paso 2 las aplica. Sin ellas fallan las ausencias, la reasignación y los proyectos.
 - **El personal gana la opción «Ausencias»** en el menú. No cambia ningún ticket ni ningún proyecto.
 - **Hay una quinta política de retención,** la de las ausencias antiguas. Empieza apagada.
 - **La carga de trabajo gana la pestaña «Por semana»,** que suma tickets y tareas en horas. Cada ticket activo cuenta 2 horas: se cambia en **Administración → Carga y planificador**.
-- **Los datos de demostración ganan estimaciones en horas.** Si ya los cargaste, repite `seed-demo-projects`: las agrega a las tareas que no tienen y no toca nada más.
+- **Cada proyecto en curso muestra su salud** («En plazo», «En riesgo» o «Atrasado»), calculada con sus fechas. Los límites se cambian en **Administración → Proyectos**.
+- **Los Responsables de los proyectos de equipo reciben un recordatorio semanal** para contar cómo van. El primero llega una semana después de actualizar. Se apaga en **Administración → Notificaciones**.
+- **Los datos de demostración ganan estimaciones en horas y la historia de cómo iban tres proyectos.** Si ya los cargaste, repite `seed-demo-projects`: agrega lo que falta y no toca nada más.
 
 Al pasar de `v2.1.0` a `v2.2.0` conviene saber que:
 
@@ -889,6 +896,12 @@ POST      /projects/<id>/triage/open
 GET POST  /projects/<id>/triage/<report_id>/accept
 GET POST  /projects/<id>/triage/<report_id>/join
 GET POST  /projects/<id>/triage/<report_id>/reject
+GET       /projects/overview
+GET       /projects/export
+GET       /projects/<id>/updates
+GET POST  /projects/<id>/updates/new
+GET       /projects/<id>/report
+GET       /projects/<id>/export
 GET       /projects/<id>/list
 GET       /projects/<id>/board
 GET       /projects/<id>/table
@@ -1015,7 +1028,7 @@ El detalle de un ticket (`/tickets/<public_id>`) lo ve el personal en todos los 
 
 Si el usuario tiene una contraseña temporal pendiente de cambio, el sistema solo le permite acceder a `/account/password` y cerrar sesión hasta que la cambie.
 
-`/dashboard` muestra un resumen distinto según el rol (el Solicitante, el del personal con «Mi trabajo» para el Técnico y un bloque más para el Administrador). `/workload` es solo del personal; en `/workload/weekly` y `/workload/people/<person_id>` cada persona ve su carga, Supervisión la de su equipo y el Administrador la de todos (la de otra persona responde 404). `/reassign` es, solo del Supervisor y el Administrador: los demás roles reciben un 403.
+`/dashboard` muestra un resumen distinto según el rol (el Solicitante, el del personal con «Mi trabajo» para el Técnico y un bloque más para el Administrador). `/workload` es solo del personal; en `/workload/weekly` y `/workload/people/<person_id>` cada persona ve su carga, Supervisión la de su equipo y el Administrador la de todos (la de otra persona responde 404). `/reassign` y `/projects/overview` son solo del Supervisor y el Administrador: los demás roles reciben un 403.
 
 ---
 

@@ -191,12 +191,11 @@ def compare(baseline: LineaBase, nodes: Iterable[TaskNode], workdays: Workdays) 
     }
     drifts = {}
     later = earlier = added = 0
-    ends = []
+    nodes = list(nodes)
 
     for node in nodes:
         cancelled = node.category == TaskCategory.CANCELADA
         now = (None, None) if cancelled else (node.start, node.end)
-        ends.append(now[1])
 
         if node.id in saved:
             drifts[node.id] = drift = _drift(saved[node.id], now, workdays)
@@ -208,14 +207,14 @@ def compare(baseline: LineaBase, nodes: Iterable[TaskNode], workdays: Workdays) 
             added += 1
 
     end_before = max((end for _start, end in saved.values() if end), default=None)
-    end_after = max(filter(None, ends), default=None)
+    end_after = last_day(nodes)
 
     return Comparison(
         baseline,
         drifts,
         end_before,
         end_after,
-        _days(end_before, end_after, workdays),
+        days_between_ends(end_before, end_after, workdays),
         later,
         earlier,
         added,
@@ -224,15 +223,43 @@ def compare(baseline: LineaBase, nodes: Iterable[TaskNode], workdays: Workdays) 
 
 def _drift(saved, now, workdays: Workdays) -> Drift:
     """Por el término; si falta en una de las dos, por el inicio."""
-    days = _days(saved[1], now[1], workdays)
+    days = days_between_ends(saved[1], now[1], workdays)
 
     if days is None:
-        days = _days(saved[0], now[0], workdays)
+        days = days_between_ends(saved[0], now[0], workdays)
 
     return Drift(*saved, days)
 
 
-def _days(before: date | None, after: date | None, workdays: Workdays) -> int | None:
+def last_day(nodes: Iterable[TaskNode]) -> date | None:
+    """El último día de todas las tareas, sin las canceladas."""
+    return max(
+        (node.end for node in nodes if node.end and node.category != TaskCategory.CANCELADA),
+        default=None,
+    )
+
+
+def saved_ends(projects: Iterable[Proyecto]) -> dict[int, date]:
+    """El último día que tenía cada proyecto en su última línea base, por id. Solo los que tienen
+    una con alguna fecha de término."""
+    latest = (
+        db.select(db.func.max(LineaBase.id))
+        .where(LineaBase.proyecto_id.in_([project.id for project in projects]))
+        .group_by(LineaBase.proyecto_id)
+    )
+
+    return dict(
+        db.session.execute(
+            db.select(LineaBaseTarea.proyecto_id, db.func.max(LineaBaseTarea.fecha_fin))
+            .where(
+                LineaBaseTarea.linea_base_id.in_(latest), LineaBaseTarea.fecha_fin.is_not(None)
+            )
+            .group_by(LineaBaseTarea.proyecto_id)
+        ).all()
+    )
+
+
+def days_between_ends(before: date | None, after: date | None, workdays: Workdays) -> int | None:
     if before is None or after is None:
         return None
 

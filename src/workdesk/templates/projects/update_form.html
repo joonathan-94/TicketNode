@@ -1,0 +1,47 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import described_by, field_errors, textarea_field %}
+{% from "projects/_macros.html" import health_badge %}
+
+{# Contar cómo va un proyecto. Con JavaScript se abre en un modal (common/confirm-modal.js). #}
+{% block title %}Contar cómo va{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Proyectos", url_for('projects.index')),
+        (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+        ("Contar cómo va", None),
+    ]) }}
+
+    {{ page_header("Contar cómo va", project.nombre) }}
+
+    <form data-confirm class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+
+            <fieldset class="mb-3" {{ described_by(form.salud, hint=True) }}>
+                <legend class="form-label fs-6">Cómo va</legend>
+                <div class="d-flex flex-wrap gap-3">
+                    {% for level in options %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" id="salud-{{ level }}" name="salud" value="{{ level }}" {% if level == form.salud.data %}checked{% endif %}>
+                            <label class="form-check-label" for="salud-{{ level }}">{{ health_badge(level) }}</label>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="form-text" id="{{ form.salud.id }}-hint">
+                    {% if health.level %}Según sus fechas está «{{ health.level.label }}»: {{ health.reasons|join(' ') }} Tú decides: conoces lo que las fechas no dicen.
+                    {% else %}{{ health.reasons|join(' ') }}{% endif %}
+                </div>
+                {{ field_errors(form.salud) }}
+            </fieldset>
+
+            {{ textarea_field(form.texto, maxlength=max_text, rows=5, required=True, counter=True, hint="Una o dos frases: qué se logró, qué preocupa y qué hace falta. Lo lee quien ve el proyecto y después no se puede cambiar.") }}
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary" type="submit">Publicar</button>
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

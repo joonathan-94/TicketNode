@@ -134,6 +134,11 @@ RULES: tuple[NotificationRule, ...] = (
     NotificationRule(
         E.VERSION_PUBLICADA, T, "Se publica la versión que corrige algo de un ticket suyo."
     ),
+    NotificationRule(
+        E.ESTADO_POR_PUBLICAR,
+        P,
+        "Un proyecto de equipo del que es Responsable lleva una semana sin contar cómo va.",
+    ),
     NotificationRule(E.AUSENCIA, V, "Cambian los días en que alguien de su equipo no estará."),
     NotificationRule(
         E.AUSENCIA, Audience.AUSENTE, "Otra persona registra, cambia o anula su ausencia."

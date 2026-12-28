@@ -433,6 +433,13 @@ span.task-select {
     overflow-wrap: anywhere;
 }
 
+/* Junto a «Bloqueada», el título no se parte letra por letra: la tabla se desplaza antes. */
+@media (min-width: 768px) {
+    .task-table__link {
+        min-width: 8rem;
+    }
+}
+
 .task-table__link:hover {
     color: var(--wd-primary);
 

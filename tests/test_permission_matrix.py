@@ -69,6 +69,7 @@ ROLE_POLICIES = {
     "Crear un proyecto de equipo": security.can_lead_team_projects,
     "Eliminar un proyecto": security.can_delete_projects,
     "Usar una plantilla de proyecto": security.can_use_projects,
+    "Ver el panel de proyectos": security.can_lead_team_projects,
     "Crear, cambiar y archivar plantillas de proyecto": security.can_manage_templates,
     "Gestionar las tareas de un ticket": security.can_manage_ticket_tasks,
 }
@@ -118,6 +119,7 @@ OBJECT_ROWS = {
     "Aceptar o rechazar los errores": "tests/test_release_screens.py",
     "Registrar, corregir y anular las ausencias": "tests/test_absences_service.py",
     "Ver la carga por semana": "tests/test_workload_weekly.py",
+    "Contar cómo va un proyecto": "tests/test_project_status.py",
 }
 
 

@@ -1,7 +1,8 @@
 """Lecturas de los proyectos: cuáles ve cada persona, la portada y sus cifras."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import date, datetime
 
 from sqlalchemy import and_, case, false, func, or_, true
 from sqlalchemy.orm import joinedload, selectinload
@@ -44,7 +45,7 @@ VIEWS = {
     "abiertos": "Abiertos",
     "responsable": "Soy responsable",
     "favoritos": "Favoritos",
-    "atrasados": "Atrasados",
+    "atrasados": "Término vencido",
     "terminados": "Terminados",
     "archivados": "Archivados",
     "todos": "Todos",
@@ -211,7 +212,19 @@ def _is_favorite(user):
 
 
 def list_projects(user, filters: ProjectFilters, page: int = 1, *, today: date):
-    """Una página de la portada: primero los favoritos y después los que están en curso."""
+    """Una página de la portada."""
+    return db.paginate(
+        projects_statement(user, filters, today=today),
+        page=page,
+        per_page=PAGE_SIZE,
+        max_per_page=PAGE_SIZE,
+        error_out=False,
+    )
+
+
+def projects_statement(user, filters: ProjectFilters, *, today: date):
+    """Los que ve esa persona con esos filtros: primero sus favoritos y después los que están en
+    curso."""
     statement = (
         db.select(Proyecto)
         .where(visible_projects_condition(user), _view_condition(filters.view, user, today))
@@ -263,9 +276,7 @@ def list_projects(user, filters: ProjectFilters, page: int = 1, *, today: date):
             )
         )
 
-    return db.paginate(
-        statement, page=page, per_page=PAGE_SIZE, max_per_page=PAGE_SIZE, error_out=False
-    )
+    return statement
 
 
 _STATE_ORDER = (
@@ -317,6 +328,28 @@ def latest_event_id(project: Proyecto, task=None) -> int:
     )
 
     return db.session.scalar(db.select(func.max(ProjectHistory.id)).where(of)) or 0
+
+
+def latest_changes(projects: Iterable[Proyecto]) -> dict[int, datetime]:
+    """Cuándo cambió algo por última vez en cada proyecto, por su id. Antes de su primer contenido
+    no hay historial: cuenta su última edición o su creación."""
+    projects = list(projects)
+    events = dict(
+        db.session.execute(
+            db.select(ProjectHistory.proyecto_id, func.max(ProjectHistory.fecha_hora))
+            .where(ProjectHistory.proyecto_id.in_([project.id for project in projects]))
+            .group_by(ProjectHistory.proyecto_id)
+        ).all()
+    )
+
+    return {
+        project.id: max(
+            filter(
+                None, (events.get(project.id), project.fecha_modificacion, project.fecha_creacion)
+            )
+        )
+        for project in projects
+    }
 
 
 def favorite_ids(user, projects) -> set[int]:

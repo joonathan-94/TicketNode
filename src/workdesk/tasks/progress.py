@@ -9,7 +9,7 @@ No se guarda: se calcula con una sola lectura de las tareas y así no puede qued
 - Las canceladas y los hitos no cuentan.
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -90,6 +90,20 @@ class ProjectProgress:
     def total(self) -> int:
         """Las tareas que hay que hacer: las que no tienen subtareas y no se cancelaron."""
         return len(self._leaves())
+
+    @property
+    def unfinished(self) -> list[TaskNode]:
+        """Las que quedan por hacer, sin las que tienen subtareas: contarían dos veces."""
+        return [node for node in self._leaves() if node.category != TaskCategory.HECHA]
+
+    def in_order(self) -> Iterator[TaskNode]:
+        """Todas, en el orden del árbol: cada una seguida de sus subtareas."""
+        pending = self._roots[::-1]
+
+        while pending:
+            node = pending.pop()
+            yield node
+            pending += reversed(node.children)
 
     def _leaves(self) -> list[TaskNode]:
         return [

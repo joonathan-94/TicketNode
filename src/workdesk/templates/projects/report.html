@@ -1,0 +1,139 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb %}
+{% from "projects/_macros.html" import day, health_badge, project_state, task_dates, tone_badge %}
+
+{# El proyecto en una hoja, para una reunión (docs/11, 41.1 undecies). Al imprimir queda solo la
+   hoja (css/project-report.css), siempre con el tema claro. #}
+{% block title %}Informe de {{ project.codigo }} {{ project.nombre }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project-report.css') }}">
+{% endblock %}
+
+{# Los de una con subtareas están en ellas. #}
+{% macro people(task) %}
+    {%- if task.responsables_vigentes %}{{ task.responsables_vigentes|map(attribute='usuario')|map(attribute='nombre')|join(', ') }}
+    {%- else %}{{ '—' if progress.has_children(task.id) else 'Sin responsable' }}{% endif -%}
+{% endmacro %}
+
+{% macro dates(task) %}{% if task.fecha_inicio or task.fecha_fin %}{{ task_dates(task, today) }}{% else %}Sin fecha{% endif %}{% endmacro %}
+
+{% block content %}
+    <div class="report-tools">
+        {{ breadcrumb([
+            ("Proyectos", url_for('projects.index')),
+            (project.codigo, url_for('projects.detail', public_id=project.public_id)),
+            ("Informe", None),
+        ]) }}
+        <p class="d-flex flex-wrap align-items-center gap-3">
+            {# Lo muestra common/print.js. #}
+            <button class="btn btn-primary" type="button" data-print hidden>
+                <i class="bi bi-printer me-1" aria-hidden="true"></i>
+                Imprimir
+            </button>
+            <span class="small text-muted">También con Ctrl + P, que permite guardarlo como PDF.</span>
+        </p>
+    </div>
+
+    <article class="card card-body report">
+        <header class="report__head">
+            <h1 class="h4 mb-1 text-break">{{ project.nombre }}</h1>
+            <p class="mb-0 small">
+                {{ project.codigo }} · {{ project_state(project) }}
+                · {{ project.metodologia_nombre }}
+                {% if project.grupo %}· {{ project.grupo.nombre }}{% endif %}
+            </p>
+            <p class="mb-0 small text-secondary">Informe del {{ now|local_datetime }}</p>
+        </header>
+
+        {% if project.objetivo %}
+            <section aria-labelledby="r-goal">
+                <h2 class="h6" id="r-goal">Objetivo</h2>
+                <p class="project-goal mb-0">{{ project.objetivo }}</p>
+            </section>
+        {% endif %}
+
+        <section aria-labelledby="r-health">
+            <h2 class="h6" id="r-health">Cómo va</h2>
+            {% if update %}
+                <p class="mb-1">{{ health_badge(update.nivel) }} <span class="small text-secondary">{{ update.usuario.nombre }} {{ update.usuario.apellido }}, {{ update.fecha_hora|local_datetime }}</span></p>
+                <p class="project-goal mb-2">{{ update.texto }}</p>
+            {% endif %}
+            {% if health.level %}
+                <p class="mb-0 small">Según sus fechas: {{ health_badge(health.level) }} {{ health.reasons|join(' ') }}</p>
+            {% elif not update %}
+                <p class="mb-0 text-secondary">Todavía nadie ha contado cómo va.</p>
+            {% endif %}
+        </section>
+
+        <section aria-labelledby="r-figures">
+            <h2 class="h6" id="r-figures">En cifras</h2>
+            <dl class="report__figures">
+                <div><dt>Avance</dt><dd>{{ progress.percent }} %</dd></div>
+                <div><dt>Tareas hechas</dt><dd>{{ progress.done }} de {{ progress.total }}</dd></div>
+                {% if not project.solo_lectura %}<div><dt>Vencidas</dt><dd>{{ health.overdue }}</dd></div>{% endif %}
+                <div><dt>Inicio</dt><dd>{{ day(project.fecha_inicio) if project.fecha_inicio else 'Sin fecha' }}</dd></div>
+                <div>
+                    {% if project.fecha_fin_real %}<dt>{{ project.estado_nombre }}</dt><dd>{{ day(project.fecha_fin_real) }}</dd>
+                    {% else %}<dt>Término previsto</dt><dd>{{ day(project.fecha_fin) if project.fecha_fin else 'Sin fecha' }}</dd>{% endif %}
+                </div>
+                {% if baseline %}<div><dt>Última línea base</dt><dd>{{ day(baseline.fecha_hora) }}</dd></div>{% endif %}
+            </dl>
+        </section>
+
+        {% if milestones and not project.solo_lectura %}
+            <section aria-labelledby="r-milestones">
+                <h2 class="h6" id="r-milestones">Próximos hitos</h2>
+                <ul class="mb-0">{% for task in milestones %}<li>{{ day(task.fecha_fin) }}: {{ task.titulo }}</li>{% endfor %}</ul>
+            </section>
+        {% endif %}
+
+        {% if attention and not project.solo_lectura %}
+            <section aria-labelledby="r-attention">
+                <h2 class="h6" id="r-attention">Necesitan atención</h2>
+                <table class="table table-sm table-stack align-middle mb-0">
+                    <thead><tr><th scope="col">Tarea</th><th scope="col">Responsables</th><th scope="col">Fechas</th></tr></thead>
+                    <tbody>
+                        {% for task in attention %}
+                            <tr>
+                                <td class="text-break">{{ task.codigo }} {{ task.titulo }}{% if task.bloqueada %}<span class="d-block small">Bloqueada: {{ task.motivo_bloqueo }}</span>{% endif %}</td>
+                                <td>{{ people(task) }}</td>
+                                <td>{{ dates(task) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        {% endif %}
+
+        {% if tasks %}
+            <section aria-labelledby="r-tasks">
+                <h2 class="h6" id="r-tasks">Avance por tarea principal</h2>
+                <table class="table table-sm table-stack align-middle mb-0">
+                    <thead><tr><th scope="col">Tarea</th><th scope="col">Estado</th><th scope="col">Responsables</th><th scope="col">Fechas</th><th scope="col">Avance</th></tr></thead>
+                    <tbody>
+                        {% for task in tasks %}
+                            <tr>
+                                <td class="text-break">{{ task.codigo }} {{ task.titulo }}</td>
+                                <td>{{ tone_badge(task.estado) }}</td>
+                                <td>{{ people(task) }}</td>
+                                <td>{{ dates(task) }}</td>
+                                <td>{% if task.es_hito %}Hito{% else %}{{ progress.percent_of(task.id) }} %{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        {% endif %}
+
+        <section aria-labelledby="r-people">
+            <h2 class="h6" id="r-people">Personas</h2>
+            <p class="mb-0">{% for member in project.miembros_vigentes %}{{ member.usuario.nombre }} {{ member.usuario.apellido }}{% if member.es_responsable %} (responsable){% endif %}{{ ', ' if not loop.last }}{% endfor %}</p>
+        </section>
+    </article>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/print.js') }}"></script>
+{% endblock %}
