@@ -1,13 +1,13 @@
-"""Las páginas de error (`src/workdesk/errors.py`).
+"""Las páginas de error (`src/ticketnode/errors.py`).
 
-Cualquier error HTTP recibe la página de WorkDesk, no la genérica de Werkzeug, y ninguna
+Cualquier error HTTP recibe la página de TicketNode, no la genérica de Werkzeug, y ninguna
 deja ver nada técnico: ni el mensaje de la excepción, ni la ruta interna, ni la pila.
 """
 
 import pytest
 from werkzeug.exceptions import Conflict, ServiceUnavailable
 
-BRAND = "WorkDesk"
+BRAND = "TicketNode"
 
 
 @pytest.fixture()
@@ -55,7 +55,7 @@ def test_a_method_the_route_does_not_accept_gets_its_own_page_and_the_allow_head
     assert {"GET", "POST"} <= {m.strip() for m in response.headers["Allow"].split(",")}
 
 
-def test_an_error_without_its_own_text_still_gets_the_workdesk_page(broken_routes, client):
+def test_an_error_without_its_own_text_still_gets_the_ticketnode_page(broken_routes, client):
     response = client.get("/_prueba/conflicto")
     body = response.get_data(as_text=True)
 

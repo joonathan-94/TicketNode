@@ -7,17 +7,17 @@ from html import unescape
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import DependencyType, ProjectEvent, TaskCategory
-from src.workdesk.projects.history import describe
-from src.workdesk.projects.service import set_archived
-from src.workdesk.sla import work_calendar
-from src.workdesk.tasks.dependencies import list_dependencies
-from src.workdesk.tasks.dependency_changes import add_dependency
-from src.workdesk.tasks.gantt import load_gantt
-from src.workdesk.tasks.views import TaskFilters
-from src.workdesk.tasks.workdays import Workdays
-from src.workdesk.worktime import WorkCalendar
+from src.ticketnode.extensions import db
+from src.ticketnode.models import DependencyType, ProjectEvent, TaskCategory
+from src.ticketnode.projects.history import describe
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.sla import work_calendar
+from src.ticketnode.tasks.dependencies import list_dependencies
+from src.ticketnode.tasks.dependency_changes import add_dependency
+from src.ticketnode.tasks.gantt import load_gantt
+from src.ticketnode.tasks.views import TaskFilters
+from src.ticketnode.tasks.workdays import Workdays
+from src.ticketnode.worktime import WorkCalendar
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.task_helpers import (
@@ -548,7 +548,7 @@ def test_the_task_page_tells_its_slack(client, app, team, plan):
 
 def test_the_panel_tells_it_too(client, team, plan):
     login(client, team["tec"])
-    page = client.get(f"/tasks/{plan.paint}/panel", headers={"X-WorkDesk-Fetch": "1"})
+    page = client.get(f"/tasks/{plan.paint}/panel", headers={"X-TicketNode-Fetch": "1"})
 
     assert "Holgura 3 días laborales" in seen(text(page))
 

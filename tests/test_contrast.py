@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-APP_CSS = Path(__file__).resolve().parent.parent / "src" / "workdesk" / "static" / "css" / "app.css"
+APP_CSS = Path(__file__).resolve().parent.parent / "src" / "ticketnode" / "static" / "css" / "app.css"
 
 TEXT = 4.5
 NON_TEXT = 3.0

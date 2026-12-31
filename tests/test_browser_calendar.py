@@ -6,10 +6,10 @@ from itertools import pairwise
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import User
-from src.workdesk.projects.service import create_project
-from src.workdesk.tasks.service import create_task
+from src.ticketnode.extensions import db
+from src.ticketnode.models import User
+from src.ticketnode.projects.service import create_project
+from src.ticketnode.tasks.service import create_task
 from tests import test_browser, test_browser_gantt
 from tests.test_browser import expect, horizontal_overflow, inspect
 

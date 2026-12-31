@@ -7,9 +7,9 @@ historial, la visibilidad por rol y las pantallas.
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.groups.service import create_group, deactivate_group
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.groups.service import create_group, deactivate_group
+from src.ticketnode.models import (
     Grupo,
     TicketEvent,
     TicketHistory,
@@ -17,7 +17,7 @@ from src.workdesk.models import (
     TransicionEstado,
     User,
 )
-from src.workdesk.tickets.assignment import (
+from src.ticketnode.tickets.assignment import (
     assign_technician,
     escalate_ticket,
     list_assignable_technicians,
@@ -25,9 +25,9 @@ from src.workdesk.tickets.assignment import (
     set_group,
     unassign_technician,
 )
-from src.workdesk.tickets.history import describe_history_changes
-from src.workdesk.tickets.service import TicketRuleError
-from src.workdesk.tickets.versioning import (
+from src.ticketnode.tickets.history import describe_history_changes
+from src.ticketnode.tickets.service import TicketRuleError
+from src.ticketnode.tickets.versioning import (
     TicketClosedError,
     TicketConflictError,
 )

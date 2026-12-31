@@ -9,14 +9,14 @@ from sqlalchemy import text as sql
 from sqlalchemy import update as sql_update
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import RaidLevel, RegistroRaid, Tarea, User
-from src.workdesk.models.registro_raid import MAX_RAID_TEXT_LENGTH, RAID_KINDS
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.history import describe
-from src.workdesk.projects.members import adjust_memberships, remove_member
-from src.workdesk.projects.raid import (
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import RaidLevel, RegistroRaid, Tarea, User
+from src.ticketnode.models.registro_raid import MAX_RAID_TEXT_LENGTH, RAID_KINDS
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.history import describe
+from src.ticketnode.projects.members import adjust_memberships, remove_member
+from src.ticketnode.projects.raid import (
     RAID_VIEWS,
     RaidFilters,
     close_raid,
@@ -29,15 +29,15 @@ from src.workdesk.projects.raid import (
     reopen_raid,
     update_raid,
 )
-from src.workdesk.projects.service import (
+from src.ticketnode.projects.service import (
     ACTIONS,
     change_state,
     delete_project,
     set_archived,
 )
-from src.workdesk.scheduler import run_once, run_raid_reviews
-from src.workdesk.security import can_edit_raid
-from src.workdesk.sla.periods import current_time
+from src.ticketnode.scheduler import run_once, run_raid_reviews
+from src.ticketnode.security import can_edit_raid
+from src.ticketnode.sla.periods import current_time
 from tests import group_helpers, project_helpers
 from tests.project_helpers import member_of, new_project, team_project, who
 from tests.task_helpers import (

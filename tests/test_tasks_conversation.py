@@ -8,21 +8,21 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from werkzeug.datastructures import FileStorage
 
-from src.workdesk.attached_files import attachment_path
-from src.workdesk.extensions import db
-from src.workdesk.models import Attachment, Comment, Mencion, Notificacion
-from src.workdesk.projects.base import ProjectRuleError
-from src.workdesk.projects.history import shown_event
-from src.workdesk.projects.service import set_archived
-from src.workdesk.retention import run_retention
-from src.workdesk.tasks import files
-from src.workdesk.tasks.comments import (
+from src.ticketnode.attached_files import attachment_path
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Attachment, Comment, Mencion, Notificacion
+from src.ticketnode.projects.base import ProjectRuleError
+from src.ticketnode.projects.history import shown_event
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.retention import run_retention
+from src.ticketnode.tasks import files
+from src.ticketnode.tasks.comments import (
     add_comment,
     delete_comment,
     edit_comment,
     list_comments,
 )
-from src.workdesk.tasks.mentions import highlight, mentioned_people
+from src.ticketnode.tasks.mentions import highlight, mentioned_people
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.task_helpers import event_names, events, new_task, notice_types, notices

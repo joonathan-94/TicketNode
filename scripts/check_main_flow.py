@@ -1,7 +1,7 @@
-"""Recorre el flujo principal de WorkDesk en un navegador de verdad.
+"""Recorre el flujo principal de TicketNode en un navegador de verdad.
 
 Sirve para comprobar una instalación (la propia o una limpia recién hecha) sin hacer clic a
-mano. Con WorkDesk en marcha y los datos de demostración cargados (`seed-demo`,
+mano. Con TicketNode en marcha y los datos de demostración cargados (`seed-demo`,
 `seed-demo-tickets`):
 
     python scripts/check_main_flow.py --base http://127.0.0.1:5000 --password CONTRASEÑA_DEMO
@@ -71,7 +71,7 @@ def expect(page, text: str, step: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--base", default="http://127.0.0.1:5000", help="dirección de WorkDesk")
+    parser.add_argument("--base", default="http://127.0.0.1:5000", help="dirección de TicketNode")
     parser.add_argument("--password", required=True, help="contraseña de las cuentas de demostración")
     args = parser.parse_args()
     base = args.base.rstrip("/")

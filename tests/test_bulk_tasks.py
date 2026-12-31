@@ -5,13 +5,13 @@ from threading import Thread
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Prioridad, TaskCategory
-from src.workdesk.projects.base import ProjectRuleError
-from src.workdesk.projects.service import set_archived
-from src.workdesk.projects.states import update_state
-from src.workdesk.tasks import bulk
-from src.workdesk.tasks.service import set_following
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Prioridad, TaskCategory
+from src.ticketnode.projects.base import ProjectRuleError
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.projects.states import update_state
+from src.ticketnode.tasks import bulk
+from src.ticketnode.tasks.service import set_following
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, roles_of, team_project, who
 from tests.task_helpers import (

@@ -8,11 +8,11 @@ from time import perf_counter
 
 import pytest
 
-from src.workdesk.models import DependencyType, TaskCategory
-from src.workdesk.tasks.progress import TaskNode
-from src.workdesk.tasks.schedule import Link, Schedule, Span, gap, off_workdays
-from src.workdesk.tasks.workdays import ONE_DAY, Workdays
-from src.workdesk.worktime import BusinessClock, WorkCalendar
+from src.ticketnode.models import DependencyType, TaskCategory
+from src.ticketnode.tasks.progress import TaskNode
+from src.ticketnode.tasks.schedule import Link, Schedule, Span, gap, off_workdays
+from src.ticketnode.tasks.workdays import ONE_DAY, Workdays
+from src.ticketnode.worktime import BusinessClock, WorkCalendar
 
 FI, II, FF, IF = DependencyType
 C = TaskCategory

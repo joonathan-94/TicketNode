@@ -20,34 +20,34 @@ from zoneinfo import ZoneInfo
 import pytest
 from sqlalchemy import event
 
-from src.workdesk import settings
-from src.workdesk.catalogs.service import (
+from src.ticketnode import settings
+from src.ticketnode.catalogs.service import (
     list_categories,
     list_locations,
     list_priorities,
     list_states,
 )
-from src.workdesk.configuration import save_setting
-from src.workdesk.extensions import db
-from src.workdesk.models import Categoria, Grupo, Prioridad, StateAction, User
-from src.workdesk.reports import (
+from src.ticketnode.configuration import save_setting
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Categoria, Grupo, Prioridad, StateAction, User
+from src.ticketnode.reports import (
     Period,
     ReportFilters,
     build_report,
     preset_period,
     resolve_period,
 )
-from src.workdesk.reports.queries import MAX_PERIOD_DAYS, Comparison, Count
-from src.workdesk.tickets.assignment import assign_technician
-from src.workdesk.tickets.lifecycle import change_state
-from src.workdesk.tickets.queries import (
+from src.ticketnode.reports.queries import MAX_PERIOD_DAYS, Comparison, Count
+from src.ticketnode.tickets.assignment import assign_technician
+from src.ticketnode.tickets.lifecycle import change_state
+from src.ticketnode.tickets.queries import (
     TAB_ALL,
     TicketFilters,
     list_group_options,
     list_technician_options,
     list_tickets,
 )
-from src.workdesk.tickets.routes.listing import read_listing_filters
+from src.ticketnode.tickets.routes.listing import read_listing_filters
 from tests.demo_data import DEMO_PASSWORD, NOW, SOLICITANTES
 from tests.ticket_helpers import login, make_ticket, person, ticket_by_public_id
 
@@ -404,7 +404,7 @@ def test_a_figure_cannot_replace_a_filter_of_the_report(app):
     reemplazara contaría otra cosa que su listado, así que se rechaza."""
     from flask_login import AnonymousUserMixin
 
-    from src.workdesk.reports.queries import _Columns
+    from src.ticketnode.reports.queries import _Columns
 
     with app.app_context():
         columns = _Columns(AnonymousUserMixin(), NOW, TicketFilters(category_id=1))

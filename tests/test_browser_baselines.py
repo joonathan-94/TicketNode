@@ -5,12 +5,12 @@ from datetime import date, timedelta
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Proyecto, Tarea
-from src.workdesk.projects.baselines import save_baseline
-from src.workdesk.seeds.demo_projects_data import RENEWAL
-from src.workdesk.sla import work_calendar
-from src.workdesk.worktime import WorkCalendar
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Proyecto, Tarea
+from src.ticketnode.projects.baselines import save_baseline
+from src.ticketnode.seeds.demo_projects_data import RENEWAL
+from src.ticketnode.sla import work_calendar
+from src.ticketnode.worktime import WorkCalendar
 from tests import test_browser, test_browser_gantt
 from tests.test_browser import expect, horizontal_overflow, inspect
 from tests.test_browser_gantt import bar, row, settled

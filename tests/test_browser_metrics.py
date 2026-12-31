@@ -3,9 +3,9 @@ accesibilidad en los dos temas (docs/11, 41.1 sexies)."""
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Proyecto
-from src.workdesk.seeds.demo_projects_data import PORTAL
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Proyecto
+from src.ticketnode.seeds.demo_projects_data import PORTAL
 from tests import test_browser, test_browser_gantt
 from tests.test_browser import (
     enter,

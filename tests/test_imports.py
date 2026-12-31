@@ -6,17 +6,17 @@ import re
 
 import pytest
 
-from src.workdesk.assets.importer import ASSET_IMPORT
-from src.workdesk.assets.importer import MAX_ROWS as MAX_ASSETS
-from src.workdesk.extensions import db
-from src.workdesk.imports.reader import (
+from src.ticketnode.assets.importer import ASSET_IMPORT
+from src.ticketnode.assets.importer import MAX_ROWS as MAX_ASSETS
+from src.ticketnode.extensions import db
+from src.ticketnode.imports.reader import (
     MAX_FILE_BYTES,
     ImportFileError,
     decode,
     read_rows,
     template_csv,
 )
-from src.workdesk.models import (
+from src.ticketnode.models import (
     Activo,
     ActivoAsignacion,
     AdminAuditLog,
@@ -24,9 +24,9 @@ from src.workdesk.models import (
     Ubicacion,
     User,
 )
-from src.workdesk.security import verify_password
-from src.workdesk.users.importer import MAX_ROWS as MAX_USERS
-from src.workdesk.users.importer import USER_IMPORT
+from src.ticketnode.security import verify_password
+from src.ticketnode.users.importer import MAX_ROWS as MAX_USERS
+from src.ticketnode.users.importer import USER_IMPORT
 from tests.ticket_helpers import login, text
 
 ASSETS = "/assets/import"
@@ -69,7 +69,7 @@ def admin(app, client, make_user):
 
         db.session.commit()
 
-    login(client, make_user("ADMINISTRADOR", "jefa", email="jefa@workdesk.local"))
+    login(client, make_user("ADMINISTRADOR", "jefa", email="jefa@ticketnode.local"))
 
 
 # --- Leer el archivo ------------------------------------------------------------------------
@@ -293,7 +293,7 @@ def test_users_get_a_different_password_shown_only_once(app, client, admin):
         ("Ana;Rojas;ana.r;a@x.cl;Administrador", "Administrador se crea a mano"),
         ("Ana;Rojas;ana.r;a@x.cl;Jefe", "Usa Solicitante, Técnico o Supervisor"),
         ("Ana;Rojas;jefa;a@x.cl;Solicitante", "Ya existe una cuenta con ese nombre de usuario."),
-        ("Ana;Rojas;ana.r;JEFA@workdesk.local;Solicitante", "Ya existe una cuenta con ese correo."),
+        ("Ana;Rojas;ana.r;JEFA@ticketnode.local;Solicitante", "Ya existe una cuenta con ese correo."),
         (";Rojas;ana.r;a@x.cl;Solicitante", "nombre"),
         ("Ana;Rojas;á b;a@x.cl;Solicitante", "Usuario"),
         ("Ana;Rojas;ana.r;correo;Solicitante", "Correo"),
@@ -324,8 +324,8 @@ def test_the_preview_never_computes_a_password_hash(client, admin, monkeypatch):
     def fail(_password):
         raise AssertionError("se calculó un hash")
 
-    monkeypatch.setattr("src.workdesk.users.importer.hash_password", fail)
-    monkeypatch.setattr("src.workdesk.auth.credentials.hash_password", fail)
+    monkeypatch.setattr("src.ticketnode.users.importer.hash_password", fail)
+    monkeypatch.setattr("src.ticketnode.auth.credentials.hash_password", fail)
     content = USER_HEADER + "".join(f"Ana;Rojas;ana.{i};a{i}@x.cl;Solicitante\n" for i in range(MAX_USERS))
 
     assert f"Importar {MAX_USERS} filas" in text(upload(client, USERS, content))

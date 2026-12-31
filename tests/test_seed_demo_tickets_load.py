@@ -6,8 +6,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     AdminAuditLog,
     Categoria,
     Notificacion,
@@ -19,15 +19,15 @@ from src.workdesk.models import (
     Ubicacion,
     User,
 )
-from src.workdesk.seeds import (
+from src.ticketnode.seeds import (
     seed_demo_tickets,
 )
-from src.workdesk.seeds.demo_tickets_data import (
+from src.ticketnode.seeds.demo_tickets_data import (
     DEMO_TICKETS,
     MARCOLETA,
     MATTA,
 )
-from src.workdesk.tickets.service import create_ticket
+from src.ticketnode.tickets.service import create_ticket
 from tests.demo_data import DEMO_PASSWORD, NOW, ZONE, prepare
 from tests.seed_helpers import (
     by_clave,
@@ -424,7 +424,7 @@ def few(monkeypatch):
     """El comando carga solo estos dos tickets: uno usa la categoría «Redes» y el otro, la
     ubicación de Matta."""
     tickets = demo_tickets("wifi-sala-reuniones", "impresora-segundo-piso")
-    monkeypatch.setattr("src.workdesk.seeds.demo_tickets.loader.DEMO_TICKETS", tickets)
+    monkeypatch.setattr("src.ticketnode.seeds.demo_tickets.loader.DEMO_TICKETS", tickets)
 
     return tickets
 
@@ -544,7 +544,7 @@ def test_a_failed_load_does_not_leave_the_demo_catalogs_behind(app, few, monkeyp
     def fail(ticket):
         raise RuntimeError("fallo a mitad de la carga")
 
-    monkeypatch.setattr("src.workdesk.seeds.demo_tickets.loader.rebuild_ticket_periods", fail)
+    monkeypatch.setattr("src.ticketnode.seeds.demo_tickets.loader.rebuild_ticket_periods", fail)
 
     with app.app_context():
         try:

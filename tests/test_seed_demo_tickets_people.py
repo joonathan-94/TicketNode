@@ -8,17 +8,17 @@ from pathlib import Path
 
 import pytest
 
-from src.workdesk.attached_files import attachment_path
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.attached_files import attachment_path
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     TicketEvent,
 )
-from src.workdesk.seeds import (
+from src.ticketnode.seeds import (
     DemoTicketsError,
     seed_demo_tickets,
 )
-from src.workdesk.seeds.demo_tickets import validate_demo_tickets
-from src.workdesk.seeds.demo_tickets_data import (
+from src.ticketnode.seeds.demo_tickets import validate_demo_tickets
+from src.ticketnode.seeds.demo_tickets_data import (
     DEMO_TICKETS,
     DemoAdjustment,
 )
@@ -303,7 +303,7 @@ def test_requester_dates_follow_a_refresh_in_order(app, refreshed):
 
 
 def test_a_hand_made_requester_change_follows_the_refresh(app, seeded):
-    from src.workdesk.tickets.requesters import add_requester, remove_requester
+    from src.ticketnode.tickets.requesters import add_requester, remove_requester
 
     later = NOW + timedelta(days=3)
 
@@ -527,7 +527,7 @@ def test_comment_dates_follow_a_refresh(app, refreshed):
 
 
 def test_a_hand_made_edit_and_deletion_follow_the_refresh_in_order(app, seeded):
-    from src.workdesk.tickets.comments import delete_comment, edit_comment
+    from src.ticketnode.tickets.comments import delete_comment, edit_comment
 
     later = NOW + timedelta(days=3)
 
@@ -684,7 +684,7 @@ def test_running_the_seed_again_neither_duplicates_nor_removes_files(app, seeded
 
 
 def test_a_hand_made_file_deletion_follows_the_refresh(app, seeded):
-    from src.workdesk.tickets.attachments import delete_attachment
+    from src.ticketnode.tickets.attachments import delete_attachment
 
     later = NOW + timedelta(days=3)
 

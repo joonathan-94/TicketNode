@@ -1,7 +1,7 @@
-# Ruff de WorkDesk.
+# Ruff de TicketNode.
 #
 # Se conserva el conjunto de reglas por defecto de Ruff y se añade un límite de
-# complejidad: ninguna función de `src/workdesk` supera 12 de complejidad ciclomática,
+# complejidad: ninguna función de `src/ticketnode` supera 12 de complejidad ciclomática,
 # 12 ramas ni 50 sentencias. El límite existe para que una función no vuelva a
 # crecer hasta ser imposible de leer sin que alguien lo note (al cerrar v0.5.0 `cli.py`
 # tenía una de complejidad 33 y el seed de tickets una de 52: ver docs/12).

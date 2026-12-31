@@ -14,17 +14,17 @@ from pathlib import Path
 
 import pytest
 
-from src.workdesk.audit import AuditAction
-from src.workdesk.configuration import SettingConflictError, forget_cached_settings
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.configuration import SettingConflictError, forget_cached_settings
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Configuracion,
     Notificacion,
     NotificationEvent,
     User,
 )
-from src.workdesk.notifications import events as dispatch
-from src.workdesk.notifications.preferences import (
+from src.ticketnode.notifications import events as dispatch
+from src.ticketnode.notifications.preferences import (
     AUDIENCE_LABELS,
     RULES,
     TABLE_KEY,
@@ -34,8 +34,8 @@ from src.workdesk.notifications.preferences import (
     preferences_token,
     save_disabled_keys,
 )
-from src.workdesk.tickets.assignment import assign_technician
-from src.workdesk.tickets.comments import add_comment
+from src.ticketnode.tickets.assignment import assign_technician
+from src.ticketnode.tickets.comments import add_comment
 from tests.sla_helpers import work_on
 from tests.ticket_helpers import (
     audit_entries,

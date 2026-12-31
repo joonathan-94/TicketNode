@@ -1,9 +1,9 @@
 import pytest
 from flask_login import AnonymousUserMixin
 
-from src.workdesk.extensions import db
-from src.workdesk.models import User
-from src.workdesk.security import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import User
+from src.ticketnode.security import (
     RoleCode,
     can_manage_users,
     can_view_audit,

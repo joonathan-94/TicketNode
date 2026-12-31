@@ -1,0 +1,30 @@
+{# Lo que comparten las dos páginas de «Métricas»: la de los sprints y la del flujo. #}
+
+{% macro figure(label, value, hint) %}
+    <div class="card sprint-figure">
+        <dt class="sprint-figure__label">{{ label }}</dt>
+        <dd class="sprint-figure__value">{{ value }}</dd>
+        <dd class="sprint-figure__hint">{{ hint }}</dd>
+    </div>
+{% endmacro %}
+
+{# Unos enlaces de los que uno está elegido: `items` trae la dirección, el texto y si es el actual. #}
+{% macro pills(items, label) %}
+    <ul class="nav nav-pills" aria-label="{{ label }}">
+        {% for url, text, current in items %}
+            <li class="nav-item"><a class="nav-link{{ ' active' if current }}" href="{{ url }}" {% if current %}aria-current="page"{% endif %}>{{ text }}</a></li>
+        {% endfor %}
+    </ul>
+{% endmacro %}
+
+{# Solo un proyecto Scrum tiene las dos. #}
+{% macro metrics_pages(project, current) %}
+    {% if project.usa_sprints %}
+        {{ pills([
+            (url_for('projects.metrics_page', public_id=project.public_id), 'Sprints', current == 'sprints'),
+            (url_for('projects.flow_page', public_id=project.public_id), 'Flujo', current == 'flujo'),
+        ], 'Qué medir') }}
+    {% endif %}
+{% endmacro %}
+
+{% macro team_note() %}<p class="sprint-chart__about mb-0">Estos datos son del equipo completo. TicketNode no mide a cada persona.</p>{% endmacro %}

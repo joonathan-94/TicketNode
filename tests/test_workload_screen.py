@@ -12,10 +12,10 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Grupo, User
-from src.workdesk.sla.queries import SlaFilter
-from src.workdesk.tickets.queries import TAB_ALL, TicketFilters, list_tickets
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Grupo, User
+from src.ticketnode.sla.queries import SlaFilter
+from src.ticketnode.tickets.queries import TAB_ALL, TicketFilters, list_tickets
 from tests.demo_data import DEMO_PASSWORD, SOLICITANTES
 from tests.ticket_helpers import login, text
 
@@ -257,7 +257,7 @@ def test_the_distribution_goes_from_the_highest_priority_and_fills_the_bar():
     100 y van de la prioridad más alta a la más baja, sin los que no tienen tickets."""
     from types import SimpleNamespace
 
-    from src.workdesk.workload.routes import distribution_segments
+    from src.ticketnode.workload.routes import distribution_segments
 
     low, medium, high, critical = (SimpleNamespace(id=i, nombre=n) for i, n in enumerate(("Baja", "Media", "Alta", "Crítica"), 1))
     segments = distribution_segments({1: 1, 3: 1, 4: 1}, [low, medium, high, critical])

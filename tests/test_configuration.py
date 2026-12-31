@@ -24,9 +24,9 @@ import pytest
 from flask import request
 from sqlalchemy import event
 
-from src.workdesk import configuration, settings
-from src.workdesk.audit import AuditAction
-from src.workdesk.configuration import (
+from src.ticketnode import configuration, settings
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.configuration import (
     SettingConflictError,
     SettingRuleError,
     effective_values,
@@ -39,9 +39,9 @@ from src.workdesk.configuration import (
     state_token,
     value_of,
 )
-from src.workdesk.extensions import db
-from src.workdesk.models import Configuracion, User
-from src.workdesk.settings import ALL_SETTINGS, INT_SETTINGS
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Configuracion, User
+from src.ticketnode.settings import ALL_SETTINGS, INT_SETTINGS
 from tests.ticket_helpers import audit_entries, login, run_in_threads
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -413,7 +413,7 @@ def test_the_failed_attempts_limit_comes_from_the_configuration(app, client, adm
 
 
 def test_the_minimum_password_length_comes_from_the_configuration(app, admin_user):
-    from src.workdesk.auth.credentials import _min_length
+    from src.ticketnode.auth.credentials import _min_length
 
     _set(app, admin_user, settings.PASSWORD_MIN_LENGTH, 20)
 
@@ -463,7 +463,7 @@ def test_only_requests_that_carry_files_pay_for_reading_the_configuration(app):
 
 
 def test_the_scheduler_does_not_keep_a_value_read_in_a_previous_pass(app, admin_user):
-    from src.workdesk import scheduler
+    from src.ticketnode import scheduler
 
     # Otro proceso (el servidor web) cambia el valor mientras el planificador sigue vivo.
     with app.app_context():
@@ -500,8 +500,8 @@ def test_no_module_reads_a_setting_from_app_config_directly():
     direct = re.compile(rf"""config(?:\.get\(|\[)\s*["'](?:{keys})["']""")
     offenders = []
 
-    for path in (ROOT / "src" / "workdesk").rglob("*.py"):
-        if path.name in ALLOWED_TO_READ_CONFIG and path.parent.name == "workdesk":
+    for path in (ROOT / "src" / "ticketnode").rglob("*.py"):
+        if path.name in ALLOWED_TO_READ_CONFIG and path.parent.name == "ticketnode":
             continue
 
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

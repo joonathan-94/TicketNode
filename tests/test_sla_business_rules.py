@@ -18,18 +18,18 @@ vence a las 16:00; uno Media (12 h), el martes a las 13:00.
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.groups.service import create_group
-from src.workdesk.models import CommentType, StateAction
-from src.workdesk.sla.evaluation import SlaStatus, evaluate_ticket_sla
-from src.workdesk.sla.periods import list_periods
-from src.workdesk.tickets.assignment import (
+from src.ticketnode.extensions import db
+from src.ticketnode.groups.service import create_group
+from src.ticketnode.models import CommentType, StateAction
+from src.ticketnode.sla.evaluation import SlaStatus, evaluate_ticket_sla
+from src.ticketnode.sla.periods import list_periods
+from src.ticketnode.tickets.assignment import (
     assign_technician,
     escalate_ticket,
     set_group,
     unassign_technician,
 )
-from src.workdesk.tickets.comments import add_comment
+from src.ticketnode.tickets.comments import add_comment
 from tests.sla_helpers import (
     act,
     at,

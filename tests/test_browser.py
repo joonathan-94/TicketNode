@@ -1,4 +1,4 @@
-"""WorkDesk en un navegador de verdad: lo que ninguna otra prueba ve.
+"""TicketNode en un navegador de verdad: lo que ninguna otra prueba ve.
 
 El resto de la suite habla con la aplicación por el cliente de pruebas de Flask, que no
 ejecuta JavaScript ni aplica la política de contenido. Aquí un Edge real (Playwright, con
@@ -22,7 +22,7 @@ ejecutarse.
   petición de un estático (`static_assets.py`).
 
 Si Playwright no está instalado, o no hay un Edge en el equipo, estas pruebas se saltan (como
-las de `pg_dump`). Otro navegador: `WORKDESK_TEST_BROWSER=chrome` (o `chromium`, después de
+las de `pg_dump`). Otro navegador: `TICKETNODE_TEST_BROWSER=chrome` (o `chromium`, después de
 `playwright install chromium`).
 """
 
@@ -42,9 +42,9 @@ import pytest
 from werkzeug.datastructures import FileStorage
 from werkzeug.serving import WSGIRequestHandler, make_server
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import Comment, Estado, Ticket, TipoTarea, User
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import Comment, Estado, Ticket, TipoTarea, User
 from tests.demo_data import DEMO_PASSWORD
 from tests.test_frontend_conventions import DARK_THEME, LIGHT_THEME
 from tests.test_pages_smoke import ALLOWED, ROLE_USERS, TICKET_SCREENS
@@ -54,7 +54,7 @@ from tests.test_ticket_attachments import PDF
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright no está instalado.")
 expect = sync_api.expect
 
-CHANNEL = os.getenv("WORKDESK_TEST_BROWSER", "msedge")
+CHANNEL = os.getenv("TICKETNODE_TEST_BROWSER", "msedge")
 ADMIN_USERNAME = "admin_browser"
 SUPERVISOR_SCREENS = {"assignment", "escalate", "status/close-exceptional"}
 
@@ -343,7 +343,7 @@ def test_every_static_file_is_fingerprinted_and_not_requested_again(seeded, live
     assert live_server.paths[before:]
 
     # El favicon lo pide el navegador por su cuenta (tiene su propia caché, aparte de la
-    # de las páginas): no depende de WorkDesk.
+    # de las páginas): no depende de TicketNode.
     assert [path for path in again if "/img/brand/favicon" not in path] == []
     assert problems.errors == []
 
@@ -398,7 +398,7 @@ def repaint(page) -> list[str]:
 
 # Cambia los atributos de tema de <html> que se le den (`data-wd-theme`, `data-bs-theme`; `null`
 # los quita) y devuelve lo que se pinta distinto. Los colores del tema oscuro los ponen los
-# tokens de WorkDesk (`data-wd-theme`); el modo oscuro de Bootstrap (`data-bs-theme`, con sus
+# tokens de TicketNode (`data-wd-theme`); el modo oscuro de Bootstrap (`data-bs-theme`, con sus
 # propios grises azulados) no debe aportar ninguno: con los tokens claros, pasar solo
 # `data-bs-theme` a oscuro no puede cambiar nada de lo que se ve. Si algo cambia, es un color de
 # Bootstrap que `theme.css` no traduce a un token. La única diferencia que se admite es la
@@ -692,7 +692,7 @@ def test_the_collapsed_sidebar_is_remembered_and_never_animates_on_load(
     page.click("#sidebar-toggle")
 
     # `expect` y no `wait_for_function`: este evalúa texto como código y la política de
-    # contenido de WorkDesk no lo permite (no admite `'unsafe-eval'`).
+    # contenido de TicketNode no lo permite (no admite `'unsafe-eval'`).
     expect(sidebar).to_have_css("width", "72px")
     assert page.get_attribute("#sidebar-toggle", "aria-expanded") == "false"
 
@@ -1285,8 +1285,8 @@ def test_the_more_actions_menu_closes_outside_or_with_escape(seeded, app, live_s
 
 
 def test_typing_a_title_suggests_readable_articles(seeded, app, live_server, browser):
-    from src.workdesk.knowledge.service import create_article, publish_article
-    from src.workdesk.models import ArticleVisibility, Categoria
+    from src.ticketnode.knowledge.service import create_article, publish_article
+    from src.ticketnode.models import ArticleVisibility, Categoria
 
     with app.app_context():
         person = lambda username: db.session.scalar(
@@ -1548,7 +1548,7 @@ def _themed_page(browser, live_server, stored=None, scheme="light", blocked=Fals
     elif stored is not None:
         # Solo la primera vez: después, lo que escriba la página (la copia de la cuenta) se queda.
         context.add_init_script(
-            f"if (localStorage.getItem('workdesk.theme') === null) localStorage.setItem('workdesk.theme', {stored!r});"
+            f"if (localStorage.getItem('ticketnode.theme') === null) localStorage.setItem('ticketnode.theme', {stored!r});"
         )
 
     return context.new_page()
@@ -1605,7 +1605,7 @@ def test_the_theme_also_reaches_the_signed_in_screens(seeded, app, live_server, 
     assert page.url.endswith("/dashboard")
     assert page.evaluate(THEME_ATTRIBUTES) == ["dark", "dark"]
     assert page.evaluate("window.__themeAtBody") == "dark"
-    assert page.evaluate("localStorage.getItem('workdesk.theme')") == "dark"
+    assert page.evaluate("localStorage.getItem('ticketnode.theme')") == "dark"
 
     # Con el atributo, cada token vale lo del tema oscuro y la página se pinta con él.
     tokens = page.evaluate(
@@ -1657,7 +1657,7 @@ def test_the_components_that_open_take_no_color_from_bootstrap_dark(seeded, app,
 
     # Abierto, el menú también pasa la auditoría en los dos temas: era el fondo de la
     # aplicación y no una superficie (su texto secundario daba 4,34:1), y su botón no tenía el
-    # anillo de foco de WorkDesk (el del navegador, en oscuro, daba 1,07:1).
+    # anillo de foco de TicketNode (el del navegador, en oscuro, daba 1,07:1).
     for theme in ("light", "dark"):
         page.evaluate(f"document.documentElement.dataset.wdTheme = '{theme}'")
         page.evaluate("document.documentElement.dataset.bsTheme = document.documentElement.dataset.wdTheme")
@@ -1694,8 +1694,8 @@ def test_what_appears_after_opening_a_screen_passes_the_checks_in_both_themes(
     acciones», una confirmación en un modal, el editor teñido de nota interna, el aviso de
     éxito con la nota ya publicada, el visor de imágenes, las sugerencias de la base de
     conocimiento y un archivo rechazado. Con los colores de cada tema."""
-    from src.workdesk.knowledge.service import create_article, publish_article
-    from src.workdesk.models import ArticleVisibility, Categoria
+    from src.ticketnode.knowledge.service import create_article, publish_article
+    from src.ticketnode.models import ArticleVisibility, Categoria
 
     number = _ticket_with_images(app)
 
@@ -1768,9 +1768,9 @@ def test_what_appears_after_opening_a_screen_passes_the_checks_in_both_themes(
 def test_the_screens_of_an_asset_pass_the_checks_with_real_data(seeded, app, live_server, browser):
     """El recorrido abre el inventario vacío; aquí hay equipos en cada condición, con historial,
     y la baja se confirma en el modal. Quien tiene un equipo lo ve en «Mi cuenta»."""
-    from src.workdesk.assets.service import assign_asset, create_asset, return_asset
-    from src.workdesk.models import TicketAsset
-    from src.workdesk.scheduler import run_asset_notices
+    from src.ticketnode.assets.service import assign_asset, create_asset, return_asset
+    from src.ticketnode.models import TicketAsset
+    from src.ticketnode.scheduler import run_asset_notices
     from tests.test_assets_service import raw
 
     with app.app_context():
@@ -1841,15 +1841,15 @@ def test_the_screens_of_a_project_pass_the_checks_with_real_data(
 ):
     """El recorrido abre la portada vacía; aquí hay proyectos en cada estado, con nombres largos,
     personas y estados desactivados, y un proyecto se crea desde el formulario."""
-    from src.workdesk.projects.base import full_name
-    from src.workdesk.projects.queries import list_staff
-    from src.workdesk.projects.service import (
+    from src.ticketnode.projects.base import full_name
+    from src.ticketnode.projects.queries import list_staff
+    from src.ticketnode.projects.service import (
         ACTIONS,
         change_state,
         create_project,
         set_favorite,
     )
-    from src.workdesk.projects.states import deactivate_state
+    from src.ticketnode.projects.states import deactivate_state
 
     with app.app_context():
         lead = db.session.scalar(db.select(User).where(User.username == ROLE_USERS["SUPERVISOR"]))
@@ -1936,12 +1936,12 @@ def test_the_screens_of_a_task_pass_the_checks_with_real_data(
 ):
     """Un proyecto en marcha: tareas atrasadas, bloqueadas y terminadas, un hito, subtareas, pasos,
     conversación, archivos e historial. Mencionar y bloquear se hacen con el teclado y el mouse."""
-    from src.workdesk.projects.queries import list_staff
-    from src.workdesk.projects.service import ACTIONS, create_project
-    from src.workdesk.projects.service import change_state as change_project
-    from src.workdesk.sla.periods import current_time
-    from src.workdesk.tasks import files, service
-    from src.workdesk.tasks.comments import add_comment
+    from src.ticketnode.projects.queries import list_staff
+    from src.ticketnode.projects.service import ACTIONS, create_project
+    from src.ticketnode.projects.service import change_state as change_project
+    from src.ticketnode.sla.periods import current_time
+    from src.ticketnode.tasks import files, service
+    from src.ticketnode.tasks.comments import add_comment
 
     with app.app_context():
         lead = db.session.scalar(db.select(User).where(User.username == ROLE_USERS["SUPERVISOR"]))
@@ -2100,7 +2100,7 @@ def test_a_csv_is_reviewed_and_imported_in_the_browser(seeded, live_server, brow
 
 
 def test_the_equipment_of_a_ticket_passes_the_checks_with_real_data(seeded, app, live_server, browser):
-    from src.workdesk.assets.service import assign_asset, create_asset
+    from src.ticketnode.assets.service import assign_asset, create_asset
     from tests.test_assets_service import raw
 
     number = _ticket_in_state(app, "EN_PROGRESO")
@@ -2158,18 +2158,18 @@ def test_the_brand_follows_the_theme_and_the_hidden_variant_is_not_downloaded(
     )
     page = context.new_page()
     requested = []
-    page.on("request", lambda request: "/img/brand/workdesk-" in request.url and requested.append(request.url))
+    page.on("request", lambda request: "/img/brand/ticketnode-" in request.url and requested.append(request.url))
     hidden = "" if suffix else "-inverse"
 
     page.goto("/login")
     page.wait_for_load_state("networkidle")
 
-    assert page.evaluate(_BRAND_SHOWN) == [f"workdesk-login-brand{suffix}.svg"]
+    assert page.evaluate(_BRAND_SHOWN) == [f"ticketnode-login-brand{suffix}.svg"]
 
     sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
     page.wait_for_load_state("networkidle")
 
-    assert page.evaluate(_BRAND_SHOWN) == [f"workdesk-mark{suffix}.svg"]
+    assert page.evaluate(_BRAND_SHOWN) == [f"ticketnode-mark{suffix}.svg"]
 
     page.context.clear_cookies()
     page.goto("/login")
@@ -2179,10 +2179,10 @@ def test_the_brand_follows_the_theme_and_the_hidden_variant_is_not_downloaded(
     page.wait_for_url("**/account/password")
     page.wait_for_load_state("networkidle")
 
-    assert page.evaluate(_BRAND_SHOWN) == [f"workdesk-login-brand{suffix}.svg"]
-    # La marca del Login es la que pesa (unos 600 KB): la variante oculta no se pidió. (El
+    assert page.evaluate(_BRAND_SHOWN) == [f"ticketnode-login-brand{suffix}.svg"]
+    # La variante oculta de la marca del Login no se pidió. (El
     # isotipo inverso sí se pide en los dos temas: lo usa la barra lateral, oscura siempre.)
-    assert [url for url in requested if f"workdesk-login-brand{hidden}.svg" in url] == []
+    assert [url for url in requested if f"ticketnode-login-brand{hidden}.svg" in url] == []
 
 
 # --- El selector de tema (`common/theme-switch.js`, entrega 6) ------------------------------
@@ -2215,7 +2215,7 @@ def test_the_user_menu_switches_the_theme_at_once_and_the_account_keeps_it(
     # Sin recargar, guardado en la cuenta y copiado al navegador.
     assert page.evaluate("() => window.__samePage === true")
     assert _preference(app, ROLE_USERS["TECNICO"]) == "OSCURO"
-    assert page.evaluate("localStorage.getItem('workdesk.theme')") == "dark"
+    assert page.evaluate("localStorage.getItem('ticketnode.theme')") == "dark"
     assert page.locator('.theme-switch [aria-pressed="true"]').get_attribute("value") == "OSCURO"
 
     # Al volver, el servidor ya lo escribe en la página.

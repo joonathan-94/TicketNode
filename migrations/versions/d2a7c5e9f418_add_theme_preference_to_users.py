@@ -2,7 +2,7 @@
 
 El tema que elige cada persona (`v1.1.0`, entrega 6): «Según el sistema», «Claro» u «Oscuro».
 Quien ya existía queda con «Según el sistema», el valor por defecto: con el equipo en claro,
-WorkDesk se sigue viendo como siempre.
+TicketNode se sigue viendo como siempre.
 
 Revision ID: d2a7c5e9f418
 Revises: b6f2c8d41e57

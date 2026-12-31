@@ -10,13 +10,13 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import User
-from src.workdesk.security import CLOSED_STATE, RESOLVED_STATE
-from src.workdesk.tickets.assignment import assign_technician
-from src.workdesk.tickets.lifecycle import StateTransitionError, change_state
-from src.workdesk.tickets.service import TicketRuleError
-from src.workdesk.tickets.versioning import TicketClosedError
+from src.ticketnode.extensions import db
+from src.ticketnode.models import User
+from src.ticketnode.security import CLOSED_STATE, RESOLVED_STATE
+from src.ticketnode.tickets.assignment import assign_technician
+from src.ticketnode.tickets.lifecycle import StateTransitionError, change_state
+from src.ticketnode.tickets.service import TicketRuleError
+from src.ticketnode.tickets.versioning import TicketClosedError
 from tests import resolution_helpers
 from tests.resolution_helpers import (
     Action,

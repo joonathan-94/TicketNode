@@ -6,21 +6,21 @@ from datetime import timedelta
 import pytest
 from sqlalchemy import update
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Ticket,
     TicketEvent,
     TicketHistory,
     TicketTechnician,
     User,
 )
-from src.workdesk.models.ticket_history import TicketHistoryImmutableError
-from src.workdesk.seeds import (
+from src.ticketnode.models.ticket_history import TicketHistoryImmutableError
+from src.ticketnode.seeds import (
     DemoTicketsError,
     seed_demo_tickets,
 )
-from src.workdesk.seeds.demo_tickets import validate_demo_tickets
-from src.workdesk.seeds.demo_tickets_data import (
+from src.ticketnode.seeds.demo_tickets import validate_demo_tickets
+from src.ticketnode.seeds.demo_tickets_data import (
     DEMO_TICKETS,
     DemoAdjustment,
 )
@@ -416,7 +416,7 @@ def test_assignment_dates_follow_a_refresh(app, refreshed):
 
 
 def test_a_hand_made_unassignment_follows_the_refresh_in_order(app, seeded):
-    from src.workdesk.tickets.assignment import unassign_technician
+    from src.ticketnode.tickets.assignment import unassign_technician
 
     with app.app_context():
         ticket = by_clave("mouse-inalambrico")
@@ -442,7 +442,7 @@ def test_an_assignment_closed_by_a_hand_made_escalation_follows_the_refresh(
     # transacción que su evento, que no lleva `asignacion_id`. Al refrescar, la
     # asignación del seed se mueve a la nueva fecha: su cierre debe moverse con
     # el evento y nunca quedar antes (restricción de la base de datos).
-    from src.workdesk.tickets.assignment import escalate_ticket
+    from src.ticketnode.tickets.assignment import escalate_ticket
 
     with app.app_context():
         ticket = by_clave("disco-lleno-servidor")

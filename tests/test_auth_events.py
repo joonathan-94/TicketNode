@@ -11,11 +11,11 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.auth.events import record_auth_event
-from src.workdesk.auth.session import SESSION_ACTIVITY_KEY, SESSION_STARTED_KEY
-from src.workdesk.extensions import db
-from src.workdesk.models import AuthEvent, AuthEventType, AuthFailure, User
-from src.workdesk.models.auth_event import AUTH_EVENT_LABELS, AUTH_FAILURE_LABELS
+from src.ticketnode.auth.events import record_auth_event
+from src.ticketnode.auth.session import SESSION_ACTIVITY_KEY, SESSION_STARTED_KEY
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AuthEvent, AuthEventType, AuthFailure, User
+from src.ticketnode.models.auth_event import AUTH_EVENT_LABELS, AUTH_FAILURE_LABELS
 from tests.ticket_helpers import plain_text
 
 WRONG = "ContraseñaIncorrecta123!"

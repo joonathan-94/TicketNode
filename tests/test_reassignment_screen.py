@@ -11,9 +11,9 @@ import re
 import pytest
 from sqlalchemy import event
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Notificacion, TicketTechnician, User
-from src.workdesk.tickets.assignment import assign_technician
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Notificacion, TicketTechnician, User
+from src.ticketnode.tickets.assignment import assign_technician
 from tests.demo_data import DEMO_PASSWORD
 from tests.ticket_helpers import (
     audit_entries,

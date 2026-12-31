@@ -6,15 +6,15 @@ from datetime import date
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import DependencyType, VistaGuardada
-from src.workdesk.projects.service import set_archived
-from src.workdesk.sla import work_calendar
-from src.workdesk.tasks import service, views
-from src.workdesk.tasks.dependency_changes import add_dependency
-from src.workdesk.tasks.gantt import load_gantt
-from src.workdesk.tasks.views import TaskFilters
-from src.workdesk.worktime import WorkCalendar
+from src.ticketnode.extensions import db
+from src.ticketnode.models import DependencyType, VistaGuardada
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.sla import work_calendar
+from src.ticketnode.tasks import service, views
+from src.ticketnode.tasks.dependency_changes import add_dependency
+from src.ticketnode.tasks.gantt import load_gantt
+from src.ticketnode.tasks.views import TaskFilters
+from src.ticketnode.worktime import WorkCalendar
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.task_helpers import load_project, load_task, milestone_type, move, new_task

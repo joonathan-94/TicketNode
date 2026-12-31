@@ -5,9 +5,9 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import (
     FieldType,
     Prioridad,
     ProjectHistory,
@@ -15,13 +15,13 @@ from src.workdesk.models import (
     TaskCategory,
     TipoTarea,
 )
-from src.workdesk.models.automatizacion import RuleRunImmutableError
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.fields import archive_field
-from src.workdesk.projects.history import shown_event
-from src.workdesk.projects.labels import archive_label
-from src.workdesk.projects.members import remove_member
-from src.workdesk.projects.rules import (
+from src.ticketnode.models.automatizacion import RuleRunImmutableError
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.fields import archive_field
+from src.ticketnode.projects.history import shown_event
+from src.ticketnode.projects.labels import archive_label
+from src.ticketnode.projects.members import remove_member
+from src.ticketnode.projects.rules import (
     add_rule,
     get_rule,
     list_rules,
@@ -31,24 +31,24 @@ from src.workdesk.projects.rules import (
     switch_rule,
     update_rule,
 )
-from src.workdesk.projects.service import (
+from src.ticketnode.projects.service import (
     ACTIONS,
     change_state,
     delete_project,
 )
-from src.workdesk.projects.sprints import create_sprint
-from src.workdesk.scheduler import run_once, run_overdue_rules
-from src.workdesk.sla.periods import current_time
-from src.workdesk.tasks import automation, service
-from src.workdesk.tasks.automation import (
+from src.ticketnode.projects.sprints import create_sprint
+from src.ticketnode.scheduler import run_once, run_overdue_rules
+from src.ticketnode.sla.periods import current_time
+from src.ticketnode.tasks import automation, service
+from src.ticketnode.tasks.automation import (
     MAX_RUNS,
     matches,
     matching_conditions,
     try_rule,
 )
-from src.workdesk.tasks.bulk import change_tasks
-from src.workdesk.tasks.changes import change_field, undo_change
-from src.workdesk.tasks.links import create_task_for_ticket
+from src.ticketnode.tasks.bulk import change_tasks
+from src.ticketnode.tasks.changes import change_field, undo_change
+from src.ticketnode.tasks.links import create_task_for_ticket
 from tests import group_helpers, project_helpers
 from tests.automation_helpers import new_rule, runs
 from tests.project_helpers import member_of, new_project, project_audit, who

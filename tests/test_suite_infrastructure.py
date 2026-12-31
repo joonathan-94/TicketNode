@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 from sqlalchemy import text
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Categoria, Role, Ticket, Ubicacion
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Categoria, Role, Ticket, Ubicacion
 from tests.areas import AREA_BY_MODULE, AREAS
 from tests.changes import ALWAYS, FILES, FOLDERS, MODELS, SHARED_FOLDERS, select
 from tests.database import (
@@ -39,25 +39,25 @@ def url_for(database: str) -> str:
     return f"postgresql+psycopg://usuario:clave@localhost:5432/{database}"
 
 
-# --- La protección crítica de `workdesk_test` ------------------------------------
+# --- La protección crítica de `ticketnode_test` ------------------------------------
 
 
 @pytest.mark.parametrize(
     "database",
     [
-        "workdesk_dev",
-        "workdesk",
+        "ticketnode_dev",
+        "ticketnode",
         "postgres",
-        "workdesk_test2",
-        "workdesk_testing",
-        "WORKDESK_TEST",
-        "workdesk_dev_test",
+        "ticketnode_test2",
+        "ticketnode_testing",
+        "TICKETNODE_TEST",
+        "ticketnode_dev_test",
     ],
 )
-def test_the_guard_rejects_any_database_that_is_not_workdesk_test(monkeypatch, database):
+def test_the_guard_rejects_any_database_that_is_not_ticketnode_test(monkeypatch, database):
     monkeypatch.setenv("TEST_DATABASE_URL", url_for(database))
 
-    with pytest.raises(RuntimeError, match="solo pueden ejecutarse sobre workdesk_test"):
+    with pytest.raises(RuntimeError, match="solo pueden ejecutarse sobre ticketnode_test"):
         checked_database_url()
 
 
@@ -72,19 +72,19 @@ def test_the_guard_requires_the_url(monkeypatch, value):
         checked_database_url()
 
 
-def test_the_guard_accepts_workdesk_test_and_returns_the_url_unchanged(monkeypatch):
+def test_the_guard_accepts_ticketnode_test_and_returns_the_url_unchanged(monkeypatch):
     url = url_for(TEST_DATABASE_NAME)
     monkeypatch.setenv("TEST_DATABASE_URL", url)
 
     assert checked_database_url() == url
-    assert TEST_DATABASE_NAME == "workdesk_test"
+    assert TEST_DATABASE_NAME == "ticketnode_test"
 
 
 def test_the_guard_looks_at_the_database_name_not_at_the_whole_url(monkeypatch):
-    # Un nombre de usuario o de servidor que contiene `workdesk_test` no cuenta.
+    # Un nombre de usuario o de servidor que contiene `ticketnode_test` no cuenta.
     monkeypatch.setenv(
         "TEST_DATABASE_URL",
-        "postgresql+psycopg://workdesk_test:clave@workdesk_test:5432/workdesk_dev",
+        "postgresql+psycopg://ticketnode_test:clave@ticketnode_test:5432/ticketnode_dev",
     )
 
     with pytest.raises(RuntimeError):
@@ -115,9 +115,9 @@ def test_each_xdist_worker_gets_its_own_schema(monkeypatch):
 # --- Conexiones reutilizadas entre tests ---------------------------------------------
 
 
-def test_the_reused_connections_only_reach_workdesk_test():
-    with pytest.raises(RuntimeError, match="workdesk_test"):
-        reusable_engine_options("postgresql+psycopg://u:p@localhost:5432/workdesk_dev")
+def test_the_reused_connections_only_reach_ticketnode_test():
+    with pytest.raises(RuntimeError, match="ticketnode_test"):
+        reusable_engine_options("postgresql+psycopg://u:p@localhost:5432/ticketnode_dev")
 
 
 def _backend_pid():
@@ -292,7 +292,7 @@ def test_what_a_test_does_to_the_application_ends_with_it(app, next_app, adds_a_
 
 
 def test_every_folder_of_the_application_has_an_area_or_is_shared():
-    package = ROOT / "src" / "workdesk"
+    package = ROOT / "src" / "ticketnode"
     folders = {
         path.name
         for parent in (package, package / "templates", package / "static" / "js")
@@ -305,7 +305,7 @@ def test_every_folder_of_the_application_has_an_area_or_is_shared():
 
 
 def test_the_files_and_models_with_an_area_exist():
-    package = ROOT / "src" / "workdesk"
+    package = ROOT / "src" / "ticketnode"
 
     assert [path for path in FILES if not (ROOT / path).is_file()] == []
     assert [name for name in MODELS if not (package / "models" / f"{name}.py").is_file()] == []
@@ -315,15 +315,15 @@ def test_the_files_and_models_with_an_area_exist():
 @pytest.mark.parametrize(
     ("path", "areas", "modules", "shared"),
     [
-        ("src/workdesk/tasks/schedule.py", {"projects"}, set(), False),
-        ("src/workdesk/templates/tickets/show.html", {"tickets"}, {"test_browser"}, False),
-        ("src/workdesk/static/js/projects/gantt.js", {"projects"}, {"test_browser_gantt"}, False),
-        ("src/workdesk/static/css/project-gantt.css", {"projects"}, {"test_browser_gantt"}, False),
-        ("src/workdesk/models/tarea.py", {"projects"}, {"test_migrations"}, False),
-        ("src/workdesk/models/ticket.py", set(), {"test_migrations"}, True),
-        ("src/workdesk/static/css/app.css", set(), set(), True),
-        ("src/workdesk/templates/layouts/app.html", set(), set(), True),
-        ("src/workdesk/config.py", set(), set(), True),
+        ("src/ticketnode/tasks/schedule.py", {"projects"}, set(), False),
+        ("src/ticketnode/templates/tickets/show.html", {"tickets"}, {"test_browser"}, False),
+        ("src/ticketnode/static/js/projects/gantt.js", {"projects"}, {"test_browser_gantt"}, False),
+        ("src/ticketnode/static/css/project-gantt.css", {"projects"}, {"test_browser_gantt"}, False),
+        ("src/ticketnode/models/tarea.py", {"projects"}, {"test_migrations"}, False),
+        ("src/ticketnode/models/ticket.py", set(), {"test_migrations"}, True),
+        ("src/ticketnode/static/css/app.css", set(), set(), True),
+        ("src/ticketnode/templates/layouts/app.html", set(), set(), True),
+        ("src/ticketnode/config.py", set(), set(), True),
         ("migrations/versions/abc.py", set(), {"test_migrations"}, False),
         ("tests/test_groups_service.py", set(), {"test_groups_service"}, False),
         ("tests/conftest.py", set(), set(), True),

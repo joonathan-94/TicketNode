@@ -2,7 +2,7 @@
 
 ## 1. Propósito del documento
 
-El presente documento define los requisitos funcionales de **WorkDesk**, estableciendo las capacidades que el sistema debe proporcionar para cumplir con los objetivos definidos para el proyecto.
+El presente documento define los requisitos funcionales de **TicketNode**, estableciendo las capacidades que el sistema debe proporcionar para cumplir con los objetivos definidos para el proyecto.
 
 Los requisitos aquí descritos representan el comportamiento funcional esperado del sistema y constituyen la base para las etapas posteriores de análisis, diseño, desarrollo, pruebas y validación.
 
@@ -14,13 +14,13 @@ Este documento complementa los documentos de:
 * `05_requisitos_no_funcionales.md`
 * `06_reglas_de_negocio.md`
 
-El documento define **qué debe hacer WorkDesk**. Las reglas que condicionan dichas funcionalidades se encuentran formalizadas principalmente en `06_reglas_de_negocio.md`, mientras que las decisiones relativas a calidad, seguridad, rendimiento, mantenibilidad y restricciones técnicas se encuentran en `05_requisitos_no_funcionales.md`.
+El documento define **qué debe hacer TicketNode**. Las reglas que condicionan dichas funcionalidades se encuentran formalizadas principalmente en `06_reglas_de_negocio.md`, mientras que las decisiones relativas a calidad, seguridad, rendimiento, mantenibilidad y restricciones técnicas se encuentran en `05_requisitos_no_funcionales.md`.
 
 ---
 
 # 2. Alcance
 
-Los requisitos funcionales definidos corresponden principalmente al **MVP de WorkDesk**, cuyo núcleo es la gestión integral de tickets de soporte TI.
+Los requisitos funcionales definidos corresponden principalmente al **MVP de TicketNode**, cuyo núcleo es la gestión integral de tickets de soporte TI.
 
 El alcance funcional contempla:
 
@@ -81,7 +81,7 @@ La numeración deberá mantenerse estable para facilitar la trazabilidad entre r
 
 # 4. Flujo funcional general
 
-WorkDesk se estructura alrededor del ticket como unidad principal de trabajo.
+TicketNode se estructura alrededor del ticket como unidad principal de trabajo.
 
 El flujo general contempla:
 
@@ -470,7 +470,7 @@ Los cambios deberán conservarse en el historial.
 
 ## RF-023 — Niveles de prioridad
 
-WorkDesk deberá disponer inicialmente de:
+TicketNode deberá disponer inicialmente de:
 
 * Baja.
 * Media.
@@ -978,7 +978,7 @@ La reapertura no constituye un estado independiente.
 
 Como comportamiento predeterminado, un ticket reabierto deberá regresar al estado **En progreso**.
 
-La configuración administrativa podrá habilitar alternativas de destino para la reapertura únicamente cuando dichas alternativas formen parte de las transiciones estructuralmente válidas definidas por WorkDesk.
+La configuración administrativa podrá habilitar alternativas de destino para la reapertura únicamente cuando dichas alternativas formen parte de las transiciones estructuralmente válidas definidas por TicketNode.
 
 La configuración no deberá permitir que una reapertura conduzca a un estado incompatible con el ciclo de vida fundamental del ticket.
 
@@ -1722,7 +1722,7 @@ El Administrador podrá configurar:
 * Color asociado al estado.
 * Orden de visualización.
 * Descripción o ayuda contextual.
-* Transiciones permitidas entre los estados base, siempre que correspondan a transiciones estructuralmente válidas definidas por WorkDesk.
+* Transiciones permitidas entre los estados base, siempre que correspondan a transiciones estructuralmente válidas definidas por TicketNode.
 
 El sistema no deberá permitir mediante esta configuración:
 
@@ -1731,7 +1731,7 @@ El sistema no deberá permitir mediante esta configuración:
 * Convertir la reapertura en un estado independiente.
 * Eliminar las etapas fundamentales del ciclo de vida.
 * Configurar transiciones que contradigan las reglas fundamentales del flujo.
-* Habilitar combinaciones de estados que generen un ciclo de vida incoherente o impidan las operaciones esenciales de WorkDesk.
+* Habilitar combinaciones de estados que generen un ciclo de vida incoherente o impidan las operaciones esenciales de TicketNode.
 
 Los seis estados base del MVP deberán mantenerse:
 
@@ -1742,7 +1742,7 @@ Los seis estados base del MVP deberán mantenerse:
 5. Resuelto.
 6. Cerrado.
 
-La configuración administrativa deberá limitarse a personalizar atributos y habilitar o deshabilitar transiciones dentro del conjunto de estados y restricciones estructurales definidos por WorkDesk.
+La configuración administrativa deberá limitarse a personalizar atributos y habilitar o deshabilitar transiciones dentro del conjunto de estados y restricciones estructurales definidos por TicketNode.
 
 La definición detallada de las transiciones válidas será desarrollada posteriormente en `08_flujo_de_tickets.md`.
 
@@ -1774,7 +1774,7 @@ El Administrador debe poder configurar:
 
 ## RF-121 — Configuración de notificaciones
 
-El Administrador debe poder gestionar las reglas de notificación permitidas por WorkDesk.
+El Administrador debe poder gestionar las reglas de notificación permitidas por TicketNode.
 
 **Alcance:** MVP.
 
@@ -1800,7 +1800,7 @@ El Administrador debe poder gestionar las políticas de conservación, archivo o
 
 ## RF-124 — Inicialización administrativa
 
-Durante la instalación o primera ejecución, WorkDesk debe disponer de un mecanismo para establecer la cuenta Administrador inicial.
+Durante la instalación o primera ejecución, TicketNode debe disponer de un mecanismo para establecer la cuenta Administrador inicial.
 
 **Alcance:** MVP.
 
@@ -1816,7 +1816,7 @@ Cuando se utilicen credenciales temporales para la cuenta Administrador inicial,
 
 ## RF-126 — Configuración inicial
 
-WorkDesk debe proporcionar una configuración inicial que permita comenzar a utilizar el sistema sin requerir configurar manualmente todos sus componentes desde cero.
+TicketNode debe proporcionar una configuración inicial que permita comenzar a utilizar el sistema sin requerir configurar manualmente todos sus componentes desde cero.
 
 La configuración inicial podrá incluir:
 
@@ -1867,7 +1867,7 @@ El sistema debe permitir registrar errores y excepciones para diagnóstico inter
 
 ## RF-130 — Indicadores de estado
 
-El sistema debe proporcionar mecanismos básicos para conocer el estado de componentes relevantes de WorkDesk, como la aplicación y la base de datos.
+El sistema debe proporcionar mecanismos básicos para conocer el estado de componentes relevantes de TicketNode, como la aplicación y la base de datos.
 
 **Alcance:** MVP.
 
@@ -1954,7 +1954,7 @@ Las siguientes funcionalidades no forman parte de los requisitos funcionales obl
 
 Estas capacidades podrán incorporarse posteriormente de acuerdo con el roadmap y la evolución del producto.
 
-**Decisión posterior (`docs/13_evolucion_post_mvp.md`, principio P1):** correo electrónico, SMS, WhatsApp e integraciones externas **no se incorporarán en ninguna fase**: WorkDesk es una aplicación 100 % local o de intranet y sus notificaciones son siempre internas. La evaluación y el orden del resto de las capacidades de esta lista (asignación automática, tareas y proyectos, activos, encuestas de satisfacción, etc.) están en `13_evolucion_post_mvp.md`.
+**Decisión posterior (`docs/13_evolucion_post_mvp.md`, principio P1):** correo electrónico, SMS, WhatsApp e integraciones externas **no se incorporarán en ninguna fase**: TicketNode es una aplicación 100 % local o de intranet y sus notificaciones son siempre internas. La evaluación y el orden del resto de las capacidades de esta lista (asignación automática, tareas y proyectos, activos, encuestas de satisfacción, etc.) están en `13_evolucion_post_mvp.md`.
 
 ---
 
@@ -2022,7 +2022,7 @@ Cada requisito funcional deberá poder relacionarse posteriormente con uno o má
 
 # 36. Consideraciones de diseño funcional
 
-Los requisitos de este documento establecen **qué debe proporcionar WorkDesk**, pero no determinan cómo debe ser implementado técnicamente.
+Los requisitos de este documento establecen **qué debe proporcionar TicketNode**, pero no determinan cómo debe ser implementado técnicamente.
 
 Las decisiones relacionadas con:
 
@@ -2048,7 +2048,7 @@ El flujo visual y operacional de los tickets será desarrollado en `08_flujo_de_
 
 # 37. Principio funcional central
 
-WorkDesk deberá proporcionar las herramientas necesarias para que los equipos de soporte puedan gestionar tickets de manera flexible, colaborativa y trazable.
+TicketNode deberá proporcionar las herramientas necesarias para que los equipos de soporte puedan gestionar tickets de manera flexible, colaborativa y trazable.
 
 El sistema no deberá reemplazar innecesariamente el criterio operativo humano.
 

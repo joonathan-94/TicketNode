@@ -1,7 +1,7 @@
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Categoria,
     Prioridad,
     Ticket,
@@ -11,7 +11,7 @@ from src.workdesk.models import (
     Ubicacion,
     User,
 )
-from src.workdesk.tickets.service import (
+from src.ticketnode.tickets.service import (
     TicketRuleError,
     categories_for_selection,
     create_ticket,

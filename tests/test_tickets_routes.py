@@ -3,8 +3,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Categoria,
     Prioridad,
     Ticket,
@@ -12,8 +12,8 @@ from src.workdesk.models import (
     TicketRequester,
     Ubicacion,
 )
-from src.workdesk.tickets.routes import creation as ticket_routes
-from src.workdesk.tickets.service import TicketRuleError
+from src.ticketnode.tickets.routes import creation as ticket_routes
+from src.ticketnode.tickets.service import TicketRuleError
 from tests.ticket_helpers import login, make_ticket, text
 
 STAFF_ROLES = ("TECNICO", "SUPERVISOR", "ADMINISTRADOR")

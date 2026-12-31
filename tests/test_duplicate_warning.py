@@ -9,13 +9,13 @@ from datetime import timedelta
 
 import pytest
 
-from src.workdesk import settings
-from src.workdesk.configuration import save_setting
-from src.workdesk.extensions import db
-from src.workdesk.models import Categoria, Ticket, User
-from src.workdesk.models.categoria import FALLBACK_CATEGORY_CODE
-from src.workdesk.sla.periods import current_time
-from src.workdesk.tickets.similar import (
+from src.ticketnode import settings
+from src.ticketnode.configuration import save_setting
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Categoria, Ticket, User
+from src.ticketnode.models.categoria import FALLBACK_CATEGORY_CODE
+from src.ticketnode.sla.periods import current_time
+from src.ticketnode.tickets.similar import (
     MAX_WORDS,
     find_similar_tickets,
     significant_words,

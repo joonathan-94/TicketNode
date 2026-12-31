@@ -3,10 +3,10 @@ y los botones del formato. Las reglas están en `test_project_documents.py` y `t
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Proyecto
-from src.workdesk.seeds import seed_demo_projects
-from src.workdesk.seeds.demo_projects_data import RENEWAL
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Proyecto
+from src.ticketnode.seeds import seed_demo_projects
+from src.ticketnode.seeds.demo_projects_data import RENEWAL
 from tests import test_browser
 from tests.test_browser import expect, horizontal_overflow, inspect
 

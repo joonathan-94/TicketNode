@@ -1,10 +1,10 @@
 # 11_diseno_de_pantallas.md
 
-# WorkDesk — Diseño de pantallas
+# TicketNode — Diseño de pantallas
 
 **Versión:** 1.1
 **Estado:** DEFINITIVO  
-**Proyecto:** WorkDesk  
+**Proyecto:** TicketNode  
 **Tipo de aplicación:** Sistema web de gestión de tickets de soporte TI  
 **Enfoque:** responsive, accesible, modular y preparado para evolución futura  
 
@@ -12,7 +12,7 @@
 
 ## 1. Propósito
 
-Este documento define la arquitectura de información, navegación, comportamiento de las principales vistas, componentes reutilizables, estados de interfaz, reglas responsive, criterios de accesibilidad, Design System, wireframes y mockups de WorkDesk.
+Este documento define la arquitectura de información, navegación, comportamiento de las principales vistas, componentes reutilizables, estados de interfaz, reglas responsive, criterios de accesibilidad, Design System, wireframes y mockups de TicketNode.
 
 Su objetivo es servir como referencia directa para la implementación del frontend y mantener consistencia entre diseño, experiencia de usuario y las reglas ya definidas en la documentación funcional y técnica del proyecto.
 
@@ -53,7 +53,7 @@ Esta especificación cubre:
 - comportamiento responsive;
 - accesibilidad;
 - estados de carga, error y vacío;
-- Design System WorkDesk v1.0;
+- Design System TicketNode v1.0;
 - wireframes;
 - mockups de alta fidelidad.
 
@@ -64,7 +64,7 @@ No se define todavía:
 - prototipos interactivos;
 - integraciones externas no contempladas por el MVP.
 
-La identidad visual oficial, el logotipo, el isotipo y los recursos de branding base ya se encuentran definidos y deben considerarse parte de la referencia visual vigente de WorkDesk.
+La identidad visual oficial, el logotipo, el isotipo y los recursos de branding base ya se encuentran definidos y deben considerarse parte de la referencia visual vigente de TicketNode.
 
 ---
 
@@ -72,7 +72,7 @@ La identidad visual oficial, el logotipo, el isotipo y los recursos de branding 
 
 ## 3.1. Personalidad visual
 
-WorkDesk debe sentirse:
+TicketNode debe sentirse:
 
 - profesional;
 - moderno;
@@ -118,9 +118,13 @@ La interfaz debe:
 
 ## 3.3. Identidad gráfica oficial
 
-WorkDesk dispone de una identidad visual oficial propia.
+TicketNode dispone de una identidad visual oficial propia.
 
-El isotipo está construido a partir de una `W` modular de formas redondeadas y superpuestas. Su lenguaje visual combina azul y cian, con una referencia sutil a un ticket mediante un ojal circular integrado en el módulo izquierdo.
+El isotipo es un **ticket con su talón**: una sola pieza inclinada, con dos muescas y una línea de puntos perforada entre el cuerpo azul y el talón cian. Dentro lleva una **N que termina en ✓**. Se lee en tres pasos, que son lo que hace TicketNode:
+
+1. **Entra:** el primer trazo de la N, en azul claro, es la solicitud que se abre.
+2. **Se resuelve:** el resto de la N es un ✓ blanco que sube más alto que donde empezó.
+3. **Se conecta:** el agujero del talón es el nodo, el punto que une el ticket con los activos y los proyectos.
 
 La identidad debe transmitir:
 
@@ -134,36 +138,36 @@ La identidad debe transmitir:
 El logotipo horizontal combina:
 
 ```text
-[Isotipo] WorkDesk
+[Isotipo] TicketNode
 ```
 
-En la variante principal para fondos claros:
+En la variante principal, para fondos claros:
 
-- `Work` utiliza un tono oscuro coherente con `#111827`;
-- `Desk` utiliza azul;
-- el isotipo conserva su combinación azul/cian.
+- `Ticket` va en `#111827` y `Node` en el azul principal, `#1d4ed8`;
+- el cuerpo del ticket va de `#2f6ff2` a `#1d4ed8`, y el talón, de `#67e8f9` a `#22d3ee`.
 
-Para superficies oscuras existe una variante inversa:
+Para superficies oscuras existe una variante inversa, con el mismo dibujo:
 
-- `Work` en blanco o blanco suave;
-- `Desk` en azul;
-- isotipo adaptado para mantener contraste adecuado.
+- `Ticket` en blanco y `Node` en `#60a5fa`;
+- el cuerpo del ticket, algo más claro (`#4284f7` a `#2563eb`), para que se separe del fondo.
+
+El favicon es una versión simplificada: recta, sin perforación ni nodo, para que la N con su ✓ se lea a 16 px.
 
 Los recursos oficiales se encuentran en:
 
 ```text
-src/workdesk/static/img/brand/
+src/ticketnode/static/img/brand/
 ```
 
 Archivos principales:
 
 ```text
-workdesk-mark.svg
-workdesk-mark-inverse.svg
-workdesk-logo.svg
-workdesk-logo-inverse.svg
-workdesk-login-brand.svg
-workdesk-login-brand-inverse.svg
+ticketnode-mark.svg
+ticketnode-mark-inverse.svg
+ticketnode-logo.svg
+ticketnode-logo-inverse.svg
+ticketnode-login-brand.svg
+ticketnode-login-brand-inverse.svg
 favicon.svg
 favicon.ico
 favicon-32x32.png
@@ -171,8 +175,7 @@ apple-touch-icon.png
 icon-192x192.png
 icon-512x512.png
 icon-maskable-512x512.png
-workdesk-social-preview.png
-workdesk-social-preview-v2.png
+ticketnode-social-preview.png
 ```
 
 Estos recursos constituyen la identidad visual oficial y no deben rediseñarse, sustituirse ni recrearse de forma arbitraria durante la implementación.
@@ -181,17 +184,17 @@ La variante clara es la utilizada actualmente por la interfaz implementada.
 
 Las variantes inversas van sobre fondos oscuros: la barra lateral y el panel de marca del Login (oscuros en los dos temas) y, desde `v1.1.0`, donde el fondo cambia con el tema, que lleva las dos variantes (sección 41.1, «La marca y las pantallas propias en oscuro»).
 
-**Peso de los SVG de marca** (`v1.1.0`, entrega 1). Los seis `workdesk-*.svg` llevan el isotipo como un PNG de 1213 × 1170 incrustado en base64; hasta `v1.0.0` ese PNG aparecía repetido (en `href` y en `xlink:href`, y anidado como un SVG dentro de otro SVG) y los seis pesaban unos 9,35 MB. Ahora cada archivo lleva el PNG una sola vez, con los mismos bytes del original, y pesan unos 2,8 MB en total (de 327 a 614 KB cada uno). Se comprobó en un navegador, pixel a pixel, a los tamaños y densidades con que se usan, que se pintan exactamente igual (diferencia 0). La geometría no cambió: `layout.css` recorta el logotipo inverso de la barra lateral con las coordenadas de su interior (`viewBox` 1800 × 520, isotipo en x 24, y 30, 450 × 434). `tests/test_brand_assets.py` fija el tope de peso (700 KB), que la imagen aparezca una sola vez y esa geometría. Reducir además el PNG a 512 px bajaría los archivos a unos 110-190 KB, pero cambia algunos píxeles de los bordes a tamaños pequeños; queda como decisión opcional.
+**Cómo están hechos los archivos.** Los SVG son solo trazados, también el nombre (Inter Bold convertida a curvas): no llevan imágenes incrustadas ni dependen de una fuente instalada, se ven nítidos a cualquier tamaño y pesan entre 1 y 7 KB. Los PNG y el ICO se generaron a partir de ellos. `layout.css` recorta el logotipo inverso de la barra lateral con las coordenadas de su interior (`viewBox` 336 × 64, isotipo en x 0-96). `tests/test_brand_assets.py` fija qué archivos hay, que sean solo trazados, su peso máximo, que la principal y la inversa sean el mismo dibujo, el tamaño de los iconos y esa geometría.
 
 ### 3.3.1. Aplicación del branding
 
 El branding debe utilizarse de forma proporcional al contexto:
 
-- Login: composición vertical oficial `workdesk-login-brand.svg`.
+- Login: composición vertical oficial `ticketnode-login-brand.svg`.
 - Barra lateral, panel de marca del Login y cualquier superficie oscura: variantes inversas. Donde el fondo cambia con el tema (la marca del Login en el celular, el cambio de contraseña obligatorio y el isotipo de la barra superior del celular), las dos variantes: la principal con `wd-brand-light` y la inversa con `wd-brand-dark`.
-- Presentación general: `workdesk-logo.svg`.
-- Favicon: micro-isotipo optimizado para tamaños reducidos.
-- Material de presentación: `workdesk-social-preview.png` (la original) y `workdesk-social-preview-v2.png`, la misma imagen con el logotipo oficial y el dashboard real de la aplicación en la pantalla del portátil (`v1.0.0`, entrega 7, aprobada por el autor). La original se conserva.
+- Presentación general: `ticketnode-logo.svg`.
+- Favicon: isotipo simplificado para tamaños reducidos.
+- Material de presentación: `ticketnode-social-preview.png` (1920 × 960), la imagen de portada del README y del repositorio. La compone `scripts/capture_screenshots.py` con el logotipo oficial y el dashboard real, así que se actualiza junto con las capturas.
 
 No deben introducirse isotipos, símbolos, colores de marca o variantes de logotipo adicionales sin una decisión explícita de diseño.
 
@@ -498,7 +501,7 @@ En tablet y mobile la sidebar se reemplaza por `offcanvas`.
 
 - **Los iconos** están siempre en la misma columna, centrada en los 72 px de la barra contraída, así que no se mueven.
 - **El isotipo** es el mismo en los dos estados: la misma imagen, de 32 px, en el mismo lugar.
-- **El texto «WorkDesk»**, al lado del isotipo, es el del logotipo oficial, recortado por CSS (sin modificar el archivo), y es lo único de la marca que se desvanece.
+- **El texto «TicketNode»**, al lado del isotipo, es el del logotipo oficial, recortado por CSS (sin modificar el archivo), y es lo único de la marca que se desvanece.
 - **Las etiquetas** no desaparecen de golpe:
   - al contraer se desvanecen enseguida (90 ms), antes de que la barra las corte;
   - al expandir aparecen cuando la barra ya tiene sitio, así nunca se ven cortadas ni en dos líneas.
@@ -538,7 +541,7 @@ Buscar ticket por ID o texto...       🔔   TS Tony Soprano
 Mobile:
 
 ```text
-☰  WorkDesk                     🔔  HS
+☰  TicketNode                     🔔  HS
 ```
 
 ---
@@ -569,7 +572,7 @@ Buscar artículos, soluciones o palabras clave...
 
 ---
 
-# 9. Design System WorkDesk v1.0
+# 9. Design System TicketNode v1.0
 
 ## 9.1. Dirección visual
 
@@ -1380,7 +1383,7 @@ El color rojo no debe utilizarse simplemente para representar una notificación 
 
 # 31. Responsive
 
-WorkDesk utiliza los breakpoints estándar de Bootstrap:
+TicketNode utiliza los breakpoints estándar de Bootstrap:
 
 ```text
 sm     576 px
@@ -1566,12 +1569,12 @@ Iniciar sesión
 
 - fondo `#F1F5F9`;
 - card central de 400–440 px;
-- composición oficial `workdesk-login-brand.svg` centrada sobre la card;
+- composición oficial `ticketnode-login-brand.svg` centrada sobre la card;
 - botón primario full-width;
 - mostrar/ocultar contraseña;
 - Enter envía el formulario.
 
-En el tema oscuro (`v1.1.0`) la composición pasa a `workdesk-login-brand-inverse.svg` (sección 41.1).
+En el tema oscuro (`v1.1.0`) la composición pasa a `ticketnode-login-brand-inverse.svg` (sección 41.1).
 
 ### Error
 
@@ -2796,7 +2799,7 @@ La arquitectura de respaldo contempla base de datos, archivos y manifest cuando 
 - la tabla de respaldos: fecha (y hace cuánto), archivo, tamaño, contenido, firma («De esta instalación» o el motivo, en ámbar) y migraciones («Al día» o «Anterior al código»);
 - los restos de operaciones interrumpidas;
 - las últimas diez creaciones y restauraciones de la auditoría, con su resultado y su error si fallaron;
-- una tarjeta con los tres comandos. La restauración lleva una alerta roja de alto impacto: reemplaza la base y los adjuntos, se pierde lo posterior y hay que detener antes WorkDesk y el planificador.
+- una tarjeta con los tres comandos. La restauración lleva una alerta roja de alto impacto: reemplaza la base y los adjuntos, se pierde lo posterior y hay que detener antes TicketNode y el planificador.
 
 ---
 
@@ -2856,7 +2859,7 @@ Agregar comentario
 Topbar:
 
 ```text
-☰ WorkDesk   🔔 HS
+☰ TicketNode   🔔 HS
 ```
 
 La sidebar se abre como offcanvas.
@@ -3066,7 +3069,7 @@ Las restantes vistas reutilizan el mismo Design System.
 
 ---
 
-Las maquetas 14 a 25 son las del módulo de proyectos. Están dibujadas con las hojas de estilo reales de WorkDesk y descritas en la sección 41.1 ter.
+Las maquetas 14 a 25 son las del módulo de proyectos. Están dibujadas con las hojas de estilo reales de TicketNode y descritas en la sección 41.1 ter.
 
 ## 39.14. Proyectos (`v2.0.0`)
 
@@ -3357,8 +3360,8 @@ El tema oscuro llega en `v1.1.0` (`docs/12`, sección 32) y se preparó desde `v
 
 **El cimiento del tema oscuro** (`v1.1.0`, entrega 2). Sin ningún cambio visible en el tema claro, deja listo lo que el tema oscuro necesita:
 
-- **El mecanismo.** `static/js/common/theme-state.js` es el segundo script de WorkDesk que no es un módulo (el primero es `sidebar-state.js`): va en el `<head>` de `layouts/base.html`, sin `defer`, así que también lo aplican el Login, el cambio de contraseña y las páginas de error, y lo hace antes del primer pintado, sin parpadeo. Escribe en `<html>` dos atributos con el mismo valor (`light` o `dark`): `data-wd-theme`, que leerán los tokens de WorkDesk, y `data-bs-theme`, el modo oscuro propio de Bootstrap 5.3 (la flecha de los `<select>`, por ejemplo). La elección sale de `localStorage` (`workdesk.theme`): `dark` es oscuro, `system` sigue a `prefers-color-scheme` y cualquier otra cosa, o no poder leer el almacenamiento, es claro. En esa entrega nada escribía la clave y todo seguía claro; desde la entrega 6 la elección es de la cuenta y, sin ninguna, vale «Según el sistema» (ver «El selector», más abajo).
-- **Bootstrap no pinta por su cuenta.** Su modo oscuro redefine unas 50 variables con sus grises azulados. Un test de navegador (`test_browser.py`) pone `data-bs-theme="dark"` con la paleta clara y exige que ningún color visible cambie, en cada pantalla con cada rol y en los componentes que no se ven al abrir una pantalla (el menú del usuario, «Más acciones», el modal de confirmación, un campo con error). Lo que encontró se tradujo a tokens: el separador de los menús desplegables (`--wd-border-translucent`, el mismo `rgba(0, 0, 0, 0.176)` de siempre) y el borde y el texto de un campo con error (`--bs-form-invalid-*`, que Bootstrap fijaba a `#dc3545`; ahora son los rojos de WorkDesk, `--wd-danger-strong` y `--wd-danger-text`: el único cambio visible del tema claro, un borde rojo algo distinto en un campo con error y con el foco). La única diferencia que el test admite es la flecha de los `<select>`: Bootstrap la dibuja con una imagen de un color fijo y, en su modo oscuro, con una clara, que es lo que un campo oscuro necesita.
+- **El mecanismo.** `static/js/common/theme-state.js` es el segundo script de TicketNode que no es un módulo (el primero es `sidebar-state.js`): va en el `<head>` de `layouts/base.html`, sin `defer`, así que también lo aplican el Login, el cambio de contraseña y las páginas de error, y lo hace antes del primer pintado, sin parpadeo. Escribe en `<html>` dos atributos con el mismo valor (`light` o `dark`): `data-wd-theme`, que leerán los tokens de TicketNode, y `data-bs-theme`, el modo oscuro propio de Bootstrap 5.3 (la flecha de los `<select>`, por ejemplo). La elección sale de `localStorage` (`ticketnode.theme`): `dark` es oscuro, `system` sigue a `prefers-color-scheme` y cualquier otra cosa, o no poder leer el almacenamiento, es claro. En esa entrega nada escribía la clave y todo seguía claro; desde la entrega 6 la elección es de la cuenta y, sin ninguna, vale «Según el sistema» (ver «El selector», más abajo).
+- **Bootstrap no pinta por su cuenta.** Su modo oscuro redefine unas 50 variables con sus grises azulados. Un test de navegador (`test_browser.py`) pone `data-bs-theme="dark"` con la paleta clara y exige que ningún color visible cambie, en cada pantalla con cada rol y en los componentes que no se ven al abrir una pantalla (el menú del usuario, «Más acciones», el modal de confirmación, un campo con error). Lo que encontró se tradujo a tokens: el separador de los menús desplegables (`--wd-border-translucent`, el mismo `rgba(0, 0, 0, 0.176)` de siempre) y el borde y el texto de un campo con error (`--bs-form-invalid-*`, que Bootstrap fijaba a `#dc3545`; ahora son los rojos de TicketNode, `--wd-danger-strong` y `--wd-danger-text`: el único cambio visible del tema claro, un borde rojo algo distinto en un campo con error y con el foco). La única diferencia que el test admite es la flecha de los `<select>`: Bootstrap la dibuja con una imagen de un color fijo y, en su modo oscuro, con una clara, que es lo que un campo oscuro necesita.
 - **Los tests leen el tema claro por su bloque.** `test_frontend_conventions.py` toma los tokens del bloque `:root` de `app.css`, para que el bloque del tema oscuro que llegará en la entrega 3 (con otros valores para los mismos nombres) no se confunda con el tema de referencia.
 
 Desde la entrega 3, esa guardia mueve solo `data-bs-theme` (con `data-wd-theme="light"`): los colores oscuros los ponen los tokens, y el modo oscuro de Bootstrap sigue sin poder aportar ninguno.
@@ -3374,10 +3377,10 @@ Desde la entrega 3, esa guardia mueve solo `data-bs-theme` (con `data-wd-theme="
 
 Los tests lo fijan como el tema claro: `DARK_THEME` (`test_frontend_conventions.py`) es la paleta aprobada, tiene un valor para cada token de color del tema claro (así uno nuevo no se puede olvidar) y cada token `-rgb` coincide con su color; `test_contrast.py` comprueba los pares AA en los dos temas, con once pares nuevos que el tema oscuro hizo mirar (un botón al pulsarlo, una fila bajo el ratón, una notificación sin leer, una nota interna, el icono del hub) y el texto de cada insignia sobre su fondo. La auditoría de todas las pantallas con los cuatro roles en oscuro es la entrega 5; una primera pasada por quince pantallas encontró dos cosas, arregladas aquí para los dos temas:
 
-- el botón del menú del usuario no tenía el anillo de foco de WorkDesk y quedaba el del navegador, que en oscuro da 1,07:1;
+- el botón del menú del usuario no tenía el anillo de foco de TicketNode y quedaba el del navegador, que en oscuro da 1,07:1;
 - el menú desplegable tomaba el fondo de la aplicación y no el de una superficie (`--bs-dropdown-bg`), así que en el tema claro el nombre de usuario daba 4,34:1. Ahora es blanco, como una tarjeta: un cambio pequeño del tema claro, que corrige un fallo de contraste.
 
-**La marca y las pantallas propias en oscuro** (`v1.1.0`, entrega 4). El Login, el cambio de contraseña obligatorio y las páginas de error tienen su propia hoja (`auth.css`, `errors.css`), pero desde `v0.9.0` toman todos sus colores de los tokens, así que con la paleta oscura ya se ven oscuros: la auditoría de accesibilidad en los dos temas, de escritorio y de celular (inicio de sesión, error de credenciales, página 404 y cambio obligatorio), no encontró nada. Lo único que no seguía al tema eran las imágenes de marca dibujadas sobre un fondo que cambia con él: la marca del Login en el celular y la del cambio de contraseña (su «Work» oscuro desaparecía sobre el fondo oscuro) y el isotipo de la barra superior del celular. Ahí la plantilla pone las dos variantes, la principal con la clase `wd-brand-light` y la inversa con `wd-brand-dark`, y `app.css` oculta la que no corresponde al atributo de tema (sin atributo, o sin JavaScript, se ve la principal). Las dos llevan `loading="lazy"`: el navegador no descarga la oculta, y la marca del Login pesa unos 600 KB. La barra lateral y el panel de marca del Login son oscuros en los dos temas y siguen con la inversa sola. Lo vigilan dos tests: `test_frontend_conventions.py` exige que toda imagen principal de la marca lleve su inversa al lado (y las dos, `lazy`), y `test_browser.py` comprueba, en los dos temas, qué variante se ve y que la otra no se pidió.
+**La marca y las pantallas propias en oscuro** (`v1.1.0`, entrega 4). El Login, el cambio de contraseña obligatorio y las páginas de error tienen su propia hoja (`auth.css`, `errors.css`), pero desde `v0.9.0` toman todos sus colores de los tokens, así que con la paleta oscura ya se ven oscuros: la auditoría de accesibilidad en los dos temas, de escritorio y de celular (inicio de sesión, error de credenciales, página 404 y cambio obligatorio), no encontró nada. Lo único que no seguía al tema eran las imágenes de marca dibujadas sobre un fondo que cambia con él: la marca del Login en el celular y la del cambio de contraseña (la parte oscura del nombre desaparecía sobre el fondo oscuro) y el isotipo de la barra superior del celular. Ahí la plantilla pone las dos variantes, la principal con la clase `wd-brand-light` y la inversa con `wd-brand-dark`, y `app.css` oculta la que no corresponde al atributo de tema (sin atributo, o sin JavaScript, se ve la principal). Las dos llevan `loading="lazy"`: el navegador no descarga la oculta. La barra lateral y el panel de marca del Login son oscuros en los dos temas y siguen con la inversa sola. Lo vigilan dos tests: `test_frontend_conventions.py` exige que toda imagen principal de la marca lleve su inversa al lado (y las dos, `lazy`), y `test_browser.py` comprueba, en los dos temas, qué variante se ve y que la otra no se pidió.
 
 **La auditoría en los dos temas** (`v1.1.0`, entrega 5). La auditoría de accesibilidad del navegador (contraste AA, foco visible, tamaño de los controles y campos con nombre) corre ahora también con los colores del tema oscuro: en el recorrido de cada pantalla con los cuatro roles, en las pantallas que el recorrido no visita (inicio de sesión, página 404, filtros abiertos, barra lateral del celular y la solución que confirma un solicitante, a 1280 y a 390 px) y en una prueba nueva para lo que solo aparece al abrir algo: «Más acciones», una confirmación en un modal, el editor teñido de nota interna, el aviso de éxito con la nota ya publicada, el visor de imágenes, las sugerencias de la base de conocimiento y un archivo rechazado. En oscuro corre solo la auditoría: el ensayo del tema oscuro y la guardia del modo oscuro de Bootstrap miran de dónde sale cada color, que es lo mismo en los dos temas, y siguen corriendo en el claro.
 
@@ -3395,13 +3398,13 @@ Lo que encontró la auditoría, corregido para los dos temas (casi todo existía
 
 Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. Un control que ya tenía el foco se saltaba: así nunca se midió esa cruz de la barra lateral, porque la trampa de foco de Bootstrap se lo devuelve cada vez que se enfoca algo de fuera; ahora se le quita el foco y se mide. Los colores se leen al final de las transiciones (al cambiar de tema, cada botón hace la suya). Y un `<dialog>` modal se mide contra su velo (`::backdrop`) y no contra la página, que queda debajo: el visor de imágenes es transparente sobre un velo oscuro, y en el tema claro se medía contra el fondo claro. Con eso, en oscuro el recorrido completo suma unos dos minutos de navegador repartidos entre los procesos de la suite.
 
-**El selector** (`v1.1.0`, entrega 6). Cada persona elige «Según el sistema», «Claro» u «Oscuro», y la elección se guarda en su cuenta (`usuarios.preferencia_tema`): la ve igual en cualquier equipo. Una cuenta nueva, y quien no eligió nada, queda en «Según el sistema»: con el equipo en claro, WorkDesk se ve como siempre.
+**El selector** (`v1.1.0`, entrega 6). Cada persona elige «Según el sistema», «Claro» u «Oscuro», y la elección se guarda en su cuenta (`usuarios.preferencia_tema`): la ve igual en cualquier equipo. Una cuenta nueva, y quien no eligió nada, queda en «Según el sistema»: con el equipo en claro, TicketNode se ve como siempre.
 
 - **Dónde se elige.** En el menú del usuario, tres botones lado a lado (Sistema, Claro y Oscuro, con su icono; el elegido con el azul suave de lo seleccionado y `aria-pressed`), y en «Mi cuenta», la tarjeta **Apariencia**, con tres botones de opción, una línea que explica cada uno y «Guardar tema».
 - **Cómo cambia.** Con JavaScript (`common/theme-switch.js`), al instante y sin recargar: el tema se aplica en la página y se guarda en segundo plano; «Mi cuenta» lo anuncia a los lectores de pantalla («Tema guardado: Oscuro.»). Sin JavaScript, el formulario de «Mi cuenta» guarda y vuelve con el aviso de siempre. Si la sesión terminó o la cuenta debe cambiar su contraseña, se navega adonde mande el servidor.
 - **Sin parpadeo y sin sesión.** Con sesión, el layout escribe la elección en `<html>`; «Claro» y «Oscuro» ya llegan puestos desde el servidor (también sin JavaScript) y «Según el sistema» lo resuelve `theme-state.js` antes de pintar, que además sigue al sistema operativo si cambia con la página abierta. El script copia la elección al navegador, y de esa copia la toman el Login y las páginas de error: después de cerrar la sesión, el Login se ve con el tema de quien acaba de salir.
 
-**Los componentes de Bootstrap también siguen a los tokens** (`v0.9.0`, entrega 4). Bootstrap escribe en su hoja los colores de algunos componentes (su azul es `#0d6efd`, no el `#1d4ed8` de WorkDesk). `theme.css` traduce los de los avisos, los botones con borde, el verde de confirmar, las pestañas, la paginación, las casillas, la barra de progreso, `table-light`, `text-bg-light`, `<code>` y el gris secundario. La cruz de cerrar es una máscara con el color de un token. El ensayo del tema oscuro ya no tiene excepciones.
+**Los componentes de Bootstrap también siguen a los tokens** (`v0.9.0`, entrega 4). Bootstrap escribe en su hoja los colores de algunos componentes (su azul es `#0d6efd`, no el `#1d4ed8` de TicketNode). `theme.css` traduce los de los avisos, los botones con borde, el verde de confirmar, las pestañas, la paginación, las casillas, la barra de progreso, `table-light`, `text-bg-light`, `<code>` y el gris secundario. La cruz de cerrar es una máscara con el color de un token. El ensayo del tema oscuro ya no tiene excepciones.
 
 ---
 
@@ -3470,7 +3473,7 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 - **«Mis tareas»** (`/my-tasks`, 21): Vencidas, Hoy, Próximos 7 días y Más adelante. Dice de qué proyecto o ticket viene cada una y se termina marcándola.
 - **En el ticket** (22), solo para el personal: la tarjeta «Tareas», bajo la descripción, y el panel «Proyecto», en la columna lateral. Si hay tareas pendientes, al intentar resolver un aviso dice cuáles faltan. El botón «Resolver» no se oculta ni se bloquea: así la persona sabe por qué no puede.
 - **Arrastrar una tarjeta** tiene siempre una alternativa: el menú de la tarjeta con «Mover a…», que se usa con el teclado y, sin JavaScript, es un formulario.
-- **Celular** (25): las columnas del tablero se recorren de lado, las tablas se apilan como en el resto de WorkDesk y el panel de la tarea ocupa toda la pantalla.
+- **Celular** (25): las columnas del tablero se recorren de lado, las tablas se apilan como en el resto de TicketNode y el panel de la tarea ocupa toda la pantalla.
 - **Color:** solo tokens, en los dos temas. El estado, la etiqueta y el bloqueo llevan siempre su nombre; el rojo se reserva para lo vencido y lo bloqueado.
 
 ## 41.1 quater. Planificación de los proyectos (`v2.1.0`)
@@ -3538,7 +3541,7 @@ Y las plantillas (entrega 8), con la maqueta 35:
 
 ### Qué se tomó de otras herramientas
 
-| Lo que hacen | Dónde se ve | En WorkDesk |
+| Lo que hacen | Dónde se ve | En TicketNode |
 | --- | --- | --- |
 | Flechas en ángulo recto que salen y entran por el lado que indica el tipo | Microsoft Project, DHTMLX | Igual, con esquinas redondeadas |
 | Resaltar el camino de una tarea para no perderse entre líneas | Microsoft Project («Task Path») | Basta señalarla: azul lo que va antes, morado lo que va después |
@@ -3772,7 +3775,7 @@ Una pasada sobre todo el sistema para que se sienta como un producto terminado: 
 
 **Sugerencias al crear un ticket (RN-185):** al escribir el título aparece, bajo él, «Esto podría ayudarte» con hasta 5 artículos; los enlaces se abren en otra pestaña (se avisa) para no perder lo escrito.
 
-**Login:** desde 992 px, dos columnas: un panel de marca oscuro con la variante inversa del logotipo (`workdesk-login-brand-inverse.svg`, su uso documentado) y tres ventajas, y el formulario. En el móvil, la columna de siempre. La tarjeta entra suave y el botón dice «Entrando…».
+**Login:** desde 992 px, dos columnas: un panel de marca oscuro con la variante inversa del logotipo (`ticketnode-logo-inverse.svg`) y tres ventajas, y el formulario. En el móvil, la columna de siempre. La tarjeta entra suave y el botón dice «Entrando…».
 
 **Dashboards y reportes:** el saludo «Hola, Nombre»; tarjetas KPI blancas con la cifra en el color de su tono, una barra de acento en las que piden atención y una flecha que aparece bajo el ratón; las barras de los reportes crecen una vez al cargar (sin animación con «reducir movimiento»). Las cifras usan números tabulares.
 
@@ -3789,7 +3792,7 @@ La implementación debe aprovechar Bootstrap para:
 - forms;
 - breakpoints.
 
-Bootstrap no debe impedir personalizar WorkDesk.
+Bootstrap no debe impedir personalizar TicketNode.
 
 Se recomienda:
 
@@ -3814,7 +3817,7 @@ Se recomienda:
 
 # 43. Componentes reutilizables principales
 
-La biblioteca UI de WorkDesk debe contemplar:
+La biblioteca UI de TicketNode debe contemplar:
 
 ```text
 App Shell
@@ -3898,7 +3901,7 @@ Confirmar transacción
 
 # 45. Criterios de aceptación visual
 
-Una pantalla de WorkDesk se considera consistente cuando:
+Una pantalla de TicketNode se considera consistente cuando:
 
 - utiliza el App Shell correcto para el rol;
 - aplica tokens aprobados;
@@ -3985,7 +3988,7 @@ Ninguna de las decisiones futuras restantes debe asumirse implementada por apare
 
 # 49. Estado final del diseño
 
-El diseño de pantallas de WorkDesk queda definido mediante:
+El diseño de pantallas de TicketNode queda definido mediante:
 
 ```text
 Arquitectura de información        ✅
@@ -4015,7 +4018,7 @@ El Design System define las reglas comunes que deben impedir divergencias entre 
 
 # 50. Cierre
 
-Con esta especificación se considera completada la fase de diseño de pantallas de WorkDesk.
+Con esta especificación se considera completada la fase de diseño de pantallas de TicketNode.
 
 El documento proporciona una referencia suficiente para comenzar posteriormente la implementación de la interfaz sin necesidad de redefinir la experiencia visual durante la codificación.
 

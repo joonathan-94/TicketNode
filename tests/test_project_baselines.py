@@ -7,19 +7,19 @@ import threading
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import LineaBase, LineaBaseTarea, TaskCategory
-from src.workdesk.models.linea_base import MAX_BASELINES, BaselineImmutableError
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.baselines import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import LineaBase, LineaBaseTarea, TaskCategory
+from src.ticketnode.models.linea_base import MAX_BASELINES, BaselineImmutableError
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.baselines import (
     compare,
     latest_for,
     list_baselines,
     save_baseline,
 )
-from src.workdesk.projects.service import set_archived
-from src.workdesk.tasks.progress import project_progress
-from src.workdesk.tasks.workdays import Workdays
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.tasks.progress import project_progress
+from src.ticketnode.tasks.workdays import Workdays
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.task_helpers import (

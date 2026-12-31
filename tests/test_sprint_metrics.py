@@ -7,9 +7,9 @@ from types import SimpleNamespace
 import pytest
 from sqlalchemy import update
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day, start_of_local_day
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day, start_of_local_day
+from src.ticketnode.models import (
     EstadoTareaProyecto,
     ProjectEvent,
     ProjectHistory,
@@ -18,30 +18,30 @@ from src.workdesk.models import (
     TareaSprint,
     TaskCategory,
 )
-from src.workdesk.projects.sprint_charts import (
+from src.ticketnode.projects.sprint_charts import (
     done_chart,
     left_chart,
     scale,
     velocity_chart,
 )
-from src.workdesk.projects.sprint_metrics import (
+from src.ticketnode.projects.sprint_metrics import (
     MAX_CHART_DAYS,
     Outlook,
     outlook,
     sprint_progress,
     velocity_of,
 )
-from src.workdesk.projects.sprints import (
+from src.ticketnode.projects.sprints import (
     close_sprint,
     create_sprint,
     list_sprints,
     start_sprint,
 )
-from src.workdesk.seeds.demo_projects import _stamp
-from src.workdesk.seeds.demo_projects_data import INVENTORY, PORTAL
-from src.workdesk.tasks import service
-from src.workdesk.tasks.changes import change_field
-from src.workdesk.tasks.workdays import Workdays
+from src.ticketnode.seeds.demo_projects import _stamp
+from src.ticketnode.seeds.demo_projects_data import INVENTORY, PORTAL
+from src.ticketnode.tasks import service
+from src.ticketnode.tasks.changes import change_field
+from src.ticketnode.tasks.workdays import Workdays
 from tests import group_helpers, project_helpers, test_seed_demo_projects
 from tests.conftest import NOW
 from tests.project_helpers import new_project, who

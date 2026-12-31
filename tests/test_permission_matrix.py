@@ -24,8 +24,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.workdesk import security
-from src.workdesk.security import RoleCode
+from src.ticketnode import security
+from src.ticketnode.security import RoleCode
 
 ROOT = Path(__file__).resolve().parent.parent
 MATRIX_DOC = ROOT / "docs" / "03_roles_y_permisos.md"

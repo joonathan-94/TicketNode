@@ -21,10 +21,10 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import update
 
-from src import workdesk as workdesk_package
-from src.workdesk import scheduler
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src import ticketnode as ticketnode_package
+from src.ticketnode import scheduler
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Estado,
     Notificacion,
     NotificationEvent,
@@ -33,12 +33,12 @@ from src.workdesk.models import (
     Ticket,
     TicketHistory,
 )
-from src.workdesk.sla.periods import list_periods
-from src.workdesk.tickets.assignment import assign_technician
-from src.workdesk.tickets.history import describe_history_changes
-from src.workdesk.tickets.lifecycle import close_automatically
-from src.workdesk.tickets.service import list_ticket_history
-from src.workdesk.tickets.storage import TEMP_DIR, remove_stale_temp_files
+from src.ticketnode.sla.periods import list_periods
+from src.ticketnode.tickets.assignment import assign_technician
+from src.ticketnode.tickets.history import describe_history_changes
+from src.ticketnode.tickets.lifecycle import close_automatically
+from src.ticketnode.tickets.service import list_ticket_history
+from src.ticketnode.tickets.storage import TEMP_DIR, remove_stale_temp_files
 from tests.sla_helpers import (
     act,
     at,
@@ -844,7 +844,7 @@ def test_a_ticket_resolved_again_gets_a_new_wait(app, catalog, team):
 
 
 def test_a_disabled_transition_prevents_the_closing(app, catalog, team):
-    from src.workdesk.models import TransicionEstado
+    from src.ticketnode.models import TransicionEstado
 
     public_id = resolved_ticket(app, catalog, team)
 
@@ -955,7 +955,7 @@ def test_the_app_rejects_a_non_positive_scheduler_setting(name, value):
     }
 
     with pytest.raises(RuntimeError, match=name):
-        workdesk_package.create_app(config)
+        ticketnode_package.create_app(config)
 
 
 def test_the_defaults_are_a_day_and_a_minute(app):

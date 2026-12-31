@@ -12,11 +12,11 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from sqlalchemy import event
 
-from src.workdesk.dashboard.requester import CLOSED_WINDOW_DAYS, requester_dashboard
-from src.workdesk.extensions import db
-from src.workdesk.models import Estado, Ticket, User
-from src.workdesk.seeds.demo_tickets_data import DEMO_TICKETS
-from src.workdesk.tickets.queries import (
+from src.ticketnode.dashboard.requester import CLOSED_WINDOW_DAYS, requester_dashboard
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Estado, Ticket, User
+from src.ticketnode.seeds.demo_tickets_data import DEMO_TICKETS
+from src.ticketnode.tickets.queries import (
     TAB_ALL,
     TAB_CLOSED,
     TAB_OPEN,
@@ -217,7 +217,7 @@ def test_the_creator_who_is_not_a_requester_has_nothing_to_review(app, make_user
 
     with app.app_context():
         # Lo creó él, pero el solicitante vigente es otra persona.
-        from src.workdesk.models import TicketRequester
+        from src.ticketnode.models import TicketRequester
 
         for link in db.session.scalars(
             db.select(TicketRequester).where(

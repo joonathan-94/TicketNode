@@ -1,10 +1,10 @@
 # 12_roadmap.md
 
-# WorkDesk — Roadmap de implementación
+# TicketNode — Roadmap de implementación
 
 **Versión:** 1.3  
 **Estado:** ACTUALIZADO — `v0.1.0` a `v1.0.0` implementados, integrados en `main` y etiquetados: el MVP está terminado y lo siguiente es la evolución posterior (sección 32)  
-**Proyecto:** WorkDesk  
+**Proyecto:** TicketNode  
 **Horizonte objetivo del MVP:** máximo 3 meses  
 **Modalidad inicial:** desarrollo local, sin despliegue externo  
 **Objetivo principal:** equilibrar aprendizaje técnico con la entrega de un MVP profesional y presentable para portafolio  
@@ -13,7 +13,7 @@
 
 ## 1. Propósito del roadmap
 
-Este documento define el orden recomendado para implementar WorkDesk una vez finalizada la documentación inicial del proyecto.
+Este documento define el orden recomendado para implementar TicketNode una vez finalizada la documentación inicial del proyecto.
 
 Su objetivo es transformar las decisiones funcionales, de arquitectura, datos y diseño ya aprobadas en un plan de ejecución claro, incremental y verificable.
 
@@ -160,12 +160,12 @@ Flujo recomendado:
 8. Commit
 ```
 
-La profundidad de estudio podrá aumentar a medida que avance el proyecto, procurando que cada módulo quede suficientemente comprendido antes de consolidarlo como parte estable de WorkDesk.
+La profundidad de estudio podrá aumentar a medida que avance el proyecto, procurando que cada módulo quede suficientemente comprendido antes de consolidarlo como parte estable de TicketNode.
 
 
 ## 4.3. Evitar sobrearquitectura
 
-WorkDesk debe respetar su arquitectura aprobada, pero no incorporar complejidad que el MVP no necesita.
+TicketNode debe respetar su arquitectura aprobada, pero no incorporar complejidad que el MVP no necesita.
 
 Evitar inicialmente:
 
@@ -200,7 +200,7 @@ Podrán utilizarse herramientas locales para desarrollo, pruebas y demostración
 
 # 5. Alcance recomendado del MVP
 
-El MVP debe incluir las capacidades necesarias para demostrar el ciclo completo de WorkDesk sin intentar implementar todas las posibles evoluciones futuras.
+El MVP debe incluir las capacidades necesarias para demostrar el ciclo completo de TicketNode sin intentar implementar todas las posibles evoluciones futuras.
 
 ## 5.1. Incluido en MVP
 
@@ -367,7 +367,7 @@ Para mantener el objetivo de tres meses, las siguientes capacidades deberán con
 - automatizaciones avanzadas;
 - reglas complejas de reasignación automática.
 
-**Descartadas por decisión (`docs/13_evolucion_post_mvp.md`, principio P1):** notificaciones por correo, SMS, integraciones externas, recuperación automática de contraseña por correo y autenticación social. WorkDesk es una aplicación 100 % local o de intranet; la recuperación de contraseña seguirá siendo un restablecimiento hecho por el Administrador.
+**Descartadas por decisión (`docs/13_evolucion_post_mvp.md`, principio P1):** notificaciones por correo, SMS, integraciones externas, recuperación automática de contraseña por correo y autenticación social. TicketNode es una aplicación 100 % local o de intranet; la recuperación de contraseña seguirá siendo un restablecimiento hecho por el Administrador.
 
 ---
 
@@ -449,7 +449,7 @@ El repositorio debe crearse inmediatamente después de finalizar:
 Se recomienda un repositorio:
 
 ```text
-WorkDesk
+TicketNode
 ```
 
 en el perfil personal de GitHub.
@@ -624,7 +624,7 @@ Debe conservarse el orden aunque una semana se extienda.
 ### Resultado esperado
 
 ```text
-WorkDesk/
+TicketNode/
 ├── docs/
 ├── src/
 ├── tests/
@@ -668,7 +668,7 @@ El proyecto puede clonarse, configurarse localmente e iniciar su entorno de desa
 - inicialización Flask mediante Application Factory;
 - configuración Development/Test;
 - conexión PostgreSQL;
-- base independiente `workdesk_test`;
+- base independiente `ticketnode_test`;
 - SQLAlchemy y Flask-SQLAlchemy;
 - Flask-Migrate/Alembic;
 - migraciones iniciales de `roles` y `usuarios`;
@@ -1105,7 +1105,7 @@ La última entrega no añadió una pantalla: revisó **toda** la fase, y empezó
 
 **Lo que cambió, y por qué:**
 
-- **`cli.py` pasó a un paquete** (`src/workdesk/cli/`, con `setup`, `demo`, `sla` y `scheduling`): era una sola función con complejidad 33 y 105 sentencias donde se habían apilado los comandos de tres fases. Los comandos no cambiaron.
+- **`cli.py` pasó a un paquete** (`src/ticketnode/cli/`, con `setup`, `demo`, `sla` y `scheduling`): era una sola función con complejidad 33 y 105 sentencias donde se habían apilado los comandos de tres fases. Los comandos no cambiaron.
 - **El incumplimiento del SLA queda registrado** (RN-91 pedía informarlo, avisar y registrarlo): el planificador deja el evento interno `SLA_VENCIDO` en el historial al avisar del vencimiento. Es el único cambio de comportamiento.
 - **Un bloqueo mutuo** entre el planificador y un cambio de estado simultáneo sobre el mismo ticket (el planificador bloqueaba primero el período y los cambios de estado, el ticket): se reprodujo con un test de hilos y se corrigió bloqueando siempre el ticket primero.
 - **La campana mantenía viva una sesión abandonada.** Su consulta automática cada 30 segundos pasaba por los límites de sesión como una petición más y renovaba la última actividad: una pestaña olvidada con la campana visible nunca expiraba por inactividad (solo por las 8 horas de duración máxima). Ninguna prueba lo veía, porque cada una comprobaba una cosa a la vez (la campana por un lado y la expiración por otro). Ahora las consultas pasivas se comprueban igual que cualquier petición (con la sesión expirada responden `401`) pero no cuentan como actividad (`auth/session.py`, `PASSIVE_ENDPOINTS`).
@@ -1564,15 +1564,15 @@ Se revisó todo lo construido hasta `v0.8.0`, midiendo antes de cambiar:
 
 - **Del número al nombre.** Los 95 colores que quedaban en `theme.css`, `layout.css`, `auth.css` y `errors.css` (unos 60 valores distintos) son tokens de `app.css`, con su valor de siempre y un nombre por su función: el fondo de la barra lateral es `--wd-sidebar-bg`, no «gris 900». Los tonos de las insignias y los avisos (`--wd-tone-red-bg`, `--wd-tone-red-text`...) se preparan ya para el color de los estados de la entrega 3. Bootstrap pide algunos colores como tres números para sus transparencias: también son tokens (`--wd-primary-rgb`), con un test que comprueba que coinciden con su color.
 - **La prueba de que nada cambió.** 50 capturas con las hojas de `main` y con las nuevas (48 idénticas byte a byte; las dos de «Estado del sistema» cambian solas de una pasada a otra), los colores calculados de 13 416 elementos (ninguno distinto) y las 605 declaraciones con los tokens sustituidos, que cubren también el ratón encima, el foco y el botón pulsado (todas iguales).
-- **El ensayo del tema oscuro.** Un test de navegador da otro valor a cada token en cada pantalla, con cada rol, y mira qué queda pintado como antes. Encontró dos cosas: el texto blanco de los botones principal y destructivo lo ponía Bootstrap (ahora es `--wd-on-primary`, el mismo blanco) y el velo del menú móvil también (ahora `--wd-backdrop`). Y destapó lo que esta entrega no puede tocar sin cambiar lo que se ve: algunos componentes de Bootstrap llevan su paleta escrita en su propia hoja, y su azul (`#0d6efd`) no es el de WorkDesk (`#1d4ed8`). Los usan las casillas marcadas, los botones con borde azul o rojo, las pestañas, la paginación, los avisos y el gris secundario. Pasan a la entrega 4, la del contraste, que ya cambia colores con capturas de antes y después (`docs/11`, 41.1).
+- **El ensayo del tema oscuro.** Un test de navegador da otro valor a cada token en cada pantalla, con cada rol, y mira qué queda pintado como antes. Encontró dos cosas: el texto blanco de los botones principal y destructivo lo ponía Bootstrap (ahora es `--wd-on-primary`, el mismo blanco) y el velo del menú móvil también (ahora `--wd-backdrop`). Y destapó lo que esta entrega no puede tocar sin cambiar lo que se ve: algunos componentes de Bootstrap llevan su paleta escrita en su propia hoja, y su azul (`#0d6efd`) no es el de TicketNode (`#1d4ed8`). Los usan las casillas marcadas, los botones con borde azul o rojo, las pestañas, la paginación, los avisos y el gris secundario. Pasan a la entrega 4, la del contraste, que ya cambia colores con capturas de antes y después (`docs/11`, 41.1).
 - **Guardianes nuevos:** ningún color fuera de `app.css` (tampoco los tres números ni los nombres), ningún token usado sin definir ni definido sin usar, cada `-rgb` igual a su color, Bootstrap solo con tokens, los colores del tema claro fijados en el test y la lista de pendientes de Bootstrap, que pide quitar cada uno cuando se resuelva. Las 11 mutaciones se detectan.
 
 ### Color de los estados (entrega 3)
 
 - **Lo que había.** `estados.color` y `prioridades.color` guardaban un hexadecimal que nada usaba: la insignia, las barras de los reportes y las de la carga de trabajo tenían cada una su mapa de código a color, y no coincidían («Alta» era naranja en la insignia y ámbar en los gráficos). «Nuevo» y «Cerrado» compartían la insignia gris.
 - **Un tono en lugar de un color.** Ahora guardan uno de ocho tonos (`models/tone.py`), con un `CHECK` en la base. Cada tono es un trío de tokens y dos clases, así que se ve igual en todas partes, su texto se lee (AA, con un test) y el tema oscuro solo tendrá que redefinir los tokens. Todo lo que pinta lee el tono guardado; ya no queda ningún mapa de código a color.
-- **Lo elige el Administrador** para cada estado, en «Editar estado», viendo la insignia en cada tono. Nunca el de otro estado (cada uno se distingue por el suyo: índice único y comprobación con las filas bloqueadas) ni el rojo, que en WorkDesk dice «peligro». Las prioridades conservan su tono fijo.
-- **La migración** da a cada fila el tono que ya se veía y se puede deshacer. Se ensayó sobre `workdesk_dev` dentro de una transacción que después se deshizo, y una prueba la sube y la baja sobre una base con los hexadecimales de siempre.
+- **Lo elige el Administrador** para cada estado, en «Editar estado», viendo la insignia en cada tono. Nunca el de otro estado (cada uno se distingue por el suyo: índice único y comprobación con las filas bloqueadas) ni el rojo, que en TicketNode dice «peligro». Las prioridades conservan su tono fijo.
+- **La migración** da a cada fila el tono que ya se veía y se puede deshacer. Se ensayó sobre `ticketnode_dev` dentro de una transacción que después se deshizo, y una prueba la sube y la baja sobre una base con los hexadecimales de siempre.
 - **Lo que cambia a la vista**, medido con las capturas: las 90 insignias de «Nuevo» (azul grisáceo) y las barras de «Nuevo» y «Alta» (naranja, como su insignia). Nada más en los 13 416 elementos comparados.
 - **Un error que las capturas encontraron:** las barras de los reportes salían todas azules porque una hoja cargada después pisaba el color del tono, y los tests solo miraban la clase. Una prueba en el navegador compara ahora el color pintado de cada insignia y barra con el de su token.
 
@@ -1604,7 +1604,7 @@ Pedida antes de la entrega 4. El logotipo abierto se veía chico (el isotipo, m�
 ### Confirmaciones en un modal (entrega 8)
 
 - **Una sola versión de cada confirmación:** el modal pide al servidor la pantalla de siempre y muestra su formulario. Dieciséis pantallas llevan la marca `data-confirm` y treinta y un enlaces, `data-confirm-modal`; un test recorre cada enlace marcado con datos de demostración y exige que su pantalla sea una que el modal sepa mostrar.
-- **Las redirecciones como dato** (`X-WorkDesk-Fetch`): el script navega a la página de destino en lugar de recibirla en segundo plano, así su aviso y sus scripts funcionan.
+- **Las redirecciones como dato** (`X-TicketNode-Fetch`): el script navega a la página de destino en lugar de recibirla en segundo plano, así su aviso y sus scripts funcionan.
 - **Un error de la entrega 6, encontrado al diseñar esto:** la subida con progreso reemplazaba el documento a mano y los scripts (módulos) no vuelven a ejecutarse en ese caso: tras subir un archivo, las pestañas no se activaban y el aviso no se iba. Ahora usa el mismo mecanismo que el modal.
 - **Siguen siendo pantallas** editar, la prioridad, escalar, la asignación, restablecer una contraseña y la reasignación (`docs/11`, 22.1).
 
@@ -1726,7 +1726,7 @@ seguir README
 → configurar PostgreSQL
 → aplicar migraciones
 → cargar datos demo
-→ iniciar WorkDesk
+→ iniciar TicketNode
 → utilizar el flujo principal
 ```
 
@@ -1746,14 +1746,14 @@ Cada una en su rama, con sus tests y su Pull Request, como en las fases anterior
 6. **Instalación limpia real** ✓: un clon nuevo, una base nueva y cada paso cronometrado; lo que falte o sobre en las instrucciones se corrige.
 7. **Capturas** ✓: `scripts/capture_screenshots.py` y 17 capturas en `docs/assets/screenshots/` (portada, 15 pantallas en un marco de navegador y tres de celular, 2,7 MB), con momentos de uso reales y revisadas una por una.
 8. **README** ✓: reescrito para quien llega por primera vez (de 1949 a unas 380 líneas): qué es y para quién, un ticket de principio a fin, la galería de capturas, cómo está hecho (piezas, arquitectura y modelo en diagramas, decisiones, seguridad, rendimiento medido, calidad y los errores reales encontrados), una instalación corta, los límites, el mapa de documentos, el autor y la licencia MIT. El resto pasó sin perder nada a tres documentos nuevos: `16_instalacion_y_operacion.md`, `17_calidad_y_pruebas.md` y `18_guia_de_uso.md`. Las pruebas de coherencia exigen ahora las variables, los comandos y las rutas en la guía de instalación, y una nueva impide enlaces rotos en el README y en las tres guías.
-9. **`PROJECT_CONTEXT.md` y archivos del release** ✓: `PROJECT_CONTEXT.md` pasa de 361 KB a 58 KB con el estado actual. El detalle de cada módulo se movió sin reescribirlo a `19_referencia_tecnica.md` y el resumen técnico de cada entrega, al anexo de `14_historial_de_implementacion.md`; un script comprobó que ninguna línea se perdiera. Además: `SECURITY.md`, y la versión `1.0.0` en un solo lugar (`src/workdesk/version.py`), visible en «Estado del sistema», comprobada contra el README y ausente de `/health`. La licencia MIT llegó en la entrega 8.
+9. **`PROJECT_CONTEXT.md` y archivos del release** ✓: `PROJECT_CONTEXT.md` pasa de 361 KB a 58 KB con el estado actual. El detalle de cada módulo se movió sin reescribirlo a `19_referencia_tecnica.md` y el resumen técnico de cada entrega, al anexo de `14_historial_de_implementacion.md`; un script comprobó que ninguna línea se perdiera. Además: `SECURITY.md`, y la versión `1.0.0` en un solo lugar (`src/ticketnode/version.py`), visible en «Estado del sistema», comprobada contra el README y ausente de `/health`. La licencia MIT llegó en la entrega 8.
 10. **Cierre de la fase** ✓: revisión de todo (ver «Cierre de la fase»), la escala medida otra vez, la última instalación limpia siguiendo el README definitivo, RNF-077 y RNF-087 cerrados y la etiqueta `v1.0.0`.
 
 ### Decisiones de la fase
 
 - **El estado de cada requisito vive en un solo documento** (`15_trazabilidad_del_mvp.md`) y un test impide que se desfase: cada requisito nuevo obliga a decidir su estado. Al etiquetar `v1.0.0` no puede quedar ninguna fila «Pendiente de v1.0.0».
 - **Siete puntos de alcance se cerraron como decisión escrita** (visibilidad configurable del personal, aviso de la primera respuesta vencida, impacto y urgencia, búsqueda por texto en categoría, técnico y grupo, excepciones de SLA, multidioma y contexto de los logs). Seis dicen «fuera del MVP» o «acotado»; la séptima, el contexto de los logs, se completa en la entrega 4.
-- **Nada de Docker ni de servidores de producción:** WorkDesk sigue siendo una aplicación local de portafolio y no se introduce ninguna tecnología de despliegue.
+- **Nada de Docker ni de servidores de producción:** TicketNode sigue siendo una aplicación local de portafolio y no se introduce ninguna tecnología de despliegue.
 
 ### Cierre de la fase (entrega 10)
 
@@ -1972,7 +1972,7 @@ Cierre
 
 # 30. Definición de MVP terminado
 
-WorkDesk se considerará MVP `v1.0.0` cuando pueda demostrarse de principio a fin:
+TicketNode se considerará MVP `v1.0.0` cuando pueda demostrarse de principio a fin:
 
 ```text
 Usuario inicia sesión
@@ -2071,7 +2071,7 @@ Cada versión se trabaja como las fases del MVP (sección 33): entregas pequeña
 
 El alcance está en `13`, sección 7, y las reglas en `06`, RN-186. **Entregas:** 1 la ficha del activo y su asignación ✓ (PR #107) · 2 el importador CSV de activos y usuarios ✓ (PR #108) · 3 los equipos del solicitante en el ticket y el vínculo ticket-activo ✓ (PR #109) · 4 el historial por activo, «revisar reemplazo» y los avisos de vida útil y de garantía ✓ (PR #110) · 5 el cierre ✓.
 
-**Cierre de la versión.** `v1.2.0` cumple lo planificado: el inventario se llena a mano o desde un CSV, cada equipo dice quién lo tiene y quién lo tuvo, un ticket anota cuál falló, y con eso WorkDesk sabe cuáles conviene reemplazar. Se sumó la garantía, que era una opción por decidir. Las licencias de software y la etiqueta con código QR quedan para evaluar con un caso real (`13`, sección 7). El relato está en `docs/14` (hito `v1.2.0`).
+**Cierre de la versión.** `v1.2.0` cumple lo planificado: el inventario se llena a mano o desde un CSV, cada equipo dice quién lo tiene y quién lo tuvo, un ticket anota cuál falló, y con eso TicketNode sabe cuáles conviene reemplazar. Se sumó la garantía, que era una opción por decidir. Las licencias de software y la etiqueta con código QR quedan para evaluar con un caso real (`13`, sección 7). El relato está en `docs/14` (hito `v1.2.0`).
 
 ### Proyectos I (`v2.0.0`)
 
@@ -2096,7 +2096,7 @@ El alcance está en `13`, sección 8; las reglas en `06`, RN-190 a RN-201; los p
 
 Los tiempos no se comparan uno a uno: el equipo no está igual de ocupado cada día y las pantallas no son las mismas. Lo que muestran es que el módulo no hizo más lento lo que ya había.
 
-**Cierre de la versión.** `v2.0.0` cumple lo planificado: el personal lleva sus proyectos en WorkDesk con la forma de trabajo que elija, cada tarea se une a los tickets y equipos que le dieron origen, y los tickets siguen funcionando igual. Las metas de escala de `13`, sección 8, se cumplen con 2000 tareas en un proyecto. Quedan para `v2.1.0` las dependencias entre tareas, el Gantt, el calendario y las plantillas. El relato está en `docs/14` (hito `v2.0.0`).
+**Cierre de la versión.** `v2.0.0` cumple lo planificado: el personal lleva sus proyectos en TicketNode con la forma de trabajo que elija, cada tarea se une a los tickets y equipos que le dieron origen, y los tickets siguen funcionando igual. Las metas de escala de `13`, sección 8, se cumplen con 2000 tareas en un proyecto. Quedan para `v2.1.0` las dependencias entre tareas, el Gantt, el calendario y las plantillas. El relato está en `docs/14` (hito `v2.0.0`).
 
 ### Proyectos II (`v2.1.0`)
 
@@ -2170,7 +2170,7 @@ El alcance está en `13`, sección 8 (EVO-08, EVO-27, EVO-29 y EVO-55 a EVO-57);
 
 Las dos mediciones son del mismo día y del mismo equipo, una después de la otra.
 
-**Cierre de la versión.** `v2.3.0` cumple lo planificado y completa el módulo de proyectos: se sabe quién falta y a quién le cabe más trabajo, cómo va cada proyecto y cómo van juntos los que persiguen lo mismo, dónde quedó escrito lo que se acordó, y WorkDesk hace solo lo que un equipo repite. Todo lo previsto para los proyectos (EVO-08, EVO-22 a EVO-29 y EVO-50 a EVO-57) está hecho. Lo siguiente es `v2.4.0`, que vuelve a los tickets. El relato está en `docs/14` (hito `v2.3.0`).
+**Cierre de la versión.** `v2.3.0` cumple lo planificado y completa el módulo de proyectos: se sabe quién falta y a quién le cabe más trabajo, cómo va cada proyecto y cómo van juntos los que persiguen lo mismo, dónde quedó escrito lo que se acordó, y TicketNode hace solo lo que un equipo repite. Todo lo previsto para los proyectos (EVO-08, EVO-22 a EVO-29 y EVO-50 a EVO-57) está hecho. Lo siguiente es `v2.4.0`, que vuelve a los tickets. El relato está en `docs/14` (hito `v2.3.0`).
 
 ### Tiempo real: evaluación posterior al MVP
 
@@ -2266,7 +2266,7 @@ construir
 terminar
 ```
 
-WorkDesk debe crecer mediante incrementos funcionales, comprensibles y versionables.
+TicketNode debe crecer mediante incrementos funcionales, comprensibles y versionables.
 
 El objetivo no es programar todas las posibilidades imaginables desde el comienzo, sino llegar a un MVP sólido que demuestre:
 

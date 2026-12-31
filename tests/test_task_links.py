@@ -6,9 +6,9 @@ from itertools import product
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.assets.service import create_asset, retire_asset
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.assets.service import create_asset, retire_asset
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Activo,
     ProjectEvent,
     Proyecto,
@@ -18,14 +18,14 @@ from src.workdesk.models import (
     TareaTicket,
     Ticket,
 )
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.queries import (
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.queries import (
     managed_projects_condition,
     projects_for_new_tasks,
 )
-from src.workdesk.projects.service import set_archived
-from src.workdesk.security import can_create_task, can_edit_task, can_manage_project
-from src.workdesk.tasks.links import (
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.security import can_create_task, can_edit_task, can_manage_project
+from src.ticketnode.tasks.links import (
     create_tasks_from_assets,
     find_tasks_to_link,
     find_tickets_to_link,
@@ -35,9 +35,9 @@ from src.workdesk.tasks.links import (
     tasks_of_ticket,
     unlink,
 )
-from src.workdesk.tasks.queries import editable_tasks_condition
-from src.workdesk.tickets.history import describe_history_changes
-from src.workdesk.tickets.service import list_ticket_history
+from src.ticketnode.tasks.queries import editable_tasks_condition
+from src.ticketnode.tickets.history import describe_history_changes
+from src.ticketnode.tickets.service import list_ticket_history
 from tests import group_helpers, project_helpers
 from tests.group_helpers import new_group, with_supervisor
 from tests.project_helpers import join, new_project, team_project, who
@@ -422,7 +422,7 @@ def test_closing_its_tickets_suggests_finishing_the_task(app, client, team, numb
         assert not load_task(task).terminada
 
     assert hint in text(client.get(f"/tasks/{task}"))
-    assert hint in text(client.get(f"/tasks/{task}/panel", headers={"X-WorkDesk-Fetch": "1"}))
+    assert hint in text(client.get(f"/tasks/{task}/panel", headers={"X-TicketNode-Fetch": "1"}))
 
     with app.app_context():
         move(team, load_task(task))

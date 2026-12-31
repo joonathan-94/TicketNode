@@ -1,8 +1,8 @@
-# WorkDesk — Contexto actual del proyecto
+# TicketNode — Contexto actual del proyecto
 
 ## 1. Propósito
 
-Este archivo resume el estado real y actual de **WorkDesk**: qué existe, cómo está organizado, qué decisiones siguen vigentes y qué viene después. Es el punto de entrada para cualquier persona o herramienta que se incorpore al proyecto, sin depender de conversaciones anteriores.
+Este archivo resume el estado real y actual de **TicketNode**: qué existe, cómo está organizado, qué decisiones siguen vigentes y qué viene después. Es el punto de entrada para cualquier persona o herramienta que se incorpore al proyecto, sin depender de conversaciones anteriores.
 
 No reemplaza a la documentación de `docs/`, que tiene el detalle:
 
@@ -18,7 +18,7 @@ Cuando una decisión necesite mayor detalle, se debe consultar el documento corr
 
 # 2. Descripción general
 
-**WorkDesk** es una aplicación web orientada inicialmente a la gestión de tickets de soporte TI.
+**TicketNode** es una aplicación web orientada inicialmente a la gestión de tickets de soporte TI.
 
 El objetivo del MVP es permitir gestionar de forma estructurada:
 
@@ -43,7 +43,7 @@ El objetivo del MVP es permitir gestionar de forma estructurada:
 - administración;
 - backups locales.
 
-A futuro, WorkDesk podrá evolucionar hacia una solución más amplia de gestión del trabajo, tareas y proyectos.
+A futuro, TicketNode podrá evolucionar hacia una solución más amplia de gestión del trabajo, tareas y proyectos.
 
 Esa evolución futura no debe introducir complejidad prematura en el MVP actual. La gestión de proyectos y tareas está planificada como un módulo de primer nivel, solo para el personal, que se enlaza con los tickets sin cambiar su flujo (`docs/13_evolucion_post_mvp.md`, ola 5; `v2.0.0` a `v2.3.0`). `v2.0.0` ya trajo los proyectos con sus personas y sus tareas, las etiquetas y los campos personalizados, las vistas Lista, Tablero y Tabla con sus vistas guardadas, búsqueda y acciones masivas, «Mis tareas» y el enlace con los tickets y los activos, `v2.1.0`, la planificación: dependencias, Gantt, líneas base, calendario y plantillas, y `v2.2.0`, el trabajo ágil: backlog, sprints, versiones, errores escalados y métricas. `v2.3.0` completó el módulo: las ausencias del personal, la carga combinada de tickets y tareas, la salud de los proyectos con sus informes, los portafolios con su hoja de ruta, los documentos y el registro de riesgos de cada proyecto, y sus reglas y tareas que se repiten.
 
@@ -90,28 +90,20 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/v230-closing
+chore/rebrand-ticketnode
 ```
 
-La séptima y última entrega de `v2.3.0`: el cierre. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+El cambio de nombre a TicketNode, con su nueva identidad visual (más abajo). Sin cambios de funcionamiento, migraciones ni dependencias. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
-## Identidad visual (integrada en `main`)
+## Identidad visual
 
-La rama `feature/branding-login` (Pull Request #3) ya fue fusionada en `main`. Incorporó:
+El proyecto se llama oficialmente **TicketNode** y su repositorio es `https://github.com/joonathan-94/TicketNode`. Con el nombre llegó una identidad nueva, aprobada por el autor:
 
-- isotipo y logotipo oficial;
-- variantes principal e inversa;
-- branding específico de Login;
-- favicon SVG;
-- favicon ICO;
-- favicon PNG 32 × 32;
-- `apple-touch-icon`;
-- iconos de aplicación de 192 × 192 y 512 × 512;
-- icono `maskable` de 512 × 512;
-- integración global de favicons en los templates actuales;
-- imagen `workdesk-social-preview.png`;
-- actualización de README;
-- actualización de `docs/11_diseno_de_pantallas.md`.
+- isotipo (un ticket con talón y una N que termina en ✓), logotipo y marca del Login, cada uno en variante principal e inversa, todos en SVG de solo trazados;
+- favicon SVG, ICO y PNG de 32 × 32, `apple-touch-icon` e iconos de aplicación de 192 × 192, 512 × 512 y `maskable`;
+- la imagen de portada, `ticketnode-social-preview.png`, que genera `scripts/capture_screenshots.py`.
+
+También cambiaron de nombre el paquete (`src/ticketnode`, `--app src.ticketnode`), las bases y el rol (`ticketnode_dev`, `ticketnode_test` y `ticketnode_app`), la cookie de sesión, la cabecera `X-TicketNode-Fetch`, el log y los archivos que se descargan. El prefijo `wd-` de los tokens y clases de CSS, y de los esquemas de prueba, se conserva: es interno y no se ve. El detalle está en `docs/14` (sección 5) y en `docs/11`, sección 3.3.
 
 ## Historial de versiones
 
@@ -163,9 +155,9 @@ La fase 10 no agregó funcionalidades grandes: estabilizó y publicó el MVP. Fu
 | 4. Migraciones, logs y dependencias | Cada migración subida, bajada y vuelta a subir; `req=` y `user=` en cada línea del log; ningún secreto en el log; sin módulos de red | #90 |
 | 5. Código y pruebas | Los tres módulos de tests más largos partidos por tema y `scripts/measure_scale.py` | #91 |
 | 6. Instalación limpia real | Un clon y una base nuevos siguiendo el README, y `scripts/check_main_flow.py` | #92 |
-| 7. Capturas | `scripts/capture_screenshots.py`, las 17 capturas y `workdesk-social-preview-v2.png` | #93 |
+| 7. Capturas | `scripts/capture_screenshots.py`, las 17 capturas y la imagen de portada con el dashboard real | #93 |
 | 8. README | El README nuevo, `docs/16` a `docs/18`, la licencia MIT y la prueba de enlaces rotos | #94 |
-| 9. Archivos del release | Este resumen (el detalle pasó a `docs/19` y a `docs/14`), `SECURITY.md` y la versión `1.0.0` (`src/workdesk/version.py`) en «Estado del sistema» | #95 |
+| 9. Archivos del release | Este resumen (el detalle pasó a `docs/19` y a `docs/14`), `SECURITY.md` y la versión `1.0.0` (`src/ticketnode/version.py`) en «Estado del sistema» | #95 |
 | 10. Cierre | La revisión de todo, la escala medida otra vez con 20 000 tickets, la última instalación limpia con el README definitivo (con la suite completa dentro del clon), RNF-077 y RNF-087 cerrados, una prueba que impide filas pendientes en la matriz y la etiqueta `v1.0.0` | #96 |
 
 **`CLAUDE.md`, `AGENTS.md` y `.github/copilot-instructions.md`** son archivos de trabajo local: desde la entrega 8 están en `.gitignore` y no se publican.
@@ -314,7 +306,7 @@ Convención de rutas: las rutas internas se escriben en inglés (`/login`, `/das
 
 # 5. Arquitectura
 
-WorkDesk utiliza:
+TicketNode utiliza:
 
 ```text
 Monolito modular
@@ -360,7 +352,7 @@ No deben crearse anticipadamente:
 
 ## Ejecución local de forma permanente
 
-WorkDesk es una aplicación **100 % local o de intranet**, por decisión del proyecto (2026-11-15): no depende de Internet ni de servicios externos (correo, SMS, mensajería, nube, autenticación externa o APIs de terceros) y sus notificaciones son siempre internas. Se ejecuta en un equipo local o en un servidor propio de la organización. Detalle y consecuencias en `docs/13_evolucion_post_mvp.md` (principio P1).
+TicketNode es una aplicación **100 % local o de intranet**, por decisión del proyecto (2026-11-15): no depende de Internet ni de servicios externos (correo, SMS, mensajería, nube, autenticación externa o APIs de terceros) y sus notificaciones son siempre internas. Se ejecuta en un equipo local o en un servidor propio de la organización. Detalle y consecuencias en `docs/13_evolucion_post_mvp.md` (principio P1).
 
 La documentación arquitectónica puede describir una estructura objetivo más amplia que la estructura actual.
 
@@ -370,7 +362,7 @@ Eso no obliga a implementarla completa desde el comienzo.
 
 ## Mapa de módulos
 
-Cada área es un paquete de `src/workdesk/` con sus rutas, formularios y servicio. El detalle de cada uno está en `docs/19_referencia_tecnica.md`.
+Cada área es un paquete de `src/ticketnode/` con sus rutas, formularios y servicio. El detalle de cada uno está en `docs/19_referencia_tecnica.md`.
 
 | Paquete | Qué hace |
 | --- | --- |
@@ -397,7 +389,7 @@ Cada área es un paquete de `src/workdesk/` con sus rutas, formularios y servici
 # 6. Estructura actual relevante
 
 ```text
-WorkDesk/
+TicketNode/
 ├── docs/
 ├── instance/
 │   ├── backups/
@@ -406,7 +398,7 @@ WorkDesk/
 ├── migrations/
 │   └── versions/
 ├── src/
-│   └── workdesk/
+│   └── ticketnode/
 │       ├── absences/
 │       ├── account/
 │       ├── admin/
@@ -445,14 +437,13 @@ WorkDesk/
 │       │   │       ├── icon-192x192.png
 │       │   │       ├── icon-512x512.png
 │       │   │       ├── icon-maskable-512x512.png
-│       │   │       ├── workdesk-login-brand-inverse.svg
-│       │   │       ├── workdesk-login-brand.svg
-│       │   │       ├── workdesk-logo-inverse.svg
-│       │   │       ├── workdesk-logo.svg
-│       │   │       ├── workdesk-mark-inverse.svg
-│       │   │       ├── workdesk-mark.svg
-│       │   │       ├── workdesk-social-preview.png
-│       │   │       └── workdesk-social-preview-v2.png
+│       │   │       ├── ticketnode-login-brand-inverse.svg
+│       │   │       ├── ticketnode-login-brand.svg
+│       │   │       ├── ticketnode-logo-inverse.svg
+│       │   │       ├── ticketnode-logo.svg
+│       │   │       ├── ticketnode-mark-inverse.svg
+│       │   │       ├── ticketnode-mark.svg
+│       │   │       └── ticketnode-social-preview.png
 │       │   ├── js/
 │       │   └── vendor/
 │       ├── system/
@@ -493,17 +484,17 @@ WorkDesk/
 │       ├── static_assets.py
 │       ├── system_actor.py
 │       ├── status_filter.py
-│       ├── version.py         # la versión de WorkDesk (2.3.0), que muestra «Estado del sistema»
+│       ├── version.py         # la versión de TicketNode (2.3.0), que muestra «Estado del sistema»
 │       └── worktime.py
 ├── tests/
 │   ├── conftest.py            # fixtures: app, client, make_user, instantáneas de datos de demostración
-│   ├── database.py            # protección de workdesk_test, esquemas por proceso, limpieza e instantáneas
+│   ├── database.py            # protección de ticketnode_test, esquemas por proceso, limpieza e instantáneas
 │   ├── areas.py               # qué módulo de tests pertenece a qué área (marcadores de pytest)
 │   ├── changes.py             # qué pruebas corresponden a lo que cambió (`pytest --changed`)
 │   ├── demo_data.py           # los 108 tickets de demostración compartidos por los tests
 │   ├── seed_helpers.py, sla_helpers.py, ticket_helpers.py   # ayudantes compartidos
 │   ├── resolution_helpers.py, group_helpers.py, relation_helpers.py   # ayudantes de los módulos partidos por tema
-│   ├── test_browser.py        # WorkDesk en un navegador de verdad (Playwright y el Edge del equipo)
+│   ├── test_browser.py        # TicketNode en un navegador de verdad (Playwright y el Edge del equipo)
 │   └── test_*.py              # un módulo por tema (autenticación, tickets, SLA, notificaciones, seeds...)
 │
 ├── .env.example
@@ -514,9 +505,9 @@ WorkDesk/
 ├── README.md
 ├── SECURITY.md              # cómo informar de un fallo de seguridad
 ├── scripts/
-│   ├── measure_scale.py      # mide el rendimiento con muchos datos (esquema desechable de workdesk_test)
+│   ├── measure_scale.py      # mide el rendimiento con muchos datos (esquema desechable de ticketnode_test)
 │   ├── check_main_flow.py    # recorre el flujo principal en un navegador contra una instalación de demostración
-│   └── capture_screenshots.py   # genera las capturas de docs/assets/screenshots/
+│   └── capture_screenshots.py   # genera las capturas de docs/assets/screenshots/ y la imagen de portada
 ├── pytest.ini
 ├── requirements.txt
 ├── requirements-dev.txt
@@ -539,7 +530,7 @@ No deben versionarse:
 
 La configuración utiliza variables de entorno cargadas mediante `python-dotenv`.
 
-Los 25 parámetros numéricos (sesión, autenticación, comentarios, reapertura, cierre automático, bloqueo de edición, planificador, carga de trabajo, adjuntos, duplicados y activos) y los 4 interruptores (SLA, cierre automático, ubicación obligatoria y proyectos) se definen una sola vez en `src/workdesk/settings.py` (nombre, clave de la tabla `configuracion`, valor por defecto y rango) y `create_app` los valida todos al iniciar. Las variables de entorno son su valor inicial: rigen mientras el Administrador no elija otro valor en la tabla `configuracion` (`v0.7.0`, entrega 2), y el código siempre lee con `value_of` (ver «Configuración administrable» en `docs/14_historial_de_implementacion.md`, sección 5).
+Los 25 parámetros numéricos (sesión, autenticación, comentarios, reapertura, cierre automático, bloqueo de edición, planificador, carga de trabajo, adjuntos, duplicados y activos) y los 4 interruptores (SLA, cierre automático, ubicación obligatoria y proyectos) se definen una sola vez en `src/ticketnode/settings.py` (nombre, clave de la tabla `configuracion`, valor por defecto y rango) y `create_app` los valida todos al iniciar. Las variables de entorno son su valor inicial: rigen mientras el Administrador no elija otro valor en la tabla `configuracion` (`v0.7.0`, entrega 2), y el código siempre lee con `value_of` (ver «Configuración administrable» en `docs/14_historial_de_implementacion.md`, sección 5).
 
 Variables principales:
 
@@ -605,10 +596,10 @@ LOG_DIR
 LOG_LEVEL
 LOG_MAX_BYTES
 LOG_BACKUP_COUNT
-WORKDESK_DEMO_PASSWORD
+TICKETNODE_DEMO_PASSWORD
 ```
 
-`WORKDESK_DEMO_PASSWORD` es opcional y solo de desarrollo: la contraseña común de `seed-demo`, para ejecutarlo sin que la pida.
+`TICKETNODE_DEMO_PASSWORD` es opcional y solo de desarrollo: la contraseña común de `seed-demo`, para ejecutarlo sin que la pida.
 
 Valores normales de desarrollo:
 
@@ -666,18 +657,18 @@ PostgreSQL
 ## Bases locales
 
 ```text
-workdesk_dev
-workdesk_test
+ticketnode_dev
+ticketnode_test
 ```
 
-`workdesk_dev` se utiliza para desarrollo normal.
+`ticketnode_dev` se utiliza para desarrollo normal.
 
-`workdesk_test` se utiliza exclusivamente para testing automatizado.
+`ticketnode_test` se utiliza exclusivamente para testing automatizado.
 
 ## Rol local de aplicación
 
 ```text
-workdesk_app
+ticketnode_app
 ```
 
 Las credenciales reales no deben quedar documentadas ni versionadas.
@@ -787,7 +778,7 @@ ADMINISTRADOR
 Los roles se cargan mediante un seed idempotente:
 
 ```bash
-python -m flask --app src.workdesk seed-roles
+python -m flask --app src.ticketnode seed-roles
 ```
 
 ---
@@ -802,7 +793,7 @@ Lo esencial de cada área; su funcionamiento completo (modelos, reglas, rutas y 
 - **Tickets:** número público por secuencia de PostgreSQL, control optimista con `version`, solicitantes y técnicos como relaciones temporales, historial de solo añadir con visibilidad por evento, comentarios y notas internas, adjuntos con firma de bytes, relaciones y duplicados, bloqueo temporal de edición, resolución, validación, cierre y reapertura por un único camino (`change_state`). Ver «Modelo de tickets» y siguientes.
 - **Tiempo laboral y SLA:** un solo motor (`worktime.py`), un calendario versionado y administrable, una política por prioridad y períodos que continúan el consumo (nunca se reinicia el reloj). El estado del SLA tiene su equivalente SQL probado. Ver «Tiempo laboral» a «Indicadores de SLA».
 - **Notificaciones internas:** solo para usuarios activos, sin copiar contenido, con quién recibe qué decidido en `notifications/events.py`. Ver «Notificaciones internas».
-- **Proyectos** (`proyectos`, solo el personal, `v2.0.0`): privados o de equipo, con Responsables y Miembros, estados de tarea, etiquetas y campos personalizados propios, y un único camino que cambia su estado. Uno terminado o archivado es de solo lectura, y solo se elimina si nunca tuvo contenido. Las vistas se guardan, para uno o para el proyecto. Desde `v2.1.0`, sus fechas se guardan en líneas base para saber cuánto cambió el plan, y si un feriado nuevo deja tareas en un día no laboral, el proyecto avisa y ofrece reprogramarlas. También se crean con una plantilla, que trae las tareas y calcula sus fechas desde el inicio, y Supervisión guarda como plantilla un proyecto que funcionó. Desde `v2.2.0`, uno Scrum ordena su backlog y trabaja por sprints: se inician con lo comprometido y, al cerrarlos, lo que quedó sin terminar pasa al siguiente o al backlog. Su avance día a día y la velocidad del equipo se calculan desde el historial, y nunca por persona. De ahí salen también las métricas de flujo de los Kanban y Scrum: cuánto tarda una tarea, cuántas hay en cada etapa día a día y cuáles llevan más de lo habitual en curso. Los proyectos Scrum y Kanban publican versiones, con notas que se escriben con lo terminado, y pueden recibir errores desde los tickets: cada uno espera a que el equipo lo acepte, y solo entonces es una tarea. Desde `v2.3.0`, quien lo gestiona cuenta cómo va, junto a la salud que WorkDesk calcula con sus fechas; se recuerda cada semana en los de equipo, Supervisión tiene un panel con todos, y se descargan o se imprimen en una hoja. Varios se reúnen en un portafolio, con su avance, su salud y una hoja de ruta; cada persona ve ahí solo los proyectos que ya podía ver, y se le avisa cuántos más hay. Cada proyecto tiene sus documentos, que escribe todo el que participa y conservan cada versión, y un registro de riesgos, supuestos, problemas y decisiones, con su nivel calculado, quién los tiene a cargo y cuándo revisarlos. Tiene también reglas, que hacen algo solas cuando una tarea cambia de etapa, se asigna, vence o llega desde un ticket: nacen apagadas, muestran qué harían, y en el historial su autor es «Sistema». Y tareas que se repiten, que crea el planificador. Ver «Proyectos», «Salud, panel e informes», «Portafolios y hoja de ruta», «Documentos y registro», «Reglas», «Tareas que se repiten», «Etiquetas, campos y Tabla», «Líneas base y días no laborales», «Plantillas», «Backlog y sprints», «Métricas del sprint», «Métricas de flujo», «Versiones y errores escalados» y «Vistas guardadas, búsqueda, selección y novedades».
+- **Proyectos** (`proyectos`, solo el personal, `v2.0.0`): privados o de equipo, con Responsables y Miembros, estados de tarea, etiquetas y campos personalizados propios, y un único camino que cambia su estado. Uno terminado o archivado es de solo lectura, y solo se elimina si nunca tuvo contenido. Las vistas se guardan, para uno o para el proyecto. Desde `v2.1.0`, sus fechas se guardan en líneas base para saber cuánto cambió el plan, y si un feriado nuevo deja tareas en un día no laboral, el proyecto avisa y ofrece reprogramarlas. También se crean con una plantilla, que trae las tareas y calcula sus fechas desde el inicio, y Supervisión guarda como plantilla un proyecto que funcionó. Desde `v2.2.0`, uno Scrum ordena su backlog y trabaja por sprints: se inician con lo comprometido y, al cerrarlos, lo que quedó sin terminar pasa al siguiente o al backlog. Su avance día a día y la velocidad del equipo se calculan desde el historial, y nunca por persona. De ahí salen también las métricas de flujo de los Kanban y Scrum: cuánto tarda una tarea, cuántas hay en cada etapa día a día y cuáles llevan más de lo habitual en curso. Los proyectos Scrum y Kanban publican versiones, con notas que se escriben con lo terminado, y pueden recibir errores desde los tickets: cada uno espera a que el equipo lo acepte, y solo entonces es una tarea. Desde `v2.3.0`, quien lo gestiona cuenta cómo va, junto a la salud que TicketNode calcula con sus fechas; se recuerda cada semana en los de equipo, Supervisión tiene un panel con todos, y se descargan o se imprimen en una hoja. Varios se reúnen en un portafolio, con su avance, su salud y una hoja de ruta; cada persona ve ahí solo los proyectos que ya podía ver, y se le avisa cuántos más hay. Cada proyecto tiene sus documentos, que escribe todo el que participa y conservan cada versión, y un registro de riesgos, supuestos, problemas y decisiones, con su nivel calculado, quién los tiene a cargo y cuándo revisarlos. Tiene también reglas, que hacen algo solas cuando una tarea cambia de etapa, se asigna, vence o llega desde un ticket: nacen apagadas, muestran qué harían, y en el historial su autor es «Sistema». Y tareas que se repiten, que crea el planificador. Ver «Proyectos», «Salud, panel e informes», «Portafolios y hoja de ruta», «Documentos y registro», «Reglas», «Tareas que se repiten», «Etiquetas, campos y Tabla», «Líneas base y días no laborales», «Plantillas», «Backlog y sprints», «Métricas del sprint», «Métricas de flujo», «Versiones y errores escalados» y «Vistas guardadas, búsqueda, selección y novedades».
 - **Tareas** (`tareas`, `v2.0.0`): hasta tres niveles, avance que se calcula y no se guarda, y un historial de solo añadir común con el proyecto. Los comentarios y archivos son las mismas tablas de los tickets, con un solo dueño por fila. Cada dato se cambia en su lugar desde la Lista, el Tablero y la Tabla, y el último cambio propio se puede deshacer; también se cambian hasta 100 a la vez, cada una con su permiso y su versión. También las hay de un ticket: solo pendientes o hechas, invisibles para el Solicitante, y con alguna pendiente el ticket no se resuelve. Una tarea de proyecto se vincula con tickets y activos. Desde `v2.1.0`, una puede esperar a otra (avisa, no impide), las fechas de una con subtareas se calculan y el Gantt las dibuja con sus flechas. Al mover una, una vista previa muestra cuáles se desplazan antes de aplicarlo; cada una tiene su holgura, y las que no tienen forman la ruta crítica. En el Gantt se mueven, se alargan y se unen con el mouse, y se mueven y alargan con el teclado: cada gesto envía el formulario de siempre. El calendario (`/calendar`) reúne por mes o por semana las de todos los proyectos que cada persona ve, con las capas que eligió y que se guardan en su cuenta. Ver «Tareas», «Dependencias y fechas calculadas», «Programación, holgura y ruta crítica», «El Gantt», «Calendario», «Lista y Tablero» y «Mis tareas, tickets y activos».
 - **Ausencias** (`ausencias`, `v2.3.0`): cada persona del personal registra la suya, sin aprobación, o lo hace su Supervisor. Todos ven los días; el motivo, solo quien la gestiona, y no llega a la auditoría ni a los avisos. No cambian solas ni los tickets ni la capacidad de un sprint: informan al reasignar y al planificar. Ver «Ausencias».
 - **Carga por semana** (`v2.3.0`): las horas de cada persona, de tareas (lo que les queda) y de tickets (2 por cada uno, configurable), frente a las del calendario laboral sin sus ausencias. Se calcula, no se guarda. Cada persona ve la suya; Supervisión, la de su equipo. Un proyecto que no se puede ver aporta solo sus horas. Al asignar una tarea se avisa si la persona falta o no le caben más, y nunca lo impide. Ver «Carga por semana».
@@ -880,7 +871,7 @@ Nunca almacenar ni registrar contraseñas en texto plano.
 
 ## Política de contraseñas
 
-Implementada en `src/workdesk/security/password_policy.py`. Es la única fuente de la regla: la usan el cambio propio, las contraseñas temporales y `create-admin`.
+Implementada en `src/ticketnode/security/password_policy.py`. Es la única fuente de la regla: la usan el cambio propio, las contraseñas temporales y `create-admin`.
 
 - Longitud mínima: `PASSWORD_MIN_LENGTH` (12 por defecto). La aplicación no arranca si el valor está fuera del rango 8 a 128.
 - Longitud máxima: 128 caracteres.
@@ -897,7 +888,7 @@ Implementada en `src/workdesk/security/password_policy.py`. Es la única fuente 
 
 # 15. Sesiones
 
-Flask-Login con la cookie `workdesk_session` (`__Host-workdesk_session` por HTTPS), `HttpOnly`, `SameSite=Lax` y `Secure` configurable. La sesión queda atada a la IP y al navegador (`session_protection = "strong"`, con una huella propia que no usa `X-Forwarded-For`), caduca por inactividad (`SESSION_IDLE_MINUTES`, 30) y por duración (`SESSION_MAX_HOURS`, 8), y se invalida al cambiar `token_version` (contraseña, rol o desactivación). El login y el logout vacían la sesión entera; la consulta de la campana no cuenta como actividad. Detalle en `docs/19_referencia_tecnica.md` («Sesiones») y sus límites conocidos en `docs/10`, sección 60.
+Flask-Login con la cookie `ticketnode_session` (`__Host-ticketnode_session` por HTTPS), `HttpOnly`, `SameSite=Lax` y `Secure` configurable. La sesión queda atada a la IP y al navegador (`session_protection = "strong"`, con una huella propia que no usa `X-Forwarded-For`), caduca por inactividad (`SESSION_IDLE_MINUTES`, 30) y por duración (`SESSION_MAX_HOURS`, 8), y se invalida al cambiar `token_version` (contraseña, rol o desactivación). El login y el logout vacían la sesión entera; la consulta de la campana no cuenta como actividad. Detalle en `docs/19_referencia_tecnica.md` («Sesiones») y sus límites conocidos en `docs/10`, sección 60.
 
 En desarrollo local por HTTP: `SESSION_COOKIE_SECURE=false`; con HTTPS: `true`.
 
@@ -1253,7 +1244,7 @@ Existe una interfaz visual de login implementada y validada.
 
 Características:
 
-- branding oficial mediante `workdesk-login-brand.svg`;
+- branding oficial mediante `ticketnode-login-brand.svg`;
 - username;
 - contraseña;
 - botón principal full-width;
@@ -1268,7 +1259,7 @@ Características:
 
 La variante principal es la del tema claro.
 
-En el tema oscuro (`v1.1.0`, entrega 4) la marca pasa a `workdesk-login-brand-inverse.svg`: la plantilla lleva las dos variantes y `app.css` oculta la que no corresponde al tema.
+En el tema oscuro (`v1.1.0`, entrega 4) la marca pasa a `ticketnode-login-brand-inverse.svg`: la plantilla lleva las dos variantes y `app.css` oculta la que no corresponde al tema.
 
 No añadir sin una decisión funcional previa:
 
@@ -1364,7 +1355,7 @@ RotatingFileHandler
 Un archivo por proceso (`logging_config.py`), en `instance/logs` o en `LOG_DIR`:
 
 ```text
-instance/logs/workdesk.log     (servidor web y comandos)
+instance/logs/ticketnode.log     (servidor web y comandos)
 instance/logs/scheduler.log    (run-scheduler)
 ```
 
@@ -1404,26 +1395,26 @@ No registrar:
 Comandos propios actuales:
 
 ```bash
-python -m flask --app src.workdesk seed-roles
-python -m flask --app src.workdesk seed-catalogs
-python -m flask --app src.workdesk create-admin
-python -m flask --app src.workdesk seed-demo
-python -m flask --app src.workdesk seed-demo-tickets
-python -m flask --app src.workdesk sla-rebuild
-python -m flask --app src.workdesk sla-status <número>
-python -m flask --app src.workdesk run-scheduler [--once] [--interval <segundos>]
-python -m flask --app src.workdesk seed-demo-notifications [--username <usuario>]
-python -m flask --app src.workdesk seed-demo-articles
-python -m flask --app src.workdesk seed-demo-assets
-python -m flask --app src.workdesk seed-demo-projects
-python -m flask --app src.workdesk seed-demo-absences
-python -m flask --app src.workdesk backup-create
-python -m flask --app src.workdesk backup-verify [<respaldo>]
-python -m flask --app src.workdesk backup-list
-python -m flask --app src.workdesk backup-restore <respaldo> [--accept-other-key] [--skip-safety-backup] [--ignore-connections]
+python -m flask --app src.ticketnode seed-roles
+python -m flask --app src.ticketnode seed-catalogs
+python -m flask --app src.ticketnode create-admin
+python -m flask --app src.ticketnode seed-demo
+python -m flask --app src.ticketnode seed-demo-tickets
+python -m flask --app src.ticketnode sla-rebuild
+python -m flask --app src.ticketnode sla-status <número>
+python -m flask --app src.ticketnode run-scheduler [--once] [--interval <segundos>]
+python -m flask --app src.ticketnode seed-demo-notifications [--username <usuario>]
+python -m flask --app src.ticketnode seed-demo-articles
+python -m flask --app src.ticketnode seed-demo-assets
+python -m flask --app src.ticketnode seed-demo-projects
+python -m flask --app src.ticketnode seed-demo-absences
+python -m flask --app src.ticketnode backup-create
+python -m flask --app src.ticketnode backup-verify [<respaldo>]
+python -m flask --app src.ticketnode backup-list
+python -m flask --app src.ticketnode backup-restore <respaldo> [--accept-other-key] [--skip-safety-backup] [--ignore-connections]
 ```
 
-Los comandos viven en el paquete `src/workdesk/cli/`, un módulo por área (`setup`: `seed-roles`, `seed-catalogs` y `create-admin`; `demo`: los tres `seed-demo*` de usuarios, tickets y notificaciones; `knowledge`: `seed-demo-articles`; `assets`: `seed-demo-assets`; `projects`: `seed-demo-projects`; `absences`: `seed-demo-absences`; `sla`: `sla-rebuild` y `sla-status`; `scheduling`: `run-scheduler`; `backups`: `backup-create`, `backup-verify` y `backup-list`; `restore`: `backup-restore`), y `register_commands` los registra todos desde la Application Factory. Solo orquestan: la lógica está en los servicios.
+Los comandos viven en el paquete `src/ticketnode/cli/`, un módulo por área (`setup`: `seed-roles`, `seed-catalogs` y `create-admin`; `demo`: los tres `seed-demo*` de usuarios, tickets y notificaciones; `knowledge`: `seed-demo-articles`; `assets`: `seed-demo-assets`; `projects`: `seed-demo-projects`; `absences`: `seed-demo-absences`; `sla`: `sla-rebuild` y `sla-status`; `scheduling`: `run-scheduler`; `backups`: `backup-create`, `backup-verify` y `backup-list`; `restore`: `backup-restore`), y `register_commands` los registra todos desde la Application Factory. Solo orquestan: la lógica está en los servicios.
 
 El detalle de cada comando (qué carga, qué valida y cómo se comporta) está en `docs/19_referencia_tecnica.md`, «Detalle de los comandos».
 
@@ -1443,18 +1434,18 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 
 - **Un esquema por sesión, no por test** (`tests/database.py`, `tests/conftest.py`): el esquema se crea una vez y entre tests solo se vacían las tablas con filas (`empty_tables`, con `DELETE` y reinicio de las secuencias: `TRUNCATE` cuesta más que recrear el esquema en esta base). Se descartó envolver cada test en una transacción que se deshace porque la aplicación y los tests dependen de confirmaciones reales (`now()` cambia entre transacciones; los tests con hilos usan otras conexiones).
 - **Instantáneas** (`take_snapshot` y `restore_snapshot`): los estados caros de construir (los 108 tickets de demostración, 2,6 s) se construyen una vez por proceso y cada test restaura una copia exacta de la base (y de los adjuntos que dejó la carga) en milisegundos.
-- **Paralelo con `pytest-xdist`** (`-n 6`, un proceso por núcleo físico): cada proceso usa su propio esquema de PostgreSQL (`wd_test_gw0`...) dentro de `workdesk_test`, así que no hay bases nuevas y la protección sigue valiendo.
+- **Paralelo con `pytest-xdist`** (`-n 6`, un proceso por núcleo físico): cada proceso usa su propio esquema de PostgreSQL (`wd_test_gw0`...) dentro de `ticketnode_test`, así que no hay bases nuevas y la protección sigue valiendo.
 - **Áreas** (`tests/areas.py`): cada módulo de tests pertenece a un área y su marcador se asigna solo (`pytest -m sla`, `-m "tickets or notifications"`); `unit` marca a los que no usan la base. Un módulo sin área hace fallar la recolección, así que ninguno queda fuera. Los marcadores están declarados en `pytest.ini` (`--strict-markers`).
 - **Hash de la contraseña de prueba:** se calcula una vez por proceso (hash real de Argon2id con los parámetros de producción).
 - **Datos de demostración compartidos** (`tests/demo_data.py` y los fixtures `prepared` y `seeded` de `conftest.py`): los 108 tickets de `seed-demo-tickets` sirven de datos realistas para probar cualquier pantalla. `clock` (la hora de las pruebas de SLA) también vive en `conftest.py`.
-- **Migraciones** (`tests/test_migrations.py`): como el esquema de la suite sale de los modelos (`db.create_all()`), ninguna otra prueba comprobaba las migraciones. Esta las sube, las compara con los modelos (`db check`), las baja y las vuelve a subir en un esquema desechable de `workdesk_test`, en un subproceso (el `env.py` de Alembic reconfigura el logging de todo el proceso).
+- **Migraciones** (`tests/test_migrations.py`): como el esquema de la suite sale de los modelos (`db.create_all()`), ninguna otra prueba comprobaba las migraciones. Esta las sube, las compara con los modelos (`db check`), las baja y las vuelve a subir en un esquema desechable de `ticketnode_test`, en un subproceso (el `env.py` de Alembic reconfigura el logging de todo el proceso).
 - **Una aplicación por proceso, tablas `UNLOGGED` y vaciado en un solo viaje** (2026-12-26): junto con las instantáneas compartidas entre procesos, bajaron la suite de 17 min a unos 5 estimados.
 - **Qué se ejecuta** (regla del 2026-12-26, detalle en `docs/17`): en cada entrega, Ruff y las pruebas de lo que cambió (`python -m pytest --changed -n 6`, `tests/changes.py`; solo documentación: `test_docs_coherence`). **La suite completa**, al terminar las mejoras previstas después del MVP.
 
 ## Estado actual de la suite
 
 ```text
-7125 tests (de 4 a 6 min estimados con `-n 6`; falta medir una pasada entera; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los diecinueve módulos `test_browser*`; varía con la carga del equipo)
+7135 tests (una pasada entera con `-n 6`, medida el 2026-12-31 con el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los diecinueve módulos `test_browser*`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).
@@ -1468,12 +1459,12 @@ El relato por entrega —cuántos tests aportó cada una, qué cubre cada módul
 `checked_database_url` (en `tests/database.py`) valida explícitamente que la base utilizada sea:
 
 ```text
-workdesk_test
+ticketnode_test
 ```
 
-`tests/conftest.py` la llama antes de construir cualquier aplicación que pueda crear o vaciar tablas, y `tests/test_suite_infrastructure.py` comprueba que rechaza cualquier otra base (`workdesk_dev`, `postgres`, nombres parecidos, una URL con `workdesk_test` solo en el usuario o el servidor...).
+`tests/conftest.py` la llama antes de construir cualquier aplicación que pueda crear o vaciar tablas, y `tests/test_suite_infrastructure.py` comprueba que rechaza cualquier otra base (`ticketnode_dev`, `postgres`, nombres parecidos, una URL con `ticketnode_test` solo en el usuario o el servidor...).
 
-Esto protege `workdesk_dev` frente a operaciones destructivas ejecutadas por pytest.
+Esto protege `ticketnode_dev` frente a operaciones destructivas ejecutadas por pytest.
 
 No debilitar esta protección.
 
@@ -1484,7 +1475,7 @@ No debilitar esta protección.
 Comandos esperados después de cambios relevantes en backend:
 
 ```bash
-ruff check src/workdesk tests
+ruff check src/ticketnode tests
 python -m pytest -q
 ```
 
@@ -1502,45 +1493,45 @@ All checks passed!
 ## Ejecutar aplicación
 
 ```bash
-python -m flask --app src.workdesk run --debug
+python -m flask --app src.ticketnode run --debug
 ```
 
 ## Aplicar migraciones
 
 ```bash
-python -m flask --app src.workdesk db upgrade
+python -m flask --app src.ticketnode db upgrade
 ```
 
 ## Estado Alembic
 
 ```bash
-python -m flask --app src.workdesk db current
-python -m flask --app src.workdesk db heads
-python -m flask --app src.workdesk db check
+python -m flask --app src.ticketnode db current
+python -m flask --app src.ticketnode db heads
+python -m flask --app src.ticketnode db check
 ```
 
 ## Ver rutas
 
 ```bash
-python -m flask --app src.workdesk routes
+python -m flask --app src.ticketnode routes
 ```
 
 ## Cargar roles
 
 ```bash
-python -m flask --app src.workdesk seed-roles
+python -m flask --app src.ticketnode seed-roles
 ```
 
 ## Cargar catálogos iniciales
 
 ```bash
-python -m flask --app src.workdesk seed-catalogs
+python -m flask --app src.ticketnode seed-catalogs
 ```
 
 ## Crear Administrador inicial
 
 ```bash
-python -m flask --app src.workdesk create-admin
+python -m flask --app src.ticketnode create-admin
 ```
 
 ## Tests
@@ -1560,7 +1551,7 @@ python -m pytest -m unit
 ## Ruff
 
 ```bash
-ruff check src/workdesk tests
+ruff check src/ticketnode tests
 ```
 
 ---
@@ -1618,7 +1609,7 @@ final2
 
 # 27. Design System resumido
 
-WorkDesk debe transmitir:
+TicketNode debe transmitir:
 
 - profesionalismo;
 - orden;
@@ -1674,32 +1665,32 @@ docs/11_diseno_de_pantallas.md
 
 ## Identidad visual oficial
 
-WorkDesk dispone de una identidad visual propia y aprobada.
+TicketNode dispone de una identidad visual propia y aprobada.
 
 Principios:
 
-- isotipo basado en una `W` modular de formas redondeadas;
-- referencia sutil a ticket mediante un ojal circular;
+- isotipo: un ticket inclinado con su talón, perforación y muescas;
+- una N que termina en ✓ (la solicitud entra y se resuelve) y un nodo en el talón (se conecta con activos y proyectos);
 - combinación principal azul/cian;
-- wordmark con `Work` oscuro y `Desk` azul para tema claro;
+- wordmark con `Ticket` oscuro y `Node` azul para tema claro;
 - variantes inversas preparadas para superficies oscuras;
 - el branding oficial no debe rediseñarse ni sustituirse arbitrariamente.
 
 Directorio oficial:
 
 ```text
-src/workdesk/static/img/brand/
+src/ticketnode/static/img/brand/
 ```
 
 Recursos principales:
 
 ```text
-workdesk-mark.svg
-workdesk-mark-inverse.svg
-workdesk-logo.svg
-workdesk-logo-inverse.svg
-workdesk-login-brand.svg
-workdesk-login-brand-inverse.svg
+ticketnode-mark.svg
+ticketnode-mark-inverse.svg
+ticketnode-logo.svg
+ticketnode-logo-inverse.svg
+ticketnode-login-brand.svg
+ticketnode-login-brand-inverse.svg
 favicon.svg
 favicon.ico
 favicon-32x32.png
@@ -1707,16 +1698,15 @@ apple-touch-icon.png
 icon-192x192.png
 icon-512x512.png
 icon-maskable-512x512.png
-workdesk-social-preview.png
-workdesk-social-preview-v2.png
+ticketnode-social-preview.png
 ```
 
 Uso actual:
 
-- Login → `workdesk-login-brand.svg`;
+- Login → `ticketnode-login-brand.svg`;
 - favicon global → integrado en Login, Dashboard y páginas de error;
 - variantes inversas → la barra lateral y el panel del Login (oscuros siempre) y, en el tema oscuro (`v1.1.0`), la marca del Login en el celular, el cambio de contraseña obligatorio y el isotipo de la barra superior del celular;
-- `workdesk-social-preview.png` → presentación visual del proyecto (la original), y `workdesk-social-preview-v2.png`, la misma con el logotipo oficial y el dashboard real (desde `v1.0.0`);
+- `ticketnode-social-preview.png` → imagen de portada del README y del repositorio, con el dashboard real; la genera `scripts/capture_screenshots.py`;
 - iconos 192/512/maskable → preparados para uso futuro; no existe todavía manifest ni PWA.
 
 ---
@@ -1895,7 +1885,7 @@ docs/12_roadmap.md
 
 # 31. Principios de implementación
 
-WorkDesk debe permanecer:
+TicketNode debe permanecer:
 
 - comprensible;
 - mantenible;
@@ -1953,4 +1943,4 @@ Toda decisión relevante debe terminar reflejada en:
 
 # 33. Principio rector
 
-> WorkDesk debe evolucionar mediante cambios pequeños, comprensibles, testeables y coherentes con su documentación, evitando tanto la improvisación como la sobrearquitectura.
+> TicketNode debe evolucionar mediante cambios pequeños, comprensibles, testeables y coherentes con su documentación, evitando tanto la improvisación como la sobrearquitectura.

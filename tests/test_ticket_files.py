@@ -17,13 +17,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.workdesk import attached_files
-from src.workdesk.models import CommentType, TicketEvent
-from src.workdesk.models.tone import Tone
-from src.workdesk.tickets import storage
-from src.workdesk.tickets.history import EVENT_STYLES, event_style
-from src.workdesk.tickets.queries import requester_ticket_counts
-from src.workdesk.tickets.routes.detail import _history_groups
+from src.ticketnode import attached_files
+from src.ticketnode.models import CommentType, TicketEvent
+from src.ticketnode.models.tone import Tone
+from src.ticketnode.tickets import storage
+from src.ticketnode.tickets.history import EVENT_STYLES, event_style
+from src.ticketnode.tickets.queries import requester_ticket_counts
+from src.ticketnode.tickets.routes.detail import _history_groups
 from tests.test_ticket_attachments import (
     PDF,
     PNG,

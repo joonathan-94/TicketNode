@@ -2,16 +2,16 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from src.workdesk.auth.credentials import (
+from src.ticketnode.auth.credentials import (
     CurrentPasswordError,
     change_own_password,
     reset_password,
     set_temporary_password,
 )
-from src.workdesk.auth.session import load_user
-from src.workdesk.extensions import db
-from src.workdesk.models import User
-from src.workdesk.security import PasswordPolicyError, verify_password
+from src.ticketnode.auth.session import load_user
+from src.ticketnode.extensions import db
+from src.ticketnode.models import User
+from src.ticketnode.security import PasswordPolicyError, verify_password
 from tests.ticket_helpers import audit_entries
 
 NEW_PASSWORD = "NuevaClaveSegura456!"

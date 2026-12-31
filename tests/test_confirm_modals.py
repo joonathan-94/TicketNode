@@ -4,7 +4,7 @@ El modal (`static/js/common/confirm-modal.js`) muestra la pantalla de confirmaci
 siempre y envía su mismo formulario. Del lado del servidor hay dos piezas, y esto las
 comprueba:
 
-- lo que el JavaScript propio pide con `X-WorkDesk-Fetch` recibe una redirección como
+- lo que el JavaScript propio pide con `X-TicketNode-Fetch` recibe una redirección como
   `{"redirect": "..."}` en lugar de seguirla, y el aviso de la página de destino no se pierde;
 - todo enlace marcado `data-confirm-modal` lleva a una pantalla cuyo formulario lleva
   `data-confirm` y un único `data-modal-dismiss`, que es lo que el modal sabe mostrar. Así,
@@ -16,9 +16,9 @@ Lo que pasa en el navegador lo prueba `test_browser.py`.
 from html.parser import HTMLParser
 from pathlib import Path
 
-from src.workdesk.extensions import db
-from src.workdesk.knowledge.service import create_article, publish_article
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.knowledge.service import create_article, publish_article
+from src.ticketnode.models import (
     ArticleVisibility,
     Categoria,
     Estado,
@@ -26,12 +26,12 @@ from src.workdesk.models import (
     Ticket,
     User,
 )
-from src.workdesk.responses import FETCH_HEADER
-from src.workdesk.tickets.relations import add_relation
+from src.ticketnode.responses import FETCH_HEADER
+from src.ticketnode.tickets.relations import add_relation
 from tests.test_pages_smoke import ROLE_USERS, sign_in
 
 FETCH = {FETCH_HEADER: "1"}
-TEMPLATES = Path(__file__).resolve().parents[1] / "src" / "workdesk" / "templates"
+TEMPLATES = Path(__file__).resolve().parents[1] / "src" / "ticketnode" / "templates"
 # Siguen siendo pantallas (docs/12, fase 9): editar y la prioridad por el bloqueo de
 # edición; escalar y asignar son formularios completos; restablecer muestra la contraseña.
 NEVER_IN_A_MODAL = ("/edit", "/priority", "/escalate", "/assignment", "/reset-password")

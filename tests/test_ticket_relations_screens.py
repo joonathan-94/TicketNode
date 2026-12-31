@@ -7,8 +7,8 @@ incorrectos. Comparte ayudantes con los módulos hermanos (`tests/relation_helpe
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.tickets.relations import MAX_RELATION_COMMENT_LENGTH, list_relations
+from src.ticketnode.extensions import db
+from src.ticketnode.tickets.relations import MAX_RELATION_COMMENT_LENGTH, list_relations
 from tests import relation_helpers
 from tests.relation_helpers import add, all_relations, duplicate
 from tests.ticket_helpers import login, plain_text, set_state, text, ticket_by_public_id

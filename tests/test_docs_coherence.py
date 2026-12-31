@@ -8,7 +8,7 @@ Solo comprueban lo que se puede verificar sin interpretar prosa:
 
 - cada variable de entorno que lee el código está en `.env.example`, en la guía de instalación
   (`docs/16_instalacion_y_operacion.md`) y en `PROJECT_CONTEXT.md`;
-- cada comando propio (`flask --app src.workdesk <comando>`) tiene un ejemplo ejecutable en
+- cada comando propio (`flask --app src.ticketnode <comando>`) tiene un ejemplo ejecutable en
   la guía de instalación y en `PROJECT_CONTEXT.md`;
 - cada migración figura en la lista de `PROJECT_CONTEXT.md`;
 - la lista «Rutas actuales» de la guía de instalación y de `PROJECT_CONTEXT.md` es el mapa de rutas real:
@@ -28,8 +28,8 @@ from pathlib import Path
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.version import VERSION
+from src.ticketnode.extensions import db
+from src.ticketnode.version import VERSION
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -54,7 +54,7 @@ def _read(relative: str) -> str:
 def _environment_variables() -> set[str]:
     found: set[str] = set()
 
-    for path in (ROOT / "src" / "workdesk").rglob("*.py"):
+    for path in (ROOT / "src" / "ticketnode").rglob("*.py"):
         text = path.read_text(encoding="utf-8")
         found |= set(_ENV_CALL.findall(text))
         found |= set(_ENV_CONSTANT.findall(text))
@@ -74,7 +74,7 @@ def _normalized(path: str) -> str:
 def _methods_by_route(pairs) -> dict[str, tuple[str, ...]]:
     """Agrupa los métodos por ruta: una misma URL puede declararse en dos reglas.
 
-    `/static` queda fuera: es el servidor de archivos de Flask, no una ruta de WorkDesk, y
+    `/static` queda fuera: es el servidor de archivos de Flask, no una ruta de TicketNode, y
     cada documento es libre de mencionarla o no.
     """
     routes: dict[str, set[str]] = {}
@@ -123,7 +123,7 @@ def test_every_command_has_an_example_in_the_docs(app, document):
 
     assert "run-scheduler" in commands, "el recorrido por los comandos no encuentra los propios"
 
-    missing = [name for name in commands if f"--app src.workdesk {name}" not in text]
+    missing = [name for name in commands if f"--app src.ticketnode {name}" not in text]
 
     assert not missing, f"{document} no tiene un ejemplo ejecutable de: {missing}"
 
@@ -257,8 +257,8 @@ def test_the_traceability_matrix_only_cites_tests_and_files_that_exist():
                 unknown.append((row[0], f"tests/{name}.py"))
 
         for path in _SOURCE_FILE.findall(where):
-            if not (ROOT / "src" / "workdesk" / path).exists():
-                unknown.append((row[0], f"src/workdesk/{path}"))
+            if not (ROOT / "src" / "ticketnode" / path).exists():
+                unknown.append((row[0], f"src/ticketnode/{path}"))
 
     assert not unknown, f"{TRACEABILITY} cita archivos que no existen: {unknown}"
 

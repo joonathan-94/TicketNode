@@ -2,13 +2,13 @@ import re
 
 import pytest
 
-from src.workdesk.catalogs.service import (
+from src.ticketnode.catalogs.service import (
     create_category,
     create_location,
     deactivate_item,
 )
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     AdminAuditLog,
     Categoria,
     Prioridad,

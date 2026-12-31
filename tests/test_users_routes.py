@@ -2,10 +2,10 @@ import re
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, Role, User
-from src.workdesk.security import hash_password, verify_password
-from src.workdesk.users.service import PAGE_SIZE
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, Role, User
+from src.ticketnode.security import hash_password, verify_password
+from src.ticketnode.users.service import PAGE_SIZE
 from tests.ticket_helpers import login
 
 NON_ADMIN_ROLES = ("SOLICITANTE", "TECNICO", "SUPERVISOR")
@@ -27,7 +27,7 @@ def form_data(**overrides):
         "nombre": "Ana",
         "apellido": "Pérez",
         "username": "ana.perez",
-        "email": "ana.perez@workdesk.local",
+        "email": "ana.perez@ticketnode.local",
         "telefono": "",
         "cargo": "",
         "departamento_area": "",
@@ -86,7 +86,7 @@ def add_users(app, count, *, role_code="SOLICITANTE", prefix="usuario"):
                     nombre=f"Nombre{index:02d}",
                     apellido=f"Apellido{index:02d}",
                     username=f"{prefix}{index:02d}",
-                    email=f"{prefix}{index:02d}@workdesk.local",
+                    email=f"{prefix}{index:02d}@ticketnode.local",
                     password_hash=password_hash,
                     rol_id=role.id,
                 )
@@ -187,7 +187,7 @@ def test_list_shows_users_with_role_and_status(
 
     assert response.status_code == 200
     assert "Nombre00 Apellido00" in content
-    assert "tec01@workdesk.local" in content
+    assert "tec01@ticketnode.local" in content
     assert "Técnico" in content
     assert "Activo" in content
     assert "3 usuarios" in " ".join(content.split())
@@ -215,10 +215,10 @@ def test_list_search_and_filters(client, app, seeded_roles, make_user):
     by_search = client.get("/users?q=TEC01").get_data(as_text=True)
     by_role = client.get("/users?rol=SOLICITANTE").get_data(as_text=True)
 
-    assert "tec01@workdesk.local" in by_search
-    assert "sol01@workdesk.local" not in by_search
-    assert "sol01@workdesk.local" in by_role
-    assert "tec01@workdesk.local" not in by_role
+    assert "tec01@ticketnode.local" in by_search
+    assert "sol01@ticketnode.local" not in by_search
+    assert "sol01@ticketnode.local" in by_role
+    assert "tec01@ticketnode.local" not in by_role
 
 
 def test_list_ignores_invalid_filters_and_page(
@@ -234,7 +234,7 @@ def test_list_ignores_invalid_filters_and_page(
     content = response.get_data(as_text=True)
 
     assert response.status_code == 200
-    assert "usuario01@workdesk.local" in content
+    assert "usuario01@ticketnode.local" in content
 
 
 def test_list_shows_an_empty_state(client, seeded_roles, make_user):
@@ -262,7 +262,7 @@ def test_list_paginates_and_keeps_the_filters_in_the_links(
     assert "page=2" in first
     assert "rol=TECNICO" in first
     assert "Anterior" in second
-    assert "tec24@workdesk.local" in second
+    assert "tec24@ticketnode.local" in second
 
 
 def test_list_escapes_user_supplied_html(client, app, seeded_roles, make_user):
@@ -277,7 +277,7 @@ def test_list_escapes_user_supplied_html(client, app, seeded_roles, make_user):
                 nombre="<script>alert(1)</script>",
                 apellido="Prueba",
                 username="xss.test",
-                email="xss@workdesk.local",
+                email="xss@ticketnode.local",
                 password_hash=hash_password(TEMPORARY_PASSWORD),
                 rol_id=role.id,
             )
@@ -436,7 +436,7 @@ def test_created_user_appears_in_the_list(
     content = client.get("/users").get_data(as_text=True)
 
     assert "Ana Pérez" in content
-    assert "ana.perez@workdesk.local" in content
+    assert "ana.perez@ticketnode.local" in content
 
 
 def test_admin_can_create_another_administrator(
@@ -615,7 +615,7 @@ def test_username_and_email_are_stored_in_lowercase(
         "/users/new",
         data=form_data(
             username="Ana.Perez",
-            email="ANA.PEREZ@WorkDesk.local",
+            email="ANA.PEREZ@TicketNode.local",
         ),
     )
 
@@ -633,7 +633,7 @@ def test_duplicate_username_is_rejected(
 
     response = client.post(
         "/users/new",
-        data=form_data(email="otro@workdesk.local"),
+        data=form_data(email="otro@ticketnode.local"),
     )
 
     assert response.status_code == 200

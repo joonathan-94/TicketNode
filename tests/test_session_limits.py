@@ -2,8 +2,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from src.workdesk import create_app
-from src.workdesk.auth import routes as auth_routes
+from src.ticketnode import create_app
+from src.ticketnode.auth import routes as auth_routes
 
 STARTED_KEY = "session_started_at"
 ACTIVITY_KEY = "session_last_activity"

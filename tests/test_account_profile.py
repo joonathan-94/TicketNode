@@ -2,8 +2,8 @@ import re
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, User
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, User
 from tests.ticket_helpers import login, text
 
 ALL_ROLES = ("SOLICITANTE", "TECNICO", "SUPERVISOR", "ADMINISTRADOR")
@@ -99,7 +99,7 @@ def test_my_account_shows_the_own_data(client, seeded_roles, make_user):
 
     assert "Supervisor Pruebas" in content
     assert "supervisor_test" in content
-    assert "supervisor_test@workdesk.local" in content
+    assert "supervisor_test@ticketnode.local" in content
     assert "Supervisor" in content
     assert "los gestiona un Administrador" in content
 
@@ -252,7 +252,7 @@ def test_user_cannot_change_the_fields_managed_by_the_administrator(
         data=contact(
             nombre="Intruso",
             apellido="Falso",
-            email="intruso@workdesk.local",
+            email="intruso@ticketnode.local",
             username="intruso",
             rol="ADMINISTRADOR",
         ),

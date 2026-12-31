@@ -16,14 +16,14 @@ from datetime import timedelta
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk import create_app
-from src.workdesk.extensions import db
-from src.workdesk.models import HistoryVisibility, TicketEvent, User, Validation
-from src.workdesk.models.ticket_history import (
+from src.ticketnode import create_app
+from src.ticketnode.extensions import db
+from src.ticketnode.models import HistoryVisibility, TicketEvent, User, Validation
+from src.ticketnode.models.ticket_history import (
     DEFAULT_EVENT_VISIBILITY,
     TICKET_EVENT_LABELS,
 )
-from src.workdesk.security import (
+from src.ticketnode.security import (
     CLOSED_STATE,
     RESOLVED_STATE,
     can_close_directly,
@@ -32,8 +32,8 @@ from src.workdesk.security import (
     can_resolve_ticket,
     can_validate_resolution,
 )
-from src.workdesk.tickets.history import describe_history_changes
-from src.workdesk.tickets.service import CLOSED_STATE_CODE, list_ticket_history
+from src.ticketnode.tickets.history import describe_history_changes
+from src.ticketnode.tickets.service import CLOSED_STATE_CODE, list_ticket_history
 from tests import resolution_helpers
 from tests.resolution_helpers import Action, act, lifecycle_events
 from tests.ticket_helpers import make_ticket, retire, set_state, ticket_by_public_id
@@ -51,7 +51,7 @@ ticket_id = resolution_helpers.ticket_id
 
 
 def test_the_policy_state_codes_match_the_catalog(app, seeded_catalogs):
-    from src.workdesk.models import Estado
+    from src.ticketnode.models import Estado
 
     with app.app_context():
         codes = set(db.session.scalars(db.select(Estado.codigo)))

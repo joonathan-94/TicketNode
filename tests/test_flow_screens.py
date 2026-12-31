@@ -8,8 +8,8 @@ from html import unescape
 import pytest
 from sqlalchemy import update
 
-from src.workdesk.extensions import db
-from src.workdesk.models import ProjectHistory, TaskCategory
+from src.ticketnode.extensions import db
+from src.ticketnode.models import ProjectHistory, TaskCategory
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project
 from tests.task_helpers import load_project, move, new_task
@@ -123,7 +123,7 @@ def test_no_name_of_a_person_is_in_the_flow(client, app, team, url):
     client.post("/logout")
     login(client, team["tec"])
     page = text(client.get(url + "/flow"))
-    content = page[page.index('class="backlog"') : page.index("WorkDesk no mide a cada persona")]
+    content = page[page.index('class="backlog"') : page.index("TicketNode no mide a cada persona")]
     assert names and not any(name in content for name in names)
 
 

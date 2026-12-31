@@ -9,10 +9,10 @@ ajeno). Comparte ayudantes con los módulos hermanos (`tests/group_helpers.py`).
 import pytest
 from sqlalchemy import func
 
-from src.workdesk.extensions import db
-from src.workdesk.groups import service
-from src.workdesk.groups.service import create_group, deactivate_group
-from src.workdesk.models import Grupo, GrupoSupervisor, UsuarioGrupo
+from src.ticketnode.extensions import db
+from src.ticketnode.groups import service
+from src.ticketnode.groups.service import create_group, deactivate_group
+from src.ticketnode.models import Grupo, GrupoSupervisor, UsuarioGrupo
 from tests import group_helpers
 from tests.group_helpers import (
     group_audit,

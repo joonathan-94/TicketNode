@@ -1,4 +1,4 @@
-"""WorkDesk es una aplicación 100 % local o de intranet (docs/13, principio P1).
+"""TicketNode es una aplicación 100 % local o de intranet (docs/13, principio P1).
 
 No depende de Internet ni de servicios externos: ni correo, ni SMS, ni nube, ni APIs de
 terceros. La plantilla y la hoja de estilos ya se vigilan en `test_frontend_conventions`
@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "src" / "workdesk"
+SOURCE = ROOT / "src" / "ticketnode"
 
 # Módulos con los que un programa habla con otra máquina (`urllib.parse` y `ipaddress` no:
 # solo interpretan texto).
@@ -90,7 +90,7 @@ def network_imports() -> list[str]:
 
 def test_the_application_code_imports_no_network_library():
     assert network_imports() == [], (
-        "WorkDesk es local o de intranet: el código de la aplicación no abre conexiones "
+        "TicketNode es local o de intranet: el código de la aplicación no abre conexiones "
         "(docs/13, principio P1)."
     )
 

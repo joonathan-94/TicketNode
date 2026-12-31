@@ -4,9 +4,9 @@ from pathlib import Path
 import click
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, Role, User
-from src.workdesk.security import verify_password
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, Role, User
+from src.ticketnode.security import verify_password
 
 VALID_PASSWORD = "ClaveInicialSegura123"
 
@@ -29,7 +29,7 @@ def run_create_admin(app, password):
     return runner.invoke(
         args=["create-admin"],
         input=(
-            "Ana\nPérez\nana_admin\nana@workdesk.local\n"
+            "Ana\nPérez\nana_admin\nana@ticketnode.local\n"
             f"{password}\n{password}\n"
         ),
     )
@@ -109,7 +109,7 @@ def test_create_admin_uses_the_configured_minimum_length(app):
     assert find_admin(app) is None
 
 
-def _create_admin_with(app, *, username="ana_admin", email="ana@workdesk.local"):
+def _create_admin_with(app, *, username="ana_admin", email="ana@ticketnode.local"):
     return app.test_cli_runner().invoke(
         args=["create-admin"],
         input=(
@@ -154,11 +154,11 @@ def test_create_admin_rejects_an_email_without_the_shape_of_an_address(app):
 def test_create_admin_normalizes_like_the_screen(app):
     seed_admin_role(app)
 
-    result = _create_admin_with(app, username="  Ana_Admin ", email=" ANA@WorkDesk.local ")
+    result = _create_admin_with(app, username="  Ana_Admin ", email=" ANA@TicketNode.local ")
 
     assert result.exit_code == 0
     admin = find_admin(app)
-    assert admin.email == "ana@workdesk.local"
+    assert admin.email == "ana@ticketnode.local"
 
 
 def test_create_admin_is_audited_as_an_action_of_the_system(app):
@@ -182,14 +182,14 @@ def test_create_admin_refuses_a_second_administrator(app):
     seed_admin_role(app)
     assert _create_admin_with(app).exit_code == 0
 
-    result = _create_admin_with(app, username="otro_admin", email="otro@workdesk.local")
+    result = _create_admin_with(app, username="otro_admin", email="otro@ticketnode.local")
 
     assert result.exit_code != 0
     assert "Ya existe un usuario con rol ADMINISTRADOR." in result.output
     assert _user_count(app) == 1
 
 
-PACKAGE = Path(__file__).resolve().parent.parent / "src" / "workdesk"
+PACKAGE = Path(__file__).resolve().parent.parent / "src" / "ticketnode"
 
 
 def _texts_of(path: Path):

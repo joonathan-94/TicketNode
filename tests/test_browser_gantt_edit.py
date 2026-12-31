@@ -8,11 +8,11 @@ from datetime import date
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import DependencyType, Tarea, TareaDependencia, TaskCategory
-from src.workdesk.tasks.progress import TaskNode
-from src.workdesk.tasks.schedule import Schedule, Span
-from src.workdesk.tasks.workdays import ONE_DAY
+from src.ticketnode.extensions import db
+from src.ticketnode.models import DependencyType, Tarea, TareaDependencia, TaskCategory
+from src.ticketnode.tasks.progress import TaskNode
+from src.ticketnode.tasks.schedule import Schedule, Span
+from src.ticketnode.tasks.workdays import ONE_DAY
 from tests import test_browser, test_browser_gantt
 from tests.test_browser import (
     enter,

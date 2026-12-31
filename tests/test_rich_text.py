@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from src.workdesk.rich_text import text_blocks, with_bold
+from src.ticketnode.rich_text import text_blocks, with_bold
 
 
 def test_it_only_understands_headings_lists_and_steps():

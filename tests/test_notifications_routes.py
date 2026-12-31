@@ -7,9 +7,9 @@ from datetime import UTC, datetime
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Notificacion, NotificationEvent, Ticket
-from src.workdesk.notifications.service import PAGE_SIZE, notify
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Notificacion, NotificationEvent, Ticket
+from src.ticketnode.notifications.service import PAGE_SIZE, notify
 from tests.ticket_helpers import login, make_ticket, person, plain_text
 
 URL = "/notifications"

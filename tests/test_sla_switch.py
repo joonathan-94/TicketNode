@@ -1,6 +1,6 @@
 """El interruptor general del SLA y el del cierre automático (docs/11, UI-022 y UI-023).
 
-Con el SLA apagado WorkDesk **no muestra ni avisa nada del SLA**, pero **sigue calculando**
+Con el SLA apagado TicketNode **no muestra ni avisa nada del SLA**, pero **sigue calculando**
 los períodos, de modo que al encenderlo no hay que reconstruir nada. Las pruebas recorren
 las pantallas con los tickets de demostración, que tienen SLA en todos los estados.
 """
@@ -9,16 +9,16 @@ from datetime import timedelta
 
 import pytest
 
-from src.workdesk import scheduler, settings
-from src.workdesk.audit import AuditAction
-from src.workdesk.configuration import save_setting, value_of
-from src.workdesk.extensions import db
-from src.workdesk.models import PeriodoSla, Ticket, User
-from src.workdesk.sla.evaluation import evaluate_tickets_sla
-from src.workdesk.sla.periods import current_time
-from src.workdesk.sla.queries import SlaFilter
-from src.workdesk.tickets.queries import TicketFilters, list_tickets
-from src.workdesk.workload.queries import workload_overview
+from src.ticketnode import scheduler, settings
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.configuration import save_setting, value_of
+from src.ticketnode.extensions import db
+from src.ticketnode.models import PeriodoSla, Ticket, User
+from src.ticketnode.sla.evaluation import evaluate_tickets_sla
+from src.ticketnode.sla.periods import current_time
+from src.ticketnode.sla.queries import SlaFilter
+from src.ticketnode.tickets.queries import TicketFilters, list_tickets
+from src.ticketnode.workload.queries import workload_overview
 from tests.demo_data import DEMO_PASSWORD
 from tests.ticket_helpers import audit_entries, login, make_ticket, plain_text
 

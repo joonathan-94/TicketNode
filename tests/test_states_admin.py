@@ -11,7 +11,7 @@ import threading
 
 import pytest
 
-from src.workdesk.catalogs.flow import (
+from src.ticketnode.catalogs.flow import (
     MAX_STATE_DESCRIPTION_LENGTH,
     MAX_STATE_NAME_LENGTH,
     BrokenFlowError,
@@ -27,21 +27,21 @@ from src.workdesk.catalogs.flow import (
     transition_blocker,
     update_state,
 )
-from src.workdesk.catalogs.service import (
+from src.ticketnode.catalogs.service import (
     CatalogRuleError,
     DuplicateNameError,
     NothingToChangeError,
 )
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     AdminAuditLog,
     Estado,
     StateAction,
     TransicionEstado,
 )
-from src.workdesk.models.transicion_estado import STATE_ACTION_LABELS
-from src.workdesk.tickets.lifecycle import available_actions, change_state
-from src.workdesk.tickets.state_actions import ESSENTIAL_ACTIONS
+from src.ticketnode.models.transicion_estado import STATE_ACTION_LABELS
+from src.ticketnode.tickets.lifecycle import available_actions, change_state
+from src.ticketnode.tickets.state_actions import ESSENTIAL_ACTIONS
 from tests.ticket_helpers import login, make_ticket, person, plain_text, text
 
 # --- Auxiliares -------------------------------------------------------------
@@ -699,7 +699,7 @@ def test_a_disabled_transition_is_no_longer_offered_to_tickets(
     public_id = make_ticket(app, catalog, tech["id"])
 
     with app.app_context():
-        from src.workdesk.models import Ticket
+        from src.ticketnode.models import Ticket
 
         ticket = db.session.scalar(db.select(Ticket).where(Ticket.public_id == public_id))
         before = {o.info.action for o in available_actions(ticket, person(tech["id"]))}
@@ -722,8 +722,8 @@ def test_a_disabled_transition_is_refused_by_the_state_change(
     admin,
     tech,
 ):
-    from src.workdesk.models import Ticket
-    from src.workdesk.tickets.lifecycle import StateTransitionError
+    from src.ticketnode.models import Ticket
+    from src.ticketnode.tickets.lifecycle import StateTransitionError
 
     public_id = make_ticket(app, catalog, tech["id"])
 

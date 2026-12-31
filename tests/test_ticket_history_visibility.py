@@ -8,17 +8,17 @@ historial del detalle ni en los conteos. El filtro lo aplica la consulta
 import pytest
 from flask_login import AnonymousUserMixin
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     HistoryVisibility,
     Ticket,
     TicketEvent,
     TicketHistory,
     User,
 )
-from src.workdesk.models.ticket_history import DEFAULT_EVENT_VISIBILITY
-from src.workdesk.security import can_view_internal_activity
-from src.workdesk.tickets.service import (
+from src.ticketnode.models.ticket_history import DEFAULT_EVENT_VISIBILITY
+from src.ticketnode.security import can_view_internal_activity
+from src.ticketnode.tickets.service import (
     list_ticket_history,
     record_ticket_event,
     visible_history_condition,

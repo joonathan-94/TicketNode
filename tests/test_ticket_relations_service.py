@@ -8,17 +8,17 @@ import threading
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import TicketRelation
-from src.workdesk.tickets.relations import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import TicketRelation
+from src.ticketnode.tickets.relations import (
     KIND_RELATED,
     MAX_RELATION_COMMENT_LENGTH,
     add_relation,
     list_relations,
     remove_relation,
 )
-from src.workdesk.tickets.service import TicketRuleError
-from src.workdesk.tickets.versioning import TicketClosedError
+from src.ticketnode.tickets.service import TicketRuleError
+from src.ticketnode.tickets.versioning import TicketClosedError
 from tests import relation_helpers
 from tests.relation_helpers import (
     add,

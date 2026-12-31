@@ -10,8 +10,8 @@ de un estático).
 import mimetypes
 import re
 
-from src.workdesk import static_assets
-from src.workdesk.static_assets import IMMUTABLE, STATIC_TYPES, static_fingerprint
+from src.ticketnode import static_assets
+from src.ticketnode.static_assets import IMMUTABLE, STATIC_TYPES, static_fingerprint
 from tests.ticket_helpers import login
 
 FONT = "vendor/bootstrap-icons/font/fonts/bootstrap-icons.woff2"
@@ -94,7 +94,7 @@ def test_no_fingerprint_outside_the_static_folder(tmp_path):
 
 def test_the_type_of_each_static_file_does_not_depend_on_the_computer(app, client, monkeypatch):
     """En Windows, Python lee el tipo de cada extensión del registro del sistema, y hay
-    equipos con `.js` como `text/plain`: un script así no se ejecuta. WorkDesk los fija."""
+    equipos con `.js` como `text/plain`: un script así no se ejecuta. TicketNode los fija."""
     monkeypatch.setitem(mimetypes.types_map, ".js", "text/plain")
     static_assets.register_static_caching(app)
 

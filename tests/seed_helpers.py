@@ -8,8 +8,8 @@ from datetime import time, timedelta
 
 from sqlalchemy import update
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Attachment,
     Comment,
     Ticket,
@@ -21,10 +21,10 @@ from src.workdesk.models import (
     User,
     Validation,
 )
-from src.workdesk.seeds.demo_tickets_data import (
+from src.ticketnode.seeds.demo_tickets_data import (
     DEMO_TICKETS,
 )
-from src.workdesk.tickets.editing import update_ticket
+from src.ticketnode.tickets.editing import update_ticket
 from tests.demo_data import DEMO_PASSWORD, ROLES, ZONE
 
 

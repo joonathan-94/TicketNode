@@ -5,10 +5,10 @@ import re
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Tarea, User
-from src.workdesk.projects import saved_views
-from src.workdesk.tasks import service
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Tarea, User
+from src.ticketnode.projects import saved_views
+from src.ticketnode.tasks import service
 from tests import test_browser, test_browser_views
 from tests.test_browser import (
     enter,

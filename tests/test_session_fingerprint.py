@@ -3,13 +3,13 @@
 Con `session_protection = "strong"`, la sesión queda atada a la IP y al navegador con los
 que se inició. Flask-Login toma la IP de `X-Forwarded-For` si viene, y esa cabecera la
 escribe quien quiera: con ella, quien robara una cookie podía imitar la huella de la
-víctima. WorkDesk usa la dirección de la conexión (`auth/session.py`, `session_identifier`).
+víctima. TicketNode usa la dirección de la conexión (`auth/session.py`, `session_identifier`).
 """
 
 import pytest
 
-from src.workdesk.auth.session import session_identifier
-from src.workdesk.extensions import login_manager
+from src.ticketnode.auth.session import session_identifier
+from src.ticketnode.extensions import login_manager
 from tests.ticket_helpers import login
 
 VICTIM = {"REMOTE_ADDR": "10.0.0.5"}

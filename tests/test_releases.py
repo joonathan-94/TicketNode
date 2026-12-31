@@ -3,24 +3,24 @@
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     ReleaseState,
     Tarea,
     TareaTicket,
     TaskCategory,
     TipoTarea,
 )
-from src.workdesk.projects import releases
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.history import describe
-from src.workdesk.projects.service import set_archived, update_project
-from src.workdesk.tasks import service
-from src.workdesk.tasks.bulk import change_tasks
-from src.workdesk.tasks.changes import change_field, undo_change
-from src.workdesk.tasks.links import link_ticket
-from src.workdesk.tasks.triage import released_fix
-from src.workdesk.tickets.assignment import assign_technician
+from src.ticketnode.projects import releases
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.history import describe
+from src.ticketnode.projects.service import set_archived, update_project
+from src.ticketnode.tasks import service
+from src.ticketnode.tasks.bulk import change_tasks
+from src.ticketnode.tasks.changes import change_field, undo_change
+from src.ticketnode.tasks.links import link_ticket
+from src.ticketnode.tasks.triage import released_fix
+from src.ticketnode.tickets.assignment import assign_technician
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, raw, who
 from tests.task_helpers import (

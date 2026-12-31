@@ -1,0 +1,585 @@
+{% extends "layouts/base.html" %}
+
+{% block head %}
+    {# Bootstrap se sirve localmente: TicketNode no depende de ninguna CDN. #}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/app.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/theme.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/layout.css') }}"
+    >
+
+    {# Los componentes de cualquier pantalla: avisos, chips, menús, el modal... #}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/components.css') }}"
+    >
+
+    {# Los largos de las barras que dibuja el servidor, sin estilos en línea. #}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/sizes.css') }}"
+    >
+
+    {# Hojas de estilo propias de una pantalla (por ejemplo, la del dashboard). #}
+    {% block styles %}{% endblock %}
+
+    {# La sidebar contraída se aplica antes de pintar (static/js/common/sidebar-state.js). #}
+    <script
+        src="{{ url_for('static', filename='js/common/sidebar-state.js') }}"
+    ></script>
+{% endblock %}
+
+{% block body %}
+    <a
+        class="visually-hidden-focusable"
+        href="#main-content"
+    >
+        Saltar al contenido
+    </a>
+
+    <div class="app-shell">
+        <aside class="app-sidebar">
+            {# En pantallas grandes es una sidebar fija; en las demás, offcanvas. #}
+            <div
+                class="offcanvas-lg offcanvas-start sidebar-panel"
+                id="app-sidebar"
+                tabindex="-1"
+                aria-label="Menú de navegación"
+            >
+                <div class="offcanvas-header d-lg-none">
+                    <img
+                        class="sidebar-brand__logo"
+                        src="{{ url_for('static', filename='img/brand/ticketnode-logo-inverse.svg') }}"
+                        alt="TicketNode"
+                    >
+
+                    <button
+                        class="btn-close btn-close-white"
+                        type="button"
+                        data-bs-dismiss="offcanvas"
+                        data-bs-target="#app-sidebar"
+                        aria-label="Cerrar menú"
+                    ></button>
+                </div>
+
+                {# El isotipo no cambia al contraer la barra: misma imagen, tamaño y lugar.
+                   El texto «TicketNode» es el del logotipo oficial, recortado por CSS, y es lo
+                   único que se desvanece (layout.css). #}
+                <div class="sidebar-brand d-none d-lg-flex">
+                    <a
+                        class="sidebar-brand__link"
+                        href="{{ url_for('main.dashboard') }}"
+                        aria-label="TicketNode, ir al dashboard"
+                    >
+                        <img
+                            class="sidebar-brand__mark"
+                            src="{{ url_for('static', filename='img/brand/ticketnode-mark-inverse.svg') }}"
+                            alt=""
+                        >
+
+                        <span class="sidebar-brand__wordmark">
+                            <img
+                                src="{{ url_for('static', filename='img/brand/ticketnode-logo-inverse.svg') }}"
+                                alt=""
+                            >
+                        </span>
+                    </a>
+                </div>
+
+                <div class="offcanvas-body sidebar-body">
+                    <nav aria-label="Principal">
+                        <ul class="sidebar-nav">
+                            {% for link in main_navigation %}
+                                <li>
+                                    <a
+                                        class="sidebar-link{% if link.active %} is-active{% endif %}"
+                                        href="{{ url_for(link.endpoint) }}"
+                                        data-label="{{ link.label }}"
+                                        {% if link.active %}aria-current="page"{% endif %}
+                                    >
+                                        <i
+                                            class="bi bi-{{ link.icon }} sidebar-link__icon"
+                                            aria-hidden="true"
+                                        ></i>
+                                        <span class="sidebar-link__label">
+                                            {{ link.label }}
+                                        </span>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                        <hr class="sidebar-separator">
+
+                        <ul class="sidebar-nav">
+                            {% for link in account_navigation %}
+                                <li>
+                                    <a
+                                        class="sidebar-link{% if link.active %} is-active{% endif %}"
+                                        href="{{ url_for(link.endpoint) }}"
+                                        data-label="{{ link.label }}"
+                                        {% if link.active %}aria-current="page"{% endif %}
+                                    >
+                                        <i
+                                            class="bi bi-{{ link.icon }} sidebar-link__icon"
+                                            aria-hidden="true"
+                                        ></i>
+                                        <span class="sidebar-link__label">
+                                            {{ link.label }}
+                                        </span>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </nav>
+
+                    <button
+                        class="sidebar-link sidebar-toggle d-none d-lg-flex w-100 border-0"
+                        id="sidebar-toggle"
+                        type="button"
+                        aria-controls="app-sidebar"
+                        aria-expanded="true"
+                    >
+                        <i
+                            class="bi bi-chevron-bar-left sidebar-link__icon"
+                            id="sidebar-toggle-icon"
+                            aria-hidden="true"
+                        ></i>
+                        <span
+                            class="sidebar-link__label"
+                            id="sidebar-toggle-label"
+                        >
+                            Contraer
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <button
+                    class="btn btn-outline-secondary d-lg-none"
+                    type="button"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#app-sidebar"
+                    aria-controls="app-sidebar"
+                    aria-label="Abrir menú"
+                >
+                    <i
+                        class="bi bi-list"
+                        aria-hidden="true"
+                    ></i>
+                </button>
+
+                <a
+                    class="app-topbar__brand d-lg-none"
+                    href="{{ url_for('main.dashboard') }}"
+                >
+                    {# El isotipo principal o el inverso, según el tema (app.css). #}
+                    <img
+                        class="wd-brand-light"
+                        src="{{ url_for('static', filename='img/brand/ticketnode-mark.svg') }}"
+                        alt=""
+                        loading="lazy"
+                    >
+                    <img
+                        class="wd-brand-dark"
+                        src="{{ url_for('static', filename='img/brand/ticketnode-mark-inverse.svg') }}"
+                        alt=""
+                        loading="lazy"
+                    >
+                    TicketNode
+                </a>
+
+                {# Busca en todos los tickets visibles para el usuario. #}
+                <form
+                    class="app-topbar__search d-none d-md-block"
+                    method="get"
+                    action="{{ url_for('tickets.list_tickets_page') }}"
+                    role="search"
+                >
+                    <input
+                        type="hidden"
+                        name="vista"
+                        value="todos"
+                    >
+
+                    <label
+                        class="visually-hidden"
+                        for="topbar-search"
+                    >
+                        Buscar ticket
+                    </label>
+
+                    <i
+                        class="bi bi-search app-topbar__search-icon"
+                        aria-hidden="true"
+                    ></i>
+
+                    <input
+                        class="form-control"
+                        id="topbar-search"
+                        name="q"
+                        type="search"
+                        maxlength="100"
+                        placeholder="Buscar ticket por ID o texto..."
+                        autocomplete="off"
+                    >
+                </form>
+
+                <div class="app-topbar__spacer"></div>
+
+                {# En el móvil la búsqueda se abre desde un botón (docs/11, 31.3). Es un
+                   <details>: funciona sin JavaScript. #}
+                <details class="topbar-search d-md-none">
+                    <summary
+                        class="btn btn-outline-secondary"
+                        aria-label="Abrir la búsqueda"
+                    >
+                        <i
+                            class="bi bi-search"
+                            aria-hidden="true"
+                        ></i>
+                    </summary>
+
+                    <form
+                        class="topbar-search__panel"
+                        method="get"
+                        action="{{ url_for('tickets.list_tickets_page') }}"
+                        role="search"
+                    >
+                        <input
+                            type="hidden"
+                            name="vista"
+                            value="todos"
+                        >
+
+                        <label
+                            class="visually-hidden"
+                            for="mobile-search"
+                        >
+                            Buscar ticket por ID o texto
+                        </label>
+
+                        <input
+                            class="form-control"
+                            id="mobile-search"
+                            name="q"
+                            type="search"
+                            maxlength="100"
+                            placeholder="ID o texto..."
+                            autocomplete="off"
+                        >
+
+                        <button
+                            class="btn btn-primary"
+                            type="submit"
+                        >
+                            Buscar
+                        </button>
+                    </form>
+                </details>
+
+                {# La campana: lleva al centro de notificaciones y muestra cuántas hay
+                   sin leer. El número lo calcula el servidor en cada página; con
+                   JavaScript se actualiza cada 30 segundos (common/notifications.js). #}
+                {% set unread = unread_notifications or 0 %}
+                <a
+                    class="topbar-bell"
+                    href="{{ url_for('notifications.list_notifications_page') }}"
+                    data-notifications-bell
+                    data-unread-url="{{ url_for('notifications.unread_count') }}"
+                    data-poll-seconds="30"
+                >
+                    <i
+                        class="bi bi-bell"
+                        aria-hidden="true"
+                    ></i>
+
+                    <span
+                        class="topbar-bell__badge"
+                        data-bell-badge
+                        aria-hidden="true"
+                        {% if not unread %}hidden{% endif %}
+                    >{{ '99+' if unread > 99 else unread }}</span>
+
+                    <span
+                        class="visually-hidden"
+                        data-bell-label
+                    >Notificaciones{% if unread %}: {{ unread }} sin leer{% endif %}</span>
+                </a>
+
+                <div class="dropdown user-menu">
+                    <button
+                        class="user-menu__button"
+                        id="user-menu-button"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    >
+                        <span
+                            class="user-avatar"
+                            aria-hidden="true"
+                        >
+                            {{ user_initials }}
+                        </span>
+
+                        <span class="d-none d-md-block">
+                            <span class="user-menu__name">
+                                {{ current_user.nombre }} {{ current_user.apellido }}
+                            </span>
+                            <span class="user-menu__role">
+                                {{ current_user.rol.nombre }}
+                            </span>
+                        </span>
+
+                        <i
+                            class="bi bi-chevron-down small text-secondary d-none d-md-inline"
+                            aria-hidden="true"
+                        ></i>
+
+                        <span class="visually-hidden d-md-none">
+                            Menú de usuario
+                        </span>
+                    </button>
+
+                    <ul
+                        class="dropdown-menu dropdown-menu-end"
+                        aria-labelledby="user-menu-button"
+                    >
+                        <li>
+                            <span class="dropdown-item-text small text-secondary">
+                                {{ current_user.username }}
+                            </span>
+                        </li>
+
+                        <li>
+                            <a
+                                class="dropdown-item"
+                                href="{{ url_for('account.index') }}"
+                            >
+                                Mi cuenta
+                            </a>
+                        </li>
+
+                        <li>
+                            <a
+                                class="dropdown-item"
+                                href="{{ url_for('account.change_password') }}"
+                            >
+                                Cambiar contraseña
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        {# El tema, al instante (common/theme-switch.js). Cada opción es un botón
+                           de envío con el mismo nombre: sin JavaScript, guarda y vuelve a «Mi
+                           cuenta» (aunque sin JavaScript el menú tampoco se abre). #}
+                        <li>
+                            <form
+                                class="theme-switch"
+                                method="post"
+                                action="{{ url_for('account.theme') }}"
+                                data-theme-form
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <p
+                                    class="theme-switch__title"
+                                    id="theme-switch-title"
+                                >
+                                    Tema
+                                </p>
+
+                                <div
+                                    class="theme-switch__options"
+                                    role="group"
+                                    aria-labelledby="theme-switch-title"
+                                >
+                                    {% for value, label, icon in [
+                                        ("SISTEMA", "Sistema", "bi-circle-half"),
+                                        ("CLARO", "Claro", "bi-sun"),
+                                        ("OSCURO", "Oscuro", "bi-moon-stars"),
+                                    ] %}
+                                        <button
+                                            class="theme-switch__option"
+                                            type="submit"
+                                            name="preferencia_tema"
+                                            value="{{ value }}"
+                                            aria-pressed="{{ 'true' if current_user.preferencia_tema == value else 'false' }}"
+                                        >
+                                            <i
+                                                class="bi {{ icon }}"
+                                                aria-hidden="true"
+                                            ></i>
+                                            {{ label }}
+                                        </button>
+                                    {% endfor %}
+                                </div>
+                            </form>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <li>
+                            <form
+                                method="post"
+                                action="{{ url_for('auth.logout') }}"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <button
+                                    class="dropdown-item"
+                                    type="submit"
+                                >
+                                    Cerrar sesión
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </header>
+
+            <main
+                class="app-content"
+                id="main-content"
+                tabindex="-1"
+            >
+                <div class="app-container">
+                    {# Las categorías de flash se traducen a las de Bootstrap. #}
+                    {% set alert_levels = {
+                        'success': 'success',
+                        'error': 'danger',
+                        'warning': 'warning',
+                        'info': 'info',
+                    } %}
+
+                    {# Los errores y las advertencias se quedan en la página, donde se leen con
+                       calma; una confirmación es un aviso emergente (más abajo). #}
+                    {% set messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages if category not in ('success', 'undo') %}
+                            {% set level = alert_levels.get(category, 'info') %}
+
+                            <div
+                                class="alert alert-{{ level }} alert-dismissible fade show"
+                                data-flash
+                                role="{{ 'alert' if level in ('danger', 'warning') else 'status' }}"
+                            >
+                                {{ message }}
+
+                                <button
+                                    class="btn-close"
+                                    type="button"
+                                    data-bs-dismiss="alert"
+                                    aria-label="Cerrar aviso"
+                                ></button>
+                            </div>
+                    {% endfor %}
+
+                    {% block content %}{% endblock %}
+                </div>
+            </main>
+
+            {# Las confirmaciones («Ticket #12 creado correctamente.») aparecen abajo, sin
+               empujar el contenido, y se van solas (common/toasts.js). Sin JavaScript se
+               quedan y se cierran a mano. #}
+            <div class="toast-region" aria-live="polite">
+                {% for category, message in messages if category in ('success', 'undo') %}
+                    <div
+                        class="wd-toast alert alert-success alert-dismissible fade show"
+                        role="status"
+                        data-toast
+                    >
+                        <i
+                            class="bi bi-check-circle-fill wd-toast__icon"
+                            aria-hidden="true"
+                        ></i>
+                        <span class="wd-toast__text">{{ message }}</span>
+
+                        {# El último cambio de una tarea se puede deshacer (`tasks/changes.py`). #}
+                        {% if category == 'undo' and session.deshacer %}
+                            <form method="post" action="{{ url_for('tasks.undo', public_id=session.deshacer.tarea) }}" data-busy-label="Deshaciendo…">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="version" value="{{ session.deshacer.version }}">
+                                {% if here %}<input type="hidden" name="volver" value="{{ here }}">{% endif %}
+                                <button class="btn btn-link btn-sm wd-toast__action" type="submit">Deshacer</button>
+                            </form>
+                        {% endif %}
+
+                        <button
+                            class="btn-close"
+                            type="button"
+                            data-bs-dismiss="alert"
+                            aria-label="Cerrar aviso"
+                        ></button>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script
+        src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"
+    ></script>
+
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/layout.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/table-stack.js') }}"
+    ></script>
+
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/notifications.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/toasts.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/submit-feedback.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/confirm-modal.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/theme-switch.js') }}"
+    ></script>
+
+    {% block scripts %}{% endblock %}
+{% endblock %}

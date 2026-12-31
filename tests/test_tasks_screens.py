@@ -6,13 +6,13 @@ from io import BytesIO
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import Attachment, Comment, ProjectEvent, TaskCategory
-from src.workdesk.projects.history import FIELD_LABELS, STYLES
-from src.workdesk.projects.service import set_archived
-from src.workdesk.sla.periods import current_time
-from src.workdesk.tasks import service
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import Attachment, Comment, ProjectEvent, TaskCategory
+from src.ticketnode.projects.history import FIELD_LABELS, STYLES
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.sla.periods import current_time
+from src.ticketnode.tasks import service
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, roles_of, who
 from tests.task_helpers import (

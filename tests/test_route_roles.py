@@ -20,7 +20,7 @@ usa y se declara aquí.
 
 import pytest
 
-from src.workdesk.security import RoleCode
+from src.ticketnode.security import RoleCode
 from tests.test_route_authorization import STAFF_METHODS, build, ticket_routes
 from tests.ticket_helpers import login, make_ticket
 

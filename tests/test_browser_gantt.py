@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Proyecto, Tarea
-from src.workdesk.seeds import seed_demo_projects
-from src.workdesk.seeds.demo_projects_data import RENEWAL
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Proyecto, Tarea
+from src.ticketnode.seeds import seed_demo_projects
+from src.ticketnode.seeds.demo_projects_data import RENEWAL
 from tests import test_browser
 from tests.test_browser import (
     enter,

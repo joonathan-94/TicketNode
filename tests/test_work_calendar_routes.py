@@ -6,10 +6,10 @@ from datetime import date
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, CalendarioLaboral
-from src.workdesk.sla.work_calendar import Holiday, save_work_calendar
-from src.workdesk.worktime import Franja, parse_time
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, CalendarioLaboral
+from src.ticketnode.sla.work_calendar import Holiday, save_work_calendar
+from src.ticketnode.worktime import Franja, parse_time
 from tests.ticket_helpers import login, person, plain_text
 
 SLA_URL = "/admin/sla"

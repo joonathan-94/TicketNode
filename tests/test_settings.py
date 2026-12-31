@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from src.workdesk import settings
-from src.workdesk.config import Config
-from src.workdesk.settings import (
+from src.ticketnode import settings
+from src.ticketnode.config import Config
+from src.ticketnode.settings import (
     ALL_SETTINGS,
     BOOL_SETTINGS,
     ENGINE_SETTINGS,

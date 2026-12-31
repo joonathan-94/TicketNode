@@ -1,10 +1,10 @@
 # 15_trazabilidad_del_mvp.md
 
-# WorkDesk — Trazabilidad del MVP
+# TicketNode — Trazabilidad del MVP
 
 **Versión:** 1.0  
 **Estado:** ACTUALIZADO — cierre de `v1.0.0` (2026-12-04)  
-**Proyecto:** WorkDesk  
+**Proyecto:** TicketNode  
 **Objetivo principal:** responder, requisito por requisito, «¿está hecho lo que se prometió y cómo lo sé?»  
 
 ---
@@ -41,9 +41,9 @@ Un caso de uso toma el estado más restrictivo de los requisitos funcionales que
 
 ## 4. Decisiones de alcance cerradas al preparar `v1.0.0`
 
-La revisión de esta matriz encontró siete puntos en los que los documentos no decían, o se contradecían, si algo entraba en el MVP. Se decidió cada uno el 2026-12-03 y la nota correspondiente quedó escrita en el documento de origen. Ninguna cambia el comportamiento de WorkDesk en esta entrega; la 7 se completa en la entrega 4.
+La revisión de esta matriz encontró siete puntos en los que los documentos no decían, o se contradecían, si algo entraba en el MVP. Se decidió cada uno el 2026-12-03 y la nota correspondiente quedó escrita en el documento de origen. Ninguna cambia el comportamiento de TicketNode en esta entrega; la 7 se completa en la entrega 4.
 
-| # | Tema | Requisitos | Qué hace WorkDesk hoy | Decisión |
+| # | Tema | Requisitos | Qué hace TicketNode hoy | Decisión |
 | ---: | --- | --- | --- | --- |
 | 1 | Visibilidad configurable del personal | RF-011, RNF-020, RN-99 | El Técnico, el Supervisor y el Administrador ven todos los tickets; el Solicitante, solo los suyos. No hay ningún ajuste de visibilidad en la administración. | **Fuera del MVP.** El MVP entrega el comportamiento predeterminado que esos mismos requisitos fijan. La restricción configurable se evaluará después del MVP. |
 | 2 | Aviso de la primera respuesta vencida | RF-082, RN-170 | El objetivo de primera respuesta se guarda, se calcula, se muestra en la tarjeta «SLA» y vence por separado; el planificador avisa solo de la resolución. | **Fuera del MVP.** El aviso de la resolución cubre el requisito de notificar el vencimiento. |
@@ -315,7 +315,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 
 | Id | Requisito | Estado | Dónde está y notas | Pruebas |
 | --- | --- | --- | --- | --- |
-| RNF-030 | Manejo controlado de errores | Hecho | `errors.py`: una página de WorkDesk para cualquier código HTTP | `test_error_pages` |
+| RNF-030 | Manejo controlado de errores | Hecho | `errors.py`: una página de TicketNode para cualquier código HTTP | `test_error_pages` |
 | RNF-031 | Mensajes comprensibles | Hecho | mensajes en español, sin términos técnicos | `test_error_pages` |
 | RNF-032 | Registro de excepciones | Hecho | Flask escribe la traza de una excepción no controlada en el log de la aplicación y la pantalla no dice nada técnico; una prueba provoca el error y lee el archivo | `test_log_context`, `test_error_pages` |
 | RNF-033 | Errores críticos | Hecho | 503 con `Retry-After`; la página de error no consulta la base | `test_database_limits`, `test_error_pages` |
@@ -375,7 +375,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | RNF-072 | Registro de cambios | Hecho | `docs/14` (por entrega), `docs/12` (por fase) y las etiquetas de Git | `test_docs_coherence` |
 | RNF-073 | Convenciones de desarrollo | Hecho | `ruff.toml` (con su límite de complejidad), las convenciones de `docs/10` (secciones 39 y 125) y guardianes de convenciones | `test_frontend_conventions` |
 | RNF-074 | Pruebas automatizadas | Hecho | pytest, con `pytest-xdist` y marcadores por área | `test_suite_infrastructure` |
-| RNF-075 | Pruebas reproducibles | Hecho | `workdesk_test` protegida, un esquema por proceso y `-n 6` | `test_suite_infrastructure` |
+| RNF-075 | Pruebas reproducibles | Hecho | `ticketnode_test` protegida, un esquema por proceso y `-n 6` | `test_suite_infrastructure` |
 | RNF-076 | Cobertura de funcionalidades críticas | Hecho | siete redes de seguridad que no dependen de recordar nada | `test_route_protection`, `test_route_authorization`, `test_pages_smoke`, `test_migrations`, `test_docs_coherence`, `test_data_integrity`, `test_browser` |
 | RNF-077 | Validación final del MVP | Hecho | el ciclo completo se prueba en `test_browser` y en el seed de demostración, y se recorrió en dos instalaciones limpias reales con el script scripts/check_main_flow.py (crear, asignar, iniciar, resolver y confirmar): en la entrega 6 y, en el cierre, con el README definitivo, en un clon nuevo de GitHub, donde además pasaron el planificador, un respaldo verificado y la suite completa | `test_browser`, `test_seed_demo_tickets_lifecycle` |
 
@@ -401,7 +401,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 | --- | --- | --- | --- | --- |
 | RNF-084 | Ejecución local | Hecho | sin servicios externos: todo corre en el equipo o la intranet | `test_security_headers` |
 | RNF-085 | Funcionamiento sin Internet | Hecho | Bootstrap e iconos servidos localmente (`static/vendor/`) y política de contenido `default-src 'self'` | `test_security_headers`, `test_browser` |
-| RNF-086 | Separación de entornos | Hecho | `APP_ENV`, bases `workdesk_dev` y `workdesk_test` separadas y protegidas | `test_suite_infrastructure`, `test_startup_safety` |
+| RNF-086 | Separación de entornos | Hecho | `APP_ENV`, bases `ticketnode_dev` y `ticketnode_test` separadas y protegidas | `test_suite_infrastructure`, `test_startup_safety` |
 | RNF-087 | Instalación documentada | Hecho | el README se siguió paso a paso en dos instalaciones limpias reales (clon de GitHub, entorno nuevo, base nueva): la de la entrega 6 dejó tres correcciones; la del cierre, con el README definitivo y la guía completa de `docs/16_instalacion_y_operacion.md`, funcionó sin cambios. Una prueba impide enlaces rotos en el README y en las guías | `test_docs_coherence`, `test_migrations` |
 | RNF-088 | Stack base | Hecho | Python, Flask, PostgreSQL, SQLAlchemy y Alembic (`requirements.txt`) | `test_migrations` |
 | RNF-089 | Tecnologías adicionales | Hecho | una sola dependencia adicional, aprobada: `openpyxl` | `test_exports` |
@@ -419,7 +419,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 
 | Id | Requisito | Estado | Dónde está y notas | Pruebas |
 | --- | --- | --- | --- | --- |
-| RNF-099 | Datos ficticios | Hecho | personas ficticias con correos `@workdesk.local` (`seeds/demo.py`) | `test_seed_demo` |
+| RNF-099 | Datos ficticios | Hecho | personas ficticias con correos `@ticketnode.local` (`seeds/demo.py`) | `test_seed_demo` |
 | RNF-100 | Datos de demostración | Hecho | `seed-demo`, `seed-demo-tickets` (108 tickets), `seed-demo-articles`, `seed-demo-notifications` y, desde `v1.2.0`, `seed-demo-assets` y, desde `v2.0.0`, `seed-demo-projects` (con dependencias, una línea base y seis plantillas desde `v2.1.0`) | `test_seed_demo`, `test_seed_demo_assets`, `test_seed_demo_projects`, `test_seed_demo_tickets_load`, `test_seed_demo_notifications` |
 | RNF-101 | Privacidad | Hecho | privacidad desde el diseño: ver RNF-016 a RNF-019 | `test_notification_events`, `test_ticket_history_visibility` |
 | RNF-102 | Cumplimiento específico | **Fuera del MVP** | el propio requisito no exige certificaciones ni normativas específicas | — |
@@ -473,7 +473,7 @@ La columna «Dónde» dice la pantalla o el comando y los requisitos funcionales
 | CU-041 | Ejecutar política de retención | **Acotado** | `run-scheduler` (retención). Requisitos: RF-110 a RF-112. Acotado por RF-111 | `test_retention` |
 | CU-042 | Administrar configuración del sistema | Hecho | `/admin` y `/admin/settings/<grupo>`. Requisitos: RF-113 a RF-123 | `test_layout`, `test_settings_screens`, `test_catalogs_routes`, `test_catalogs_service` |
 | CU-043 | Configurar políticas de cierre y reapertura | Hecho | `/admin/settings/cierre`. Requisitos: RF-053, RF-056, RF-060, RF-120 | `test_settings_screens`, `test_scheduler`, `test_ticket_resolution_rules` |
-| CU-044 | Inicializar WorkDesk | Hecho | `create-admin`, `seed-roles`, `seed-catalogs`. Requisitos: RF-124 a RF-126 | `test_cli`, `test_users_service`, `test_migrations` |
+| CU-044 | Inicializar TicketNode | Hecho | `create-admin`, `seed-roles`, `seed-catalogs`. Requisitos: RF-124 a RF-126 | `test_cli`, `test_users_service`, `test_migrations` |
 | CU-045 | Generar respaldo | Hecho | `backup-create`. Requisitos: RF-127 | `test_backups` |
 | CU-046 | Restaurar respaldo | Hecho | `backup-restore`. Requisitos: RF-128 | `test_restore` |
 | CU-047 | Registrar y gestionar error interno | Hecho | `errors.py` y el log (`logging_config.py`). Requisitos: RF-129 | `test_logging`, `test_database_limits` |
@@ -521,8 +521,8 @@ La columna «Dónde» dice la pantalla o el comando y los requisitos funcionales
 
 - cada RF, RNF, CU y UI definido en `04`, `05`, `07` y `11` tiene su fila, y no hay filas de identificadores que no existan;
 - el estado de cada fila es uno de los cuatro de la sección 2;
-- cada módulo de `tests/` y cada archivo de `src/workdesk/` que se cita existe;
+- cada módulo de `tests/` y cada archivo de `src/ticketnode/` que se cita existe;
 - la tabla del resumen es la cuenta real de las filas;
-- desde que la versión del código (`src/workdesk/version.py`) es la 1.0.0, ninguna fila queda «Pendiente de v1.0.0».
+- desde que la versión del código (`src/ticketnode/version.py`) es la 1.0.0, ninguna fila queda «Pendiente de v1.0.0».
 
 Si una prueba falla, no se arregla la prueba: se actualiza la fila (o se corrige el requisito). Un requisito nuevo en `04`, `05`, `07` o `11` obliga a decidir su estado aquí.

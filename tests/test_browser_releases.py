@@ -3,10 +3,10 @@ hasta su corrección publicada, y la accesibilidad en los dos temas (docs/11, 41
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Proyecto
-from src.workdesk.seeds.demo_projects_data import INVENTORY
-from src.workdesk.seeds.demo_tickets.loader import find_demo_tickets
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Proyecto
+from src.ticketnode.seeds.demo_projects_data import INVENTORY
+from src.ticketnode.seeds.demo_tickets.loader import find_demo_tickets
 from tests import test_browser, test_browser_gantt
 from tests.test_browser import (
     enter,

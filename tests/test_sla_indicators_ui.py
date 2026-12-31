@@ -17,8 +17,8 @@ import re
 import pytest
 from sqlalchemy import event
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Grupo,
     GrupoSupervisor,
     Notificacion,
@@ -26,8 +26,8 @@ from src.workdesk.models import (
     PeriodoSla,
     Ticket,
 )
-from src.workdesk.sla import periods
-from src.workdesk.tickets.assignment import set_group
+from src.ticketnode.sla import periods
+from src.ticketnode.tickets.assignment import set_group
 from tests.sla_helpers import (
     FakeClock,
     at,
@@ -197,8 +197,8 @@ def test_a_requester_cannot_filter_or_sort_by_sla(app, client, requester, board)
 
 
 def test_the_listing_service_ignores_the_sla_for_a_requester(app, requester, board):
-    from src.workdesk.sla.queries import SlaFilter
-    from src.workdesk.tickets.queries import TicketFilters, list_tickets
+    from src.ticketnode.sla.queries import SlaFilter
+    from src.ticketnode.tickets.queries import TicketFilters, list_tickets
 
     with app.app_context():
         user = person(requester["id"])
@@ -548,7 +548,7 @@ def test_a_priority_change_from_the_screen_notifies_the_supervisors(
 def test_the_supervisor_notice_rolls_back_with_the_change(
     app, clock, staff, supervisors, catalog
 ):
-    from src.workdesk.tickets.editing import change_priority
+    from src.ticketnode.tickets.editing import change_priority
     from tests.sla_helpers import priority_id
 
     with app.app_context():

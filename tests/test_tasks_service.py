@@ -7,15 +7,15 @@ import pytest
 from sqlalchemy import update as sql_update
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import Tarea, TareaResponsable, TaskCategory, TipoTarea
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.service import ACTIONS, change_state, set_archived
-from src.workdesk.projects.states import add_state, update_state
-from src.workdesk.security import can_create_task, can_edit_task
-from src.workdesk.sla.periods import current_time
-from src.workdesk.tasks import service
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import Tarea, TareaResponsable, TaskCategory, TipoTarea
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.service import ACTIONS, change_state, set_archived
+from src.ticketnode.projects.states import add_state, update_state
+from src.ticketnode.security import can_create_task, can_edit_task
+from src.ticketnode.sla.periods import current_time
+from src.ticketnode.tasks import service
 from tests import group_helpers, project_helpers
 from tests.project_helpers import (
     join,
@@ -547,7 +547,7 @@ def test_who_creates_and_edits_tasks(ctx):
 
 
 def test_leaving_the_project_ends_the_right_to_edit(ctx, project):
-    from src.workdesk.projects.members import remove_member
+    from src.ticketnode.projects.members import remove_member
 
     task = new_task(ctx, project, by="tec2")
     remove_member(project, member_of(project, ctx, "tec2"), actor=who(ctx, "tec"))

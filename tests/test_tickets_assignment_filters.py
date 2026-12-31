@@ -12,10 +12,10 @@ from datetime import UTC, datetime
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Grupo, TicketTechnician
-from src.workdesk.tickets.assignment import assign_technician
-from src.workdesk.tickets.queries import TAB_ALL, TicketFilters, list_tickets
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Grupo, TicketTechnician
+from src.ticketnode.tickets.assignment import assign_technician
+from src.ticketnode.tickets.queries import TAB_ALL, TicketFilters, list_tickets
 from tests.ticket_helpers import (
     login,
     make_ticket,
@@ -37,7 +37,7 @@ def team(make_user, catalog):
 
 
 def user_of(app, data):
-    from src.workdesk.models import User
+    from src.ticketnode.models import User
 
     return db.session.get(User, data["id"])
 
@@ -172,7 +172,7 @@ def review_scene(app, catalog, team):
     # `created_only` lo crea el solicitante, que queda como su propio solicitante: se lo
     # quita para que solo sea el creador.
     with app.app_context():
-        from src.workdesk.models import TicketRequester
+        from src.ticketnode.models import TicketRequester
 
         for link in db.session.scalars(
             db.select(TicketRequester).where(

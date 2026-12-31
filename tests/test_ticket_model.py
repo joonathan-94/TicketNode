@@ -3,8 +3,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Estado,
     MotivoCierre,
     Ticket,
@@ -13,7 +13,7 @@ from src.workdesk.models import (
     TicketRequester,
     User,
 )
-from src.workdesk.models.ticket_history import TicketHistoryImmutableError
+from src.ticketnode.models.ticket_history import TicketHistoryImmutableError
 
 
 def _new_ticket(ids, creator_id, **overrides) -> Ticket:

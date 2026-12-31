@@ -9,11 +9,11 @@ fin de semana.
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from src.workdesk.extensions import db
-from src.workdesk.models import PoliticaSla, Prioridad, StateAction, Ticket
-from src.workdesk.tickets.editing import change_priority
-from src.workdesk.tickets.lifecycle import change_state
-from src.workdesk.tickets.service import create_ticket
+from src.ticketnode.extensions import db
+from src.ticketnode.models import PoliticaSla, Prioridad, StateAction, Ticket
+from src.ticketnode.tickets.editing import change_priority
+from src.ticketnode.tickets.lifecycle import change_state
+from src.ticketnode.tickets.service import create_ticket
 from tests.ticket_helpers import person
 
 ZONE = ZoneInfo("America/Santiago")

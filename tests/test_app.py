@@ -1,7 +1,7 @@
 def test_app_uses_testing_configuration(app):
     assert app.config["TESTING"] is True
     assert app.config["APP_ENV"] == "testing"
-    assert app.config["APP_NAME"] == "WorkDesk"
+    assert app.config["APP_NAME"] == "TicketNode"
 
 
 def test_root_redirects_to_login(client):

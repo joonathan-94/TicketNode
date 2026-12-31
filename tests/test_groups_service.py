@@ -8,9 +8,9 @@ desactiva. Comparte ayudantes con los módulos hermanos (`tests/group_helpers.py
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.groups import service
-from src.workdesk.groups.service import (
+from src.ticketnode.extensions import db
+from src.ticketnode.groups import service
+from src.ticketnode.groups.service import (
     DuplicateGroupNameError,
     GroupRuleError,
     NothingToChangeError,
@@ -27,8 +27,8 @@ from src.workdesk.groups.service import (
     remove_supervisor,
     update_group,
 )
-from src.workdesk.security import can_view_group
-from src.workdesk.users.service import change_role, deactivate_user
+from src.ticketnode.security import can_view_group
+from src.ticketnode.users.service import change_role, deactivate_user
 from tests import group_helpers
 from tests.group_helpers import (
     group_audit,
@@ -603,7 +603,7 @@ def test_deactivating_a_user_closes_their_group_links(app, people):
 
 
 def test_reactivating_a_user_does_not_restore_their_groups(app, people):
-    from src.workdesk.users.service import activate_user
+    from src.ticketnode.users.service import activate_user
 
     with app.app_context():
         group = new_group(people)

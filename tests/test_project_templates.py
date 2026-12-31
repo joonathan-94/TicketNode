@@ -9,8 +9,8 @@ from datetime import date
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     FieldType,
     Notificacion,
     PlantillaProyecto,
@@ -21,29 +21,29 @@ from src.workdesk.models import (
     TaskCategory,
     TipoTarea,
 )
-from src.workdesk.projects import template_content
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.service import ACTIONS, change_state
-from src.workdesk.projects.service import set_archived as archive_project
-from src.workdesk.projects.states import update_state
-from src.workdesk.projects.template_content import (
+from src.ticketnode.projects import template_content
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.service import ACTIONS, change_state
+from src.ticketnode.projects.service import set_archived as archive_project
+from src.ticketnode.projects.states import update_state
+from src.ticketnode.projects.template_content import (
     BrokenTemplateError,
     Content,
     content_of_project,
     parse,
 )
-from src.workdesk.projects.template_use import create_from_template
-from src.workdesk.projects.template_view import view_of
-from src.workdesk.projects.templates import (
+from src.ticketnode.projects.template_use import create_from_template
+from src.ticketnode.projects.template_view import view_of
+from src.ticketnode.projects.templates import (
     TemplateNameTakenError,
     save_as_template,
     set_archived,
     update_template,
 )
-from src.workdesk.tasks.dependencies import problem_of
-from src.workdesk.tasks.dependency_changes import add_dependency
-from src.workdesk.tasks.service import add_step
-from src.workdesk.tasks.workdays import Workdays
+from src.ticketnode.tasks.dependencies import problem_of
+from src.ticketnode.tasks.dependency_changes import add_dependency
+from src.ticketnode.tasks.service import add_step
+from src.ticketnode.tasks.workdays import Workdays
 from tests import group_helpers, project_helpers
 from tests.project_helpers import join, new_project, team_project, who
 from tests.task_helpers import (

@@ -6,10 +6,10 @@ import re
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, Estado, PoliticaSla, Prioridad
-from src.workdesk.sla import policy_routes
-from src.workdesk.sla.policies import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, Estado, PoliticaSla, Prioridad
+from src.ticketnode.sla import policy_routes
+from src.ticketnode.sla.policies import (
     PolicyRuleError,
     deactivate_policy,
     get_policy,

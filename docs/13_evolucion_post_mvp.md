@@ -1,10 +1,10 @@
 # 13_evolucion_post_mvp.md
 
-# WorkDesk — Evolución posterior al MVP
+# TicketNode — Evolución posterior al MVP
 
 **Versión:** 2.0  
 **Estado:** BACKLOG EVALUADO Y HOJA DE RUTA APROBADA (2026-12-05) — fuera del alcance del MVP; el orden de las versiones está decidido, las fechas no  
-**Proyecto:** WorkDesk  
+**Proyecto:** TicketNode  
 **Objetivo:** dejar definidas, evaluadas y ordenadas las mejoras previstas después de `v1.0.0`, sin interferir con el desarrollo del MVP  
 
 ---
@@ -24,7 +24,7 @@ El tema oscuro (`v1.1.0`) y la evaluación de las actualizaciones en tiempo real
 
 ## 2. Principios
 
-**P1. WorkDesk es una aplicación 100 % local o de intranet, de forma permanente.** No depende de Internet ni de servicios externos: no habrá correo electrónico, SMS, mensajería, nube, proveedores externos de autenticación (OAuth, autenticación social) ni APIs de terceros. Todas las notificaciones y comunicaciones son internas a la aplicación. WorkDesk se ejecuta en un equipo local o en un servidor propio de la organización. *(Decisión del 2026-11-15; sustituye a los textos anteriores que dejaban esos canales como posibilidad futura.)* Lo que funciona dentro de la propia intranet, por ejemplo un directorio LDAP o Active Directory, no se descarta y se evaluará cuando exista un caso real.
+**P1. TicketNode es una aplicación 100 % local o de intranet, de forma permanente.** No depende de Internet ni de servicios externos: no habrá correo electrónico, SMS, mensajería, nube, proveedores externos de autenticación (OAuth, autenticación social) ni APIs de terceros. Todas las notificaciones y comunicaciones son internas a la aplicación. TicketNode se ejecuta en un equipo local o en un servidor propio de la organización. *(Decisión del 2026-11-15; sustituye a los textos anteriores que dejaban esos canales como posibilidad futura.)* Lo que funciona dentro de la propia intranet, por ejemplo un directorio LDAP o Active Directory, no se descarta y se evaluará cuando exista un caso real.
 
 **P2. Los seis estados estructurales no cambian.** Los nuevos tipos y flujos se apoyan en atributos, relaciones y catálogos controlados, no en estados nuevos ni en workflows creados por usuarios (fuera del MVP según `04_requisitos_funcionales.md`, sección 33).
 
@@ -494,11 +494,11 @@ Alcance: **sin descubrimiento automático** de equipos ni agentes. Los datos se 
 
 ## 8. Ola 5 — Gestión de proyectos y tareas
 
-Un módulo de primer nivel, **«Proyectos»**, para planificar y dar seguimiento a cualquier trabajo que no es un ticket: proyectos de TI (renovación de equipos, migración de un servidor), de desarrollo de software (una aplicación interna, con sprints y versiones), logísticos (apertura de una sucursal, mudanza de una oficina) o personales (la lista de tareas de una persona). Es solo para el personal y se apoya en lo que WorkDesk ya tiene: usuarios y roles, grupos, calendario laboral, comentarios, adjuntos, notificaciones internas, el planificador y, desde `v1.2.0`, los activos.
+Un módulo de primer nivel, **«Proyectos»**, para planificar y dar seguimiento a cualquier trabajo que no es un ticket: proyectos de TI (renovación de equipos, migración de un servidor), de desarrollo de software (una aplicación interna, con sprints y versiones), logísticos (apertura de una sucursal, mudanza de una oficina) o personales (la lista de tareas de una persona). Es solo para el personal y se apoya en lo que TicketNode ya tiene: usuarios y roles, grupos, calendario laboral, comentarios, adjuntos, notificaciones internas, el planificador y, desde `v1.2.0`, los activos.
 
 Concreta las secciones 11.1 a 11.3 de `02_objetivos.md` y **cierra la decisión que ese documento (sección 13) dejaba abierta sobre el modelo de relación entre tickets, tareas y proyectos**. No generaliza el ticket: `01_vision_del_proyecto.md` (sección 10.5) advierte contra una generalización excesiva. Un ticket es trabajo *reactivo* (alguien pide algo y corre un SLA); un proyecto es trabajo *planificado* (objetivo, fechas, tareas y dependencias). Se enlazan, no se mezclan.
 
-**La ambición (2026-12-05).** El módulo debe estar a la altura de las herramientas modernas de gestión de proyectos y servir igual a un proyecto cualquiera que a uno de software. Toma lo mejor de cada una y lo adapta a los principios de WorkDesk: el servidor como fuente de verdad, nada externo y ninguna dependencia nueva.
+**La ambición (2026-12-05).** El módulo debe estar a la altura de las herramientas modernas de gestión de proyectos y servir igual a un proyecto cualquiera que a uno de software. Toma lo mejor de cada una y lo adapta a los principios de TicketNode: el servidor como fuente de verdad, nada externo y ninguna dependencia nueva.
 
 | Herramienta | Lo que se toma |
 | --- | --- |
@@ -510,7 +510,7 @@ Concreta las secciones 11.1 a 11.3 de `02_objetivos.md` y **cierra la decisión 
 | Notion y Basecamp | Los documentos del proyecto y el registro de decisiones |
 | Plane y OpenProject | La prueba de que todo esto funciona en un servidor propio, sin nube |
 
-**Lo que solo WorkDesk tiene: soporte, activos y proyectos en la misma base.**
+**Lo que solo TicketNode tiene: soporte, activos y proyectos en la misma base.**
 
 - **Del ticket a la versión.** Un ticket que revela un defecto se escala como **error** a un proyecto de software (EVO-53), se planifica en un sprint y sale en una versión. Al publicarla, el personal ve los tickets vinculados con la sugerencia de resolverlos; lo decide una persona y el Solicitante nunca ve el proyecto.
 - **Activos en los proyectos.** «Renovación de 40 equipos» genera una tarea por cada activo elegido (EVO-24 y EVO-28).
@@ -703,7 +703,7 @@ Un ticket nunca «está dentro» de un proyecto: conserva su flujo, su SLA y sus
 - **Teclado:** cada barra se puede mover y estirar con las flechas, con el mismo resultado que el ratón.
 - **Sin JavaScript** hay una tabla con las tareas, sus fechas, duraciones y dependencias, editable con formularios. En pantallas pequeñas el Gantt es de solo lectura, con desplazamiento horizontal.
 
-**Construido en WorkDesk, sin librería** (decisión del 2026-12-05, que sustituye a la librería local acordada el 2026-11-15). Se dibuja con **SVG y JavaScript nativo**: así no hay dependencia nueva (P5) y encaja sin adaptaciones con la política de contenido (sin nada en línea), los tokens del tema claro y del oscuro, el teclado y el español. Cuesta más código y da control total. **La entrega empieza con una prueba de concepto** (500 tareas, arrastre, dependencias y tema oscuro); solo si demostrara que no es viable se volvería a evaluar una librería local, con estos criterios: licencia permisiva (MIT, BSD o Apache 2.0), servida desde `static/vendor/` con versión fija y huellas SHA-256, sin dependencias de ejecución ni recursos externos, colores solo con tokens, teclado y textos en español.
+**Construido en TicketNode, sin librería** (decisión del 2026-12-05, que sustituye a la librería local acordada el 2026-11-15). Se dibuja con **SVG y JavaScript nativo**: así no hay dependencia nueva (P5) y encaja sin adaptaciones con la política de contenido (sin nada en línea), los tokens del tema claro y del oscuro, el teclado y el español. Cuesta más código y da control total. **La entrega empieza con una prueba de concepto** (500 tareas, arrastre, dependencias y tema oscuro); solo si demostrara que no es viable se volvería a evaluar una librería local, con estos criterios: licencia permisiva (MIT, BSD o Apache 2.0), servida desde `static/vendor/` con versión fija y huellas SHA-256, sin dependencias de ejecución ni recursos externos, colores solo con tokens, teclado y textos en español.
 
 **Calendario.** Una vista de mes y semana con las tareas e hitos (inicio y vencimiento) de los proyectos que la persona puede ver. **Es el calendario único de la aplicación** (principio 3): nace aquí, con capas que cada persona activa o desactiva, y EVO-11 le sumará las guardias y las ausencias.
 
@@ -921,7 +921,7 @@ Todas existen desde `v2.3.0` y están en `09_modelo_de_datos.md`, sección 13 te
 
 | Fecha | Decisión |
 | --- | --- |
-| 2026-11-15 | WorkDesk es 100 % local o de intranet, de forma permanente (P1): sin correo, SMS, mensajería, nube, autenticación externa ni APIs de terceros. |
+| 2026-11-15 | TicketNode es 100 % local o de intranet, de forma permanente (P1): sin correo, SMS, mensajería, nube, autenticación externa ni APIs de terceros. |
 | 2026-11-15 | Flujos ITSM: se comprometen EVO-12, EVO-13 y EVO-14; EVO-15 y EVO-16 quedan a evaluar. |
 | 2026-11-15 | Activos: se comprometen EVO-17 a EVO-19; EVO-20 y EVO-21 quedan a evaluar. |
 | 2026-11-15 | La ayuda contextual reutiliza la Base de Conocimiento (EVO-06). |

@@ -2,10 +2,10 @@
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.service import set_archived
-from src.workdesk.projects.states import (
+from src.ticketnode.extensions import db
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.projects.states import (
     activate_state,
     add_state,
     deactivate_state,

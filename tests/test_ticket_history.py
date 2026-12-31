@@ -16,12 +16,12 @@ que no hace falta base de datos.
 
 import pytest
 
-from src.workdesk.models import TicketEvent, TicketHistory
-from src.workdesk.models.ticket_history import (
+from src.ticketnode.models import TicketEvent, TicketHistory
+from src.ticketnode.models.ticket_history import (
     DEFAULT_EVENT_VISIBILITY,
     TICKET_EVENT_LABELS,
 )
-from src.workdesk.tickets.history import (
+from src.ticketnode.tickets.history import (
     describe_history_changes,
     described_events,
 )

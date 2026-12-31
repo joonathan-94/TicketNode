@@ -1,12 +1,12 @@
 # 06. Reglas de Negocio
 
-## WorkDesk
+## TicketNode
 
 ---
 
 # 1. Propósito
 
-Este documento define las reglas de negocio que gobiernan el comportamiento operativo de WorkDesk.
+Este documento define las reglas de negocio que gobiernan el comportamiento operativo de TicketNode.
 
 Las reglas aquí establecidas determinan cómo deben gestionarse los tickets, usuarios, asignaciones, prioridades, estados, tiempos de atención, información histórica, comunicaciones y demás elementos relevantes del dominio.
 
@@ -25,7 +25,7 @@ El objetivo es establecer criterios claros y consistentes que permitan:
 * Preservar la integridad de la información.
 * Mantener la trazabilidad de las operaciones.
 * Representar situaciones reales de operación de equipos de soporte.
-* Facilitar la evolución futura de WorkDesk.
+* Facilitar la evolución futura de TicketNode.
 
 Las reglas de negocio establecen **qué condiciones deben respetarse**. Las decisiones relativas a su implementación técnica serán definidas posteriormente en los documentos correspondientes.
 
@@ -68,7 +68,7 @@ Los registros de auditoría deberán tratarse como información histórica prote
 
 ## RN-04 — Flexibilidad operativa
 
-WorkDesk debe apoyar la realidad operativa de los equipos de soporte sin imponer restricciones artificiales que impidan la gestión humana.
+TicketNode debe apoyar la realidad operativa de los equipos de soporte sin imponer restricciones artificiales que impidan la gestión humana.
 
 Las reglas de prioridad, asignación, carga de trabajo y flujo deben proporcionar control e información, pero no impedir que los usuarios autorizados tomen decisiones operativas legítimas.
 
@@ -76,7 +76,7 @@ Las reglas de prioridad, asignación, carga de trabajo y flujo deben proporciona
 
 ## RN-05 — Parametrización
 
-WorkDesk deberá mantener un alto nivel de parametrización para adaptarse a diferentes organizaciones y contextos operativos.
+TicketNode deberá mantener un alto nivel de parametrización para adaptarse a diferentes organizaciones y contextos operativos.
 
 Podrán ser configurables, según corresponda:
 
@@ -349,7 +349,7 @@ La gestión de la sobrecarga deberá realizarse mediante información, supervisi
 
 ## RN-27 — Información de carga
 
-WorkDesk deberá proporcionar información relevante para comprender la carga de trabajo.
+TicketNode deberá proporcionar información relevante para comprender la carga de trabajo.
 
 Podrá incluir:
 
@@ -393,7 +393,7 @@ Toda modificación de asignación deberá conservar historial.
 
 ## RN-30 — Reasignación masiva por indisponibilidad
 
-Cuando un técnico deje temporal o permanentemente de estar disponible, WorkDesk deberá permitir redistribuir sus tickets mediante una operación centralizada.
+Cuando un técnico deje temporal o permanentemente de estar disponible, TicketNode deberá permitir redistribuir sus tickets mediante una operación centralizada.
 
 Se consideran, entre otros:
 
@@ -454,7 +454,7 @@ El MVP contará con seis estados estructurales:
 5. Resuelto.
 6. Cerrado.
 
-Estos estados conforman el ciclo de vida base de WorkDesk.
+Estos estados conforman el ciclo de vida base de TicketNode.
 
 ---
 
@@ -484,7 +484,7 @@ La configuración no deberá permitir:
 * Eliminar `Resuelto`.
 * Eliminar `Cerrado`.
 * Romper las etapas fundamentales del flujo.
-* Crear transiciones que contradigan reglas esenciales de WorkDesk.
+* Crear transiciones que contradigan reglas esenciales de TicketNode.
 
 ---
 
@@ -872,7 +872,7 @@ El período durante el cual un ticket podrá reabrirse será configurable por el
 
 ## RN-74 — Detección de posibles duplicados
 
-WorkDesk podrá advertir sobre posibles tickets duplicados mediante coincidencias relevantes.
+TicketNode podrá advertir sobre posibles tickets duplicados mediante coincidencias relevantes.
 
 La advertencia no deberá impedir necesariamente la creación.
 
@@ -1019,7 +1019,7 @@ Estos elementos deberán ser configurables.
 
 ## RN-91 — Vencimiento de SLA
 
-Cuando un ticket alcance o supere el límite configurado, WorkDesk deberá poder:
+Cuando un ticket alcance o supere el límite configurado, TicketNode deberá poder:
 
 * Informar visualmente la condición.
 * Generar una notificación.
@@ -1057,7 +1057,7 @@ Las acciones manuales relacionadas con SLA deberán quedar registradas.
 
 ## RN-93 — Notificaciones internas
 
-El MVP utilizará notificaciones internas dentro de WorkDesk.
+El MVP utilizará notificaciones internas dentro de TicketNode.
 
 ---
 
@@ -1346,7 +1346,7 @@ El usuario solo puede editar su propia cuenta; la pantalla no recibe el identifi
 
 Los datos de demostración son opcionales y nunca forman parte de la instalación normal. Se cargan con un comando explícito (`seed-demo`) y:
 
-* Son personas ficticias, con correos en el dominio reservado `workdesk.local`.
+* Son personas ficticias, con correos en el dominio reservado `ticketnode.local`.
 * No incluyen ningún Administrador: el Administrador real lo crea la instalación (`create-admin`).
 * Comparten una contraseña que se indica al ejecutar el comando; no se guarda en el repositorio, ni se muestra, ni se registra.
 * Se cargan de forma idempotente: quien ya existe se omite sin modificarse.
@@ -1566,7 +1566,7 @@ Aplica y precisa RN-81 a RN-84 y RF-072 a RF-076 en la implementación de `v0.4.
 
 **Validación.** Se valida antes de guardar y un archivo rechazado no queda disponible:
 
-* **Extensión** de una lista blanca: `png`, `jpg`, `jpeg`, `gif`, `webp`, `pdf`, `txt`, `log`, `csv`, `docx`, `xlsx` y `pptx` y, desde `v0.9.0` (entrega 6), los comprimidos `zip`, `7z`, `rar`, `tar`, `gz`, `tgz`, `bz2`, `xz` y `zst` (un `.tar.gz` se juzga por su última extensión). Todo lo demás (ejecutables, scripts, HTML, SVG, imágenes de disco...) se rechaza. **WorkDesk nunca abre un comprimido:** lo guarda y lo entrega tal cual, así que su contenido no se analiza ni se extrae en el servidor (una «bomba zip» no le afecta); quien lo descarga lo abre en su equipo.
+* **Extensión** de una lista blanca: `png`, `jpg`, `jpeg`, `gif`, `webp`, `pdf`, `txt`, `log`, `csv`, `docx`, `xlsx` y `pptx` y, desde `v0.9.0` (entrega 6), los comprimidos `zip`, `7z`, `rar`, `tar`, `gz`, `tgz`, `bz2`, `xz` y `zst` (un `.tar.gz` se juzga por su última extensión). Todo lo demás (ejecutables, scripts, HTML, SVG, imágenes de disco...) se rechaza. **TicketNode nunca abre un comprimido:** lo guarda y lo entrega tal cual, así que su contenido no se analiza ni se extrae en el servidor (una «bomba zip» no le afecta); quien lo descarga lo abre en su equipo.
 * **Contenido** coherente con la extensión (firma de bytes; los de texto no pueden contener bytes nulos). No se confía en el nombre ni en el tipo MIME que declara el cliente: el MIME se deduce de la extensión validada.
 * **Tamaño** máximo por archivo (`UPLOAD_MAX_BYTES`, 10 MB), **cantidad** máxima de archivos activos por ticket (`UPLOAD_MAX_FILES_PER_TICKET`, 20) y hasta 5 archivos por envío. Una petición mayor que el total posible responde **413**. Son variables de entorno que pasarán a la configuración administrable en `v0.7.0`.
 
@@ -1654,7 +1654,7 @@ Aplica y precisa RN-74 a RN-77 y RF-062 a RF-065 en la implementación de `v0.4.
 
 ## RN-114 — Integridad ante concurrencia
 
-Cuando varios usuarios intenten operar simultáneamente sobre un mismo recurso, WorkDesk deberá impedir que la situación produzca:
+Cuando varios usuarios intenten operar simultáneamente sobre un mismo recurso, TicketNode deberá impedir que la situación produzca:
 
 * Pérdida de información.
 * Datos inconsistentes.
@@ -1673,7 +1673,7 @@ Los demás usuarios podrán consultar la información, pero no podrán modificar
 
 ## RN-116 — Identificación del usuario editor
 
-Cuando un recurso se encuentre bloqueado, WorkDesk deberá informar, cuando corresponda, qué usuario lo está editando.
+Cuando un recurso se encuentre bloqueado, TicketNode deberá informar, cuando corresponda, qué usuario lo está editando.
 
 ---
 
@@ -1792,7 +1792,7 @@ Aplica y precisa RN-85 a RN-91 en la implementación de `v0.5.0` (entrega 4). Ca
 
 Aplica y precisa RN-93 en la implementación de `v0.5.0` (entrega 5): la infraestructura de las notificaciones internas y el centro donde cada persona las ve. Qué eventos las generan y a quién (RN-94 a RN-96) llega con la entrega 6.
 
-* **Son siempre internas.** WorkDesk no envía correo ni mensajes externos: la persona las ve en el centro de notificaciones y en el contador de la barra superior (la campana).
+* **Son siempre internas.** TicketNode no envía correo ni mensajes externos: la persona las ve en el centro de notificaciones y en el contador de la barra superior (la campana).
 * **Cada quien ve solo las suyas.** Todas las consultas filtran por el usuario de la sesión. Una notificación de otra persona responde 404 igual que una inexistente, también al marcarla o abrirla: con un 403 cualquiera podría averiguar cuáles existen.
 * **El contenido no se reescribe.** Título, mensaje, evento, ticket, destinatario y fecha de creación no cambian nunca (la aplicación lo rechaza); solo evoluciona la lectura. Marcar como leída fija la **primera** lectura y volver a marcarla no la cambia. Leer no elimina.
 * **Vocabulario controlado.** Los eventos válidos (`NotificationEvent`: creación, asignación, reasignación, cambio de estado, comentario público, nota interna, espera, resolución, validación pendiente, cierre, reapertura, SLA próximo a vencer y SLA vencido) viven en la aplicación, no en la base de datos. Un evento nuevo obliga a decidir su nombre y su icono, y un test lo exige; no necesita migración.
@@ -1876,7 +1876,7 @@ Aplica RF-053, RF-113, RF-119, RF-120 y RF-122 (`v0.7.0`). Solo el Administrador
 * **Valor vigente.** El que el Administrador guardó; si no guardó ninguno, el inicial (variable de entorno o valor por defecto). Restablecer borra el valor propio.
 * **Validación.** Cada parámetro tiene un rango; los que se relacionan (la renovación del bloqueo de edición debe ser menor que su duración) se validan juntos, con los valores vigentes. Un cambio inválido no guarda nada.
 * **Auditoría y conflictos.** Cada valor que cambia deja un registro con el anterior, el nuevo y el motivo opcional. Si otra persona cambió algún valor de la pantalla mientras estaba abierta, no se guarda nada.
-* **Aplicar SLA a los tickets.** Apagado, WorkDesk no muestra ni avisa nada del SLA a nadie (indicadores, filtros, orden, advertencias, dashboards, carga de trabajo y avisos del planificador), pero sigue calculando los períodos de cada ticket. Al encenderlo se muestran de nuevo, y los avisos pendientes (también de lo vencido mientras estaba apagado) se envían en la siguiente revisión.
+* **Aplicar SLA a los tickets.** Apagado, TicketNode no muestra ni avisa nada del SLA a nadie (indicadores, filtros, orden, advertencias, dashboards, carga de trabajo y avisos del planificador), pero sigue calculando los períodos de cada ticket. Al encenderlo se muestran de nuevo, y los avisos pendientes (también de lo vencido mientras estaba apagado) se envían en la siguiente revisión.
 * **Cierre automático.** Apagado, un ticket resuelto espera a que se confirme, se rechace o se cierre a mano.
 * **Plazos que ya corren.** Un cambio de plazo rige para lo que se evalúe después: no reescribe lo ya ocurrido.
 
@@ -1960,7 +1960,7 @@ Aplica RNF-015 y RNF-022 (`v0.8.0`, entrega 3). Precisa RN-118: los accesos no v
 * **La causa es un dato interno.** Quien intenta entrar lee siempre «Usuario o contraseña incorrectos.», salvo con el límite del equipo, cuyo mensaje no dice nada de ninguna cuenta.
 * **Nunca se registran contraseñas.** Lo que se escribió como usuario solo se guarda si el evento no está ligado a una cuenta y además tiene forma de username (RN-148): alguien pudo escribir ahí su contraseña.
 * **El registro es de solo añadir**, como la auditoría y el historial.
-* **Límite por equipo.** Si desde una misma IP ya hubo `LOGIN_MAX_FAILED_PER_IP` intentos fallidos (20 por defecto) dentro del tiempo de bloqueo, en cualquier cuenta, los siguientes desde esa IP se rechazan sin mirar la cuenta ni la contraseña, y tampoco suman al contador de ninguna cuenta. Frena a quien prueba pocas contraseñas en muchas cuentas, algo que el bloqueo por cuenta (RNF-015) no ve. Con 0 se desactiva, que puede convenir si todas las personas usan WorkDesk desde el mismo equipo.
+* **Límite por equipo.** Si desde una misma IP ya hubo `LOGIN_MAX_FAILED_PER_IP` intentos fallidos (20 por defecto) dentro del tiempo de bloqueo, en cualquier cuenta, los siguientes desde esa IP se rechazan sin mirar la cuenta ni la contraseña, y tampoco suman al contador de ninguna cuenta. Frena a quien prueba pocas contraseñas en muchas cuentas, algo que el bloqueo por cuenta (RNF-015) no ve. Con 0 se desactiva, que puede convenir si todas las personas usan TicketNode desde el mismo equipo.
 * **Cada persona ve su propia actividad de acceso** en «Mi cuenta» (los últimos diez eventos de su cuenta). Así puede detectar intentos que no reconoce. Nadie más la ve ahí: la consulta general es de la pantalla de auditoría (RF-109).
 
 ## RN-179 — Definiciones de los reportes
@@ -2002,7 +2002,7 @@ Aplica RF-127, RNF-038 a RNF-040 y RNF-043 (`v0.8.0`, entrega 8).
 * **Lo que la copia descubre se avisa y no detiene el respaldo:** un adjunto activo cuyo archivo no está, o uno cuyo contenido ya no coincide con la huella que se guardó al subirlo.
 * **El manifiesto va firmado** con una clave derivada de `SECRET_KEY`. Un respaldo solo se considera de confianza si su firma es de esta instalación, su contenido coincide archivo por archivo con el manifiesto y `pg_restore` puede leer su volcado. Uno alterado, sin firma o firmado con otra clave no supera la comprobación.
 * **La contraseña de la base nunca va en la línea de comandos** ni en el entorno de las herramientas de PostgreSQL. Tampoco viajan allí `DATABASE_URL` ni `SECRET_KEY`.
-* **Los respaldos no pueden quedar donde la web los serviría:** ni dentro de `static`, ni dentro de los adjuntos (ni al revés). WorkDesk no arranca con esa configuración.
+* **Los respaldos no pueden quedar donde la web los serviría:** ni dentro de `static`, ni dentro de los adjuntos (ni al revés). TicketNode no arranca con esa configuración.
 * **Cada creación queda en la auditoría administrativa** (`RESPALDO_CREADO`), también la fallida, como acción del sistema, con la cuenta del sistema operativo que ejecutó el comando. Comprobar y listar no cambian nada y no se auditan.
 * **No hay tabla de respaldos** (se aparta de `docs/09`, 29.1): la carpeta con sus manifiestos es la fuente de verdad.
 
@@ -2012,9 +2012,9 @@ Aplica RF-127, RNF-038 a RNF-040 y RNF-043 (`v0.8.0`, entrega 8).
 
 Aplica RF-128, RNF-041 y RNF-042 (`v0.8.0`, entrega 9).
 
-* **Solo por comando** (`backup-restore`), en el servidor, con WorkDesk y el planificador detenidos: no se restaura nada mientras alguien más está conectado a la base, salvo que quien restaura lo acepte de forma expresa.
+* **Solo por comando** (`backup-restore`), en el servidor, con TicketNode y el planificador detenidos: no se restaura nada mientras alguien más está conectado a la base, salvo que quien restaura lo acepte de forma expresa.
 * **Solo un respaldo de confianza:** íntegro archivo por archivo, con su volcado legible y firmado por esta instalación. Uno firmado con otra clave (por ejemplo, de antes de cambiar la `SECRET_KEY`) se restaura solo si se acepta de forma expresa; uno sin firma, nunca.
-* **Solo si encaja con el código:** su revisión de migraciones es la que espera el código o una anterior (después se ejecuta `db upgrade`), y su esquema es el que usa WorkDesk. Uno de una versión que el código no conoce no se restaura.
+* **Solo si encaja con el código:** su revisión de migraciones es la que espera el código o una anterior (después se ejecuta `db upgrade`), y su esquema es el que usa TicketNode. Uno de una versión que el código no conoce no se restaura.
 * **Con confirmación explícita:** se muestra qué se reemplaza (la base, con cuántos tickets, usuarios y adjuntos tiene hoy, y la carpeta de adjuntos) y hay que escribir el nombre de la base.
 * **Con red:** antes se crea un respaldo de lo actual, salvo que se pida no hacerlo porque la base está dañada. Sin ese respaldo, los adjuntos anteriores se conservan aparte.
 * **Todo o nada en la base:** se restaura en una sola transacción. Si algo falla, la base y los adjuntos quedan como estaban.
@@ -2084,7 +2084,7 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 
 * **Todo o nada.** Se sube el archivo, se revisa y se confirma. Con un solo problema no se guarda ninguna fila; se muestran todos a la vez, con su fila, su columna y el motivo.
 * **Las mismas reglas que a mano.** Cada fila se crea como un alta normal, con su auditoría. La vista previa es la misma importación, deshecha. Al confirmar se valida todo otra vez: si algo cambió entretanto, no se importa.
-* **El archivo.** La primera fila lleva los títulos, en cualquier orden. Vale el CSV de Excel en español (punto y coma, tildes de Windows, fechas `dd-mm-aaaa`) y el de una exportación de WorkDesk. Una columna que no se reconoce detiene la importación en lugar de ignorarse. Hasta 500 activos o 200 usuarios, y 200 KB.
+* **El archivo.** La primera fila lleva los títulos, en cualquier orden. Vale el CSV de Excel en español (punto y coma, tildes de Windows, fechas `dd-mm-aaaa`) y el de una exportación de TicketNode. Una columna que no se reconoce detiene la importación en lugar de ignorarse. Hasta 500 activos o 200 usuarios, y 200 KB.
 * **Activos.** Los importa el personal. La ubicación debe existir; «Asignado a» lleva el usuario de una cuenta activa y deja la asignación hecha.
 * **Usuarios.** Los importa el Administrador. **El archivo no lleva contraseñas:** cada cuenta recibe una temporal distinta, que se muestra una sola vez al terminar y hay que cambiar en el primer ingreso. No se crean Administradores: ese rol se da a mano.
 * **Solo crea.** No modifica ni da de baja lo que ya existe.
@@ -2150,7 +2150,7 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 * **Subtareas:** hasta tres niveles, siempre dentro del mismo proyecto.
 * **Estados propios de cada proyecto**, cada uno con una de cinco categorías fijas: *Sin empezar*, *Por hacer*, *En curso*, *Hecha* y *Cancelada*. El avance y los avisos usan la categoría, no el nombre.
 * Un estado en uso no se borra: se desactiva y sus tareas pasan a otro de la misma categoría, con confirmación. Siempre queda al menos uno de *Por hacer*, uno de *Hecha* y uno de *Cancelada*. La categoría de un estado no se cambia después de crearlo.
-* **Una tarea con subtareas** pasa a *Hecha* cuando todas están hechas o canceladas. Lo decide una persona: WorkDesk lo sugiere. No se agregan subtareas a una tarea hecha.
+* **Una tarea con subtareas** pasa a *Hecha* cuando todas están hechas o canceladas. Lo decide una persona: TicketNode lo sugiere. No se agregan subtareas a una tarea hecha.
 * **Bloqueada** es una marca con motivo obligatorio, no un estado. Se quita sola al terminar la tarea.
 * **Hito:** una sola fecha, sin estimación, avance ni subtareas.
 * **Límite de tareas en curso** por estado, solo en los de *En curso*: avisa, pero no impide mover una tarea.
@@ -2183,7 +2183,7 @@ Aplica EVO-01 (`docs/13`) al MVP, en `v0.9.0` (entrega 6).
 * **Crear un ticket desde una tarea** usa la pantalla y las reglas de siempre, con el título y la descripción precargados, y queda vinculado.
 * **Crear tareas desde activos:** al elegir varios equipos, hasta 50 a la vez, se crea una tarea por cada uno, vinculada a él. Quien queda a cargo recibe un solo aviso.
 * El panel «Proyecto» de un ticket muestra únicamente las tareas de los proyectos que la persona puede ver.
-* **Cerrar el ticket no cambia la tarea.** Si todos sus tickets están cerrados, WorkDesk sugiere marcarla como hecha.
+* **Cerrar el ticket no cambia la tarea.** Si todos sus tickets están cerrados, TicketNode sugiere marcarla como hecha.
 * El vínculo queda en el historial de la tarea y, como evento interno, en el del ticket. Ahí solo se dice el número de la tarea, porque quien lo lee puede no ver el proyecto.
 * En un proyecto terminado o archivado, los vínculos quedan como están.
 
@@ -2269,7 +2269,7 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 * **No se pone en una tarea con subtareas,** cuyas fechas dependen de ellas: se une a la subtarea o al hito que corresponda. Una tarea con dependencias no recibe subtareas hasta quitarlas.
 * Un **hito** ocurre el mismo día en que termina la última tarea de la que depende. Lo que espera a un hito empieza el día laboral siguiente.
 * Una tarea cancelada no detiene a las que la siguen, y no se le agregan dependencias.
-* **Avisa, pero no impide.** Si las fechas no la cumplen, la tarea dice cuál debería ser. Si alguien empieza o termina una tarea antes de lo que corresponde, WorkDesk se lo dice. Lo que ya pasó cuenta más que las fechas previstas, y sin fechas no se avisa nada.
+* **Avisa, pero no impide.** Si las fechas no la cumplen, la tarea dice cuál debería ser. Si alguien empieza o termina una tarea antes de lo que corresponde, TicketNode se lo dice. Lo que ya pasó cuenta más que las fechas previstas, y sin fechas no se avisa nada.
 * Las agrega, cambia y quita quien gestiona el proyecto; las ve todo el que ve la tarea. Agregar o cambiar una puede mover la tarea que espera (RN-204). Cada cambio queda en el historial, y quitar una conserva el registro. Los tres se pueden deshacer (RN-198).
 
 ## RN-204 — Programación con vista previa (`v2.1.0`)
@@ -2324,7 +2324,7 @@ Los comentarios, las menciones y los avisos existen desde la entrega 3; «Mis ta
 
 ## RN-208 — Calendario (`v2.1.0`)
 
-* Reúne, por mes o por semana, las tareas y los hitos de los proyectos que la persona puede ver. Es el único calendario de WorkDesk: lo que venga después se suma como otra capa.
+* Reúne, por mes o por semana, las tareas y los hitos de los proyectos que la persona puede ver. Es el único calendario de TicketNode: lo que venga después se suma como otra capa.
 * **Qué aparece:** las tareas con al menos una fecha; con una sola, ese día. No aparecen las canceladas, las de un proyecto cancelado o archivado, ni las que toman sus fechas de sus subtareas, porque ya se ven ellas. Las tareas de un ticket están en «Mis tareas».
 * **Capas:** Tareas, Hitos, Solo las mías, Tareas hechas y cada proyecto. Cada persona elige las suyas y se guardan en su cuenta. Al principio se ve todo, también lo de otras personas. Un proyecto nuevo siempre se ve, hasta que alguien lo oculte.
 * Los días no laborales salen del calendario laboral. Una tarea que sigue la semana siguiente no se dibuja sobre ellos; una que empieza o termina en uno, sí.
@@ -2797,7 +2797,7 @@ Cuando corresponda, el Administrador podrá configurar:
 
 ## RN-122 — Configuración sin alteración estructural
 
-La configuración administrativa deberá adaptar el comportamiento permitido por WorkDesk, pero no permitirá reconstruir arbitrariamente el modelo fundamental del sistema.
+La configuración administrativa deberá adaptar el comportamiento permitido por TicketNode, pero no permitirá reconstruir arbitrariamente el modelo fundamental del sistema.
 
 ---
 
@@ -2811,7 +2811,7 @@ Los cambios relevantes de configuración deberán quedar registrados en auditor�
 
 ## RN-124 — Inicialización del sistema
 
-La instalación o primera ejecución de WorkDesk deberá contemplar un proceso de inicialización administrativa.
+La instalación o primera ejecución de TicketNode deberá contemplar un proceso de inicialización administrativa.
 
 ---
 
@@ -2825,7 +2825,7 @@ Cuando se utilicen credenciales temporales, deberán cambiarse antes de finaliza
 
 ## RN-126 — Configuración inicial predeterminada
 
-WorkDesk deberá disponer de una configuración inicial que permita comenzar a utilizar el sistema sin requerir configurar todos sus elementos manualmente.
+TicketNode deberá disponer de una configuración inicial que permita comenzar a utilizar el sistema sin requerir configurar todos sus elementos manualmente.
 
 Podrá incluir:
 
@@ -2942,7 +2942,7 @@ La indisponibilidad de un Técnico no deberá provocar pérdida de tickets ni im
 
 ## RN-138 — Redistribución eficiente
 
-Cuando sea necesario transferir múltiples tickets de un Técnico a otro, WorkDesk deberá proporcionar mecanismos que reduzcan la intervención repetitiva.
+Cuando sea necesario transferir múltiples tickets de un Técnico a otro, TicketNode deberá proporcionar mecanismos que reduzcan la intervención repetitiva.
 
 ---
 
@@ -2975,7 +2975,7 @@ Toda acción relevante deberá poder ser reconstruida posteriormente mediante in
 
 ## RN-142 — Flexibilidad operativa
 
-WorkDesk no deberá obligar al equipo de soporte a trabajar siguiendo un único criterio rígido cuando la realidad operacional requiera una decisión diferente.
+TicketNode no deberá obligar al equipo de soporte a trabajar siguiendo un único criterio rígido cuando la realidad operacional requiera una decisión diferente.
 
 ---
 
@@ -2987,7 +2987,7 @@ Las reglas de seguridad deberán aplicarse a todas las funcionalidades.
 
 ## RN-144 — Configuración responsable
 
-La alta parametrización de WorkDesk debe utilizarse para adaptar el sistema a distintas organizaciones, pero nunca para permitir configuraciones que destruyan las reglas fundamentales de integridad, seguridad o trazabilidad.
+La alta parametrización de TicketNode debe utilizarse para adaptar el sistema a distintas organizaciones, pero nunca para permitir configuraciones que destruyan las reglas fundamentales de integridad, seguridad o trazabilidad.
 
 ---
 
@@ -3039,11 +3039,11 @@ La evolución futura del producto deberá realizarse sin sacrificar la estabilid
 
 ---
 
-# 33. Criterio rector de WorkDesk
+# 33. Criterio rector de TicketNode
 
 Todas las reglas anteriores pueden resumirse en el siguiente principio:
 
-> **WorkDesk debe proporcionar flexibilidad para gestionar situaciones reales de soporte sin sacrificar la integridad, seguridad y trazabilidad de la información.**
+> **TicketNode debe proporcionar flexibilidad para gestionar situaciones reales de soporte sin sacrificar la integridad, seguridad y trazabilidad de la información.**
 
 El sistema debe permitir que los equipos operen de acuerdo con sus necesidades reales, manteniendo al mismo tiempo suficiente información para comprender posteriormente:
 
@@ -3055,7 +3055,7 @@ El sistema debe permitir que los equipos operen de acuerdo con sus necesidades r
 * Qué información fue modificada.
 * Cómo terminó el proceso.
 
-La flexibilidad operativa y la trazabilidad constituyen principios complementarios del diseño de WorkDesk.
+La flexibilidad operativa y la trazabilidad constituyen principios complementarios del diseño de TicketNode.
 
 ---
 

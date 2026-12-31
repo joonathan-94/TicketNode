@@ -1,6 +1,6 @@
 # 09. Modelo de Datos
 
-## WorkDesk
+## TicketNode
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Proyecto | WorkDesk |
+| Proyecto | TicketNode |
 | Documento | Modelo de Datos |
 | Archivo | `09_modelo_de_datos.md` |
 | Versión | 1.1 |
@@ -23,7 +23,7 @@
 
 # 2. Propósito
 
-El presente documento define el **modelo de datos del MVP de WorkDesk**.
+El presente documento define el **modelo de datos del MVP de TicketNode**.
 
 Su objetivo es transformar los requisitos funcionales, requisitos no funcionales, reglas de negocio, casos de uso y flujo de tickets en una estructura de persistencia coherente, trazable y preparada para ser implementada sobre PostgreSQL.
 
@@ -52,7 +52,7 @@ El documento **no define todavía** controladores, servicios, endpoints, estruct
 
 # 3. Fuentes y criterio de precedencia
 
-El modelo se deriva de los documentos definitivos de WorkDesk y de las decisiones cerradas durante la etapa de diseño del modelo de datos.
+El modelo se deriva de los documentos definitivos de TicketNode y de las decisiones cerradas durante la etapa de diseño del modelo de datos.
 
 En caso de existir diferencias históricas entre respuestas preliminares y decisiones posteriores, se aplica el siguiente orden:
 
@@ -79,7 +79,7 @@ El modelo seguirá el siguiente orden de prioridades:
 
 El principio rector es:
 
-> Construir un modelo suficientemente sólido para representar correctamente WorkDesk y permitir su evolución, evitando sobreingeniería innecesaria en el MVP.
+> Construir un modelo suficientemente sólido para representar correctamente TicketNode y permitir su evolución, evitando sobreingeniería innecesaria en el MVP.
 
 De este principio se derivan las siguientes reglas:
 
@@ -175,7 +175,7 @@ El carácter `#` no necesita almacenarse en la base de datos.
 El uso de `VARCHAR` permite que una futura evolución pueda utilizar identificadores como:
 
 ```text
-WD-000001
+TN-000001
 EMPRESA-000001
 ```
 
@@ -210,7 +210,7 @@ TIME
 
 ## 5.5 Claves foráneas
 
-La política de eliminación de referencias será conservadora por la prioridad de integridad y trazabilidad de WorkDesk.
+La política de eliminación de referencias será conservadora por la prioridad de integridad y trazabilidad de TicketNode.
 
 Como regla general:
 
@@ -393,7 +393,7 @@ Los permisos concretos se controlan por la aplicación y se detallarán en arqui
 
 ## 9.2 `usuarios`
 
-Representa las cuentas de usuario de WorkDesk.
+Representa las cuentas de usuario de TicketNode.
 
 ### Campos
 
@@ -623,7 +623,7 @@ fecha_fin IS NULL OR fecha_fin >= fecha_inicio
 
 - **`CHECK`:** el último día no es anterior al primero; medio día exige un solo día; el detalle no está en blanco; los dos datos de la anulación van juntos.
 - **Índice parcial** por `usuario_id` y `fecha_fin`, solo de las que no están anuladas: es lo que preguntan todas las pantallas.
-- **Que no se pisen dos ausencias de una persona** lo garantiza el servicio, que bloquea a esa persona antes de comprobarlo. Una restricción de exclusión necesitaría la extensión `btree_gist`, que obliga a tener permisos de administrador en PostgreSQL para instalar WorkDesk.
+- **Que no se pisen dos ausencias de una persona** lo garantiza el servicio, que bloquea a esa persona antes de comprobarlo. Una restricción de exclusión necesitaría la extensión `btree_gist`, que obliga a tener permisos de administrador en PostgreSQL para instalar TicketNode.
 - **No es un registro de solo añadir:** se corrige y se anula. Quién hizo qué queda en `auditoria_administrativa`, sin el motivo.
 
 ---
@@ -823,7 +823,7 @@ CERRADO
 
 - `codigo` UNIQUE.
 - `tono` UNIQUE (`uq_estados_tono`) y limitado a la paleta (`ck_estados_tono`).
-- Los seis códigos estructurales forman parte del dominio de WorkDesk y no podrán crearse, eliminarse, sustituirse ni modificarse mediante configuración administrativa ordinaria.
+- Los seis códigos estructurales forman parte del dominio de TicketNode y no podrán crearse, eliminarse, sustituirse ni modificarse mediante configuración administrativa ordinaria.
 - Los atributos visibles permitidos sí podrán modificarse conforme a las reglas de negocio.
 - `Reabierto`, `Cancelado` y `Duplicado` no son estados estructurales.
 
@@ -855,7 +855,7 @@ Representa las transiciones que se encuentran habilitadas dentro del conjunto es
 - UNIQUE (`estado_origen_id`, `estado_destino_id`, `accion`).
 - No almacena permisos arbitrarios.
 - `accion` identifica el mecanismo funcional; un mismo par origen/destino puede existir con acciones distintas cuando el flujo lo requiera (por ejemplo validación, auto-cierre o cierre excepcional).
-- La aplicación deberá validar que cualquier modificación permanezca dentro del conjunto estructural permitido por WorkDesk.
+- La aplicación deberá validar que cualquier modificación permanezca dentro del conjunto estructural permitido por TicketNode.
 - Los roles autorizados para ejecutar cada acción siguen definidos por la lógica de autorización de la aplicación.
 
 ### Transiciones predeterminadas relevantes
@@ -959,7 +959,7 @@ usuario_modificacion_id
 
 # 13. Entidad central: `tickets`
 
-`tickets` es la entidad principal del dominio WorkDesk.
+`tickets` es la entidad principal del dominio TicketNode.
 
 ## 13.1 Campos
 
@@ -1984,7 +1984,7 @@ Los RF no fijan longitudes ni taxonomía avanzada de artículos; esos detalles q
 - `visibilidad` acepta únicamente `PUBLICO` o `PRIVADO`.
 - `publicado = TRUE` requiere `fecha_publicacion IS NOT NULL`.
 - `publicado` y `visibilidad` son conceptos independientes: un artículo puede ser borrador público o estar publicado con visibilidad privada.
-- En el MVP, `PUBLICO` **no significa exposición anónima en Internet**. Significa visible dentro de WorkDesk para usuarios autenticados/autorizados conforme a las reglas aplicables, incluidos Solicitantes cuando corresponda.
+- En el MVP, `PUBLICO` **no significa exposición anónima en Internet**. Significa visible dentro de TicketNode para usuarios autenticados/autorizados conforme a las reglas aplicables, incluidos Solicitantes cuando corresponda.
 
 ---
 
@@ -2205,11 +2205,11 @@ La configuración vigente corresponde al valor actual de la clave.
 
 El historial de cambios se conserva en `auditoria_administrativa`.
 
-**Implementación (`v0.7.0`, entrega 2).** La tabla existe. Una fila es un valor elegido por el Administrador y **sin fila rige el valor inicial**: la variable de entorno equivalente o, si no está definida, el valor por defecto de la tabla de «Parámetros definidos». Por eso no hay que cargar nada para arrancar y «volver al valor inicial» es borrar la fila. Las claves, los rangos y los valores por defecto los define el código (`src/workdesk/settings.py`), no la tabla: una fila con una clave desconocida se ignora y un valor guardado que ya no es válido se descarta con un aviso. Cada cambio y cada restablecimiento se audita (`CONFIGURACION_MODIFICADA`, `CONFIGURACION_RESTABLECIDA`).
+**Implementación (`v0.7.0`, entrega 2).** La tabla existe. Una fila es un valor elegido por el Administrador y **sin fila rige el valor inicial**: la variable de entorno equivalente o, si no está definida, el valor por defecto de la tabla de «Parámetros definidos». Por eso no hay que cargar nada para arrancar y «volver al valor inicial» es borrar la fila. Las claves, los rangos y los valores por defecto los define el código (`src/ticketnode/settings.py`), no la tabla: una fila con una clave desconocida se ignora y un valor guardado que ya no es válido se descarta con un aviso. Cada cambio y cada restablecimiento se audita (`CONFIGURACION_MODIFICADA`, `CONFIGURACION_RESTABLECIDA`).
 
 ### Parámetros definidos
 
-La definición de cada parámetro numérico (su clave, su variable de entorno, su valor por defecto y su rango) vive en un solo lugar del código, `src/workdesk/settings.py`, y esta tabla es su reflejo. Hasta que exista la tabla, el valor sale de la variable de entorno; después, la variable pasa a ser solo el valor inicial. Una prueba comprueba que cada clave de la lista aparece aquí.
+La definición de cada parámetro numérico (su clave, su variable de entorno, su valor por defecto y su rango) vive en un solo lugar del código, `src/ticketnode/settings.py`, y esta tabla es su reflejo. Hasta que exista la tabla, el valor sale de la variable de entorno; después, la variable pasa a ser solo el valor inicial. Una prueba comprueba que cada clave de la lista aparece aquí.
 
 | Clave | Variable de entorno | Por defecto | Rango |
 | --- | --- | --- | --- |
@@ -2748,7 +2748,7 @@ Una eliminación extraordinaria por obligación legal, corrección técnica exce
 
 # 36. Fuente de verdad y datos derivados
 
-WorkDesk mantiene algunos datos actuales en `tickets` para facilitar consultas, aunque también estén reflejados en el historial.
+TicketNode mantiene algunos datos actuales en `tickets` para facilitar consultas, aunque también estén reflejados en el historial.
 
 Ejemplos:
 
@@ -2959,7 +2959,7 @@ La inicialización deberá cargar las transiciones necesarias del flujo definido
 - rechazo/reapertura hacia un estado operativo permitido;
 - reapertura de tickets cerrados cuando la política lo autorice.
 
-Las transiciones configurables nunca podrán habilitar pares que contradigan la estructura fundamental de WorkDesk.
+Las transiciones configurables nunca podrán habilitar pares que contradigan la estructura fundamental de TicketNode.
 
 ## 40.8 Calendario laboral inicial
 
@@ -3091,7 +3091,7 @@ gestion_tiempos
 calendario_proyectos
 ```
 
-Estas capacidades forman parte de la evolución futura de WorkDesk y no del sistema de tickets MVP.
+Estas capacidades forman parte de la evolución futura de TicketNode y no del sistema de tickets MVP.
 
 Su definición para después del MVP está en `13_evolucion_post_mvp.md` (ola 5, EVO-22 a EVO-29 y EVO-50 a EVO-57), con una lista orientativa de las entidades previstas; las de `v2.0.0` ya están diseñadas en la sección 13 ter y las demás se incorporarán cuando se aborden (`v2.1.0` a `v2.3.0`). No existirá un `calendario_proyectos` propio (los proyectos usan el calendario laboral de `v0.5.0`, y su vista Calendario es el calendario único de la aplicación, al que EVO-11 sumará los turnos), y la tabla `tareas` servirá tanto a las tareas de un proyecto como a las tareas internas de un ticket (EVO-10).
 
@@ -3334,7 +3334,7 @@ A partir de este documento pueden iniciarse:
         └──► 11_diseno_de_pantallas.md
 ```
 
-Cualquier modificación futura que altere cardinalidades, estados estructurales, mecanismos de cierre, trazabilidad, SLA, permisos o conservación histórica deberá revisarse contra los documentos `04` a `08` para preservar la coherencia documental de WorkDesk.
+Cualquier modificación futura que altere cardinalidades, estados estructurales, mecanismos de cierre, trazabilidad, SLA, permisos o conservación histórica deberá revisarse contra los documentos `04` a `08` para preservar la coherencia documental de TicketNode.
 
 Esta versión incorpora de forma consolidada la auditoría final del modelo en ocho bloques: fundamentos; usuarios/roles/grupos; núcleo de tickets; ciclo de vida; contenido asociado; SLA/calendario; servicios transversales; y cierre técnico global.
 

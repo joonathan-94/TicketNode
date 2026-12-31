@@ -18,12 +18,12 @@ from pathlib import Path
 
 import pytest
 
-from src.workdesk.audit import AuditAction
-from src.workdesk.catalogs.flow import ToneInUseError, update_state
-from src.workdesk.catalogs.service import CatalogRuleError
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, Estado, Prioridad
-from src.workdesk.models.tone import (
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.catalogs.flow import ToneInUseError, update_state
+from src.ticketnode.catalogs.service import CatalogRuleError
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, Estado, Prioridad
+from src.ticketnode.models.tone import (
     PRIORITY_TONE_BY_CODE,
     STATE_TONE_BY_CODE,
     STATE_TONES,
@@ -33,7 +33,7 @@ from src.workdesk.models.tone import (
 )
 from tests.ticket_helpers import login, make_ticket, person, text
 
-CSS = Path(__file__).resolve().parent.parent / "src" / "workdesk" / "static" / "css"
+CSS = Path(__file__).resolve().parent.parent / "src" / "ticketnode" / "static" / "css"
 STATES_URL = "/admin/states"
 
 

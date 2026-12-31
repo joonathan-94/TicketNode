@@ -8,31 +8,31 @@ from types import SimpleNamespace
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     DependencyType,
     ProjectEvent,
     TareaDependencia,
     TaskCategory,
 )
-from src.workdesk.projects.base import ProjectRuleError
-from src.workdesk.projects.history import describe
-from src.workdesk.projects.service import set_archived
-from src.workdesk.tasks import service
-from src.workdesk.tasks.dependencies import (
+from src.ticketnode.projects.base import ProjectRuleError
+from src.ticketnode.projects.history import describe
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.tasks import service
+from src.ticketnode.tasks.dependencies import (
     list_dependencies,
     problem_of,
     wait_text,
 )
-from src.workdesk.tasks.dependency_changes import (
+from src.ticketnode.tasks.dependency_changes import (
     add_dependency,
     find_tasks,
     remove_dependency,
     suggestions,
     update_dependency,
 )
-from src.workdesk.tasks.workdays import Workdays
-from src.workdesk.worktime import DEMO_CALENDAR, BusinessClock
+from src.ticketnode.tasks.workdays import Workdays
+from src.ticketnode.worktime import DEMO_CALENDAR, BusinessClock
 from tests import group_helpers, project_helpers
 from tests.project_helpers import join, new_project, who
 from tests.task_helpers import (
@@ -677,7 +677,7 @@ def test_the_panel_shows_them_and_sends_to_the_page_to_change_them(client, app, 
         wait_for(team, load_task(install), load_task(buy))
 
     login(client, team["tec"])
-    panel = text(client.get(f"/tasks/{install}/panel", headers={"X-WorkDesk-Fetch": "1"}))
+    panel = text(client.get(f"/tasks/{install}/panel", headers={"X-TicketNode-Fetch": "1"}))
 
     assert "Empieza cuando termina" in panel
     assert f"/tasks/{install}#dependencias" in panel

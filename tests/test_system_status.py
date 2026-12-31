@@ -8,13 +8,13 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
-from src.workdesk.backups import create_backup
-from src.workdesk.extensions import db
-from src.workdesk.scheduler import run_once
-from src.workdesk.system import status
-from src.workdesk.system.heartbeat import read_heartbeat, record_heartbeat
-from src.workdesk.system.migrations import code_heads, known_revisions
-from src.workdesk.system.status import Health, system_status
+from src.ticketnode.backups import create_backup
+from src.ticketnode.extensions import db
+from src.ticketnode.scheduler import run_once
+from src.ticketnode.system import status
+from src.ticketnode.system.heartbeat import read_heartbeat, record_heartbeat
+from src.ticketnode.system.migrations import code_heads, known_revisions
+from src.ticketnode.system.status import Health, system_status
 from tests.backup_helpers import (
     MOMENT,
     install_alembic_version,
@@ -30,7 +30,7 @@ HEAD = ",".join(sorted(code_heads()))
 
 @pytest.fixture(autouse=True)
 def _no_long_waits(monkeypatch):
-    """Medir el tamaño de `workdesk_test` es lento (tiene un esquema por proceso) y solo una de
+    """Medir el tamaño de `ticketnode_test` es lento (tiene un esquema por proceso) y solo una de
     estas pruebas lo mira."""
     monkeypatch.setattr(status, "SIZE_TIMEOUT_SECONDS", 0.1)
 
@@ -106,7 +106,7 @@ def test_the_database_answers_with_its_version_and_size(app):
 
     assert component.health is Health.BIEN
     assert "responde en" in component.summary
-    assert dict(component.details)["Base"] == "workdesk_test"
+    assert dict(component.details)["Base"] == "ticketnode_test"
     assert "Tamaño" in dict(component.details)
 
 
@@ -254,13 +254,13 @@ def _write_log(app, name, lines):
 
 
 def _log_line(moment, level):
-    return f"{moment.astimezone():%Y-%m-%d %H:%M:%S},123 | {level} | workdesk | algo pasó"
+    return f"{moment.astimezone():%Y-%m-%d %H:%M:%S},123 | {level} | ticketnode | algo pasó"
 
 
 def test_only_recent_errors_of_both_logs_are_counted(app):
     assert _component(app, "Errores").health is Health.BIEN
 
-    _write_log(app, "workdesk.log", [
+    _write_log(app, "ticketnode.log", [
         _log_line(NOW - timedelta(hours=30), "ERROR"),
         _log_line(NOW - timedelta(hours=2), "ERROR"),
         _log_line(NOW - timedelta(hours=1), "WARNING"),
@@ -272,7 +272,7 @@ def test_only_recent_errors_of_both_logs_are_counted(app):
 
     assert component.health is Health.ATENCION
     assert component.summary.startswith("2 errores registrados")
-    assert dict(component.details)["workdesk.log"] == "1"
+    assert dict(component.details)["ticketnode.log"] == "1"
     assert dict(component.details)["scheduler.log"] == "1"
 
 
@@ -319,11 +319,11 @@ def test_the_backups_screen_lists_backups_and_what_the_audit_says(app, admin, at
     with app.app_context():
         good = create_backup(now=MOMENT)
 
-    broken = Path(app.config["BACKUPS_DIR"]) / "workdesk-respaldo-20261120-000000Z.zip"
+    broken = Path(app.config["BACKUPS_DIR"]) / "ticketnode-respaldo-20261120-000000Z.zip"
     broken.write_bytes(b"roto")
     contents = members(good.path)
     del contents["manifest.sig"]
-    unsigned = rewrite(Path(app.config["BACKUPS_DIR"]) / "workdesk-respaldo-20261126-000000Z.zip", list(contents.items()))
+    unsigned = rewrite(Path(app.config["BACKUPS_DIR"]) / "ticketnode-respaldo-20261126-000000Z.zip", list(contents.items()))
     (Path(app.config["BACKUPS_DIR"]) / ".tmp-respaldo-cortado").mkdir()
 
     page = admin.get("/admin/backups").get_data(as_text=True)

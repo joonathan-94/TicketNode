@@ -1,0 +1,136 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state %}
+{% from "projects/_macros.html" import day %}
+{% from "projects/automation/_macros.html" import rule_state, rule_text, switch %}
+
+{# Lo que un proyecto hace solo: sus tareas que se repiten y sus reglas (docs/11, 41.1 quaterdecies). #}
+{% block title %}Automatización de {{ project.codigo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+{% endblock %}
+
+{% block content %}
+    {% set tab = 'automatizacion' %}
+    {% include "projects/_header.html" %}
+
+    <section id="se-repiten" aria-labelledby="recurring-title">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+                <h2 class="h5 mb-1" id="recurring-title">Tareas que se repiten</h2>
+                <p class="small text-secondary mb-0">TicketNode crea cada una el día que toca, con sus responsables.</p>
+            </div>
+            {% if can_write %}
+                <a class="btn btn-primary btn-sm" href="{{ url_for('projects.recurring_new', public_id=project.public_id) }}">
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                    Programar una tarea
+                </a>
+            {% endif %}
+        </div>
+
+        {% if items %}
+            <div class="card">
+                <table class="table table-stack align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Tarea</th>
+                            <th scope="col">Responsables</th>
+                            <th scope="col">La próxima</th>
+                            <th scope="col">Creadas</th>
+                            {% if editable %}<th scope="col"><span class="visually-hidden">Acciones</span></th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item, cadence, next_day in items %}
+                            {% set count, pending = created.get(item.id, (0, 0)) %}
+                            <tr>
+                                <th scope="row" class="fw-normal text-break">
+                                    <span class="fw-semibold">{{ item.titulo }}</span>
+                                    <span class="d-block small text-secondary"><i class="bi bi-repeat" aria-hidden="true"></i> {{ cadence }} · la programó {{ item.creado_por.nombre }} {{ item.creado_por.apellido }}</span>
+                                </th>
+                                <td>{% for user in item.responsables %}<span class="d-block">{{ user.nombre }} {{ user.apellido }}</span>{% else %}Nadie{% endfor %}</td>
+                                <td>
+                                    {% if not item.en_marcha %}<span class="badge badge-soft badge-dot badge-tone-gray">En pausa</span>
+                                    {% elif next_day %}{% if next_day <= today %}Hoy{% else %}{{ day(next_day) }}{% endif %}
+                                    {% else %}<span class="text-secondary">Ya no queda ninguna</span>{% endif %}
+                                </td>
+                                <td>{{ count }}{% if pending %} <span class="d-block small text-secondary">{{ pending }} sin terminar</span>{% endif %}</td>
+                                {% if editable %}
+                                    <td>
+                                        {% if item.id in editable %}
+                                            <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+                                                <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.recurring_edit', public_id=project.public_id, item_id=item.id) }}" aria-label="Editar {{ item.titulo }}">Editar</a>
+                                                {{ switch(
+                                                    url_for('projects.recurring_switch', public_id=project.public_id, item_id=item.id),
+                                                    'no' if item.en_marcha else 'si',
+                                                    'Pausar' if item.en_marcha else 'Reanudar',
+                                                    'pause' if item.en_marcha else 'play',
+                                                    label=('Pausar ' if item.en_marcha else 'Reanudar ') ~ item.titulo,
+                                                ) }}
+                                                <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('projects.recurring_remove', public_id=project.public_id, item_id=item.id) }}" aria-label="Quitar {{ item.titulo }}" data-confirm-modal>Quitar</a>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            {% call empty_state(
+                "Ninguna tarea se repite",
+                "Revisar los respaldos cada lunes, renovar un contrato cada año: programa aquí lo que no hay que olvidar.",
+                icon="repeat",
+                boxed=True,
+            ) %}
+                {% if can_write %}<a class="btn btn-outline-primary btn-sm" href="{{ url_for('projects.recurring_new', public_id=project.public_id) }}">Programar una tarea</a>{% endif %}
+            {% endcall %}
+        {% endif %}
+    </section>
+
+    <section class="mt-5" id="reglas" aria-labelledby="rules-title">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+                <h2 class="h5 mb-1" id="rules-title">Reglas</h2>
+                <p class="small text-secondary mb-0">Cuando pasa algo con una tarea, TicketNode hace lo que diga la regla. Actúan en este orden.</p>
+            </div>
+            {% if can_manage and not project.solo_lectura %}
+                <a class="btn btn-outline-primary btn-sm" href="{{ url_for('projects.rule_new', public_id=project.public_id) }}">
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                    Nueva regla
+                </a>
+            {% endif %}
+        </div>
+
+        {% if rules %}
+            <div class="project-grid">
+                {% for rule, told, problems in rules %}
+                    {% set count, last = runs.get(rule.id, (0, none)) %}
+                    <article class="card h-100" aria-labelledby="rule-{{ rule.id }}">
+                        <div class="card-body d-flex flex-column gap-2">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <h3 class="h6 mb-0 text-break" id="rule-{{ rule.id }}"><a href="{{ url_for('projects.rule_page', public_id=project.public_id, rule_id=rule.id) }}">{{ rule.nombre }}</a></h3>
+                                {{ rule_state(rule) }}
+                            </div>
+                            {{ rule_text(told) }}
+                            {% if problems %}<p class="small mb-0 project-late"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Hay algo que ya no sirve: revísala.</p>{% endif %}
+                            <p class="small text-secondary mb-0 mt-auto">
+                                {% if count %}Actuó {{ count }} {{ 'vez' if count == 1 else 'veces' }}, la última el {{ last|local_datetime }}{% else %}Todavía no ha actuado{% endif %}
+                            </p>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            {% call empty_state(
+                "Todavía no hay reglas",
+                "Por ejemplo: cuando una tarea urgente vence sin terminar, avisar a los Responsables del proyecto.",
+                icon="lightning",
+                boxed=True,
+            ) %}
+                {% if can_manage and not project.solo_lectura %}<a class="btn btn-outline-primary btn-sm" href="{{ url_for('projects.rule_new', public_id=project.public_id) }}">Crear una regla</a>{% endif %}
+            {% endcall %}
+        {% endif %}
+    </section>
+{% endblock %}

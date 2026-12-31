@@ -13,9 +13,9 @@ from flask_login import AnonymousUserMixin
 from sqlalchemy import event, update
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk import create_app
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode import create_app
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Comment,
     CommentType,
     HistoryVisibility,
@@ -23,13 +23,13 @@ from src.workdesk.models import (
     TicketHistory,
     User,
 )
-from src.workdesk.models.comment import MAX_COMMENT_LENGTH
-from src.workdesk.models.ticket_history import (
+from src.ticketnode.models.comment import MAX_COMMENT_LENGTH
+from src.ticketnode.models.ticket_history import (
     DEFAULT_EVENT_VISIBILITY,
     TICKET_EVENT_LABELS,
 )
-from src.workdesk.security import can_view_comment
-from src.workdesk.tickets.comments import (
+from src.ticketnode.security import can_view_comment
+from src.ticketnode.tickets.comments import (
     add_comment,
     clean_comment_content,
     delete_comment,
@@ -38,9 +38,9 @@ from src.workdesk.tickets.comments import (
     list_comments,
     visible_comments_condition,
 )
-from src.workdesk.tickets.history import describe_history_changes
-from src.workdesk.tickets.service import TicketRuleError, list_ticket_history
-from src.workdesk.tickets.versioning import TicketClosedError
+from src.ticketnode.tickets.history import describe_history_changes
+from src.ticketnode.tickets.service import TicketRuleError, list_ticket_history
+from src.ticketnode.tickets.versioning import TicketClosedError
 from tests.ticket_helpers import (
     login,
     make_ticket,

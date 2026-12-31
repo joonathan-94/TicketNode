@@ -1,17 +1,18 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="src/workdesk/static/img/brand/workdesk-logo-inverse.svg">
-    <img src="src/workdesk/static/img/brand/workdesk-logo.svg" alt="WorkDesk" width="340">
+    <source media="(prefers-color-scheme: dark)" srcset="src/ticketnode/static/img/brand/ticketnode-logo-inverse.svg">
+    <img src="src/ticketnode/static/img/brand/ticketnode-logo.svg" alt="TicketNode" width="340">
   </picture>
 </p>
 
 <p align="center">
-  <strong>Mesa de ayuda de TI que corre en tu propia red: cada pedido de soporte con responsable, plazo e historial, sin nube ni pago por usuario.</strong><br>
-  Versión 2.3.0 · Python, Flask y PostgreSQL · 7125 pruebas automáticas · Licencia MIT
+  <strong>Gestión de tickets de soporte TI en tu propia red: cada solicitud con responsable, plazo e historial, sin nube ni pago por usuario.</strong><br>
+  Con activos y proyectos como módulos que completan el trabajo del equipo.<br>
+  Versión 2.3.0 · Python, Flask y PostgreSQL · 7135 pruebas automáticas · Licencia MIT
 </p>
 
 <p align="center">
-  <a href="#qué-es-workdesk">Qué es</a> ·
+  <a href="#qué-es-ticketnode">Qué es</a> ·
   <a href="#cómo-se-usa">Cómo se usa</a> ·
   <a href="#galería">Galería</a> ·
   <a href="#para-equipos-técnicos-cómo-está-hecho">Cómo está hecho</a> ·
@@ -19,14 +20,14 @@
 </p>
 
 <p align="center">
-  <img src="src/workdesk/static/img/brand/workdesk-social-preview-v2.png" alt="WorkDesk en un portátil, con el dashboard del equipo de soporte" width="100%">
+  <img src="src/ticketnode/static/img/brand/ticketnode-social-preview.png" alt="TicketNode: gestión de tickets de soporte TI, con el dashboard del equipo" width="100%">
 </p>
 
 <table align="center">
   <tr>
     <td align="center" width="33%"><h3>100 % local</h3><strong>Tus datos no salen de tu red</strong><br>Sin nube, sin servicios externos y sin pago por usuario</td>
     <td align="center" width="33%"><h3>&lt; 0,5 s</h3><strong>Ágil aun con mucho historial</strong><br>El servidor responde el 95 % de las veces en menos, con 20 000 tickets</td>
-    <td align="center" width="33%"><h3>7125</h3><strong>Pruebas automáticas</strong><br>Avisan si un cambio rompe algo que ya funcionaba</td>
+    <td align="center" width="33%"><h3>7135</h3><strong>Pruebas automáticas</strong><br>Avisan si un cambio rompe algo que ya funcionaba</td>
   </tr>
   <tr>
     <td align="center"><h3>237</h3><strong>Requisitos documentados</strong><br>Seguidos uno a uno hasta su código y sus pruebas</td>
@@ -37,13 +38,21 @@
 
 ---
 
-## Qué es WorkDesk
+## Qué es TicketNode
 
 Cuando algo falla en una organización (la impresora no imprime, la VPN no conecta, el correo no llega), el pedido de ayuda llega por donde puede: un mensaje, una llamada, alguien que pasa por el escritorio. Sin un sistema, nadie sabe quién lo atiende, cuánto lleva esperando ni cómo se resolvió la última vez, y el equipo de soporte gasta su tiempo preguntándolo.
 
-**WorkDesk** convierte cada pedido en un **ticket** con número, prioridad, responsable, conversación, plazo e historial que no se puede borrar. Está pensado para equipos de soporte de pequeñas y medianas organizaciones que quieren ordenar ese trabajo sin pagar por usuario ni enviar sus datos a la nube: se ejecuta en un equipo o servidor propio y funciona completo en la red local.
+**TicketNode** convierte cada pedido en un **ticket** con número, prioridad, responsable, conversación, plazo e historial que no se puede borrar. Está pensado para equipos de soporte de pequeñas y medianas organizaciones que quieren ordenar ese trabajo sin pagar por usuario ni enviar sus datos a la nube: se ejecuta en un equipo o servidor propio y funciona completo en la red local.
 
-El mismo equipo también tiene trabajo que no nace de un pedido: renovar computadores, mejorar la red, preparar un sistema. Para eso están los **proyectos**, con sus tareas, sus fechas y sus responsables, unidos a los tickets y a los equipos que les dan origen.
+El ticket es el centro, y dos módulos lo complementan:
+
+| | Módulo | Para qué sirve |
+| --- | --- | --- |
+| **Núcleo** | **Tickets** | Pedir ayuda, asignar, conversar, cumplir el plazo (SLA), resolver y dejar la solución en la base de conocimiento. Con dashboards, reportes y auditoría. |
+| Complemento | **Activos** | Saber qué equipos hay, quién tiene cada uno y cuáles fallan seguido, a partir de sus tickets. |
+| Complemento | **Proyectos** | Organizar el trabajo que no nace de un pedido, como renovar computadores o mejorar la red, con tareas unidas a los tickets y equipos que les dan origen. Se puede apagar si no hace falta. |
+
+El logotipo resume esa idea: un ticket con una **N** que termina en **✓**, la solicitud que entra y se resuelve, y un nodo en el talón, el punto que la conecta con lo demás.
 
 Está construido de punta a punta (requisitos, diseño, código, pruebas y documentación) en dieciséis versiones y ciento cuarenta Pull Requests, cada entrega con su rama y sus pruebas.
 
@@ -53,7 +62,7 @@ Está construido de punta a punta (requisitos, diseño, código, pruebas y docum
 - **Cada persona ve solo lo que le corresponde, y lo decide la base de datos.** Un solicitante nunca recibe una nota interna del equipo: ni en pantalla, ni en un aviso, ni en una exportación.
 - **Dos personas sobre el mismo ticket no se pisan.** La segunda recibe un aviso en lugar de sobrescribir el trabajo de la primera.
 - **Todo deja rastro.** Cada cambio de un ticket, cada acción administrativa y cada intento de entrar quedan registrados y se pueden consultar.
-- **Sabe qué equipo falla.** Cada notebook o impresora tiene su ficha, quién lo tiene y sus tickets. Si cumplió su vida útil o falla seguido, WorkDesk sugiere revisar su reemplazo.
+- **Sabe qué equipo falla.** Cada notebook o impresora tiene su ficha, quién lo tiene y sus tickets. Si cumplió su vida útil o falla seguido, TicketNode sugiere revisar su reemplazo.
 - **Los proyectos y el soporte se conocen.** Una tarea se une al ticket que la motivó y al equipo que toca, y un ticket con tareas pendientes no se puede resolver. Cada proyecto elige cómo trabajar (clásico, Kanban, Scrum o personal), con sus propios estados, etiquetas y campos.
 - **Los plazos de un proyecto se ven antes de que fallen.** Un Gantt propio une las tareas con flechas que no se enredan. Al mover una, muestra cuáles se desplazan antes de guardar, y dice qué tareas no pueden atrasarse sin mover la entrega.
 - **Un error va del ticket al equipo que lo corrige, y vuelve.** Soporte lo escala, el equipo del sistema lo acepta o lo rechaza con un motivo y, al publicar la versión que lo corrige, quien atiende el ticket recibe el aviso. Las notas de la versión se escriben con lo que se terminó.
@@ -72,7 +81,7 @@ Está construido de punta a punta (requisitos, diseño, código, pruebas y docum
 
 Cada persona entra con su rol y ve una aplicación distinta:
 
-| Rol | Qué hace en WorkDesk |
+| Rol | Qué hace en TicketNode |
 | --- | --- |
 | **Solicitante** (quien pide ayuda) | Crea sus tickets, adjunta capturas, conversa con soporte, confirma si la solución funcionó y busca en la base de conocimiento antes de pedir ayuda. |
 | **Técnico** (quien resuelve) | Toma tickets o los recibe asignados, los trabaja, deja notas internas para el equipo, ve cuánto plazo le queda a cada uno y documenta la solución. Sus tareas de proyectos y tickets están juntas en «Mis tareas». |
@@ -81,7 +90,7 @@ Cada persona entra con su rol y ve una aplicación distinta:
 
 ### Un ticket, de principio a fin
 
-1. **Lorena no puede imprimir.** Al escribir «impresora» en el título del ticket, WorkDesk le sugiere los artículos de la base de conocimiento que podrían resolverlo. Ninguno le sirve, así que crea el ticket.
+1. **Lorena no puede imprimir.** Al escribir «impresora» en el título del ticket, TicketNode le sugiere los artículos de la base de conocimiento que podrían resolverlo. Ninguno le sirve, así que crea el ticket.
 2. **El ticket entra con prioridad Media** y su plazo empieza a correr, solo en horario laboral.
 3. **Diego, técnico, se lo asigna.** Le pregunta a Lorena el modelo de la impresora y deja una nota interna para su equipo, que ella no ve. Mientras espera la respuesta pone el ticket «En espera», y el reloj se pausa.
 4. **Diego lo resuelve.** A Lorena le llega un aviso para que confirme si funcionó.
@@ -281,7 +290,7 @@ Si el plazo hubiera estado por vencer, Diego habría recibido un aviso y el dash
 ### En el celular y en el tema oscuro
 
 <p align="center">
-  <img src="docs/assets/screenshots/17-movil.jpg" alt="WorkDesk en un teléfono" width="100%">
+  <img src="docs/assets/screenshots/17-movil.jpg" alt="TicketNode en un teléfono" width="100%">
   <br><em>En el celular, el menú se vuelve un panel y las tablas se convierten en tarjetas.</em>
 </p>
 
@@ -304,13 +313,13 @@ Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [in
 
 ### Lo que demuestra este proyecto
 
-| Área | Cómo se ve en WorkDesk | Dónde verlo |
+| Área | Cómo se ve en TicketNode | Dónde verlo |
 | --- | --- | --- |
 | **Modelado de datos y SQL** | 76 tablas con restricciones `CHECK`, índices únicos parciales, relaciones temporales, historial de solo añadir, `FILTER`, `GROUPING SETS` y búsqueda de texto en español. | [`docs/09`](docs/09_modelo_de_datos.md) |
 | **Concurrencia y consistencia** | Control optimista por versión, bloqueo de filas en orden para evitar bloqueos mutuos, un único camino que escribe el estado y pruebas con dos hilos. | [`docs/10`](docs/10_arquitectura.md) |
 | **Seguridad** | Argon2id, inicio de sesión sin filtrar qué cuentas existen, CSRF, política de contenido sin nada en línea, adjuntos validados por su firma y autorización comprobada en cada ruta. | [`SECURITY.md`](SECURITY.md) |
 | **Diseño de software** | Monolito modular con `create_app()`, un paquete por área, reglas de visibilidad que son a la vez condición SQL y política Python, comparadas por una prueba. | [`docs/19`](docs/19_referencia_tecnica.md) |
-| **Pruebas** | 7125 pruebas contra PostgreSQL real, mutaciones, siete redes de seguridad y un navegador de verdad que recorre cada pantalla con cada rol. | [`docs/17`](docs/17_calidad_y_pruebas.md) |
+| **Pruebas** | 7135 pruebas contra PostgreSQL real, mutaciones, siete redes de seguridad y un navegador de verdad que recorre cada pantalla con cada rol. | [`docs/17`](docs/17_calidad_y_pruebas.md) |
 | **Interfaz y accesibilidad** | Design System con tokens, tema claro y oscuro con contraste AA, auditoría propia de contraste, foco y tamaño de controles, responsive. | [`docs/11`](docs/11_diseno_de_pantallas.md) |
 | **Operación** | Respaldos firmados con restauración atómica, planificador de avisos y cierre automático, configuración desde la web y logs con petición y cuenta. | [`docs/16`](docs/16_instalacion_y_operacion.md) |
 | **Método y documentación** | Requisitos antes que código, cada requisito con su estado y su prueba, y el relato de cada entrega con sus errores. | [`docs/15`](docs/15_trazabilidad_del_mvp.md) y [`docs/14`](docs/14_historial_de_implementacion.md) |
@@ -324,7 +333,7 @@ Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [in
 | **SQLAlchemy y Alembic** | 52 migraciones versionadas; cada una se sube, se baja y se vuelve a subir en las pruebas. |
 | **Jinja2 renderizado en el servidor** | Sin SPA: cada pantalla funciona sin JavaScript, que solo se suma donde mejora la experiencia (el modal, el visor, la subida con progreso, el selector de tema). |
 | **Argon2id, Flask-Login y CSRF** | Contraseñas con el algoritmo que recomienda OWASP, sesiones invalidables y protección en cada formulario. |
-| **Bootstrap 5, servido localmente** | Una base de componentes con la paleta propia de WorkDesk mapeada a sus variables; sin CDN, sin nada cargado de Internet. |
+| **Bootstrap 5, servido localmente** | Una base de componentes con la paleta propia de TicketNode mapeada a sus variables; sin CDN, sin nada cargado de Internet. |
 | **pytest, Playwright y Ruff** | Pruebas en paralelo contra un PostgreSQL real, un navegador de verdad para lo visual y análisis estático con límite de complejidad. |
 
 ### Arquitectura
@@ -399,7 +408,7 @@ Una parte del criterio de un sistema está en lo que decide no llevar:
 | --- | --- |
 | **SPA (React, Vue, Angular)** | El servidor dibuja cada pantalla y el JavaScript solo mejora lo que ya funciona: menos código, menos superficie de ataque y todo usable sin él. |
 | **Redis, Celery o colas externas** | El planificador es el mismo código en otro proceso y PostgreSQL basta para su estado: una pieza menos que instalar, vigilar y respaldar. |
-| **Correo, SMS o nube** | WorkDesk es 100 % local: los avisos son internos y los datos nunca salen de la red de la organización. |
+| **Correo, SMS o nube** | TicketNode es 100 % local: los avisos son internos y los datos nunca salen de la red de la organización. |
 | **Docker obligatorio o microservicios** | Un monolito modular se instala con Python y PostgreSQL y se entiende entero: la complejidad crece cuando hace falta, no antes. |
 | **Librerías de gráficos** | Los gráficos se dibujan en el servidor y el Gantt es propio, con JavaScript nativo: nada que actualizar ni que cargar de fuera. |
 | **WebSockets** | La campana consulta cada 30 segundos: suficiente para el uso real y sin conexiones abiertas que gestionar. |
@@ -438,7 +447,7 @@ En una prueba de carga con 25 personas a la vez y sin pausas entre clics, el ser
 
 ### Calidad
 
-- **7125 pruebas automáticas** contra un PostgreSQL real, que se ejecutan en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA en el tema claro y en el oscuro, sin desplazamiento lateral en el celular.
+- **7135 pruebas automáticas** contra un PostgreSQL real, que se ejecutan en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA en el tema claro y en el oscuro, sin desplazamiento lateral en el celular.
 - **Pruebas con mutaciones:** cada protección importante se rompió a propósito para comprobar que su prueba falla.
 - **Siete redes de seguridad** que cubren solas lo nuevo: toda ruta exige sesión y CSRF; toda ruta comprueba el rol y la propiedad del ticket; toda pantalla carga con los datos de demostración y dentro de un presupuesto de consultas; las migraciones coinciden con los modelos; ninguna clave foránea borra en cascada y ninguna tabla de eventos acepta cambios; los documentos coinciden con el código; y un navegador recorre cada pantalla con cada rol.
 - **Accesibilidad propia:** una auditoría escrita para el proyecto mide en el navegador el contraste real de cada texto, el foco y el tamaño de los controles. La primera pasada encontró 670 textos por debajo de AA; hoy no queda ninguno.
@@ -483,8 +492,8 @@ Estos pasos se siguieron tal cual en una instalación limpia real: un clon nuevo
 **1. Clona el proyecto e instala las dependencias**
 
 ```bash
-git clone https://github.com/joonathan-94/WorkDesk.git
-cd WorkDesk
+git clone https://github.com/joonathan-94/TicketNode.git
+cd TicketNode
 python -m venv .venv
 .venv\Scripts\Activate.ps1          # en macOS y Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -493,8 +502,8 @@ python -m pip install -r requirements.txt
 **2. Crea el rol y la base de datos** como el superusuario `postgres` (en *SQL Shell (psql)* o en el *Query Tool* de pgAdmin, una sentencia a la vez):
 
 ```sql
-CREATE ROLE workdesk_app WITH LOGIN PASSWORD 'elige-una-contrasena';
-CREATE DATABASE workdesk_dev OWNER workdesk_app;
+CREATE ROLE ticketnode_app WITH LOGIN PASSWORD 'elige-una-contrasena';
+CREATE DATABASE ticketnode_dev OWNER ticketnode_app;
 ```
 
 **3. Configura el archivo `.env`**
@@ -508,7 +517,7 @@ Edita `.env` y completa dos líneas:
 
 ```env
 SECRET_KEY=pega-aqui-la-clave-generada
-DATABASE_URL=postgresql+psycopg://workdesk_app:elige-una-contrasena@localhost:5432/workdesk_dev
+DATABASE_URL=postgresql+psycopg://ticketnode_app:elige-una-contrasena@localhost:5432/ticketnode_dev
 ```
 
 Cambia `elige-una-contrasena` por una tuya en los dos lugares; para uso local, mejor sin símbolos.
@@ -516,24 +525,24 @@ Cambia `elige-una-contrasena` por una tuya en los dos lugares; para uso local, m
 **4. Prepara la base y carga la demostración**
 
 ```bash
-python -m flask --app src.workdesk db upgrade
-python -m flask --app src.workdesk seed-roles
-python -m flask --app src.workdesk seed-catalogs
-python -m flask --app src.workdesk create-admin
-python -m flask --app src.workdesk seed-demo
-python -m flask --app src.workdesk seed-demo-tickets
-python -m flask --app src.workdesk seed-demo-articles
-python -m flask --app src.workdesk seed-demo-assets
-python -m flask --app src.workdesk seed-demo-projects
-python -m flask --app src.workdesk seed-demo-absences
+python -m flask --app src.ticketnode db upgrade
+python -m flask --app src.ticketnode seed-roles
+python -m flask --app src.ticketnode seed-catalogs
+python -m flask --app src.ticketnode create-admin
+python -m flask --app src.ticketnode seed-demo
+python -m flask --app src.ticketnode seed-demo-tickets
+python -m flask --app src.ticketnode seed-demo-articles
+python -m flask --app src.ticketnode seed-demo-assets
+python -m flask --app src.ticketnode seed-demo-projects
+python -m flask --app src.ticketnode seed-demo-absences
 ```
 
 `create-admin` te pide los datos de tu cuenta de Administrador. `seed-demo` crea un equipo ficticio de 12 personas y te pide una contraseña común para todas; los demás cargan 108 tickets con historia, 11 artículos, 32 equipos, 4 proyectos con sus tareas y 6 plantillas de proyecto.
 
-**5. Arranca WorkDesk** y abre `http://127.0.0.1:5000`:
+**5. Arranca TicketNode** y abre `http://127.0.0.1:5000`:
 
 ```bash
-python -m flask --app src.workdesk run
+python -m flask --app src.ticketnode run
 ```
 
 Entra con tu Administrador o con una persona de la demostración (con la contraseña que elegiste en `seed-demo`):
@@ -545,7 +554,7 @@ Entra con tu Administrador o con una persona de la demostración (con la contras
 | `valentina.pizarro` | Técnico | Una técnica con carga alta y su proyecto personal |
 | `lorena.torres` | Solicitante | La aplicación desde el lado de quien pide ayuda |
 
-Los avisos de plazo, de equipos y de tareas, y el cierre automático, los hace un proceso aparte: `python -m flask --app src.workdesk run-scheduler`, en otra terminal (ver [Ejecutar el planificador](docs/16_instalacion_y_operacion.md#ejecutar-el-planificador)). Para recorrer todo lo que hace WorkDesk, rol por rol, sigue el [recorrido de prueba](docs/18_guia_de_uso.md#recorrido-de-prueba). El tema claro u oscuro se elige en el menú de tu nombre.
+Los avisos de plazo, de equipos y de tareas, y el cierre automático, los hace un proceso aparte: `python -m flask --app src.ticketnode run-scheduler`, en otra terminal (ver [Ejecutar el planificador](docs/16_instalacion_y_operacion.md#ejecutar-el-planificador)). Para recorrer todo lo que hace TicketNode, rol por rol, sigue el [recorrido de prueba](docs/18_guia_de_uso.md#recorrido-de-prueba). El tema claro u oscuro se elige en el menú de tu nombre.
 
 ### Si algo falla
 
@@ -554,8 +563,8 @@ Los avisos de plazo, de equipos y de tareas, y el cierre automático, los hace u
 
 | Síntoma | Solución |
 | --- | --- |
-| `password authentication failed for user "workdesk_app"` | La contraseña de `DATABASE_URL` no es la del rol, o tiene símbolos sin codificar (`@` → `%40`). Para uso local, usa una sin símbolos. |
-| `permission denied for schema public` al migrar | La base no pertenece a `workdesk_app`: `ALTER DATABASE workdesk_dev OWNER TO workdesk_app;` |
+| `password authentication failed for user "ticketnode_app"` | La contraseña de `DATABASE_URL` no es la del rol, o tiene símbolos sin codificar (`@` → `%40`). Para uso local, usa una sin símbolos. |
+| `permission denied for schema public` al migrar | La base no pertenece a `ticketnode_app`: `ALTER DATABASE ticketnode_dev OWNER TO ticketnode_app;` |
 | `Connection refused` | PostgreSQL no está en ejecución o escucha en otro puerto. |
 | `No module named 'flask'` | El entorno virtual no está activo. |
 | PowerShell no deja activar el entorno virtual | Ejecuta una vez `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`, o usa CMD (`.venv\Scripts\activate.bat`). |
@@ -571,12 +580,12 @@ La lista completa está en [Solución de problemas](docs/16_instalacion_y_operac
 <details>
 <summary><strong>Cómo correr la suite en tu equipo</strong></summary>
 
-Crea también la base `workdesk_test` (las pruebas se niegan a usar cualquier otra), añade `TEST_DATABASE_URL` al `.env` e instala las dependencias de desarrollo:
+Crea también la base `ticketnode_test` (las pruebas se niegan a usar cualquier otra), añade `TEST_DATABASE_URL` al `.env` e instala las dependencias de desarrollo:
 
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m pytest -n 6
-ruff check src/workdesk tests scripts
+ruff check src/ticketnode tests scripts
 ```
 
 </details>
@@ -587,7 +596,7 @@ Detalle en [`docs/17_calidad_y_pruebas.md`](docs/17_calidad_y_pruebas.md).
 
 ## Límites a propósito y lo que viene
 
-WorkDesk es **100 % local o de intranet**, por decisión del proyecto: no envía correos ni SMS, no usa la nube, no tiene inicio de sesión externo y no carga nada de Internet. Sus avisos son internos y se ven en la campana de la aplicación. Se ejecuta con el servidor de Flask, pensado para una red de confianza y no para recibir tráfico de Internet.
+TicketNode es **100 % local o de intranet**, por decisión del proyecto: no envía correos ni SMS, no usa la nube, no tiene inicio de sesión externo y no carga nada de Internet. Sus avisos son internos y se ven en la campana de la aplicación. Se ejecuta con el servidor de Flask, pensado para una red de confianza y no para recibir tráfico de Internet.
 
 Tampoco hace, por ahora: vista previa de PDF, actualizaciones en tiempo real (la campana consulta cada 30 segundos), excepciones manuales de SLA ni impacto y urgencia como campos separados de la prioridad.
 
@@ -599,7 +608,7 @@ Los proyectos están completos: su núcleo (2.0), la planificación (2.1), el tr
 
 | Documento | Qué tiene |
 | --- | --- |
-| [Visión](docs/01_vision_del_proyecto.md) y [objetivos](docs/02_objetivos.md) | Para qué existe WorkDesk y qué debe lograr |
+| [Visión](docs/01_vision_del_proyecto.md) y [objetivos](docs/02_objetivos.md) | Para qué existe TicketNode y qué debe lograr |
 | [Roles y permisos](docs/03_roles_y_permisos.md) | Qué puede hacer cada rol (una prueba la compara con el código) |
 | [Requisitos funcionales](docs/04_requisitos_funcionales.md) y [no funcionales](docs/05_requisitos_no_funcionales.md) | Qué debe hacer y con qué calidad |
 | [Reglas de negocio](docs/06_reglas_de_negocio.md), [casos de uso](docs/07_casos_de_uso.md) y [flujo de tickets](docs/08_flujo_de_tickets.md) | Cómo se comporta, paso a paso |
@@ -618,11 +627,11 @@ Los proyectos están completos: su núcleo (2.0), la planificación (2.1), el tr
 
 ## Sobre el autor
 
-**Jonathan Castro** — diseño, desarrollo, pruebas y documentación de WorkDesk, de los requisitos a la versión publicada.
+**Jonathan Castro** — diseño, desarrollo, pruebas y documentación de TicketNode, de los requisitos a la versión publicada.
 
 - GitHub: [github.com/joonathan-94](https://github.com/joonathan-94)
 - LinkedIn: [linkedin.com/in/jonathan-castro-iriarte](https://www.linkedin.com/in/jonathan-castro-iriarte/)
 
 ## Licencia
 
-WorkDesk se distribuye con la [licencia MIT](LICENSE). Bootstrap y Bootstrap Icons, incluidos en `src/workdesk/static/vendor/`, conservan su propia licencia MIT.
+TicketNode se distribuye con la [licencia MIT](LICENSE). Bootstrap y Bootstrap Icons, incluidos en `src/ticketnode/static/vendor/`, conservan su propia licencia MIT.

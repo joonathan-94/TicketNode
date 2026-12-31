@@ -1,8 +1,8 @@
 # ==========================================
-# WorkDesk - Dependencias de desarrollo
+# TicketNode - Dependencias de desarrollo
 # ==========================================
 
-# Incluye las dependencias necesarias para ejecutar WorkDesk.
+# Incluye las dependencias necesarias para ejecutar TicketNode.
 -r requirements.txt
 
 # Testing

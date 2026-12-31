@@ -1,5 +1,5 @@
-from src.workdesk.extensions import db
-from src.workdesk.models import User
+from src.ticketnode.extensions import db
+from src.ticketnode.models import User
 
 
 def login(client, username: str, password: str):

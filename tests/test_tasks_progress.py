@@ -4,10 +4,10 @@ from datetime import date
 
 import pytest
 
-from src.workdesk.models import TaskCategory
-from src.workdesk.projects.service import create_project
-from src.workdesk.tasks import service
-from src.workdesk.tasks.progress import (
+from src.ticketnode.models import TaskCategory
+from src.ticketnode.projects.service import create_project
+from src.ticketnode.tasks import service
+from src.ticketnode.tasks.progress import (
     ProjectProgress,
     TaskNode,
     progress_of,

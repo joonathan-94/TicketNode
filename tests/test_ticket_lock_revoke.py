@@ -8,10 +8,10 @@ import time
 
 import pytest
 
-from src.workdesk.audit import AuditAction
-from src.workdesk.extensions import db
-from src.workdesk.models import TicketEditLock
-from src.workdesk.tickets.locking import (
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.extensions import db
+from src.ticketnode.models import TicketEditLock
+from src.ticketnode.tickets.locking import (
     EditLockRevokedError,
     acquire_edit_lock,
     current_edit_lock,
@@ -19,7 +19,7 @@ from src.workdesk.tickets.locking import (
     renew_edit_lock,
     revoke_edit_lock,
 )
-from src.workdesk.tickets.service import TicketRuleError
+from src.ticketnode.tickets.service import TicketRuleError
 from tests.ticket_helpers import (
     audit_entries,
     login,

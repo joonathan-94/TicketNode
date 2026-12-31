@@ -6,18 +6,18 @@ import re
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.configuration import value_of
-from src.workdesk.extensions import db
-from src.workdesk.models import EstadoTareaProyecto, StateAction, Tarea, TicketHistory
-from src.workdesk.notifications.service import count_unread
-from src.workdesk.projects.base import ProjectDataError
-from src.workdesk.scheduler import run_task_notices
-from src.workdesk.settings import PROJECTS_ENABLED
-from src.workdesk.tickets.assignment import assign_technician
-from src.workdesk.tickets.history import describe_history_changes
-from src.workdesk.tickets.relations import mark_duplicate
-from src.workdesk.tickets.service import TicketRuleError, list_ticket_history
-from src.workdesk.tickets.tasks import (
+from src.ticketnode.configuration import value_of
+from src.ticketnode.extensions import db
+from src.ticketnode.models import EstadoTareaProyecto, StateAction, Tarea, TicketHistory
+from src.ticketnode.notifications.service import count_unread
+from src.ticketnode.projects.base import ProjectDataError
+from src.ticketnode.scheduler import run_task_notices
+from src.ticketnode.settings import PROJECTS_ENABLED
+from src.ticketnode.tickets.assignment import assign_technician
+from src.ticketnode.tickets.history import describe_history_changes
+from src.ticketnode.tickets.relations import mark_duplicate
+from src.ticketnode.tickets.service import TicketRuleError, list_ticket_history
+from src.ticketnode.tickets.tasks import (
     MAX_TICKET_TASKS,
     PendingTasksError,
     add_task,
@@ -26,8 +26,8 @@ from src.workdesk.tickets.tasks import (
     remove_task,
     set_done,
 )
-from src.workdesk.tickets.versioning import TicketClosedError
-from src.workdesk.users.service import change_role, deactivate_user
+from src.ticketnode.tickets.versioning import TicketClosedError
+from src.ticketnode.users.service import change_role, deactivate_user
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.resolution_helpers import act, close_reason

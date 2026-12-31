@@ -1,8 +1,8 @@
 from datetime import UTC, datetime, timedelta
 
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, User
-from src.workdesk.security import verify_password
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, User
+from src.ticketnode.security import verify_password
 from tests.ticket_helpers import login
 
 NEW_PASSWORD = "NuevaClaveSegura456!"

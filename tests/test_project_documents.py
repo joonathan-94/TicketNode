@@ -3,14 +3,14 @@
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import DocumentoProyecto, DocumentoVersion
-from src.workdesk.models.documento_proyecto import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import DocumentoProyecto, DocumentoVersion
+from src.ticketnode.models.documento_proyecto import (
     MAX_DOCUMENT_CONTENT_LENGTH,
     DocumentVersionImmutableError,
 )
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.documents import (
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.documents import (
     OUTLINES,
     create_document,
     document_counts,
@@ -22,9 +22,9 @@ from src.workdesk.projects.documents import (
     set_document_archived,
     update_document,
 )
-from src.workdesk.projects.history import describe
-from src.workdesk.projects.service import ACTIONS, change_state, delete_project
-from src.workdesk.security import can_archive_document, can_contribute
+from src.ticketnode.projects.history import describe
+from src.ticketnode.projects.service import ACTIONS, change_state, delete_project
+from src.ticketnode.security import can_archive_document, can_contribute
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, team_project, who
 from tests.task_helpers import event_names, events, load_project

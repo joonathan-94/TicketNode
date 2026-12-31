@@ -23,7 +23,7 @@ from tests.areas import AREAS
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# El área (o áreas) de cada carpeta de la aplicación, con el mismo nombre en `src/workdesk`,
+# El área (o áreas) de cada carpeta de la aplicación, con el mismo nombre en `src/ticketnode`,
 # `templates` y `static/js`.
 FOLDERS: dict[str, tuple[str, ...]] = {
     "absences": ("absences",),
@@ -57,13 +57,13 @@ SHARED_FOLDERS = {"common", "errors", "layouts", "models", "security", "static",
 
 # Archivos sueltos que sí son de un área.
 FILES: dict[str, tuple[str, ...]] = {
-    "src/workdesk/worktime.py": ("sla",),
-    "src/workdesk/scheduler.py": ("sla",),
-    "src/workdesk/retention.py": ("backups",),
-    "src/workdesk/exports.py": ("reports",),
-    "src/workdesk/attached_files.py": ("tickets", "projects"),
-    "src/workdesk/rich_text.py": ("projects",),
-    "src/workdesk/system_actor.py": ("projects",),
+    "src/ticketnode/worktime.py": ("sla",),
+    "src/ticketnode/scheduler.py": ("sla",),
+    "src/ticketnode/retention.py": ("backups",),
+    "src/ticketnode/exports.py": ("reports",),
+    "src/ticketnode/attached_files.py": ("tickets", "projects"),
+    "src/ticketnode/rich_text.py": ("projects",),
+    "src/ticketnode/system_actor.py": ("projects",),
 }
 _PROJECT_MODELS = (
     "actualizacion_estado", "automatizacion", "campo", "dependencia", "documento_proyecto", "etiqueta", "historial_proyecto", "linea_base",
@@ -153,7 +153,7 @@ def select(paths: list[str]) -> Selection:
                 selection.shared.append(path)
         elif path.startswith("migrations/"):
             selection.modules.add("test_migrations")
-        elif path.startswith("src/workdesk/"):
+        elif path.startswith("src/ticketnode/"):
             _select_source(selection, path)
 
     return selection
@@ -180,12 +180,12 @@ def _areas_of(path: str) -> tuple[str, ...]:
     if path in FILES:
         return FILES[path]
 
-    if match := re.fullmatch(r"src/workdesk/models/(\w+)\.py", path):
+    if match := re.fullmatch(r"src/ticketnode/models/(\w+)\.py", path):
         return MODELS.get(match[1], ())
 
-    if match := re.fullmatch(r"src/workdesk/static/css/([a-z]+)[\w-]*\.css", path):
+    if match := re.fullmatch(r"src/ticketnode/static/css/([a-z]+)[\w-]*\.css", path):
         return STYLES.get(match[1].removesuffix("s") if match[1] == "projects" else match[1], ())
 
-    folder = re.match(r"src/workdesk/(?:templates/|static/js/)?(\w+)/", path)
+    folder = re.match(r"src/ticketnode/(?:templates/|static/js/)?(\w+)/", path)
 
     return FOLDERS.get(folder[1], ()) if folder else ()

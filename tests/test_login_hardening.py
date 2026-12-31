@@ -20,9 +20,9 @@ import threading
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import User
-from src.workdesk.security import passwords
+from src.ticketnode.extensions import db
+from src.ticketnode.models import User
+from src.ticketnode.security import passwords
 
 WRONG = "ContraseñaIncorrecta123!"
 GENERIC_ERROR = "Usuario o contraseña incorrectos."
@@ -68,7 +68,7 @@ def stand_in_calls(monkeypatch):
         return original(password)
 
     # La ruta importa el nombre, así que se sustituye donde se usa.
-    monkeypatch.setattr("src.workdesk.auth.routes.spend_verification_time", counting)
+    monkeypatch.setattr("src.ticketnode.auth.routes.spend_verification_time", counting)
 
     return calls
 
@@ -167,7 +167,7 @@ def test_simultaneous_failed_logins_never_lose_an_attempt(app, admin_user, monke
         verified.append(given)
         return real_verify(stored, given)
 
-    monkeypatch.setattr("src.workdesk.auth.routes.verify_password", counting)
+    monkeypatch.setattr("src.ticketnode.auth.routes.verify_password", counting)
 
     _at_once(12, lambda _: _login(app.test_client(), admin_user["username"], WRONG))
 

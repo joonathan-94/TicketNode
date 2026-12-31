@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from src.workdesk.seeds import seed_demo_absences, seed_demo_projects
+from src.ticketnode.seeds import seed_demo_absences, seed_demo_projects
 from tests import test_browser
 from tests.test_browser import expect, horizontal_overflow, inspect
 

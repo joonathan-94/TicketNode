@@ -1,16 +1,16 @@
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Categoria,
     Estado,
     MotivoCierre,
     Prioridad,
     Ubicacion,
 )
-from src.workdesk.models.categoria import FALLBACK_CATEGORY_CODE
-from src.workdesk.seeds import seed_catalogs
+from src.ticketnode.models.categoria import FALLBACK_CATEGORY_CODE
+from src.ticketnode.seeds import seed_catalogs
 
 
 def _codes(model):
@@ -128,7 +128,7 @@ def test_seeding_asks_once_per_catalog_and_inserts_in_bulk(app):
     cientos de tests."""
     from sqlalchemy import event
 
-    from src.workdesk.seeds import seed_roles
+    from src.ticketnode.seeds import seed_roles
 
     statements = []
 

@@ -1,6 +1,6 @@
 # 10. Arquitectura
 
-## WorkDesk
+## TicketNode
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Proyecto | WorkDesk |
+| Proyecto | TicketNode |
 | Documento | Arquitectura |
 | Archivo | `10_arquitectura.md` |
 | Versión | 1.1 |
@@ -27,7 +27,7 @@
 
 # 2. Propósito
 
-El presente documento define la arquitectura técnica del MVP de **WorkDesk**.
+El presente documento define la arquitectura técnica del MVP de **TicketNode**.
 
 Su objetivo es transformar las decisiones funcionales y de datos previamente establecidas en una estructura técnica concreta, mantenible, segura y suficientemente flexible para implementar el sistema.
 
@@ -60,7 +60,7 @@ La arquitectura define principalmente:
 - La ejecución local.
 - La preparación para evolución futura.
 
-Este documento define **cómo será construido técnicamente WorkDesk**, pero no reemplaza los requisitos funcionales, reglas de negocio, casos de uso, flujo de tickets ni modelo de datos.
+Este documento define **cómo será construido técnicamente TicketNode**, pero no reemplaza los requisitos funcionales, reglas de negocio, casos de uso, flujo de tickets ni modelo de datos.
 
 ## 2.1. Estado de implementación
 
@@ -80,7 +80,7 @@ A partir de `v0.1.0 — Fundación técnica`, algunas decisiones ya se encuentra
 - manejo global de errores;
 - health check de aplicación + PostgreSQL;
 - logging persistente con rotación;
-- suite de pruebas aislada sobre `workdesk_test`;
+- suite de pruebas aislada sobre `ticketnode_test`;
 - Ruff como herramienta de calidad estática.
 
 Las capas, módulos y servicios que todavía no poseen una necesidad concreta se incorporarán progresivamente. La arquitectura objetivo no obliga a crear anticipadamente carpetas o abstracciones vacías.
@@ -113,7 +113,7 @@ En particular, `09_modelo_de_datos.md` constituye la referencia técnica princip
 
 # 4. Objetivos arquitectónicos
 
-La arquitectura de WorkDesk perseguirá los siguientes objetivos.
+La arquitectura de TicketNode perseguirá los siguientes objetivos.
 
 ## 4.1. Mantenibilidad
 
@@ -135,7 +135,7 @@ PostgreSQL deberá actuar como una última barrera de integridad mediante restri
 
 ## 4.4. Trazabilidad
 
-Las operaciones relevantes deberán generar la información histórica definida para WorkDesk.
+Las operaciones relevantes deberán generar la información histórica definida para TicketNode.
 
 La arquitectura deberá facilitar y no obstaculizar la creación de historial y auditoría.
 
@@ -171,7 +171,7 @@ sin requerir reescribir completamente el núcleo existente.
 
 La arquitectura deberá respetar las siguientes restricciones:
 
-1. WorkDesk será una aplicación web.
+1. TicketNode será una aplicación web.
 2. Python será el lenguaje principal del backend.
 3. PostgreSQL será la base de datos.
 4. El frontend utilizará principalmente HTML, CSS, Bootstrap y JavaScript.
@@ -186,20 +186,20 @@ La arquitectura deberá respetar las siguientes restricciones:
 13. Los archivos deberán permanecer protegidos.
 14. La arquitectura deberá favorecer pruebas automatizadas.
 15. La complejidad deberá mantenerse proporcional al alcance.
-16. WorkDesk es una aplicación 100 % local o de intranet de forma permanente: no depende de Internet ni de servicios externos (correo, SMS, mensajería, nube, autenticación externa o APIs de terceros), también después del MVP (`docs/13_evolucion_post_mvp.md`, principio P1).
+16. TicketNode es una aplicación 100 % local o de intranet de forma permanente: no depende de Internet ni de servicios externos (correo, SMS, mensajería, nube, autenticación externa o APIs de terceros), también después del MVP (`docs/13_evolucion_post_mvp.md`, principio P1).
 
 ---
 
 # 6. Estilo arquitectónico seleccionado
 
-WorkDesk utilizará un:
+TicketNode utilizará un:
 
 > **Monolito modular organizado mediante capas internas.**
 
 Esta será la arquitectura oficial del MVP.
 
 ```text
-                    WORKDESK
+                    TICKETNODE
                         │
                         ▼
                 Monolito modular
@@ -317,7 +317,7 @@ Permite comprender claramente:
 - servicios;
 - organización modular.
 
-Su flexibilidad resulta adecuada para construir explícitamente la arquitectura definida para WorkDesk.
+Su flexibilidad resulta adecuada para construir explícitamente la arquitectura definida para TicketNode.
 
 ## 10.2. Django
 
@@ -333,7 +333,7 @@ Proporciona de manera integrada:
 - migraciones;
 - múltiples herramientas adicionales.
 
-Sin embargo, para WorkDesk introduciría una cantidad mayor de convenciones y funcionalidades integradas de las necesarias para el MVP.
+Sin embargo, para TicketNode introduciría una cantidad mayor de convenciones y funcionalidades integradas de las necesarias para el MVP.
 
 Además, parte del objetivo educativo del proyecto consiste en comprender cómo se organizan los diferentes componentes.
 
@@ -343,7 +343,7 @@ Por ello Django no será utilizado inicialmente.
 
 FastAPI es especialmente adecuado para aplicaciones orientadas principalmente a APIs.
 
-WorkDesk será inicialmente una aplicación web renderizada en servidor y no un backend API destinado a una SPA independiente.
+TicketNode será inicialmente una aplicación web renderizada en servidor y no un backend API destinado a una SPA independiente.
 
 Utilizar FastAPI obligaría a incorporar otras decisiones y componentes adicionales para resolver necesidades que Flask cubre de manera más directa dentro del alcance actual.
 
@@ -361,7 +361,7 @@ Esta decisión podrá revisarse únicamente si aparece una limitación técnica 
 
 # 11. Patrón Application Factory
 
-WorkDesk utilizará el patrón **Application Factory** de Flask.
+TicketNode utilizará el patrón **Application Factory** de Flask.
 
 La aplicación no deberá crearse globalmente mezclando todas las configuraciones durante la importación.
 
@@ -567,7 +567,7 @@ audit
 admin
 ```
 
-Cada módulo será responsable de una parte concreta de WorkDesk.
+Cada módulo será responsable de una parte concreta de TicketNode.
 
 ---
 
@@ -733,7 +733,7 @@ Responsabilidades:
 La fundación técnica utiliza actualmente una estructura proporcional al alcance real del proyecto:
 
 ```text
-WorkDesk/
+TicketNode/
 │
 ├── docs/
 ├── instance/
@@ -743,7 +743,7 @@ WorkDesk/
 ├── migrations/
 ├── scripts/
 ├── src/
-│   └── workdesk/
+│   └── ticketnode/
 │       ├── auth/
 │       ├── cli/
 │       ├── main/
@@ -773,7 +773,7 @@ Esta estructura no contradice la arquitectura por capas. Las capas de aplicació
 Cada fase añadió paquetes siguiendo el mismo patrón: rutas finas que orquestan, formularios y un servicio con las reglas, sin capas vacías. El resultado es una estructura plana de paquetes por área funcional:
 
 ```text
-src/workdesk/
+src/ticketnode/
 ├── account/        Mi cuenta y cambio de contraseña propio
 ├── admin/          hub de administración
 ├── audit/          auditoría administrativa (record_admin_event)
@@ -953,7 +953,7 @@ notifications/
 La estructura se conservará y evolucionará aproximadamente hacia:
 
 ```text
-WorkDesk/
+TicketNode/
 │
 ├── docs/
 │   ├── absences/
@@ -975,7 +975,7 @@ WorkDesk/
 │   └── 12_roadmap.md
 │
 ├── src/
-│   └── workdesk/
+│   └── ticketnode/
 │       ├── __init__.py
 │       ├── config.py
 │       ├── extensions.py
@@ -1113,7 +1113,7 @@ No se construirá una SPA para el MVP.
 
 Los recursos necesarios de Bootstrap deberán quedar disponibles localmente dentro de la aplicación.
 
-No deberá existir dependencia obligatoria de CDN para utilizar WorkDesk.
+No deberá existir dependencia obligatoria de CDN para utilizar TicketNode.
 
 Ejemplo:
 
@@ -1217,9 +1217,9 @@ Ejemplos:
 /api/v1/tickets/<id>/lock/release
 ```
 
-La existencia de estos endpoints internos no implica que WorkDesk disponga todavía de una API pública externa.
+La existencia de estos endpoints internos no implica que TicketNode disponga todavía de una API pública externa.
 
-**Formularios que el JavaScript envía por su cuenta (`v0.9.0`, entrega 8).** La subida con progreso y las confirmaciones en un modal envían el mismo formulario de siempre, pero desde el script. Para que la respuesta sea la de un envío normal, piden con la cabecera `X-WorkDesk-Fetch: 1` y el servidor (`responses.py`, `register_fetch_redirects`) contesta una redirección como `{"redirect": "/tickets/12"}` en lugar de seguirla; el script navega a esa página. Así el aviso de la página de destino no se consume en segundo plano y sus scripts arrancan como en cualquier navegación. No es una ruta nueva ni una API: es la misma respuesta con otra forma, y lo que hizo el servidor no cambia. Si la respuesta no es una redirección (un error del formulario), el script la muestra o envía el formulario de la forma normal, lo que es seguro porque un envío rechazado no guardó nada.
+**Formularios que el JavaScript envía por su cuenta (`v0.9.0`, entrega 8).** La subida con progreso y las confirmaciones en un modal envían el mismo formulario de siempre, pero desde el script. Para que la respuesta sea la de un envío normal, piden con la cabecera `X-TicketNode-Fetch: 1` y el servidor (`responses.py`, `register_fetch_redirects`) contesta una redirección como `{"redirect": "/tickets/12"}` en lugar de seguirla; el script navega a esa página. Así el aviso de la página de destino no se consume en segundo plano y sus scripts arrancan como en cualquier navegación. No es una ruta nueva ni una API: es la misma respuesta con otra forma, y lo que hizo el servidor no cambia. Si la respuesta no es una redirección (un error del formulario), el script la muestra o envía el formulario de la forma normal, lo que es seguro porque un envío rechazado no guardó nada.
 
 ---
 
@@ -1233,13 +1233,13 @@ Los endpoints JSON deberán utilizar un prefijo versionado cuando formen una int
 
 Esto permitirá modificar posteriormente contratos sin afectar necesariamente versiones anteriores.
 
-**Estado (`v0.6.0`, entrega 1).** Los endpoints JSON que existen hoy (`GET /health`, `GET /notifications/unread-count`, `POST /tickets/<n>/lock/renew` y `POST /tickets/<n>/lock/release`, más el `401` de la sesión expirada) son consultas de los dos scripts propios de WorkDesk y no forman todavía una interfaz reutilizable, así que **no llevan** el prefijo `/api/v1/` ni se renombraron. Lo que sí tienen es una forma común de error, definida en `responses.py`:
+**Estado (`v0.6.0`, entrega 1).** Los endpoints JSON que existen hoy (`GET /health`, `GET /notifications/unread-count`, `POST /tickets/<n>/lock/renew` y `POST /tickets/<n>/lock/release`, más el `401` de la sesión expirada) son consultas de los dos scripts propios de TicketNode y no forman todavía una interfaz reutilizable, así que **no llevan** el prefijo `/api/v1/` ni se renombraron. Lo que sí tienen es una forma común de error, definida en `responses.py`:
 
 ```json
 {"ok": false, "error": "lock_held", "message": "Alicia Mora está editando este ticket."}
 ```
 
-El código es estable (`session_expired`, `lock_held`, `ticket_closed`) y el mensaje está pensado para mostrarse. Las respuestas correctas conservan su forma. Todas las respuestas, JSON o no, llevan además las cabeceras de seguridad de `security/headers.py` (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, una política de contenido que solo permite lo que sirve WorkDesk y `Cache-Control: no-store` salvo en los archivos estáticos).
+El código es estable (`session_expired`, `lock_held`, `ticket_closed`) y el mensaje está pensado para mostrarse. Las respuestas correctas conservan su forma. Todas las respuestas, JSON o no, llevan además las cabeceras de seguridad de `security/headers.py` (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, una política de contenido que solo permite lo que sirve TicketNode y `Cache-Control: no-store` salvo en los archivos estáticos).
 
 ---
 
@@ -1814,7 +1814,7 @@ Se evitarán recursos externos innecesarios, facilitando una política de conten
 'self'
 ```
 
-**Implementación (revisión previa a `v0.9.0`).** La política (`security/headers.py`) solo admite lo que sirve WorkDesk, y desde esta entrega ni los scripts ni los estilos admiten `'unsafe-inline'`: ya no queda ningún `style=` en las plantillas. Si alguien lograra inyectar HTML, tampoco podría añadir estilos propios, con los que se puede, por ejemplo, leer datos de la página con selectores. Bootstrap sigue funcionando, porque cambia estilos desde su script (`element.style`) y eso la política no lo prohíbe. La descarga de un adjunto lleva además su propia política, `default-src 'none'; sandbox`: el archivo lo subió una persona y, si un navegador llegara a mostrarlo en lugar de descargarlo, no podría ejecutar nada en el origen de WorkDesk. Los tests de navegador fallan ante cualquier violación (`securitypolicyviolation`), y `tests/test_frontend_conventions.py` ante cualquier estilo en línea.
+**Implementación (revisión previa a `v0.9.0`).** La política (`security/headers.py`) solo admite lo que sirve TicketNode, y desde esta entrega ni los scripts ni los estilos admiten `'unsafe-inline'`: ya no queda ningún `style=` en las plantillas. Si alguien lograra inyectar HTML, tampoco podría añadir estilos propios, con los que se puede, por ejemplo, leer datos de la página con selectores. Bootstrap sigue funcionando, porque cambia estilos desde su script (`element.style`) y eso la política no lo prohíbe. La descarga de un adjunto lleva además su propia política, `default-src 'none'; sandbox`: el archivo lo subió una persona y, si un navegador llegara a mostrarlo en lugar de descargarlo, no podría ejecutar nada en el origen de TicketNode. Los tests de navegador fallan ante cualquier violación (`securitypolicyviolation`), y `tests/test_frontend_conventions.py` ante cualquier estilo en línea.
 
 ---
 
@@ -1839,9 +1839,9 @@ Un login exitoso podrá reiniciar los intentos fallidos de acuerdo con la polít
 
 **Concurrencia (`v0.8.0`).** El contador se lee, se compara y se escribe. Si dos intentos llegan a la vez y ninguno bloquea la fila, los dos leen el mismo valor y el contador pierde actualizaciones: medido, 20 intentos simultáneos lo dejaban en 2, sin bloquear la cuenta. Por eso el login y el cambio de contraseña leen al usuario con `SELECT ... FOR UPDATE` antes de mirar el bloqueo y verificar la contraseña (`auth/security.py`). Los intentos sobre una misma cuenta se atienden de uno en uno, y los de cuentas distintas no se esperan entre sí. Es el mismo principio que el resto del sistema: bloquear la fila antes de decidir.
 
-**Límite por equipo (`v0.8.0`, RN-178).** El bloqueo por cuenta no ve a quien prueba pocas contraseñas en muchas cuentas. Con `eventos_autenticacion` se puede contar: si desde una IP hubo `LOGIN_MAX_FAILED_PER_IP` fallos dentro del tiempo de bloqueo, los siguientes intentos desde ella se rechazan **antes** de buscar la cuenta. El recuento usa el índice `(ip_origen, fecha_hora)` y se serializa con un bloqueo consultivo por IP (`pg_advisory_xact_lock` sobre un hash de la IP), igual que la cuenta se serializa con su fila. Así, doce intentos simultáneos con un límite de tres dejan exactamente tres que llegan a mirar una cuenta. La IP es `request.remote_addr`; WorkDesk no confía en `X-Forwarded-For` porque esa cabecera la puede inventar cualquiera. Si todas las personas usan el mismo equipo y comparten la IP, el límite puede desactivarse con 0.
+**Límite por equipo (`v0.8.0`, RN-178).** El bloqueo por cuenta no ve a quien prueba pocas contraseñas en muchas cuentas. Con `eventos_autenticacion` se puede contar: si desde una IP hubo `LOGIN_MAX_FAILED_PER_IP` fallos dentro del tiempo de bloqueo, los siguientes intentos desde ella se rechazan **antes** de buscar la cuenta. El recuento usa el índice `(ip_origen, fecha_hora)` y se serializa con un bloqueo consultivo por IP (`pg_advisory_xact_lock` sobre un hash de la IP), igual que la cuenta se serializa con su fila. Así, doce intentos simultáneos con un límite de tres dejan exactamente tres que llegan a mirar una cuenta. La IP es `request.remote_addr`; TicketNode no confía en `X-Forwarded-For` porque esa cabecera la puede inventar cualquiera. Si todas las personas usan el mismo equipo y comparten la IP, el límite puede desactivarse con 0.
 
-**Límites conocidos de la sesión y del servidor (`v1.0.0`, entrega 3).** Lo que WorkDesk no promete, dicho de frente:
+**Límites conocidos de la sesión y del servidor (`v1.0.0`, entrega 3).** Lo que TicketNode no promete, dicho de frente:
 
 - **La huella de la sesión** (`session_protection = "strong"`) es la IP de la conexión y el navegador con los que se inició sesión, y nada más (`auth/session.py`, `session_identifier`). La versión anterior dejaba que Flask-Login la tomara de `X-Forwarded-For`, una cabecera que escribe cualquiera: quien robara una cookie y supiera la IP de la víctima podía copiarla en la cabecera y pasar. Una persona cuya IP cambia a mitad de la jornada (DHCP, una VPN) debe iniciar sesión otra vez. El gancho que se sustituye (`login_manager._session_identifier_generator`) no es API pública: la versión de Flask-Login está fijada y un test falla si desaparece.
 - **La cookie es una sesión firmada, sin estado en el servidor.** Cerrar sesión la borra del navegador, pero una copia hecha antes de cerrar seguiría valiendo hasta que caduque (30 minutos de inactividad, 8 horas en total) o hasta que cambie `token_version`, cosa que ocurre al cambiar la contraseña, el rol o desactivar la cuenta. Guardar las sesiones en la base permitiría revocarlas una a una; para una aplicación local, la combinación de `HttpOnly`, `SameSite=Lax`, la huella y los límites de tiempo se consideró suficiente.
@@ -1921,7 +1921,7 @@ f13ae69d23b94e8792a4be64c73d27ab
 
 # 64. Ruta del archivo
 
-`archivos.ruta_archivo` almacenará una ruta relativa controlada por WorkDesk.
+`archivos.ruta_archivo` almacenará una ruta relativa controlada por TicketNode.
 
 No se almacenará como URL pública.
 
@@ -2046,7 +2046,7 @@ El archivo físico podrá eliminarse posteriormente mediante una política de re
 
 # 70. Concurrencia
 
-WorkDesk utilizará dos barreras complementarias:
+TicketNode utilizará dos barreras complementarias:
 
 ```text
 1. Bloqueo lógico temporal
@@ -2120,7 +2120,7 @@ COMMIT
 
 La restricción única impedirá mantener dos bloqueos no liberados para el mismo ticket.
 
-**Implementación (`v0.4.0`, entrega 11).** `tickets/locking.py` (`acquire_edit_lock`, `release_edit_lock` y `current_edit_lock`). Adquirir y renovar son la misma operación idempotente. Las pantallas que lo usan son `/tickets/<n>/edit` y `/tickets/<n>/priority` (comparten un bloqueo por ticket). La renovación y la liberación son dos rutas JSON (`POST /tickets/<n>/lock/renew` y `/lock/release`, con CSRF) que llama `static/js/tickets/edit-lock.js`; **no existen** las rutas `/api/v1/...` que sugerían los primeros borradores: WorkDesk no tiene una API aparte, son rutas del propio monolito. El tiempo de vida (120 s) y el latido (45 s) son `EDIT_LOCK_TTL_SECONDS` y `EDIT_LOCK_HEARTBEAT_SECONDS`.
+**Implementación (`v0.4.0`, entrega 11).** `tickets/locking.py` (`acquire_edit_lock`, `release_edit_lock` y `current_edit_lock`). Adquirir y renovar son la misma operación idempotente. Las pantallas que lo usan son `/tickets/<n>/edit` y `/tickets/<n>/priority` (comparten un bloqueo por ticket). La renovación y la liberación son dos rutas JSON (`POST /tickets/<n>/lock/renew` y `/lock/release`, con CSRF) que llama `static/js/tickets/edit-lock.js`; **no existen** las rutas `/api/v1/...` que sugerían los primeros borradores: TicketNode no tiene una API aparte, son rutas del propio monolito. El tiempo de vida (120 s) y el latido (45 s) son `EDIT_LOCK_TTL_SECONDS` y `EDIT_LOCK_HEARTBEAT_SECONDS`.
 
 ---
 
@@ -2281,13 +2281,13 @@ Estas operaciones no deberán implementarse mediante JavaScript del navegador.
 
 Para el MVP se utiliza un **comando propio**, sin dependencias nuevas:
 
-> **`run-scheduler`** (`src/workdesk/scheduler.py`)
+> **`run-scheduler`** (`src/ticketnode/scheduler.py`)
 
 Se evaluó APScheduler y se descartó: las tareas del MVP son consultas a la base de datos que ya son idempotentes (sección 86), así que un bucle simple, o una ejecución única lanzada por el Programador de tareas de Windows o por `cron`, hace lo mismo sin otra dependencia que mantener.
 
 ```bash
-python -m flask --app src.workdesk run-scheduler           # bucle: cada SCHEDULER_INTERVAL_SECONDS
-python -m flask --app src.workdesk run-scheduler --once    # una pasada (cron / Programador de tareas)
+python -m flask --app src.ticketnode run-scheduler           # bucle: cada SCHEDULER_INTERVAL_SECONDS
+python -m flask --app src.ticketnode run-scheduler --once    # una pasada (cron / Programador de tareas)
 ```
 
 Desde `v2.3.0` recuerda además contar cómo van los proyectos de equipo (`run_status_reminders`, RN-236): una sola transacción que bloquea los que corresponden, los marca y avisa. También crea las tareas que se repiten (`run_recurring_tasks`, RN-257) y aplica las reglas a las que vencieron (`run_overdue_rules`, RN-253). Son las primeras tareas del planificador que cambian un proyecto, y lo hacen con los mismos servicios que las personas.
@@ -2307,7 +2307,7 @@ Tampoco se requerirán:
 Las tareas programadas deberán ejecutarse preferentemente mediante un proceso separado utilizando el mismo código del monolito.
 
 ```text
-                   WorkDesk
+                   TicketNode
                       │
         ┌─────────────┴─────────────┐
         │                           │
@@ -2565,7 +2565,7 @@ CRITICAL
 Cada proceso escribe su propio archivo (desde `v0.8.0`):
 
 ```text
-instance/logs/workdesk.log     servidor web y comandos
+instance/logs/ticketnode.log     servidor web y comandos
 instance/logs/scheduler.log    planificador (run-scheduler)
 ```
 
@@ -2638,7 +2638,7 @@ sin mostrar stack traces.
 **Implementación (`v1.0.0`, entrega 4).** Cada línea del log lleva `req=` y `user=` (`logging_config.py`):
 
 ```text
-2026-12-04 10:15:32,114 | WARNING | src.workdesk | req=9f3a1c07d2be user=14 | Acceso denegado: usuario_id=14 endpoint=admin.index
+2026-12-04 10:15:32,114 | WARNING | src.ticketnode | req=9f3a1c07d2be user=14 | Acceso denegado: usuario_id=14 endpoint=admin.index
 ```
 
 - **`req=`** es un identificador de 12 caracteres que genera `assign_request_id`, el primer gancho de `before_request`. Todo lo que una misma petición escribe lo comparte: el aviso previo y la traza del error se agrupan. Se genera siempre en el servidor: uno que llegara en una cabecera lo escribe cualquiera y permitiría hacerse pasar por otra petición.
@@ -2843,8 +2843,8 @@ La inicialización se implementará mediante comandos administrativos explícito
 Desde `v0.1.0` existen:
 
 ```text
-python -m flask --app src.workdesk seed-roles
-python -m flask --app src.workdesk create-admin
+python -m flask --app src.ticketnode seed-roles
+python -m flask --app src.ticketnode create-admin
 ```
 
 `seed-roles` crea los roles estructurales iniciales de forma idempotente.
@@ -2864,7 +2864,7 @@ Existirá un mecanismo separado.
 Conceptualmente:
 
 ```text
-flask workdesk seed-demo
+flask ticketnode seed-demo
 ```
 
 Este comando generará únicamente información ficticia.
@@ -2906,7 +2906,7 @@ backup/
 
 El manifiesto podrá registrar:
 
-- versión WorkDesk;
+- versión TicketNode;
 - fecha;
 - revisión de migración;
 - tamaño;
@@ -2915,19 +2915,19 @@ El manifiesto podrá registrar:
 
 Finalmente podrá comprimirse como un único archivo.
 
-**Implementación (`v0.8.0`, entrega 8, RN-181).** El paquete es `workdesk-respaldo-AAAAMMDD-HHMMSSZ.zip` (la hora en UTC), en `BACKUPS_DIR`, y su contenido está en `backups/package.py`:
+**Implementación (`v0.8.0`, entrega 8, RN-181).** El paquete es `ticketnode-respaldo-AAAAMMDD-HHMMSSZ.zip` (la hora en UTC), en `BACKUPS_DIR`, y su contenido está en `backups/package.py`:
 
 ```text
-workdesk-respaldo-20261127-183522Z.zip
+ticketnode-respaldo-20261127-183522Z.zip
 ├── database.dump        pg_dump --format=custom (guardado sin volver a comprimir)
 ├── uploads/AAAA/MM/...  los adjuntos que el volcado referencia (solo el texto se comprime)
 ├── manifest.json        fecha, base, esquema, versiones, revisión de migraciones, contenido,
 │                        avisos y el tamaño y el SHA-256 de cada archivo
 └── manifest.sig         HMAC-SHA256 del manifiesto
-workdesk-respaldo-20261127-183522Z.zip.sha256   la huella del paquete (formato de sha256sum)
+ticketnode-respaldo-20261127-183522Z.zip.sha256   la huella del paquete (formato de sha256sum)
 ```
 
-El manifiesto no guarda una «versión de WorkDesk», porque el código no la declara. Guarda la revisión de migraciones, que es lo que decide si un volcado encaja con el código. Los adjuntos de texto se comprimen. Los demás (imágenes, PDF y documentos de Office) ya vienen comprimidos: medido con 100 MB, comprimirlos tardaba 30 veces más y no ahorraba nada.
+El manifiesto no guarda una «versión de TicketNode», porque el código no la declara. Guarda la revisión de migraciones, que es lo que decide si un volcado encaja con el código. Los adjuntos de texto se comprimen. Los demás (imágenes, PDF y documentos de Office) ya vienen comprimidos: medido con 100 MB, comprimirlos tardaba 30 veces más y no ahorraba nada.
 
 ---
 
@@ -2943,7 +2943,7 @@ historial_backups.hash
 
 Antes de restaurar se comprobará el hash.
 
-**Implementación (`v0.8.0`, entrega 8).** No hay `historial_backups`. La huella del paquete va junto a él (`.sha256`), así que se comprueba también sin WorkDesk. La huella sola, sin embargo, no basta: quien altera un respaldo puede recalcularla. Por eso el manifiesto lleva la huella de cada archivo y va firmado con HMAC-SHA256. La clave se deriva de `SECRET_KEY` con un contexto propio, así que nunca coincide con la de las cookies. `backup-verify` (`backups/verification.py`) exige, sin necesitar la base de datos:
+**Implementación (`v0.8.0`, entrega 8).** No hay `historial_backups`. La huella del paquete va junto a él (`.sha256`), así que se comprueba también sin TicketNode. La huella sola, sin embargo, no basta: quien altera un respaldo puede recalcularla. Por eso el manifiesto lleva la huella de cada archivo y va firmado con HMAC-SHA256. La clave se deriva de `SECRET_KEY` con un contexto propio, así que nunca coincide con la de las cookies. `backup-verify` (`backups/verification.py`) exige, sin necesitar la base de datos:
 
 - la firma de esta instalación;
 - que no sobre ni falte ningún archivo;
@@ -3074,7 +3074,7 @@ No se deshabilitarán claves foráneas para forzar eliminaciones.
 
 # 119. Servidor web local
 
-WorkDesk se ejecuta en el equipo local con el servidor que trae Flask (`flask run`).
+TicketNode se ejecuta en el equipo local con el servidor que trae Flask (`flask run`).
 
 **Decisión (cierre de `v0.8.0`):** no se incorpora un servidor web aparte ni ninguna otra tecnología para publicar la aplicación fuera del equipo. Es un proyecto personal que se ejecuta en local, y una dependencia así no tendría uso.
 
@@ -3092,7 +3092,7 @@ La ejecución local podrá representarse así:
          ▼
 ┌──────────────────┐
 │      Flask       │
-│    WorkDesk      │
+│    TicketNode      │
 └────────┬─────────┘
          │
          ├─────────────────────┐
@@ -3179,7 +3179,7 @@ requirements.txt
 requirements-dev.txt
 ```
 
-`requirements.txt` contendrá dependencias necesarias para ejecutar WorkDesk.
+`requirements.txt` contendrá dependencias necesarias para ejecutar TicketNode.
 
 `requirements-dev.txt` incluirá las dependencias de ejecución y las herramientas adicionales de desarrollo y testing.
 
@@ -3348,11 +3348,11 @@ Las pruebas no deberán ejecutarse contra la base de datos de desarrollo.
 Desde `v0.1.0` se utilizan bases separadas:
 
 ```text
-workdesk_dev   → desarrollo
-workdesk_test  → pytest
+ticketnode_dev   → desarrollo
+ticketnode_test  → pytest
 ```
 
-La configuración de tests valida explícitamente que `TEST_DATABASE_URL` apunte a `workdesk_test` antes de ejecutar operaciones destructivas como `drop_all()`.
+La configuración de tests valida explícitamente que `TEST_DATABASE_URL` apunte a `ticketnode_test` antes de ejecutar operaciones destructivas como `drop_all()`.
 
 Esta protección reduce el riesgo de borrar accidentalmente el esquema de desarrollo durante una ejecución de pruebas.
 
@@ -3362,12 +3362,12 @@ La protección vive en `checked_database_url` (`tests/database.py`), que `tests/
 
 Con unos 3000 tests, preparar y limpiar una base por test llegó a ser el 83 % del tiempo de la suite (medido sobre una muestra). Las decisiones, en orden de impacto:
 
-- **El esquema se crea una vez por sesión** y entre tests solo se vacían las tablas que quedaron con filas, reiniciando las secuencias. Se descartó envolver cada test en una transacción que se deshace: WorkDesk depende de confirmaciones reales (`now()` es el instante de la transacción, de modo que el orden por fecha y los períodos de SLA cambiarían, y los tests con hilos usan conexiones que solo ven lo confirmado). `TRUNCATE` también se descartó: en esta base cuesta más que recrear el esquema.
+- **El esquema se crea una vez por sesión** y entre tests solo se vacían las tablas que quedaron con filas, reiniciando las secuencias. Se descartó envolver cada test en una transacción que se deshace: TicketNode depende de confirmaciones reales (`now()` es el instante de la transacción, de modo que el orden por fecha y los períodos de SLA cambiarían, y los tests con hilos usan conexiones que solo ven lo confirmado). `TRUNCATE` también se descartó: en esta base cuesta más que recrear el esquema.
 - **Instantáneas** de los estados caros de construir (los 108 tickets de demostración): se construyen una vez por proceso y cada test restaura una copia exacta en milisegundos.
-- **Paralelo** (`pytest-xdist`): cada proceso trabaja en su propio esquema de PostgreSQL dentro de `workdesk_test`, sin crear bases nuevas ni permisos adicionales.
+- **Paralelo** (`pytest-xdist`): cada proceso trabaja en su propio esquema de PostgreSQL dentro de `ticketnode_test`, sin crear bases nuevas ni permisos adicionales.
 - **Áreas por marcador** (`tests/areas.py`) para ejecutar solo lo que corresponde mientras se desarrolla; la suite completa se ejecuta cuando la entrega toca algo compartido y al cerrar cada versión (`17_calidad_y_pruebas.md`).
 - **Respuestas cerradas** (revisión previa a `v0.9.0`). El cliente de pruebas (`ClosingClient`, en `conftest.py`) lee cada respuesta entera al recibirla y cierra el cuerpo de la petición. Antes, una descarga dejaba su archivo abierto hasta que lo recogía el recolector de basura, y una subida grande dejaba el suyo; en Windows un archivo abierto no se puede borrar y la limpieza de la carpeta temporal podía fallar al azar. Los avisos de recursos sin cerrar se muestran siempre (`pytest.ini`), para que una fuga nueva no pase inadvertida.
-- **Un navegador de verdad** (revisión previa a `v0.9.0`). `tests/test_browser.py` sirve la aplicación del test con un servidor real, en otro hilo y en un puerto libre, sobre la misma base, y la abre con Playwright y el Edge del equipo (`WORKDESK_TEST_BROWSER` elige otro). Recorre cada pantalla con cada rol y comprueba cada script propio y la caché de los estáticos. Sin Playwright o sin el navegador, esas pruebas se saltan.
+- **Un navegador de verdad** (revisión previa a `v0.9.0`). `tests/test_browser.py` sirve la aplicación del test con un servidor real, en otro hilo y en un puerto libre, sobre la misma base, y la abre con Playwright y el Edge del equipo (`TICKETNODE_TEST_BROWSER` elige otro). Recorre cada pantalla con cada rol y comprueba cada script propio y la caché de los estáticos. Sin Playwright o sin el navegador, esas pruebas se saltan.
 
 ---
 
@@ -3410,7 +3410,7 @@ La configuración exacta del pool deberá ajustarse mediante pruebas antes de in
 
 ## 135.1. Implementación (cierre de `v0.8.0`)
 
-Con muchas personas a la vez, lo que deja colgada a una aplicación web casi nunca es una consulta lenta: es una espera que no termina. Una transacción que quedó abierta y retiene un bloqueo, una consulta desbocada o una petición esperando para siempre una conexión libre ocupan un hilo del servidor, y cuando se acaban los hilos nadie más es atendido. El módulo `src/workdesk/database.py` hace que **ninguna espera sea indefinida**:
+Con muchas personas a la vez, lo que deja colgada a una aplicación web casi nunca es una consulta lenta: es una espera que no termina. Una transacción que quedó abierta y retiene un bloqueo, una consulta desbocada o una petición esperando para siempre una conexión libre ocupan un hilo del servidor, y cuando se acaban los hilos nadie más es atendido. El módulo `src/ticketnode/database.py` hace que **ninguna espera sea indefinida**:
 
 | Variable | Por defecto | Qué limita |
 | --- | --- | --- |
@@ -3427,7 +3427,7 @@ Con muchas personas a la vez, lo que deja colgada a una aplicación web casi nun
 - **Quien necesita más lo pide solo para su transacción** con `SET LOCAL`: la foto de un respaldo, que espera sin hacer nada mientras `pg_dump` vuelca, y las migraciones (`migrations/env.py`), que pueden crear un índice sobre una tabla grande. La espera de un bloqueo sigue rigiendo en las migraciones: es mejor que una falle a que deje en cola a todas las peticiones detrás de ella.
 - **`pool_pre_ping`:** antes de entregar una conexión de la reserva se comprueba que siga viva, así que después de reiniciar PostgreSQL ninguna petición falla por una conexión muerta.
 - **`hide_parameters`:** el texto de un error de SQL lleva la sentencia pero no sus valores, así que el log nunca recibe un hash ni un dato personal.
-- **Lo que ve la persona** (`errors.py`): una consulta o un bloqueo que pasa de su tiempo, ninguna conexión libre o la base caída responden **503 con `Retry-After: 5`** y «WorkDesk no pudo atender tu solicitud a tiempo. Espera unos segundos e inténtalo de nuevo.» (RNF-007), en JSON para las consultas del propio JavaScript; la campana lo toma como pasajero y vuelve a consultar en el ciclo siguiente. El log anota el tipo de error, su SQLSTATE, el método y la ruta, sin la sentencia ni la consulta de la URL. **La página de error se dibuja sin los procesadores de contexto:** ellos calculan la persona, el menú y la campana, que consultarían la base en balde y, si el error vino de ella, volverían a fallar dentro del propio manejador. Antes, una página de error de una persona con sesión costaba una consulta (la campana) y, con la base caída, terminaba en la página genérica del servidor.
+- **Lo que ve la persona** (`errors.py`): una consulta o un bloqueo que pasa de su tiempo, ninguna conexión libre o la base caída responden **503 con `Retry-After: 5`** y «TicketNode no pudo atender tu solicitud a tiempo. Espera unos segundos e inténtalo de nuevo.» (RNF-007), en JSON para las consultas del propio JavaScript; la campana lo toma como pasajero y vuelve a consultar en el ciclo siguiente. El log anota el tipo de error, su SQLSTATE, el método y la ruta, sin la sentencia ni la consulta de la URL. **La página de error se dibuja sin los procesadores de contexto:** ellos calculan la persona, el menú y la campana, que consultarían la base en balde y, si el error vino de ella, volverían a fallar dentro del propio manejador. Antes, una página de error de una persona con sesión costaba una consulta (la campana) y, con la base caída, terminaba en la página genérica del servidor.
 - **Ningún comando espera a una persona con una transacción abierta:** `create-admin` termina la suya antes de pedir los datos (el servicio vuelve a comprobarlo todo, con bloqueo, al crear).
 - **Exportaciones** (`exports.py`): como mucho dos a la vez por proceso (`MAX_CONCURRENT_EXPORTS`). Una de 50 000 filas en Excel ocupa un hilo y un núcleo unos 10 s: sin tope, unas pocas personas exportando dejarían sin hilos al resto. Con el tope ocupado se pide reintentar, sin hacer esperar a nadie. Además, contar, auditar y leer las filas por tramos ocurre ahora **en una sola foto de la base** (`REPEATABLE READ`): antes, un ticket o un evento nuevo que llegara a mitad de la exportación desplazaba las filas entre un tramo y el siguiente, y una salía dos veces y otra ninguna (lo demostró una prueba).
 
@@ -3614,7 +3614,7 @@ no deberán formar parte de las rutas estáticas servidas directamente por Flask
 
 Los backups deberán encontrarse separados de los adjuntos.
 
-Desde `v0.8.0` (entrega 8) WorkDesk no arranca si `UPLOADS_DIR` o `BACKUPS_DIR` quedan dentro de `static`, o si una está dentro de la otra (`security/startup.py`, `storage_problems`). En Linux, cada respaldo se crea legible solo por su dueño (`0600`).
+Desde `v0.8.0` (entrega 8) TicketNode no arranca si `UPLOADS_DIR` o `BACKUPS_DIR` quedan dentro de `static`, o si una está dentro de la otra (`security/startup.py`, `storage_problems`). En Linux, cada respaldo se crea legible solo por su dueño (`0600`).
 
 ---
 
@@ -3777,7 +3777,7 @@ flowchart TB
         JS[JavaScript]
     end
 
-    subgraph APP[WorkDesk - Flask]
+    subgraph APP[TicketNode - Flask]
         ROUTES[Routes / Blueprints]
         SERVICES[Application Services]
         POLICIES[Policies / Reglas]
@@ -4233,7 +4233,7 @@ La arquitectura final del MVP puede resumirse como:
 
 # 165. Principio rector
 
-> **WorkDesk utilizará una arquitectura suficientemente profesional para preservar seguridad, integridad, trazabilidad, mantenibilidad y evolución, pero suficientemente simple para que su complejidad continúe estando al servicio del producto y no se convierta en un objetivo por sí misma.**
+> **TicketNode utilizará una arquitectura suficientemente profesional para preservar seguridad, integridad, trazabilidad, mantenibilidad y evolución, pero suficientemente simple para que su complejidad continúe estando al servicio del producto y no se convierta en un objetivo por sí misma.**
 
 ---
 

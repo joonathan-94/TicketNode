@@ -4,18 +4,18 @@ import re
 
 import pytest
 
-from src.workdesk import settings
-from src.workdesk.admin.settings_screens import GROUPS
-from src.workdesk.audit import AuditAction
-from src.workdesk.configuration import (
+from src.ticketnode import settings
+from src.ticketnode.admin.settings_screens import GROUPS
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.configuration import (
     has_own_value,
     save_setting,
     state_token,
     value_of,
 )
-from src.workdesk.extensions import db
-from src.workdesk.models import Configuracion, User
-from src.workdesk.settings import ALL_SETTINGS, BOOL_SETTINGS
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Configuracion, User
+from src.ticketnode.settings import ALL_SETTINGS, BOOL_SETTINGS
 from tests.ticket_helpers import audit_entries, login, plain_text
 
 CLOSING = "/admin/settings/cierre"

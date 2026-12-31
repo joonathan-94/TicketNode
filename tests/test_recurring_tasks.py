@@ -4,18 +4,18 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import Tarea, TareaRecurrente, TipoTarea
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.history import describe, shown_event
-from src.workdesk.projects.labels import archive_label
-from src.workdesk.projects.members import remove_member
-from src.workdesk.projects.service import ACTIONS, change_state, delete_project
-from src.workdesk.scheduler import run_once, run_recurring_tasks
-from src.workdesk.sla.periods import current_time
-from src.workdesk.tasks.cadence import cadence_text, next_date
-from src.workdesk.tasks.recurring import (
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import Tarea, TareaRecurrente, TipoTarea
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.history import describe, shown_event
+from src.ticketnode.projects.labels import archive_label
+from src.ticketnode.projects.members import remove_member
+from src.ticketnode.projects.service import ACTIONS, change_state, delete_project
+from src.ticketnode.scheduler import run_once, run_recurring_tasks
+from src.ticketnode.sla.periods import current_time
+from src.ticketnode.tasks.cadence import cadence_text, next_date
+from src.ticketnode.tasks.recurring import (
     FIELDS,
     created_so_far,
     get_recurring,
@@ -350,7 +350,7 @@ def test_two_schedulers_create_only_one(app, team, private):
 
 def test_it_does_not_create_what_was_paused_meanwhile(app, ctx, private, monkeypatch):
     """El planificador ya la eligió; otra persona la pausa antes de que la cree."""
-    from src.workdesk import scheduler
+    from src.ticketnode import scheduler
 
     item = new_recurring(ctx, load_project(private), fecha_inicio=monday().isoformat())
     real = scheduler.due_recurring

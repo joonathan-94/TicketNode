@@ -1,7 +1,7 @@
 import pytest
 
-from src.workdesk.catalogs import service
-from src.workdesk.catalogs.service import (
+from src.ticketnode.catalogs import service
+from src.ticketnode.catalogs.service import (
     ActivationConflictError,
     CatalogRuleError,
     DuplicateNameError,
@@ -20,14 +20,14 @@ from src.workdesk.catalogs.service import (
     update_location,
     update_priority,
 )
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Categoria,
     Prioridad,
     Ubicacion,
     User,
 )
-from src.workdesk.tickets.service import TicketRuleError, create_ticket
+from src.ticketnode.tickets.service import TicketRuleError, create_ticket
 from tests.ticket_helpers import audit_entries
 
 

@@ -1,6 +1,6 @@
 # 19. Referencia técnica
 
-Cómo funciona hoy cada pieza de WorkDesk, módulo por módulo: modelos, servicios, reglas, rutas, pantallas y comandos, con sus decisiones de diseño. Es la referencia detallada para quien va a modificar el código.
+Cómo funciona hoy cada pieza de TicketNode, módulo por módulo: modelos, servicios, reglas, rutas, pantallas y comandos, con sus decisiones de diseño. Es la referencia detallada para quien va a modificar el código.
 
 Hasta `v1.0.0` este texto vivía en `PROJECT_CONTEXT.md`. Se movió aquí sin reescribirlo para que aquel archivo quede como un resumen del estado actual. Cada sección conserva la entrega en la que se construyó la pieza; lo que cambió después se cuenta dentro de la misma sección. Qué se prometió está en `04` a `11`, qué existe y qué prueba lo defiende en `15_trazabilidad_del_mvp.md`, y el relato de cómo se llegó aquí en `14_historial_de_implementacion.md`.
 
@@ -89,7 +89,7 @@ Integridad en base de datos:
 - FK del actor con `ON DELETE RESTRICT`;
 - índices `(fecha_hora)`, `(actor_usuario_id, fecha_hora)` y `(entidad_tipo, entidad_id)`.
 
-Uso desde el código (`src/workdesk/audit/service.py`):
+Uso desde el código (`src/ticketnode/audit/service.py`):
 
 ```python
 record_admin_event(
@@ -117,7 +117,7 @@ Se invoca desde todas las acciones sobre usuarios: creación (`USUARIO_CREADO`),
 
 ### Gestión de usuarios (Administrador)
 
-Módulo `src/workdesk/users/` (blueprint `users`, prefijo `/users`), accesible solo para el rol Administrador mediante `roles_required`.
+Módulo `src/ticketnode/users/` (blueprint `users`, prefijo `/users`), accesible solo para el rol Administrador mediante `roles_required`.
 
 - **Listado** (`GET /users`): búsqueda por nombre, apellido, nombre completo, usuario o correo (sin distinguir mayúsculas; `%`, `_` y `\` se buscan literalmente); filtros por rol y estado; orden por apellido y nombre; paginación de 20 en PostgreSQL. El rol se carga con el mismo JOIN del filtro (`contains_eager`), sin una consulta por fila. Los filtros y páginas inválidos se ignoran.
 - **Creación** (`GET, POST /users/new`): formulario Flask-WTF con CSRF. `users/service.py` concentra las reglas (`create_user`): normaliza username y correo a minúsculas, comprueba rol existente y unicidad, aplica la política de contraseñas, crea el usuario activo y con el cambio de contraseña pendiente, y audita `USUARIO_CREADO`. No hace commit.
@@ -147,7 +147,7 @@ Rutas bajo `/users/<id>`, todas exclusivas del Administrador (`admin_only = role
 
 ## Catálogos de tickets
 
-Seis catálogos que los tickets necesitan, cada uno con su modelo en `src/workdesk/models/`:
+Seis catálogos que los tickets necesitan, cada uno con su modelo en `src/ticketnode/models/`:
 
 | Catálogo | Tabla | Notas |
 | --- | --- | --- |
@@ -166,7 +166,7 @@ Prioridad, categoría, ubicación, motivo de cierre y motivo de espera comparten
 
 ### Administración de catálogos (entrega 3 de `v0.3.0`)
 
-Módulo `src/workdesk/catalogs/` (blueprint `catalogs`, prefijo `/admin`), exclusivo del Administrador mediante `roles_required`. Reglas completas en `docs/06` (RN-152). Sigue el patrón de la administración de usuarios: las reglas están en `catalogs/service.py` y las rutas solo orquestan.
+Módulo `src/ticketnode/catalogs/` (blueprint `catalogs`, prefijo `/admin`), exclusivo del Administrador mediante `roles_required`. Reglas completas en `docs/06` (RN-152). Sigue el patrón de la administración de usuarios: las reglas están en `catalogs/service.py` y las rutas solo orquestan.
 
 - **Pantallas** (`/admin/categories`, `/admin/priorities`, `/admin/locations`): listado con filtro Todos / Activos / Inactivos (sin paginación: son catálogos cortos), formulario de alta y edición, y confirmación de desactivar o reactivar con motivo opcional. Las tres comparten las plantillas de `templates/catalogs/` (`list.html`, `form.html`, `status_confirm.html` y un parcial de campos por catálogo); `catalogs/screens.py` guarda lo que cambia de una a otra (textos, rutas, columnas).
 - **Categorías:** nombre, descripción y orden. Las creadas desde la interfaz no llevan `codigo`. Se ordenan por `orden` (las sin orden al final) y nombre.
@@ -184,7 +184,7 @@ Módulo `src/workdesk/catalogs/` (blueprint `catalogs`, prefijo `/admin`), exclu
 
 ## Modelo de tickets
 
-Modelos en `models/ticket.py`, `models/ticket_requester.py`, `models/ticket_technician.py` y `models/ticket_history.py`, con el servicio en `src/workdesk/tickets/service.py`. La creación, un detalle de solo lectura y el listado están descritos más abajo ("Creación y detalle de tickets" y "Listado de tickets"); la edición está en "Edición de tickets" y los cambios de estado en "Estados y transiciones".
+Modelos en `models/ticket.py`, `models/ticket_requester.py`, `models/ticket_technician.py` y `models/ticket_history.py`, con el servicio en `src/ticketnode/tickets/service.py`. La creación, un detalle de solo lectura y el listado están descritos más abajo ("Creación y detalle de tickets" y "Listado de tickets"); la edición está en "Edición de tickets" y los cambios de estado en "Estados y transiciones".
 
 ---
 
@@ -230,7 +230,7 @@ Registro cronológico **append-only**: el ORM rechaza actualizar o eliminar even
 
 ### Creación y detalle de tickets (entrega 4 de `v0.3.0`)
 
-Módulo `src/workdesk/tickets/` (blueprint `tickets`, prefijo `/tickets`): `routes/` (un módulo por área: `listing`, `creation`, `detail`, `editing`, `states`, `assignment`, `requesters`, `comments`, `attachments` y `relations`, más `common.py`), `forms.py` y `service.py`. Reglas completas en `docs/06` (RN-153).
+Módulo `src/ticketnode/tickets/` (blueprint `tickets`, prefijo `/tickets`): `routes/` (un módulo por área: `listing`, `creation`, `detail`, `editing`, `states`, `assignment`, `requesters`, `comments`, `attachments` y `relations`, más `common.py`), `forms.py` y `service.py`. Reglas completas en `docs/06` (RN-153).
 
 **Políticas** (`security/authorization.py`, usadas por las rutas; las plantillas no autorizan nada):
 
@@ -251,7 +251,7 @@ Módulo `src/workdesk/tickets/` (blueprint `tickets`, prefijo `/tickets`): `rout
 - **Un ticket inexistente, con un identificador que no es un número o al que el usuario no tiene acceso responde 404 en todos los casos.** Los números son correlativos y con un 403 cualquiera podría descubrir cuáles existen.
 - El detalle muestra la ruta de navegación "Tickets / #N" (o "Mis tickets / #N") y cuenta como parte de la opción "Tickets" del menú, no de "Crear ticket".
 
-**Fechas en hora local:** el filtro de plantilla `local_datetime` (`src/workdesk/formatting.py`) convierte las fechas (guardadas con zona horaria) a `APP_TIMEZONE` con el formato `dd-mm-aaaa hh:mm` (docs/10, sección 79). Si la zona configurada no existe, muestra UTC. `start_of_local_day` da el primer instante de un día local, para filtrar por fechas, y `app_zone()` devuelve la zona horaria de la aplicación (también la usa `seed-demo-tickets`). Requiere el paquete `tzdata` en Windows.
+**Fechas en hora local:** el filtro de plantilla `local_datetime` (`src/ticketnode/formatting.py`) convierte las fechas (guardadas con zona horaria) a `APP_TIMEZONE` con el formato `dd-mm-aaaa hh:mm` (docs/10, sección 79). Si la zona configurada no existe, muestra UTC. `start_of_local_day` da el primer instante de un día local, para filtrar por fechas, y `app_zone()` devuelve la zona horaria de la aplicación (también la usa `seed-demo-tickets`). Requiere el paquete `tzdata` en Windows.
 
 **Presentación:** macros nuevos en `_form_macros.html` (`checkbox_list_field`, y `textarea_field` ahora admite `required` y `counter`) y en `_ui_macros.html` (`state_badge`, `priority_badge`, con el tono guardado de cada uno; ver «Color de los estados» en `docs/14_historial_de_implementacion.md`, sección 5); scripts `static/js/common/char-counter.js` y `checklist-filter.js`, ambos mejoras progresivas.
 
@@ -299,7 +299,7 @@ Los contadores de los dashboards y de la carga de trabajo enlazan con el listado
 
 ### Dashboard del Solicitante (entrega 4 de `v0.6.0`)
 
-`GET /dashboard` despacha por rol (`main/routes.py`): el Solicitante recibe `main/dashboard_requester.html`; el personal recibe `main/dashboard_staff.html` (ver «Dashboard operacional del personal»). Las consultas viven en `src/workdesk/dashboard/requester.py` (`requester_dashboard(user, now=None)` devuelve un `RequesterDashboard`). Reglas de la fase en `docs/12` (fase 6) y diseño en `docs/11` (UI-002).
+`GET /dashboard` despacha por rol (`main/routes.py`): el Solicitante recibe `main/dashboard_requester.html`; el personal recibe `main/dashboard_staff.html` (ver «Dashboard operacional del personal»). Las consultas viven en `src/ticketnode/dashboard/requester.py` (`requester_dashboard(user, now=None)` devuelve un `RequesterDashboard`). Reglas de la fase en `docs/12` (fase 6) y diseño en `docs/11` (UI-002).
 
 - **Un único `COUNT ... FILTER`** calcula los cinco números sobre `visible_tickets_condition(user)`: *abiertos* (no `Cerrado`, igual que el listado), *en progreso* (`EN_PROGRESO`), *requieren tu revisión* (`pending_review_condition`: `Resuelto` con él como solicitante vigente), *cerrados recientemente* (`Cerrado` desde `hoy − 7 días`, día local, `CLOSED_WINDOW_DAYS`) y *actualizados hoy* (abiertos con `coalesce(fecha_modificacion, fecha_creacion)` de hoy; es un dato de apoyo, sin enlace propio).
 - **Cada contador enlaza con el listado que lo explica y su cifra es el total de ese listado:** abiertos → `/tickets`; en progreso → `?estado=<id>`; revisión → `?revision=1&vista=todos`; cerrados → `?vista=cerrados&cerrado_desde=<día>`. Un test lo comprueba para los seis solicitantes de demostración.
@@ -315,7 +315,7 @@ Los contadores de los dashboards y de la carga de trabajo enlazan con el listado
 
 ### Carga de trabajo (consultas) (entrega 5 de `v0.6.0`)
 
-Paquete `src/workdesk/workload/` (`queries.py`): `workload_overview(user, filters=None, now=None)` devuelve un `WorkloadOverview` con el resumen, la carga por técnico, la carga por grupo y las prioridades. **Todavía no hay pantalla ni ruta** (entrega 6). Reglas de la fase en `docs/12` (fase 6) y `docs/06` (RN-24 a RN-30 y RN-87). Sin migraciones.
+Paquete `src/ticketnode/workload/` (`queries.py`): `workload_overview(user, filters=None, now=None)` devuelve un `WorkloadOverview` con el resumen, la carga por técnico, la carga por grupo y las prioridades. **Todavía no hay pantalla ni ruta** (entrega 6). Reglas de la fase en `docs/12` (fase 6) y `docs/06` (RN-24 a RN-30 y RN-87). Sin migraciones.
 
 - **Definiciones (una sola vez, en `workload/queries.py`):** *activo* = ni `Resuelto` ni `Cerrado` (`active_state_condition`); *asignado* = asignación vigente (sin `fecha_desasignacion`); *sin asignar* = activo sin técnico vigente; *crítico* = prioridad de código `CRITICA` (`CRITICAL_PRIORITY_CODE`, en `models/prioridad.py`); *SLA en riesgo* = próximo + vencido (se cuentan aparte y `at_risk` los suma).
 - **Cada cifra es el total del listado al que enlaza** (filtros `tecnico`, `grupo`, `activos`, `sla`, `prioridad` y `estado`). Un test lo comprueba para los totales, para cada técnico y para cada grupo con los tickets de demostración.
@@ -333,7 +333,7 @@ Paquete `src/workdesk/workload/` (`queries.py`): `workload_overview(user, filter
 
 ### Carga de trabajo (pantalla) (entrega 6 de `v0.6.0`)
 
-Blueprint `workload` (`/workload`, `src/workdesk/workload/routes.py`), registrado en `create_app()`. **Solo `STAFF_ROLES`** (`roles_required`: 403 al Solicitante, login al anónimo) y la entrada «Carga de trabajo» del menú (`navigation.py`) solo la ven Técnico, Supervisor y Administrador. Plantilla `workload/index.html` y hoja `static/css/workload.css` (solo tokens `--wd-*`). Los datos vienen de `workload_overview` (ver «Carga de trabajo (consultas)»). Sin migraciones.
+Blueprint `workload` (`/workload`, `src/ticketnode/workload/routes.py`), registrado en `create_app()`. **Solo `STAFF_ROLES`** (`roles_required`: 403 al Solicitante, login al anónimo) y la entrada «Carga de trabajo» del menú (`navigation.py`) solo la ven Técnico, Supervisor y Administrador. Plantilla `workload/index.html` y hoja `static/css/workload.css` (solo tokens `--wd-*`). Los datos vienen de `workload_overview` (ver «Carga de trabajo (consultas)»). Sin migraciones.
 
 - **Cuatro tarjetas** (`kpi_card`): *Tickets activos* (con «N asignados · M sin asignar»), *Sin asignar*, *Críticos* y *SLA en riesgo* (con vencidos y próximos). Cada una enlaza con el listado que la explica.
 - **Carga por técnico:** activos, en progreso, en espera, críticos y SLA en riesgo (con los vencidos entre paréntesis), todo con enlace al listado cuando no es cero, y una barra de distribución por prioridad. La barra es **comparativa** (su largo es relativo al técnico con más tickets activos, no una capacidad) y tiene texto equivalente (`aria-label`); los colores son tokens. Insignias «Inactivo» y «Carga alta» (con texto y una nota que dice que no impide asignar).
@@ -360,7 +360,7 @@ Reglas en `docs/06` (RN-230 a RN-233), permisos en `docs/03` (17 quater) y panta
 
 ### Dashboard operacional del personal (entrega 7 de `v0.6.0`)
 
-`GET /dashboard` para Técnico, Supervisor y Administrador (`main/routes.py`) renderiza `main/dashboard_staff.html` con `staff_dashboard(user, now=None)` (`src/workdesk/dashboard/staff.py`). Solo el personal: un Solicitante recibe `PermissionError` (y su propio dashboard). Reglas de la fase en `docs/12` y diseño en `docs/11` (UI-002).
+`GET /dashboard` para Técnico, Supervisor y Administrador (`main/routes.py`) renderiza `main/dashboard_staff.html` con `staff_dashboard(user, now=None)` (`src/ticketnode/dashboard/staff.py`). Solo el personal: un Solicitante recibe `PermissionError` (y su propio dashboard). Reglas de la fase en `docs/12` y diseño en `docs/11` (UI-002).
 
 - **Seis tarjetas** (`kpi_card`), todas con enlace y todas con la regla «la cifra es el total de su listado»: *Tickets abiertos* (no `Cerrado`, `/tickets`), *Sin asignar*, *Críticos*, *Fuera de SLA* (`activos=1&sla=vencido`), *Próximos a vencer* (`activos=1&sla=proximo`) y *En espera*. Las cinco últimas salen de `workload_overview(...).summary` (mismas definiciones y cifras que la carga de trabajo); *abiertos* es un `COUNT` aparte. **Un único `now`** decide todo el SLA de la pantalla.
 - **Aviso** (`dashboard-alert`) si hay tickets críticos sin asignar, con enlace al listado.
@@ -378,7 +378,7 @@ Reglas en `docs/06` (RN-230 a RN-233), permisos en `docs/03` (17 quater) y panta
 
 ### Reasignación masiva (servicio) (entrega 8 de `v0.6.0`)
 
-`src/workdesk/tickets/reassignment.py`: pasar tickets de un técnico a otros en una sola operación (RF-034 y RF-035; RN-30, RN-104 y RN-137 a RN-139; CU-014). Las pantallas están en «Reasignación masiva (pantallas)». Sin migraciones. Nada hace commit: lo confirma quien llama.
+`src/ticketnode/tickets/reassignment.py`: pasar tickets de un técnico a otros en una sola operación (RF-034 y RF-035; RN-30, RN-104 y RN-137 a RN-139; CU-014). Las pantallas están en «Reasignación masiva (pantallas)». Sin migraciones. Nada hace commit: lo confirma quien llama.
 
 - **API:** `reassign_tickets(actor, source_id=, moves=[(id del ticket, id del técnico destino), ...], reason=)` devuelve un `ReassignmentResult` (`batch`, `source`, `moved` y `skipped` con su motivo). `distribute(ticket_ids, destination_ids)` es el reparto por defecto: por turnos, en orden de id y determinista, para que la pantalla lo muestre antes de confirmar y el servicio ejecute lo mismo.
 - **Quién:** solo el Supervisor y el Administrador (`can_manage_assignments`); el servicio lo comprueba (`PermissionError`) aunque la ruta también lo haga. Un usuario inactivo no tiene permisos.
@@ -394,7 +394,7 @@ Reglas en `docs/06` (RN-230 a RN-233), permisos en `docs/03` (17 quater) y panta
 
 ### Reasignación masiva (pantallas) (entrega 9 de `v0.6.0`)
 
-Blueprint `reassignment` (`/reassign`, `src/workdesk/reassignment/routes.py`), registrado en `create_app()`. **Solo Supervisor y Administrador** (`roles_required`: 403 al Técnico y al Solicitante, también en los POST) y la entrada «Reasignación» del menú solo la ven ellos. Plantillas `reassignment/select.html`, `review.html` y `result.html`; un script de mejora progresiva (`static/js/reassignment/select-all.js`: la casilla de la cabecera marca o desmarca todos). Todo funciona sin JavaScript. Sin migraciones. Diseño en `docs/11` (UI-007).
+Blueprint `reassignment` (`/reassign`, `src/ticketnode/reassignment/routes.py`), registrado en `create_app()`. **Solo Supervisor y Administrador** (`roles_required`: 403 al Técnico y al Solicitante, también en los POST) y la entrada «Reasignación» del menú solo la ven ellos. Plantillas `reassignment/select.html`, `review.html` y `result.html`; un script de mejora progresiva (`static/js/reassignment/select-all.js`: la casilla de la cabecera marca o desmarca todos). Todo funciona sin JavaScript. Sin migraciones. Diseño en `docs/11` (UI-007).
 
 Tres pasos, sin modales; el servicio es el de «Reasignación masiva (servicio)»:
 
@@ -635,7 +635,7 @@ Reglas completas en `docs/06` (RN-157) y `docs/09` (15.1). Las reglas están en 
 
 ### Grupos (entrega 4 de `v0.4.0`)
 
-Módulo `src/workdesk/groups/` (blueprint `groups`, prefijo `/groups`): `routes.py`, `forms.py` y `service.py`. Reglas completas en `docs/06` (RN-146) y `docs/09` (10.1 a 10.3).
+Módulo `src/ticketnode/groups/` (blueprint `groups`, prefijo `/groups`): `routes.py`, `forms.py` y `service.py`. Reglas completas en `docs/06` (RN-146) y `docs/09` (10.1 a 10.3).
 
 **Modelos** (`models/grupo.py`): `Grupo` (`grupos`), `UsuarioGrupo` (`usuarios_grupos`) y `GrupoSupervisor` (`grupos_supervisores`). `Grupo` comparte con los catálogos las columnas de vigencia y trazabilidad (`CatalogAuditMixin`) más `fecha_desactivacion` y `usuario_desactivacion_id`, con nombre único sin distinguir mayúsculas. Las otras dos son relaciones N:M temporales: la vigente es la que no tiene `fecha_fin`, con índice único parcial (nadie figura dos veces como miembro o responsable vigente del mismo grupo; puede volver con una fila nueva) y `CHECK` de que el fin no precede al inicio. El cierre usa `now()` de la base de datos, igual que el inicio. Los grupos no se eliminan, solo se desactivan. `Grupo.miembros_vigentes` y `Grupo.supervisores_vigentes` filtran las vigentes.
 
@@ -715,7 +715,7 @@ Los errores son `EssentialTransitionError` y `BrokenFlowError` (de `CatalogRuleE
 
 ## Tiempo laboral
 
-Módulo `src/workdesk/worktime.py` (entrega 1 de `v0.5.0`). Es el motor de tiempo laboral. Hoy lo usa el seed `seed-demo-tickets` (donde vivía como `_BusinessClock`) y lo usará el SLA, por eso tiene su propio módulo. No usa la base de datos ni Flask: recibe un calendario y una zona horaria. Sus decisiones están en `docs/10` (sección «Tiempo laboral»).
+Módulo `src/ticketnode/worktime.py` (entrega 1 de `v0.5.0`). Es el motor de tiempo laboral. Hoy lo usa el seed `seed-demo-tickets` (donde vivía como `_BusinessClock`) y lo usará el SLA, por eso tiene su propio módulo. No usa la base de datos ni Flask: recibe un calendario y una zona horaria. Sus decisiones están en `docs/10` (sección «Tiempo laboral»).
 
 - **`WorkCalendar`** (`dias`, `inicio`, `fin` y `feriados`) describe una jornada única, igual para todos los días laborales, y **`DEMO_CALENDAR`** (lunes a viernes de 09:00 a 18:00, sin feriados) es el calendario por defecto. Los dos salieron de `seeds/demo_tickets_data.py`.
 - **`BusinessClock(calendario, zona)`** (o `BusinessClock.from_schedule(franjas, feriados, zona)`, ver abajo) ofrece los días (`is_workday`, `previous_workday`, `next_workday` y `workdays_before`), los momentos (`is_working_time`, `into_business` y `latest_before`), `business_seconds_between(inicio, fin)` (los segundos laborales completos entre dos momentos) y dos formas de avanzar: `add_business_seconds` calcula un vencimiento (si el plazo se cumple justo al cerrar, el resultado es la hora de cierre) y `add_hours` un momento de trabajo (en ese caso pasa a la apertura del día siguiente, que es lo que necesita el seed). Son nuevas `business_seconds_between` y `add_business_seconds`; `add_hours` conserva su comportamiento y ahora se apoya en la segunda, y el resto se movió con el mismo comportamiento para las fechas que ya estaban en la zona del calendario (lo único que ganaron es la conversión a esa zona).
@@ -729,7 +729,7 @@ Módulo `src/workdesk/worktime.py` (entrega 1 de `v0.5.0`). Es el motor de tiemp
 
 ## Calendario laboral administrable
 
-Paquete `src/workdesk/sla/` (blueprint `sla`, prefijo `/admin/sla`), entrega 2 de `v0.5.0`. Es el módulo `sla` previsto en `docs/10` (sección 22), donde se sumaron las políticas (entrega 3, ver "Políticas de SLA") y se sumarán los períodos. Reglas completas en `docs/09` (21 y 40.8), `docs/11` (UI-022) y `docs/12` (fase 5). **Incluye una migración** (`create_work_calendar_tables`).
+Paquete `src/ticketnode/sla/` (blueprint `sla`, prefijo `/admin/sla`), entrega 2 de `v0.5.0`. Es el módulo `sla` previsto en `docs/10` (sección 22), donde se sumaron las políticas (entrega 3, ver "Políticas de SLA") y se sumarán los períodos. Reglas completas en `docs/09` (21 y 40.8), `docs/11` (UI-022) y `docs/12` (fase 5). **Incluye una migración** (`create_work_calendar_tables`).
 
 **Modelos** (`models/calendario_laboral.py`): `CalendarioLaboral` (`calendarios_laborales`: `version`, `zona_horaria`, `activo`, `fecha_creacion` y `usuario_creacion_id`), `HorarioLaboral` (`horarios_laborales`: una fila por franja, con `dia_semana` ISO de 1 a 7) y `Feriado` (`feriados`: fecha y nombre). Restricciones: versión positiva y única, **como máximo una versión vigente** (índice único parcial sobre `activo`), franjas con inicio anterior al fin y sin repetir el inicio dentro de una versión, un feriado por fecha y versión, nombre de feriado no vacío y claves foráneas con `ON DELETE RESTRICT`. Que las franjas de un día no se solapen lo comprueba el servicio (no hay restricción de exclusión: necesitaría la extensión `btree_gist`).
 
@@ -755,7 +755,7 @@ Paquete `src/workdesk/sla/` (blueprint `sla`, prefijo `/admin/sla`), entrega 2 d
 
 ## Políticas de SLA
 
-Entrega 3 de `v0.5.0`, en el mismo paquete `src/workdesk/sla/` que el calendario laboral. Reglas completas en `docs/06` (RN-165), `docs/09` (20.2 y 40.9), `docs/10` (sección 28.1, «Políticas de SLA por prioridad») y `docs/11` (UI-022). **Incluye una migración** (`create_sla_policies_table`). Los objetivos se aplican a los tickets desde la entrega 4 (ver "Períodos de SLA").
+Entrega 3 de `v0.5.0`, en el mismo paquete `src/ticketnode/sla/` que el calendario laboral. Reglas completas en `docs/06` (RN-165), `docs/09` (20.2 y 40.9), `docs/10` (sección 28.1, «Políticas de SLA por prioridad») y `docs/11` (UI-022). **Incluye una migración** (`create_sla_policies_table`). Los objetivos se aplican a los tickets desde la entrega 4 (ver "Períodos de SLA").
 
 **Modelo** (`models/politica_sla.py`, `PoliticaSla`, tabla `politicas_sla`): `prioridad_id` (FK `ON DELETE RESTRICT`), `tiempo_objetivo_respuesta_minutos` (opcional), `tiempo_objetivo_resolucion_minutos`, `pausa_en_espera` (verdadero por defecto), `umbral_aviso_consumo_porcentaje` (opcional) y las columnas del mixin `CatalogAuditMixin` (`activo`, creación y modificación). Restricciones: resolución mayor que cero, respuesta mayor que cero y **no mayor que la resolución**, umbral entre 1 y 100, e **índice único parcial** `(prioridad_id) WHERE activo` (como máximo una política activa por prioridad). Se omiten dos columnas de `docs/09` (20.2): `calendario_laboral_id` (el calendario es global y versionado: la política usa el vigente y cada período de SLA anotará la versión con la que se calculó) y `nombre` (sería el de la prioridad). Los tiempos son **minutos laborales**.
 
@@ -786,7 +786,7 @@ Entrega 3 de `v0.5.0`, en el mismo paquete `src/workdesk/sla/` que el calendario
 
 ## Períodos de SLA
 
-Entrega 4 de `v0.5.0`, en el paquete `src/workdesk/sla/` (módulo `periods.py`). Reglas completas en `docs/06` (RN-166), `docs/09` (20.3), `docs/10` (sección 28.1, «Períodos de SLA»). **Incluye una migración** (`create_sla_periods_table`). No tiene pantallas: el estado del SLA se verá en el listado y el detalle con la entrega 7; mientras tanto se consulta con el comando `sla-status`.
+Entrega 4 de `v0.5.0`, en el paquete `src/ticketnode/sla/` (módulo `periods.py`). Reglas completas en `docs/06` (RN-166), `docs/09` (20.3), `docs/10` (sección 28.1, «Períodos de SLA»). **Incluye una migración** (`create_sla_periods_table`). No tiene pantallas: el estado del SLA se verá en el listado y el detalle con la entrega 7; mientras tanto se consulta con el comando `sla-status`.
 
 **Modelo** (`models/periodo_sla.py`, `PeriodoSla`, tabla `tickets_sla_periodos`): `ticket_id`, `politica_sla_id`, `prioridad_id`, `calendario_laboral_id`, los objetivos copiados (`tiempo_objetivo_respuesta_minutos`, `tiempo_objetivo_resolucion_minutos`) y `pausa_en_espera`, `fecha_inicio`, `fecha_fin` (NULL mientras está vigente), `segundos_consumidos`, `fecha_vencimiento_respuesta`, `fecha_vencimiento_resolucion`, `usuario_cambio_id` y `motivo_cambio`. Restricciones: fin no anterior al inicio, consumo no negativo, objetivos positivos, claves foráneas `ON DELETE RESTRICT` e **índice único parcial** `(ticket_id) WHERE fecha_fin IS NULL` (un solo período vigente por ticket). Se aparta de `docs/09` en que `calendario_laboral_id` admite NULL (el calendario por defecto no tiene fila). Propiedades `esta_vigente` y `esta_pausado`.
 
@@ -814,7 +814,7 @@ El estado del SLA en la interfaz es la entrega 7 (ver "Indicadores de SLA") y lo
 
 ## Notificaciones internas
 
-Entrega 5 de `v0.5.0`, en el paquete `src/workdesk/notifications/` (blueprint `notifications`, prefijo `/notifications`). Reglas completas en `docs/06` (RN-167, que precisa RN-93), `docs/09` (22.1), `docs/10` (secciones 23, 28.1 y 89) y `docs/11` (sección 30 y UI-008). **Incluye una migración** (`create_notifications_table`). Es la infraestructura y la pantalla: los eventos de un ticket los crean desde la entrega 6 (ver "Avisos por los eventos de un ticket") y los avisos de SLA los crea el planificador (entrega 8, ver "Planificador").
+Entrega 5 de `v0.5.0`, en el paquete `src/ticketnode/notifications/` (blueprint `notifications`, prefijo `/notifications`). Reglas completas en `docs/06` (RN-167, que precisa RN-93), `docs/09` (22.1), `docs/10` (secciones 23, 28.1 y 89) y `docs/11` (sección 30 y UI-008). **Incluye una migración** (`create_notifications_table`). Es la infraestructura y la pantalla: los eventos de un ticket los crean desde la entrega 6 (ver "Avisos por los eventos de un ticket") y los avisos de SLA los crea el planificador (entrega 8, ver "Planificador").
 
 **Modelo** (`models/notificacion.py`, `Notificacion`, tabla `notificaciones`): `usuario_id` (el destinatario), `ticket_id` (opcional: sin ticket es un aviso general), `tipo_evento`, `titulo` (opcional), `mensaje`, `leida`, `fecha_creacion` (la pone la base de datos) y `fecha_lectura`. Restricciones: `leida` y `fecha_lectura` siempre juntas, mensaje con al menos un carácter que no sea un espacio ni un salto de línea (`mensaje ~ '\S'`, porque `btrim` solo recorta espacios), claves foráneas `ON DELETE RESTRICT` e índice `(usuario_id, leida, fecha_creacion)` para el contador y el listado. **El contenido no se reescribe:** el ORM rechaza modificar el destinatario, el ticket, el evento, el título, el mensaje y la fecha de creación (`NotificationContentImmutableError`); solo cambian `leida` y `fecha_lectura`. Propiedades `etiqueta` y `icono` (con respaldo si el vocabulario cambió).
 
@@ -875,7 +875,7 @@ Entrega 7 de `v0.5.0`. Reglas completas en `docs/06` (RN-169, que precisa RN-88 
 
 ## Planificador
 
-Entrega 8 de `v0.5.0`, en `src/workdesk/scheduler.py`. Reglas completas en `docs/06` (RN-170, que aplica RN-58, RN-59 y RN-91) y `docs/10` (secciones 84 a 87). **Incluye una migración** (`add_sla_notice_marks_to_sla_periods`). Sin pantallas nuevas.
+Entrega 8 de `v0.5.0`, en `src/ticketnode/scheduler.py`. Reglas completas en `docs/06` (RN-170, que aplica RN-58, RN-59 y RN-91) y `docs/10` (secciones 84 a 87). **Incluye una migración** (`add_sla_notice_marks_to_sla_periods`). Sin pantallas nuevas.
 
 **El comando.** `run-scheduler` (ver "Detalle de los comandos") es un comando propio, sin APScheduler ni otra dependencia: sin opciones se queda en marcha y repite sus tareas cada `SCHEDULER_INTERVAL_SECONDS` segundos (60 por defecto, `--interval` lo cambia; Ctrl+C lo detiene); con `--once` hace una pasada y termina, para el Programador de tareas de Windows o `cron`. Es un proceso separado del web, con el mismo código y la misma base de datos. Si algún elemento falla, `--once` termina con error.
 
@@ -901,7 +901,7 @@ La política de contraseñas (`security/password_policy.py`) está resumida en `
 
 ### Operaciones de contraseña
 
-Implementadas en `src/workdesk/auth/credentials.py`. Ninguna hace commit: se confirman junto con la operación que las invoca.
+Implementadas en `src/ticketnode/auth/credentials.py`. Ninguna hace commit: se confirman junto con la operación que las invoca.
 
 - `change_own_password`: verifica la contraseña actual, valida la nueva, limpia `debe_cambiar_password`, sube `token_version` (invalida todas las sesiones, incluida la actual: quien llama debe reiniciar la sesión actual) y audita `PASSWORD_CAMBIADA`.
 - `set_temporary_password`: asigna una contraseña temporal y marca `debe_cambiar_password` (para crear usuarios).
@@ -914,7 +914,7 @@ Implementadas en `src/workdesk/auth/credentials.py`. Ninguna hace commit: se con
 
 ### Cambio de contraseña propio y cambio obligatorio
 
-Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password` con formulario Flask-WTF (CSRF) de contraseña actual, nueva y confirmación. El formulario solo valida su forma; las reglas de la contraseña las aplica la política (`security/password_policy.py`).
+Blueprint `account` (`src/ticketnode/account/`), ruta `GET, POST /account/password` con formulario Flask-WTF (CSRF) de contraseña actual, nueva y confirmación. El formulario solo valida su forma; las reglas de la contraseña las aplica la política (`security/password_policy.py`).
 
 - **Contraseña actual incorrecta:** cuenta como intento fallido y respeta el bloqueo temporal. Al alcanzar el máximo de intentos se cierra la sesión; con la cuenta bloqueada no se acepta ningún cambio, ni siquiera con la contraseña correcta.
 - **Cambio correcto:** sube `token_version` (invalida las demás sesiones), reinicia los intentos fallidos y vuelve a iniciar la sesión actual para no desconectar al usuario. El inicio de la sesión no se reinicia: cambiar la contraseña no amplía la duración máxima (8 horas por defecto).
@@ -925,7 +925,7 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 
 ### Activos (`v1.2.0`)
 
-`src/workdesk/assets/`, reglas en `docs/06` (RN-186 y RN-189) y tablas en `docs/09` (13 bis).
+`src/ticketnode/assets/`, reglas en `docs/06` (RN-186 y RN-189) y tablas en `docs/09` (13 bis).
 
 - **`validation.py`** (`clean_asset_data`) es la única fuente de las reglas de la ficha: recibe textos y devuelve los valores limpios o un `AssetDataError` con todos los problemas por campo. El formulario no lleva validadores y el importador usa la misma función.
 - **`service.py`:** alta, edición, asignación, devolución, baja y reactivación. Cada operación bloquea primero la fila del activo. Editar compara `version`; asignar y devolver, la asignación que mostraba la pantalla. Un código o una serie repetidos los decide el índice único (por su nombre se sabe qué campo es), así que dos altas simultáneas tampoco los repiten.
@@ -942,7 +942,7 @@ Blueprint `account` (`src/workdesk/account/`), ruta `GET, POST /account/password
 
 ### Importador CSV (`v1.2.0`)
 
-`src/workdesk/imports/`, común a los activos y a los usuarios; reglas en `docs/06` (RN-187).
+`src/ticketnode/imports/`, común a los activos y a los usuarios; reglas en `docs/06` (RN-187).
 
 - **`reader.py`:** del archivo a filas de texto. Detecta la codificación (UTF-8 o Windows) y el separador, reconoce los encabezados sin tildes ni mayúsculas y quita el apóstrofo que las exportaciones anteponen a lo que parece una fórmula.
 - **`runner.py`** (`run_rows`): crea cada fila en su propio savepoint y junta todos los problemas. La vista previa ejecuta lo mismo y lo deshace, así que no hay una segunda versión de las reglas.
@@ -965,7 +965,7 @@ Reglas en `docs/06` (RN-225 a RN-229), permisos en `docs/03` (17 ter), tabla en 
 
 ### Proyectos (`v2.0.0`)
 
-`src/workdesk/projects/`, reglas en `docs/06` (RN-190 a RN-193) y tablas en `docs/09` (13 ter).
+`src/ticketnode/projects/`, reglas en `docs/06` (RN-190 a RN-193) y tablas en `docs/09` (13 ter).
 
 - **`queries.py`:** `visible_projects_condition` decide en SQL qué proyectos ve cada persona; `can_view_project` es la misma regla en Python y un test comprueba que coinciden. El listado, los indicadores y los filtros parten de esa condición.
 - **`access.py`:** `visible_project` responde 404 si no se ve; `managed_project`, además, 403 si no se gestiona (`can_manage_project`).
@@ -983,7 +983,7 @@ Reglas en `docs/06` (RN-225 a RN-229), permisos en `docs/03` (17 ter), tabla en 
 
 ### Tareas (`v2.0.0`)
 
-`src/workdesk/tasks/`, reglas en `docs/06` (RN-193, RN-194, RN-197 y RN-198) y tablas en `docs/09` (13 ter.2 y 13 ter.3).
+`src/ticketnode/tasks/`, reglas en `docs/06` (RN-193, RN-194, RN-197 y RN-198) y tablas en `docs/09` (13 ter.2 y 13 ter.3).
 
 - **Autorización:** quien ve el proyecto ve sus tareas y puede comentarlas; `can_create_task` y `can_edit_task` deciden lo demás. En un proyecto de solo lectura, `open_project` rechaza cualquier cambio.
 - **`service.py`:** crear, editar, estado, avance, bloqueo, pasos y seguir. `change_state` es el único camino que escribe el estado y las fechas reales. Todo bloquea primero el proyecto; editar compara `version` (`TaskConflictError`).
@@ -1175,7 +1175,7 @@ Reglas en `docs/06` (RN-198) y pantallas en `docs/11` (41.1 ter).
 - **La Lista de un proyecto grande:** una consulta liviana trae solo lo necesario para el árbol y los filtros, y después se cargan completas las primeras 500 (`LIST_SHOWN`). `TaskList.cut` dice si quedaron otras; `?todas=1` las muestra.
 - **Volver al mismo lugar:** los formularios llevan `volver`, la dirección de la vista con sus filtros. `return_url` (`projects/access.py`) solo acepta la Lista, el Tablero, la Tabla o el Gantt de ese proyecto, «Mis tareas» y el calendario, con un `#tarea-<n>` opcional.
 - **`/tasks/<n>/fields/<dato>`** es una pantalla de confirmación más. `common/confirm-modal.js` la abre junto al dato cuando el enlace lleva `data-confirm-modal="near"`.
-- **`/tasks/<n>/panel`** devuelve solo el contenido del panel. Abierta sin la cabecera `X-WorkDesk-Fetch`, lleva a la página de la tarea.
+- **`/tasks/<n>/panel`** devuelve solo el contenido del panel. Abierta sin la cabecera `X-TicketNode-Fetch`, lleva a la página de la tarea.
 - **`projects/live-view.js`** envía los formularios de la vista en segundo plano, vuelve a pedir la página y reemplaza `[data-live]`; así el servidor es el único que dibuja. Conserva el foco (`data-focus-key`), el desplazamiento (`data-keep-scroll`) y lo escrito (`data-keep`). Si la sesión terminó, lleva al inicio de sesión.
 - **Eventos entre scripts,** porque ningún módulo importa a otro: `wd:content` (hay contenido nuevo), `wd:live-failed` (el cambio no se guardó), `wd:form-back` (el servidor respondió con otra página, y quien sepa mostrarla lo cancela) y `wd:navigate` (el modal va a cambiar de página y la vista puede evitarlo).
 - **`projects/board.js`** mueve la tarjeta al soltarla y la devuelve a su lugar si el servidor no acepta el cambio.
@@ -1221,12 +1221,12 @@ Reglas en `docs/06` (RN-195 a RN-197) y tablas en `docs/09` (13 ter.2 y 13 ter.4
 
 ### Mi cuenta
 
-`GET, POST /account` (`src/workdesk/account/`), disponible para todos los roles (RN-150). Usa el layout principal y se enlaza desde la sidebar y desde el menú del avatar.
+`GET, POST /account` (`src/ticketnode/account/`), disponible para todos los roles (RN-150). Usa el layout principal y se enlaza desde la sidebar y desde el menú del avatar.
 
 - **Mis datos:** nombre, usuario, correo y rol, de solo lectura (los gestiona el Administrador).
 - **Información de contacto:** el usuario edita su teléfono, cargo y departamento o área. `account/service.py` (`update_own_contact`) delega en `users.service.update_profile`, así que reutiliza su validación y su auditoría (`USUARIO_MODIFICADO` con el propio usuario como actor y solo los campos cambiados). Aunque el formulario reciba nombre, apellido, correo, username o rol, se ignoran.
 - La pantalla no recibe el identificador de ningún usuario: solo edita la cuenta de la sesión actual.
-- **Apariencia** (`v1.1.0`): «Según el sistema», «Claro» u «Oscuro», en un formulario que envía a `POST /account/theme` (`ThemeForm`, `account/forms.py`). `set_theme_preference` (`account/service.py`) guarda `usuarios.preferencia_tema` sin auditoría ni fecha de modificación (es una preferencia propia). Sin JavaScript vuelve a «Mi cuenta» con el aviso «Tu tema se guardó.»; con él, `static/js/common/theme-switch.js` cambia el tema al instante y guarda en segundo plano (el servidor responde 204 a su envío, que lleva `X-WorkDesk-Fetch`). El mismo selector está en el menú del usuario, como tres botones con `aria-pressed`.
+- **Apariencia** (`v1.1.0`): «Según el sistema», «Claro» u «Oscuro», en un formulario que envía a `POST /account/theme` (`ThemeForm`, `account/forms.py`). `set_theme_preference` (`account/service.py`) guarda `usuarios.preferencia_tema` sin auditoría ni fecha de modificación (es una preferencia propia). Sin JavaScript vuelve a «Mi cuenta» con el aviso «Tu tema se guardó.»; con él, `static/js/common/theme-switch.js` cambia el tema al instante y guarda en segundo plano (el servidor responde 204 a su envío, que lleva `X-TicketNode-Fetch`). El mismo selector está en el menú del usuario, como tres botones con `aria-pressed`.
 - **Atajos de teclado** (`v2.0.0`), solo para el personal: un botón los activa o los desactiva (`POST /account/shortcuts`, `usuarios.atajos_teclado`). Apagados, ni la ayuda ni el script llegan a la página.
 - **Seguridad:** enlace al cambio de contraseña.
 - Con el cambio de contraseña obligatorio pendiente, `/account` se redirige a `/account/password` (guardia de `auth/routes.py`).
@@ -1243,7 +1243,7 @@ La sesión utiliza Flask-Login.
 Configuración relevante:
 
 ```text
-SESSION_COOKIE_NAME     = workdesk_session (por HTTPS, __Host-workdesk_session)
+SESSION_COOKIE_NAME     = ticketnode_session (por HTTPS, __Host-ticketnode_session)
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = Lax
 SESSION_COOKIE_SECURE   = configurable
@@ -1315,7 +1315,7 @@ Esto permite invalidar sesiones anteriores sin mantener una tabla persistente de
 `templates/layouts/app.html` es el layout de las pantallas autenticadas (dashboard, administración y usuarios). Las pantallas de acceso y las páginas de error son independientes y no lo usan.
 
 - **Sidebar** de 248 px sobre `#111827` con icono y texto. Se contrae a 72 px (solo iconos, con tooltip) con el botón "Contraer", sin que ningún icono ni el isotipo se muevan: solo se desvanecen los textos (ver «Barra lateral: logotipo y transición» en `docs/14_historial_de_implementacion.md`, sección 5); la preferencia se guarda en `localStorage` (`static/js/common/layout.js`, mejora progresiva) y `common/sidebar-state.js`, en el `<head>`, la aplica antes de pintar. Por debajo de 992 px se convierte en `offcanvas`.
-- **Tema:** el layout base (`templates/layouts/base.html`) carga `static/js/common/theme-state.js` en el `<head>`, sin `defer`, y pone `data-wd-theme` y `data-bs-theme` en `<html>` antes del primer pintado, también en el Login y las páginas de error. Con `data-wd-theme="dark"`, el bloque oscuro de `app.css` da otro valor a cada token de color. La elección es de cada cuenta (`usuarios.preferencia_tema`, ver «Mi cuenta»): con sesión, `theme_context` (`account/service.py`) la pone en `data-wd-theme-choice` y, si es «Claro» u «Oscuro», escribe también los dos atributos desde el servidor (funciona sin JavaScript); el script resuelve «Según el sistema» con `prefers-color-scheme`, sigue sus cambios con la página abierta y copia la elección al navegador (`localStorage`, clave `workdesk.theme`), de donde la toman el Login y las páginas de error, que no tienen sesión. Sin ninguna elección vale «Según el sistema» (ver «El selector» en `docs/11`, sección 41.1).
+- **Tema:** el layout base (`templates/layouts/base.html`) carga `static/js/common/theme-state.js` en el `<head>`, sin `defer`, y pone `data-wd-theme` y `data-bs-theme` en `<html>` antes del primer pintado, también en el Login y las páginas de error. Con `data-wd-theme="dark"`, el bloque oscuro de `app.css` da otro valor a cada token de color. La elección es de cada cuenta (`usuarios.preferencia_tema`, ver «Mi cuenta»): con sesión, `theme_context` (`account/service.py`) la pone en `data-wd-theme-choice` y, si es «Claro» u «Oscuro», escribe también los dos atributos desde el servidor (funciona sin JavaScript); el script resuelve «Según el sistema» con `prefers-color-scheme`, sigue sus cambios con la página abierta y copia la elección al navegador (`localStorage`, clave `ticketnode.theme`), de donde la toman el Login y las páginas de error, que no tienen sesión. Sin ninguna elección vale «Según el sistema» (ver «El selector» en `docs/11`, sección 41.1).
 - **Topbar** de 64 px con avatar de iniciales, nombre, rol y menú de usuario (cambiar contraseña, cerrar sesión mediante POST con CSRF). En móvil: botón de menú, marca y avatar.
 - **Accesibilidad:** enlace "Saltar al contenido", `aria-current="page"` en la opción activa, foco visible y etiquetas ARIA.
 - **Avisos:** las categorías de `flash` (`success`, `error`, `warning`, `info`) se traducen a alertas de Bootstrap cerrables.
@@ -1325,7 +1325,7 @@ Esto permite invalidar sesiones anteriores sin mantener una tabla persistente de
 
 ### Navegación por rol
 
-Se define en `src/workdesk/navigation.py` (`MAIN_NAVIGATION` y `ACCOUNT_NAVIGATION`) y se filtra **en backend** por rol antes de llegar a la plantilla: las opciones no autorizadas no se envían al navegador (`docs/11`, sección 5.5). Un `context_processor` (`layout_context`) entrega a la plantilla los enlaces del usuario con la opción activa marcada. Es solo presentación: cada ruta protegida sigue comprobando la autorización por sí misma.
+Se define en `src/ticketnode/navigation.py` (`MAIN_NAVIGATION` y `ACCOUNT_NAVIGATION`) y se filtra **en backend** por rol antes de llegar a la plantilla: las opciones no autorizadas no se envían al navegador (`docs/11`, sección 5.5). Un `context_processor` (`layout_context`) entrega a la plantilla los enlaces del usuario con la opción activa marcada. Es solo presentación: cada ruta protegida sigue comprobando la autorización por sí misma.
 
 - Hoy incluye solo las pantallas que existen: Dashboard (todos), Tickets (personal) o Mis tickets (Solicitante), Crear ticket (todos), Carga de trabajo (personal), Proyectos (personal, si el módulo está encendido), Reasignación (Supervisor y Administrador), Base de conocimiento (todos), Reportes (personal), Notificaciones (todos), Grupos (Supervisor), Administración (Administrador) y Mi cuenta (todos). "Tickets" y "Mis tickets" llevan al mismo listado y se marcan activas también en el detalle y en las pantallas de editar, cambiar prioridad, cambiar estado, asignación, escalamiento, solicitantes, y editar o eliminar un comentario o un archivo (`TICKET_SCREENS`); "Crear ticket" solo se marca activa en el formulario (`tickets.new_ticket`).
 - Administración se marca activa en el hub, en todas las pantallas de usuarios, de catálogos, de grupos y de SLA; Grupos (del Supervisor), en las de grupos; Notificaciones, en el centro de notificaciones; Mi cuenta, en `/account` y en el cambio de contraseña.
@@ -1337,7 +1337,7 @@ Se define en `src/workdesk/navigation.py` (`MAIN_NAVIGATION` y `ACCOUNT_NAVIGATI
 
 ### Hub de administración
 
-`GET /admin` muestra las cuatro secciones del diseño (UI-014), definidas en `src/workdesk/admin/hub.py`: Personas y organización, Configuración de tickets, Operación y políticas, y Sistema y seguridad. Están implementadas y enlazadas "Usuarios", "Grupos", "Categorías", "Prioridades", "Ubicaciones", "Motivos de espera", "Estados y transiciones", "Comentarios y edición", "Creación de tickets", "SLA", "Cierre y reapertura", "Notificaciones", "Archivos", "Carga y planificador", "Retención", "Activos", "Proyectos", "Tipos de proyecto", "Tipos de tarea", "Seguridad y sesión", "Auditoría", "Respaldos" y "Estado del sistema": todas las del diseño. Una sección futura se mostraría atenuada, con la etiqueta "Próximamente" y sin enlace, hasta indicar su ruta en `hub.py`.
+`GET /admin` muestra las cuatro secciones del diseño (UI-014), definidas en `src/ticketnode/admin/hub.py`: Personas y organización, Configuración de tickets, Operación y políticas, y Sistema y seguridad. Están implementadas y enlazadas "Usuarios", "Grupos", "Categorías", "Prioridades", "Ubicaciones", "Motivos de espera", "Estados y transiciones", "Comentarios y edición", "Creación de tickets", "SLA", "Cierre y reapertura", "Notificaciones", "Archivos", "Carga y planificador", "Retención", "Activos", "Proyectos", "Tipos de proyecto", "Tipos de tarea", "Seguridad y sesión", "Auditoría", "Respaldos" y "Estado del sistema": todas las del diseño. Una sección futura se mostraría atenuada, con la etiqueta "Próximamente" y sin enlace, hasta indicar su ruta en `hub.py`.
 
 ---
 
@@ -1355,9 +1355,9 @@ Se define en `src/workdesk/navigation.py` (`MAIN_NAVIGATION` y `ACCOUNT_NAVIGATI
 
 ## Respuestas JSON y cabeceras de seguridad
 
-WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /notifications/unread-count`, `POST /tickets/<n>/lock/renew` y `POST /tickets/<n>/lock/release`) y el `401` de la sesión expirada son consultas que hace su propio JavaScript. `docs/10` (secciones 33 y 34) preveía un prefijo `/api/v1/` para cuando formen una interfaz reutilizable; hoy no lo usan y no se renombraron.
+TicketNode no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /notifications/unread-count`, `POST /tickets/<n>/lock/renew` y `POST /tickets/<n>/lock/release`) y el `401` de la sesión expirada son consultas que hace su propio JavaScript. `docs/10` (secciones 33 y 34) preveía un prefijo `/api/v1/` para cuando formen una interfaz reutilizable; hoy no lo usan y no se renombraron.
 
-- **Las redirecciones como dato** (`responses.py`, `register_fetch_redirects`, desde `v0.9.0`): lo que el JavaScript propio envía con `X-WorkDesk-Fetch: 1` (la subida con progreso, el modal de confirmación) recibe una redirección como `{"redirect": "..."}` y navega a ella (ver «Confirmaciones en un modal» en `docs/14_historial_de_implementacion.md`, sección 5).
+- **Las redirecciones como dato** (`responses.py`, `register_fetch_redirects`, desde `v0.9.0`): lo que el JavaScript propio envía con `X-TicketNode-Fetch: 1` (la subida con progreso, el modal de confirmación) recibe una redirección como `{"redirect": "..."}` y navega a ella (ver «Confirmaciones en un modal» en `docs/14_historial_de_implementacion.md`, sección 5).
 - **Una forma de error** (`responses.py`, `json_error`): `{"ok": false, "error": "<código>", "message": "<texto>"}`, con códigos estables (`session_expired`, `lock_held`, `ticket_closed`) y sin caché. Las respuestas correctas conservan su forma (`{"ok": true}`, `{"ok": true, "released": bool}`, `{"unread": N}` y la de `/health`).
 - **Cabeceras en todas las respuestas** (`security/headers.py`, un único `after_request`; `setdefault`, así que una ruta que fija la suya, como la descarga de un adjunto, manda): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Content-Security-Policy`, `Cross-Origin-Opener-Policy` y `Cross-Origin-Resource-Policy` (`same-origin`), `Permissions-Policy` (sin cámara, micrófono, ubicación, pagos ni USB), `X-Permitted-Cross-Domain-Policies: none` y `Cache-Control: no-store` en todo lo que no sea un archivo estático. `Strict-Transport-Security` solo con `SESSION_COOKIE_SECURE=true`.
 - **La política de contenido** (`default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self' data:`, `frame-ancestors 'none'`...) no admite nada en línea: cada script es un archivo propio cargado como módulo y, desde la revisión previa a `v0.9.0`, ninguna plantilla tiene un `style=` (el largo de una barra es una clase de `sizes.css`). La descarga de un adjunto lleva su propia política, `default-src 'none'; sandbox`. `tests/test_frontend_conventions.py` y los tests de navegador lo vigilan.
@@ -1378,9 +1378,9 @@ WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /noti
 
 `backup-create`, `backup-verify` y `backup-list` crean, comprueban (sin la base de datos; por defecto el más reciente) y listan los respaldos de `BACKUPS_DIR` (ver «Respaldos (entrega 8 de `v0.8.0`)» en `docs/14_historial_de_implementacion.md`, sección 5). `backup-verify` termina con error si el respaldo no se debe restaurar. `backup-restore` los restaura, con todas las comprobaciones de «Restauración y estado del sistema».
 
-`run-scheduler` (`src/workdesk/scheduler.py`, entrega 8 de `v0.5.0`, ver "Planificador"): avisa de los SLA próximos a vencer y vencidos y cierra los tickets `Resuelto` que nadie validó y, desde `v1.2.0`, avisa de la vida útil y la garantía de los activos (`Avisos de activos: N.`, solo si hubo) y, desde `v2.3.0`, recuerda contar cómo van los proyectos. Sin opciones queda en marcha (bucle cada `SCHEDULER_INTERVAL_SECONDS`, `--interval` lo cambia, Ctrl+C lo detiene); con `--once` hace una pasada. En el bucle solo imprime cuando hubo algo que hacer; con `--once` informa `SLA próximo a vencer: N. SLA vencido: N. Tickets cerrados automáticamente: N. Errores: N.` y falla si algún elemento falló. Se puede repetir sin riesgo.
+`run-scheduler` (`src/ticketnode/scheduler.py`, entrega 8 de `v0.5.0`, ver "Planificador"): avisa de los SLA próximos a vencer y vencidos y cierra los tickets `Resuelto` que nadie validó y, desde `v1.2.0`, avisa de la vida útil y la garantía de los activos (`Avisos de activos: N.`, solo si hubo) y, desde `v2.3.0`, recuerda contar cómo van los proyectos. Sin opciones queda en marcha (bucle cada `SCHEDULER_INTERVAL_SECONDS`, `--interval` lo cambia, Ctrl+C lo detiene); con `--once` hace una pasada. En el bucle solo imprime cuando hubo algo que hacer; con `--once` informa `SLA próximo a vencer: N. SLA vencido: N. Tickets cerrados automáticamente: N. Errores: N.` y falla si algún elemento falló. Se puede repetir sin riesgo.
 
-`seed-demo-notifications` (`src/workdesk/seeds/demo_notifications.py`, entrega 5 de `v0.5.0`): deja cinco notificaciones de ejemplo por persona para ver el centro de notificaciones y la campana, para ver el centro con datos sin tener que provocar eventos (ver "Notificaciones internas").
+`seed-demo-notifications` (`src/ticketnode/seeds/demo_notifications.py`, entrega 5 de `v0.5.0`): deja cinco notificaciones de ejemplo por persona para ver el centro de notificaciones y la campana, para ver el centro con datos sin tener que provocar eventos (ver "Notificaciones internas").
 
 - sin opciones, las crea para el equipo de `seed-demo`; con `--username` (se puede repetir), para esas cuentas, por ejemplo la del Administrador real, que `seed-demo` no crea;
 - necesita tickets que la persona pueda ver (por ejemplo, los de `seed-demo-tickets`): cada aviso apunta a uno de ellos, con el mismo criterio de visibilidad que el listado. Quien no ve ningún ticket queda sin avisos y el comando lo informa con un `Aviso:`;
@@ -1388,7 +1388,7 @@ WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /noti
 - es idempotente (no repite un aviso de la misma persona, ticket, evento y mensaje), se niega a ejecutarse con `APP_ENV=production` y falla con un mensaje claro si falta una cuenta o no hay usuarios de demostración (`seed-demo`);
 - informa `Notificaciones demo creadas: N.`.
 
-`seed-catalogs` (`src/workdesk/seeds/catalogs.py`): carga los estados, las transiciones entre estados, las prioridades con sus políticas de SLA, la categoría `Sin clasificar`, los motivos de cierre, los motivos de espera y los tipos de relación entre tickets. Es idempotente y no pisa lo que un Administrador haya cambiado. Informa cuántos registros creó de cada tipo (`políticas de SLA: N`); quien tenga una base anterior a la entrega 3 de `v0.5.0` debe volver a ejecutarlo para cargar las políticas. No carga ubicaciones ni categorías de ejemplo (ver "Catálogos de tickets").
+`seed-catalogs` (`src/ticketnode/seeds/catalogs.py`): carga los estados, las transiciones entre estados, las prioridades con sus políticas de SLA, la categoría `Sin clasificar`, los motivos de cierre, los motivos de espera y los tipos de relación entre tickets. Es idempotente y no pisa lo que un Administrador haya cambiado. Informa cuántos registros creó de cada tipo (`políticas de SLA: N`); quien tenga una base anterior a la entrega 3 de `v0.5.0` debe volver a ejecutarlo para cargar las políticas. No carga ubicaciones ni categorías de ejemplo (ver "Catálogos de tickets").
 
 `create-admin`:
 
@@ -1399,17 +1399,17 @@ WorkDesk no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /noti
 
 `sla-rebuild` deja en la auditoría `SLA_RECALCULADO` (acción del sistema) cuando recalcula algo (RN-92).
 
-`seed-demo` (`src/workdesk/seeds/demo.py`, RN-151):
+`seed-demo` (`src/ticketnode/seeds/demo.py`, RN-151):
 
-- carga un equipo de soporte ficticio de 12 personas: 2 supervisores, 4 técnicos y 6 solicitantes, con correos `@workdesk.local`, y tres grupos de ejemplo con sus técnicos y supervisores responsables (`seed_demo_groups`, idempotente por nombre);
+- carga un equipo de soporte ficticio de 12 personas: 2 supervisores, 4 técnicos y 6 solicitantes, con correos `@ticketnode.local`, y tres grupos de ejemplo con sus técnicos y supervisores responsables (`seed_demo_groups`, idempotente por nombre);
 - **no crea ningún Administrador** (el real se crea con `create-admin`);
-- pide la contraseña común al ejecutarse (oculta, con confirmación) o la toma de la variable `WORKDESK_DEMO_PASSWORD`; la valida con la política de contraseñas y nunca la muestra ni la guarda;
+- pide la contraseña común al ejecutarse (oculta, con confirmación) o la toma de la variable `TICKETNODE_DEMO_PASSWORD`; la valida con la política de contraseñas y nunca la muestra ni la guarda;
 - carga antes los roles estructurales (`seed-roles`);
 - es idempotente: omite a quien ya tenga ese username o ese correo y al grupo que ya exista, sin modificarlos;
 - se niega a ejecutarse con `APP_ENV=production`;
 - los usuarios quedan activos y sin cambio de contraseña obligatorio, y cada creación (de un usuario o de un grupo) se audita como acción del sistema.
 
-`seed-demo-tickets` (`src/workdesk/seeds/demo_tickets/` (un paquete) y `demo_tickets_data.py`):
+`seed-demo-tickets` (`src/ticketnode/seeds/demo_tickets/` (un paquete) y `demo_tickets_data.py`):
 
 - carga 108 tickets de demostración, escritos como los escribiría gente real y poco técnica (títulos vagos, prisa, el problema equivocado, prioridades exageradas), a nombre del equipo de `seed-demo`: cerca de un 70 % los crean Solicitantes (que quedan como su propio solicitante, como en la pantalla de creación) y el resto el personal, con 0, 1 o 2 solicitantes;
 - **datos separados de la lógica:** `demo_tickets_data.py` solo contiene la lista (`DEMO_TICKETS`, de `DemoTicket` y `DemoAdjustment`); `demo_tickets.py` tiene el motor. Cada ticket tiene una `clave` estable (nombre corto, único, que no debe cambiar una vez cargado). Para mejorar la demostración se edita la lista. Cada paso de ajuste admite campos opcionales con valor por defecto (hoy `estado`, `motivo_espera`, `texto`, `grupo`, `asignar`, `agregar_solicitante`, `retirar_solicitante`, `motivo_retiro`, `comentario`, `nota_interna` y `adjunto`) y, cuando existan cierres y comentarios, se añaden más sin invalidar los tickets ya escritos;

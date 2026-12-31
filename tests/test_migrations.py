@@ -3,7 +3,7 @@
 El resto de la suite crea el esquema con `db.create_all()` a partir de los modelos, así que
 ninguna otra prueba comprueba que las migraciones den ese mismo esquema. Estas lo hacen con
 el procedimiento de siempre (`flask db ...`), en un esquema propio y desechable dentro de
-`workdesk_test`:
+`ticketnode_test`:
 
 1. **Las migraciones son coherentes.** Suben todas y hay **una sola cabeza** (dos ramas de
    migraciones que se cruzan son un clásico); `db check` no encuentra diferencias con los
@@ -25,7 +25,7 @@ el procedimiento de siempre (`flask db ...`), en un esquema propio y desechable 
 
 Corren en otro proceso porque el `env.py` de Alembic reconfigura el logging de todo el
 proceso (`fileConfig`) y eso desactivaría los registros de los demás tests. Ese proceso
-apunta, con una variable de entorno, al esquema de cada test: nunca a `workdesk_dev`.
+apunta, con una variable de entorno, al esquema de cada test: nunca a `ticketnode_dev`.
 """
 
 import itertools
@@ -43,8 +43,8 @@ from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
-from src.workdesk.extensions import db
-from src.workdesk.seeds.demo_tickets_data import DEMO_TICKETS
+from src.ticketnode.extensions import db
+from src.ticketnode.seeds.demo_tickets_data import DEMO_TICKETS
 from tests.database import checked_database_url, worker_schema
 from tests.demo_data import DEMO_PASSWORD
 
@@ -73,7 +73,7 @@ SCHEDULER_LINE = re.compile(
 
 @contextmanager
 def _scratch_schema(suffix, **extra_env):
-    """Un esquema vacío y desechable dentro de `workdesk_test`, y los comandos de Flask que
+    """Un esquema vacío y desechable dentro de `ticketnode_test`, y los comandos de Flask que
     apuntan a él. Se elimina al terminar, pase lo que pase."""
     base_url = checked_database_url()
     schema = f"{worker_schema() or 'wd_test'}_{suffix}"
@@ -117,20 +117,20 @@ def _scratch_schema(suffix, **extra_env):
 
 # Un proceso de Flask que ejecuta los comandos que recibe por su entrada, uno por línea, y responde
 # con una línea que empieza por `@@@`. Se niega a empezar si no está en el esquema desechable de
-# `workdesk_test`: un descuido aquí tocaría otra base.
+# `ticketnode_test`: un descuido aquí tocaría otra base.
 COMMAND_LOOP = """
 import json, os, sys
 sys.path.insert(0, ".")
 from sqlalchemy import text
-from src.workdesk import create_app
-from src.workdesk.extensions import db
+from src.ticketnode import create_app
+from src.ticketnode.extensions import db
 
 app = create_app()
 
 with app.app_context():
     where = tuple(db.session.execute(text("SELECT current_database(), current_schema()")).one())
 
-assert where == ("workdesk_test", os.environ["SCRATCH_SCHEMA"]), where
+assert where == ("ticketnode_test", os.environ["SCRATCH_SCHEMA"]), where
 
 runner = app.test_cli_runner()
 
@@ -336,7 +336,7 @@ def test_a_fresh_install_built_only_from_the_migrations_works(tmp_path):
     uploads = tmp_path / "uploads"
 
     with _scratch_schema(
-        "install", UPLOADS_DIR=str(uploads), WORKDESK_DEMO_PASSWORD=DEMO_PASSWORD
+        "install", UPLOADS_DIR=str(uploads), TICKETNODE_DEMO_PASSWORD=DEMO_PASSWORD
     ) as (engine, schema, flask):
 
         def scalar(sql):
@@ -535,7 +535,7 @@ def test_the_sla_migrations_fill_in_the_periods_that_already_existed():
             run(text("INSERT INTO roles (codigo, nombre) VALUES ('SOLICITANTE', 'Solicitante')"))
             run(text(
                 "INSERT INTO usuarios (nombre, apellido, username, email, password_hash, rol_id) "
-                "SELECT 'Ana', 'Prueba', 'ana', 'ana@workdesk.local', 'x', id FROM roles"
+                "SELECT 'Ana', 'Prueba', 'ana', 'ana@ticketnode.local', 'x', id FROM roles"
             ))
             run(text("INSERT INTO estados (codigo, nombre_visible, orden) VALUES ('NUEVO', 'Nuevo', 1)"))
             run(text("INSERT INTO prioridades (nombre, nivel) VALUES ('Media', 2)"))
@@ -632,7 +632,7 @@ def test_the_dependencies_migration_takes_the_dates_of_the_subtasks():
             run(text("INSERT INTO roles (codigo, nombre) VALUES ('TECNICO', 'Técnico')"))
             run(text(
                 "INSERT INTO usuarios (nombre, apellido, username, email, password_hash, rol_id) "
-                "SELECT 'Ana', 'Prueba', 'ana', 'ana@workdesk.local', 'x', id FROM roles"
+                "SELECT 'Ana', 'Prueba', 'ana', 'ana@ticketnode.local', 'x', id FROM roles"
             ))
             run(text(
                 "INSERT INTO proyectos (nombre, metodologia, usuario_creacion_id) "

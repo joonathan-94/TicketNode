@@ -1,7 +1,7 @@
 import pytest
 
-from src.workdesk import create_app
-from src.workdesk.security import (
+from src.ticketnode import create_app
+from src.ticketnode.security import (
     MAX_LENGTH,
     MIN_LENGTH_FLOOR,
     PasswordPolicyError,

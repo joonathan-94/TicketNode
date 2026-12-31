@@ -1,4 +1,4 @@
-"""El log técnico: un archivo por proceso (ver `src/workdesk/logging_config.py`).
+"""El log técnico: un archivo por proceso (ver `src/ticketnode/logging_config.py`).
 
 El servidor web y el planificador viven a la vez. Si escribieran el mismo archivo, en
 Windows la rotación fallaría con `PermissionError` (otro proceso lo tiene abierto) y el log
@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from src.workdesk.cli import scheduling
-from src.workdesk.logging_config import (
+from src.ticketnode.cli import scheduling
+from src.ticketnode.logging_config import (
     APP_LOG_FILE,
     SCHEDULER_LOG_FILE,
     configure_logging,
@@ -47,7 +47,7 @@ def test_the_tests_never_write_a_log_file(app):
     assert _file_handlers(app) == []
 
 
-def test_the_web_application_writes_workdesk_log(real_logging, tmp_path):
+def test_the_web_application_writes_ticketnode_log(real_logging, tmp_path):
     configure_logging(real_logging)
     real_logging.logger.warning("mensaje de prueba")
 

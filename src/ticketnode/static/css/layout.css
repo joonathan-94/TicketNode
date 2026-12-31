@@ -1,0 +1,1029 @@
+/* App shell de TicketNode: sidebar, topbar y área de contenido.
+   Dimensiones y comportamiento según docs/11_diseno_de_pantallas.md,
+   sección 8: sidebar de 248 px (72 px colapsada) y topbar de 64 px.
+   En pantallas menores a 992 px la sidebar pasa a offcanvas. */
+
+.app-shell {
+    display: flex;
+
+    min-height: 100vh;
+}
+
+/* «Saltar al contenido»: invisible hasta que el teclado llega a él; entonces, una píldora
+   arriba a la izquierda, sobre todo lo demás. El contenido al que salta no dibuja contorno:
+   es un destino, no un control. */
+.visually-hidden-focusable:focus,
+.visually-hidden-focusable:focus-within {
+    position: fixed !important;
+    top: 8px;
+    left: 8px;
+    z-index: 1090;
+
+    padding: 8px 14px !important;
+
+    border-radius: 8px;
+
+    background: var(--wd-surface);
+    color: var(--wd-primary);
+    box-shadow: var(--wd-shadow);
+
+    font-weight: 600;
+}
+
+.app-content:focus {
+    outline: none;
+}
+
+/* --- Sidebar -------------------------------------------------------- */
+
+/* Cómo se contrae (de 248 a 72 px) sin que nada salte:
+   - los iconos no se mueven: están siempre en la misma columna, centrada en los 72 px de la
+     barra contraída (12 px del panel + 15 px del enlace + 18 px del icono + 15 + 12);
+   - el isotipo tampoco: misma imagen, tamaño y lugar en los dos estados;
+   - los textos no desaparecen de golpe: se desvanecen rápido al contraer y aparecen un poco
+     después al expandir, cuando ya hay sitio, así nunca se ven cortados ni apilados. Siguen
+     ahí para los lectores de pantalla: son el nombre de cada enlace. */
+
+.sidebar-panel {
+    --bs-offcanvas-width: 248px;
+    --bs-offcanvas-bg: var(--wd-sidebar-bg);
+    --bs-offcanvas-color: var(--wd-sidebar-text);
+    --bs-offcanvas-border-width: 0;
+
+    color: var(--wd-sidebar-text);
+}
+
+.sidebar-panel .offcanvas-header {
+    padding: 16px 20px;
+}
+
+/* El logotipo completo, solo en la cabecera del menú móvil. */
+.sidebar-brand__logo {
+    display: block;
+
+    height: 32px;
+    width: auto;
+}
+
+.sidebar-brand {
+    --sidebar-mark: 32px;
+
+    display: flex;
+    align-items: center;
+
+    min-height: 64px;
+    padding: 0 0 0 calc((72px - var(--sidebar-mark) * 96 / 64) / 2);
+}
+
+.sidebar-brand__link {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+
+    border-radius: 8px;
+
+    text-decoration: none;
+}
+
+.sidebar-brand__link:focus-visible {
+    outline: 2px solid var(--wd-sidebar-focus);
+    outline-offset: 4px;
+}
+
+.sidebar-brand__mark {
+    display: block;
+    flex: 0 0 auto;
+
+    width: calc(var(--sidebar-mark) * 96 / 64);
+    height: var(--sidebar-mark);
+}
+
+/* «TicketNode» del logotipo oficial (ticketnode-logo-inverse.svg, 336 x 64): dentro del SVG el
+   isotipo ocupa x 0-96, con todo el alto, y el texto, x 106-333. Esta ventana muestra solo el
+   texto, a la escala en que el isotipo mide `--sidebar-mark`, sin modificar el archivo. */
+.sidebar-brand__wordmark {
+    display: block;
+    flex: 0 0 auto;
+
+    width: calc(var(--sidebar-mark) * (336 - 96) / 64);
+    height: var(--sidebar-mark);
+
+    overflow: hidden;
+}
+
+.sidebar-brand__wordmark img {
+    display: block;
+
+    height: var(--sidebar-mark);
+    width: auto;
+    max-width: none;
+    margin-left: calc(var(--sidebar-mark) * -96 / 64);
+}
+
+.sidebar-body {
+    display: flex;
+    flex-direction: column;
+
+    padding: 8px 12px 16px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 10px 15px;
+
+    border-radius: 8px;
+
+    color: var(--wd-sidebar-text);
+
+    font-size: 0.9375rem;
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition:
+        background-color var(--wd-duration-fast) ease,
+        color var(--wd-duration-fast) ease;
+}
+
+.sidebar-link:hover {
+    background: var(--wd-sidebar-hover-bg);
+
+    color: var(--wd-sidebar-text-strong);
+}
+
+.sidebar-link:focus-visible {
+    outline: 2px solid var(--wd-sidebar-focus);
+    outline-offset: 2px;
+}
+
+/* Estado activo: fondo suave, el icono en azul y una barra corta y redondeada en el borde
+   del panel. */
+.sidebar-link.is-active {
+    position: relative;
+
+    background: var(--wd-sidebar-active-bg);
+
+    color: var(--wd-sidebar-text-strong);
+
+    font-weight: 600;
+}
+
+.sidebar-link.is-active::before {
+    content: "";
+
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: -12px;
+
+    width: 3px;
+
+    border-radius: 0 var(--wd-radius-pill) var(--wd-radius-pill) 0;
+
+    background: var(--wd-sidebar-active-accent);
+}
+
+.sidebar-link.is-active .sidebar-link__icon {
+    color: var(--wd-sidebar-active-accent);
+}
+
+.sidebar-link__icon {
+    flex: 0 0 auto;
+
+    width: 18px;
+
+    font-size: 1.125rem;
+    line-height: 1;
+    text-align: center;
+}
+
+/* El chevrón de «Contraer» no cambia de icono: gira. */
+#sidebar-toggle-icon {
+    transition: transform var(--wd-duration-sidebar) var(--wd-ease-standard);
+}
+
+.offcanvas-backdrop {
+    background-color: var(--wd-backdrop);
+}
+
+.sidebar-separator {
+    margin: 12px 4px;
+
+    border: 0;
+    border-top: 1px solid var(--wd-sidebar-separator);
+
+    opacity: 1;
+}
+
+/* Siempre a la vista: si las opciones no caben en el alto de la ventana, pasan por debajo. La
+   sombra, del color de la barra, tapa el margen que queda bajo el botón. */
+.sidebar-toggle,
+.sidebar-toggle:hover {
+    position: sticky;
+    bottom: 16px;
+    z-index: 1;
+
+    margin-top: auto;
+
+    background: var(--wd-sidebar-bg);
+    box-shadow:
+        0 8px 0 var(--wd-sidebar-bg),
+        0 16px 0 var(--wd-sidebar-bg);
+}
+
+@media (min-width: 992px) {
+    /* Bootstrap fija el alto y el fondo de .offcanvas-lg con !important:
+       el fondo y la altura se aplican en el contenedor, y el panel solo
+       crece dentro de él. */
+    .app-sidebar {
+        position: sticky;
+        top: 0;
+
+        display: flex;
+        flex: 0 0 248px;
+        flex-direction: column;
+
+        width: 248px;
+        height: 100vh;
+
+        background: var(--wd-sidebar-bg);
+
+        overflow-x: hidden;
+        overflow-y: auto;
+
+        /* No cambia entre pantallas: se queda quieta mientras el contenido se funde. */
+        view-transition-name: sidebar;
+
+        transition:
+            width var(--wd-duration-sidebar) var(--wd-ease-standard),
+            flex-basis var(--wd-duration-sidebar) var(--wd-ease-standard);
+    }
+
+    .sidebar-panel {
+        flex: 1 1 auto;
+    }
+
+    /* Con el teclado, la opción con el foco nunca queda detrás de «Contraer». */
+    .sidebar-nav .sidebar-link {
+        scroll-margin-bottom: 72px;
+    }
+
+    .sidebar-panel .sidebar-body {
+        flex: 1 1 auto;
+
+        padding-bottom: 16px;
+    }
+
+    /* Al expandir, el texto aparece cuando la barra ya tiene sitio para él. */
+    .sidebar-link__label,
+    .sidebar-brand__wordmark {
+        transition:
+            opacity 160ms ease calc(var(--wd-duration-sidebar) * 0.45),
+            transform 160ms ease calc(var(--wd-duration-sidebar) * 0.45);
+    }
+
+    /* Sidebar contraída: solo iconos (con la etiqueta como tooltip). */
+    .sidebar-collapsed .app-sidebar {
+        flex-basis: 72px;
+
+        width: 72px;
+    }
+
+    /* Al contraer, el texto se va enseguida, antes de que la barra lo corte. */
+    .sidebar-collapsed .sidebar-link__label,
+    .sidebar-collapsed .sidebar-brand__wordmark {
+        opacity: 0;
+
+        transform: translateX(-6px);
+
+        transition:
+            opacity 90ms ease,
+            transform 90ms ease;
+    }
+
+    .sidebar-collapsed #sidebar-toggle-icon {
+        transform: rotate(180deg);
+    }
+}
+
+/* --- Zona principal y topbar ---------------------------------------- */
+
+.app-main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+
+    min-width: 0;
+}
+
+/* La barra superior acompaña al desplazarse (el buscador y la campana siempre a mano), con
+   un fondo apenas translúcido que deja intuir lo que pasa por debajo. */
+.app-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    height: 64px;
+    padding: 0 16px;
+
+    border-bottom: 1px solid var(--wd-border);
+
+    background: color-mix(in srgb, var(--wd-surface) 88%, transparent);
+
+    backdrop-filter: saturate(1.4) blur(10px);
+
+    view-transition-name: topbar;
+}
+
+.app-topbar__spacer {
+    flex: 1 1 auto;
+}
+
+/* Buscador de tickets de la barra superior. */
+.app-topbar__search {
+    position: relative;
+
+    flex: 1 1 auto;
+
+    max-width: 440px;
+}
+
+.app-topbar__search-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+
+    color: var(--wd-text-muted);
+
+    transform: translateY(-50%);
+
+    pointer-events: none;
+}
+
+.app-topbar__search .form-control {
+    padding-left: 36px;
+
+    border-color: var(--wd-border);
+
+    background: var(--wd-background);
+}
+
+.app-topbar__search .form-control:focus {
+    background: var(--wd-control-bg);
+}
+
+.app-topbar__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--wd-text-primary);
+
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.app-topbar__brand img {
+    width: 42px;
+    height: 28px;
+}
+
+/* La campana de notificaciones de la barra superior. Su contador es azul, no rojo:
+   un aviso pendiente no es una alarma (docs/11, sección 30). */
+.topbar-bell {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: 8px;
+
+    color: var(--wd-text-muted);
+
+    font-size: 1.25rem;
+    text-decoration: none;
+}
+
+.topbar-bell:hover,
+.topbar-bell:focus-visible {
+    background: var(--wd-background);
+    color: var(--wd-text-primary);
+}
+
+.topbar-bell__badge {
+    position: absolute;
+    top: 2px;
+    right: 0;
+
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+
+    border-radius: 9px;
+
+    background: var(--wd-primary);
+    color: var(--wd-on-primary);
+
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+}
+
+.topbar-bell__badge[hidden] {
+    display: none;
+}
+
+/* Centro de notificaciones (docs/11, UI-008 y sección 30): sin leer, punto azul y
+   fondo azul muy suave; leída, superficie normal. */
+.notification {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 14px 16px;
+
+    border-bottom: 1px solid var(--wd-border);
+}
+
+.notification:last-child {
+    border-bottom: 0;
+}
+
+.notification--unread {
+    /* Sobre el azul suave, el gris de las tarjetas no llega a AA en el tema claro (4,37:1). */
+    --wd-text-muted: var(--wd-text-secondary-on-background);
+
+    background: var(--wd-primary-soft);
+}
+
+.notification__dot {
+    flex: 0 0 auto;
+
+    width: 8px;
+    height: 8px;
+    margin-top: 8px;
+
+    border-radius: 50%;
+}
+
+.notification--unread .notification__dot {
+    background: var(--wd-primary);
+}
+
+.notification__icon {
+    flex: 0 0 auto;
+
+    margin-top: 2px;
+
+    color: var(--wd-text-muted);
+
+    font-size: 1.125rem;
+}
+
+.notification__body {
+    flex: 1 1 auto;
+
+    min-width: 0;
+}
+
+.notification__title {
+    padding: 0;
+
+    border: 0;
+
+    background: none;
+    color: var(--wd-text-primary);
+
+    font-weight: 600;
+    text-align: left;
+}
+
+.notification__title:hover,
+.notification__title:focus-visible {
+    color: var(--wd-primary);
+    text-decoration: underline;
+}
+
+.notification__title:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 2px;
+}
+
+.notification__message {
+    margin: 2px 0 0;
+
+    overflow-wrap: anywhere;
+}
+
+.user-menu__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 4px 8px;
+
+    border: 0;
+    border-radius: 8px;
+
+    background: transparent;
+    color: var(--wd-text-primary);
+
+    text-align: left;
+}
+
+.user-menu__button:hover,
+.user-menu__button:focus-visible {
+    background: var(--wd-control-focus-bg);
+}
+
+/* El anillo de foco de siempre (theme.css): sin él quedaba el del navegador, que en el tema
+   oscuro casi no se ve (1,07:1). */
+.user-menu__button:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 2px;
+}
+
+.user-avatar {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    border-radius: 50%;
+
+    background: var(--wd-primary);
+    color: var(--wd-on-primary);
+
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.user-menu__name {
+    display: block;
+
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.user-menu__role {
+    display: block;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
+/* El tema, en el menú del usuario: tres botones lado a lado; el elegido, con el azul suave de
+   lo seleccionado (`aria-pressed`, que también anuncia un lector de pantalla). */
+.theme-switch {
+    min-width: 14rem;
+    padding: 0.25rem 0.5rem 0.5rem;
+}
+
+.theme-switch__title {
+    margin: 0 0 0.375rem;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.theme-switch__options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+}
+
+.theme-switch__option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+
+    min-height: 48px;
+    padding: 6px 8px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-sm);
+
+    background: var(--wd-control-bg);
+    color: var(--wd-text-primary);
+
+    font-size: 0.75rem;
+    font-weight: 500;
+
+    transition:
+        background-color var(--wd-duration-fast) ease,
+        border-color var(--wd-duration-fast) ease;
+}
+
+.theme-switch__option .bi {
+    font-size: 1rem;
+}
+
+.theme-switch__option:hover {
+    background: var(--wd-control-hover-bg);
+}
+
+.theme-switch__option[aria-pressed="true"] {
+    border-color: var(--wd-primary);
+
+    background: var(--wd-primary-soft);
+    color: var(--wd-primary);
+
+    font-weight: 600;
+}
+
+.theme-switch__option:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 2px;
+}
+
+/* Las opciones de la tarjeta «Apariencia» de «Mi cuenta», cada una con su explicación. */
+.theme-choice + .theme-choice {
+    margin-top: 0.625rem;
+}
+
+.app-content {
+    flex: 1 1 auto;
+
+    padding: 24px 16px 48px;
+}
+
+.app-container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+    .app-topbar {
+        padding: 0 32px;
+    }
+
+    .app-content {
+        padding: 32px 32px 56px;
+    }
+}
+
+/* --- Encabezado de página ------------------------------------------- */
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+
+    margin-bottom: 24px;
+}
+
+.page-title {
+    margin: 0 0 4px;
+
+    font-size: 1.625rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+}
+
+.page-description {
+    margin: 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+}
+
+/* --- Hub de administración ------------------------------------------ */
+
+.hub-section-title {
+    margin: 0 0 12px;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.hub-card {
+    display: flex;
+    gap: 14px;
+
+    height: 100%;
+    padding: 16px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-surface);
+    color: inherit;
+
+    text-decoration: none;
+
+    box-shadow: var(--wd-shadow-sm);
+}
+
+a.hub-card {
+    transition:
+        transform var(--wd-duration-normal) var(--wd-ease-standard),
+        box-shadow var(--wd-duration-normal) var(--wd-ease-standard),
+        border-color var(--wd-duration-normal) ease;
+}
+
+a.hub-card:hover {
+    border-color: var(--wd-border-hover);
+
+    box-shadow: var(--wd-shadow-md);
+
+    transform: translateY(-2px);
+}
+
+a.hub-card:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 2px;
+}
+
+/* Secciones previstas pero todavía no implementadas. */
+.hub-card--soon {
+    background: transparent;
+
+    box-shadow: none;
+}
+
+.hub-card--soon .hub-card__title,
+.hub-card--soon .hub-card__icon {
+    color: var(--wd-text-muted);
+}
+
+.hub-card__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: 8px;
+
+    background: var(--wd-icon-bg);
+    color: var(--wd-primary);
+
+    font-size: 1.25rem;
+}
+
+.hub-card--soon .hub-card__icon {
+    background: var(--wd-icon-muted-bg);
+}
+
+.hub-card__title {
+    margin: 0 0 2px;
+
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.hub-card__description {
+    margin: 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+/* --- Detalle y contraseña temporal ---------------------------------- */
+
+.secret-value {
+    display: block;
+
+    margin: 4px 0 8px;
+
+    color: var(--wd-text-primary);
+
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 1.25rem;
+    letter-spacing: 0.5px;
+    word-break: break-all;
+}
+
+.form-card {
+    max-width: 680px;
+}
+
+/* Los tonos de un estado, en dos columnas desde pantallas pequeñas. */
+.tone-options {
+    display: grid;
+    gap: 0.25rem 1rem;
+}
+
+@media (min-width: 576px) {
+    .tone-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* --- Formulario de ticket y detalle ---------------------------------- */
+
+.form-card--wide {
+    max-width: 880px;
+}
+
+/* Sección numerada de un formulario largo (docs/11, UI-004). */
+.form-section + .form-section {
+    margin-top: 24px;
+    padding-top: 24px;
+
+    border-top: 1px solid var(--wd-border);
+}
+
+.form-section__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    margin-bottom: 16px;
+}
+
+.form-section__number {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+
+    border-radius: 50%;
+
+    background: var(--wd-tone-blue-bg);
+    color: var(--wd-primary);
+
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.form-section__title {
+    margin: 0;
+
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.form-section__description {
+    margin: 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+}
+
+/* Lista de casillas con desplazamiento propio (por ejemplo, solicitantes). */
+.checklist {
+    max-height: 220px;
+    padding: 12px 12px 4px;
+
+    overflow-y: auto;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-surface);
+}
+
+/* El texto del ticket conserva sus saltos de línea y no desborda. */
+.ticket-text {
+    margin: 0;
+
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* --- Comentarios y notas internas ------------------------------------ */
+
+.comment {
+    display: flex;
+    gap: 12px;
+
+    padding: 12px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius);
+
+    background: var(--wd-surface);
+}
+
+/* Al llegar desde un aviso (ancla), se destaca el comentario. */
+.comment:target {
+    outline: 2px solid var(--wd-primary);
+    outline-offset: 2px;
+}
+
+.comment__avatar {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    border: 1px solid var(--wd-border);
+    border-radius: 50%;
+
+    background: var(--wd-background);
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.comment__body {
+    flex: 1 1 auto;
+
+    min-width: 0;
+}
+
+.comment__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+
+    margin-bottom: 4px;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+}
+
+.comment__author {
+    color: var(--wd-text-primary);
+
+    font-weight: 600;
+}
+
+.comment__actions {
+    display: flex;
+    gap: 12px;
+
+    margin-top: 8px;
+
+    font-size: 0.8125rem;
+}
+
+/* Nota interna: fondo y acento morados, nunca se muestra al Solicitante. */
+.comment--internal {
+    /* Sobre el morado suave, el gris secundario de las tarjetas no llega a AA en el tema
+       claro (4,34:1); el de sobre el fondo de la aplicación, sí. */
+    --wd-text-muted: var(--wd-text-secondary-on-background);
+    --bs-secondary-color: var(--wd-text-secondary-on-background);
+
+    border-color: var(--wd-purple);
+    border-left-width: 3px;
+
+    background: var(--wd-purple-soft);
+}
+
+.comment--internal .comment__avatar {
+    border-color: var(--wd-purple);
+
+    color: var(--wd-purple);
+}
+
+.comment__note-label {
+    color: var(--wd-purple);
+
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}

@@ -4,14 +4,14 @@ from datetime import UTC, datetime
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import NotificationEvent, TaskCategory
-from src.workdesk.notifications.preferences import Audience, save_disabled_keys
-from src.workdesk.projects.members import remove_member
-from src.workdesk.projects.service import set_archived
-from src.workdesk.scheduler import run_once, run_task_notices
-from src.workdesk.tasks import service
-from src.workdesk.tasks.comments import add_comment
+from src.ticketnode.extensions import db
+from src.ticketnode.models import NotificationEvent, TaskCategory
+from src.ticketnode.notifications.preferences import Audience, save_disabled_keys
+from src.ticketnode.projects.members import remove_member
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.scheduler import run_once, run_task_notices
+from src.ticketnode.tasks import service
+from src.ticketnode.tasks.comments import add_comment
 from tests import group_helpers, project_helpers
 from tests.project_helpers import join, member_of, new_project, who
 from tests.task_helpers import move, new_task, notice_types, notices, update

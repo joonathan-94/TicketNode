@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 from sqlalchemy import text
 
-from src.workdesk.backups import package, postgres
-from src.workdesk.extensions import db
+from src.ticketnode.backups import package, postgres
+from src.ticketnode.extensions import db
 
 MOMENT = datetime(2026, 11, 27, 18, 35, 22, tzinfo=UTC)
 # La `SECRET_KEY` de la aplicación de pruebas (`tests/conftest.py`).
@@ -61,7 +61,7 @@ def install_alembic_version(app, revision: str | None):
     tabla si es `None`) y devuelve cómo dejarlo como estaba.
 
     La suite crea el esquema desde los modelos, sin migraciones. Sin `-n` usa el `public` de
-    `workdesk_test`, que puede tener ya una tabla: se aparta y se devuelve al final (salvo
+    `ticketnode_test`, que puede tener ya una tabla: se aparta y se devuelve al final (salvo
     que una restauración la haya borrado, que es lo que hace con lo que no trae el respaldo).
     """
     with app.app_context():

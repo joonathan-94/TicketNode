@@ -8,11 +8,11 @@ tiene no se le puede quitar.
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Ticket, Ubicacion
-from src.workdesk.seeds import DemoTicketsError, seed_demo_tickets
-from src.workdesk.tickets.editing import update_ticket
-from src.workdesk.tickets.service import TicketRuleError, location_required
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Ticket, Ubicacion
+from src.ticketnode.seeds import DemoTicketsError, seed_demo_tickets
+from src.ticketnode.tickets.editing import update_ticket
+from src.ticketnode.tickets.service import TicketRuleError, location_required
 from tests.demo_data import NOW, prepare
 from tests.ticket_helpers import (
     login,

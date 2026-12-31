@@ -1,5 +1,5 @@
 # ==========================================
-# WorkDesk - Dependencias de ejecución
+# TicketNode - Dependencias de ejecución
 # ==========================================
 
 # Framework web

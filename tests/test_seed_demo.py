@@ -1,7 +1,7 @@
 import re
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     AdminAuditLog,
     Grupo,
     GrupoSupervisor,
@@ -9,10 +9,10 @@ from src.workdesk.models import (
     User,
     UsuarioGrupo,
 )
-from src.workdesk.security import hash_password, verify_password
-from src.workdesk.seeds import seed_roles
-from src.workdesk.seeds.demo import DEMO_GROUPS, DEMO_USERS
-from src.workdesk.users.forms import EMAIL_PATTERN, USERNAME_PATTERN
+from src.ticketnode.security import hash_password, verify_password
+from src.ticketnode.seeds import seed_roles
+from src.ticketnode.seeds.demo import DEMO_GROUPS, DEMO_USERS
+from src.ticketnode.users.forms import EMAIL_PATTERN, USERNAME_PATTERN
 
 DEMO_PASSWORD = "ClaveDemoSegura2026"
 
@@ -62,7 +62,7 @@ def test_demo_data_is_consistent_with_the_data_rules():
         assert re.fullmatch(USERNAME_PATTERN, demo.username)
         assert 3 <= len(demo.username) <= 50
         assert re.fullmatch(EMAIL_PATTERN, demo.email)
-        assert demo.email.endswith("@workdesk.local")
+        assert demo.email.endswith("@ticketnode.local")
         assert len(demo.nombre) <= 100
         assert len(demo.apellido) <= 100
         assert len(demo.cargo) <= 100
@@ -184,7 +184,7 @@ def test_seed_demo_skips_a_user_whose_email_is_already_taken(app):
 
 
 def test_seed_demo_works_without_interaction_using_the_environment(app):
-    result = run_seed(app, env={"WORKDESK_DEMO_PASSWORD": DEMO_PASSWORD})
+    result = run_seed(app, env={"TICKETNODE_DEMO_PASSWORD": DEMO_PASSWORD})
 
     assert result.exit_code == 0
     assert len(users(app)) == len(DEMO_USERS)
@@ -210,7 +210,7 @@ def test_seed_demo_rejects_a_password_below_the_minimum(app):
 
 
 def test_seed_demo_rejects_a_weak_password_from_the_environment(app):
-    result = run_seed(app, env={"WORKDESK_DEMO_PASSWORD": "corta"})
+    result = run_seed(app, env={"TICKETNODE_DEMO_PASSWORD": "corta"})
 
     assert result.exit_code != 0
     assert users(app) == []
@@ -234,7 +234,7 @@ def test_seed_demo_keeps_an_existing_administrator_untouched(app):
                 nombre="Admin",
                 apellido="Real",
                 username="admin.real",
-                email="admin.real@workdesk.local",
+                email="admin.real@ticketnode.local",
                 password_hash=hash_password("ClaveAdminReal2026"),
                 rol_id=role.id,
             )

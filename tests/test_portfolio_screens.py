@@ -5,9 +5,9 @@ import re
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Portafolio, Proyecto
-from src.workdesk.projects.portfolios import set_portfolio_archived
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Portafolio, Proyecto
+from src.ticketnode.projects.portfolios import set_portfolio_archived
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, team_project, who
 from tests.task_helpers import milestone_type, new_task

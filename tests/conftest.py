@@ -10,12 +10,12 @@ from argon2 import PasswordHasher
 from flask.testing import FlaskClient
 from jinja2 import FileSystemBytecodeCache
 
-from src.workdesk import create_app
-from src.workdesk.extensions import db
-from src.workdesk.models import Categoria, Prioridad, Role, Ubicacion, User
-from src.workdesk.security import hash_password, passwords
-from src.workdesk.seeds import seed_catalogs, seed_demo_tickets, seed_roles
-from src.workdesk.sla import periods
+from src.ticketnode import create_app
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Categoria, Prioridad, Role, Ubicacion, User
+from src.ticketnode.security import hash_password, passwords
+from src.ticketnode.seeds import seed_catalogs, seed_demo_tickets, seed_roles
+from src.ticketnode.sla import periods
 from tests.areas import AREA_BY_MODULE
 from tests.changes import changed_files, select
 from tests.database import (
@@ -34,7 +34,7 @@ from tests.demo_data import NOW, prepare
 from tests.seed_helpers import content_snapshot, date_snapshot
 from tests.sla_helpers import FakeClock
 
-TEST_PASSWORD = "WorkDeskTest123!"
+TEST_PASSWORD = "TicketNodeTest123!"
 
 # Argon2id barato, solo en la suite. El de producción (64 MiB, 3 pasadas y 4 hilos) tarda
 # unos 55 ms por verificación y, con seis procesos a la vez, sus hilos compiten por los
@@ -406,7 +406,7 @@ def make_user(app):
                 "nombre": role_code.capitalize(),
                 "apellido": "Pruebas",
                 "username": username,
-                "email": f"{username}@workdesk.local",
+                "email": f"{username}@ticketnode.local",
                 "password_hash": _test_password_hash(),
                 "rol_id": role.id,
             }
@@ -445,7 +445,7 @@ def admin_user(app):
             nombre="Admin",
             apellido="Pruebas",
             username="admin_test",
-            email="admin.test@workdesk.local",
+            email="admin.test@ticketnode.local",
             password_hash=_test_password_hash(),
             rol_id=admin_role.id,
         )

@@ -4,26 +4,26 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-from src.workdesk.assets.lifecycle import cycles_of
-from src.workdesk.assets.service import create_asset, retire_asset
-from src.workdesk.extensions import db
-from src.workdesk.formatting import app_zone, local_day, start_of_local_day
-from src.workdesk.models import (
+from src.ticketnode.assets.lifecycle import cycles_of
+from src.ticketnode.assets.service import create_asset, retire_asset
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import app_zone, local_day, start_of_local_day
+from src.ticketnode.models import (
     Activo,
     ActivoAsignacion,
     AdminAuditLog,
     TicketAsset,
     User,
 )
-from src.workdesk.seeds import (
+from src.ticketnode.seeds import (
     DemoAssetsError,
     seed_demo_assets,
     seed_demo_users,
     seed_roles,
 )
-from src.workdesk.seeds.demo_assets import _handover, _months_after, _raw
-from src.workdesk.seeds.demo_assets_data import DEMO_ASSETS
-from src.workdesk.seeds.demo_tickets_data import DEMO_TICKETS
+from src.ticketnode.seeds.demo_assets import _handover, _months_after, _raw
+from src.ticketnode.seeds.demo_assets_data import DEMO_ASSETS
+from src.ticketnode.seeds.demo_tickets_data import DEMO_TICKETS
 from tests.conftest import NOW
 from tests.test_assets_service import raw
 

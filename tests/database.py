@@ -1,9 +1,9 @@
 """La base de datos de la suite: su protección, su esquema y su limpieza.
 
 **Protección crítica.** `checked_database_url` es la única puerta de entrada a la base
-de pruebas: se niega a devolver una URL que no apunte a `workdesk_test`, y todo lo que
+de pruebas: se niega a devolver una URL que no apunte a `ticketnode_test`, y todo lo que
 borra o crea tablas (los fixtures de `conftest.py` y `empty_tables`) la llama antes de
-tocar nada. Así ninguna operación destructiva de la suite puede alcanzar `workdesk_dev`.
+tocar nada. Así ninguna operación destructiva de la suite puede alcanzar `ticketnode_dev`.
 No se debe debilitar ni saltarse.
 
 **Por qué el esquema no se recrea en cada test.** Medido sobre una muestra de 237 tests,
@@ -32,7 +32,7 @@ Con `pytest-xdist` la construye el primer proceso que la necesita y los demás l
 (`ready_snapshot`): seis procesos cargando a la vez los mismos tickets tardaban unos 20 s.
 
 **Ejecución en paralelo.** Con `pytest-xdist` cada proceso trabaja en su propio esquema de
-PostgreSQL (`wd_test_gw0`, `wd_test_gw1`...) dentro de la misma base `workdesk_test`: no
+PostgreSQL (`wd_test_gw0`, `wd_test_gw1`...) dentro de la misma base `ticketnode_test`: no
 hace falta crear bases ni permisos nuevos, y la protección anterior sigue valiendo.
 
 **Conexiones reutilizadas entre tests.** Cada test crea su aplicación y su motor de
@@ -58,13 +58,13 @@ from psycopg.pq import TransactionStatus
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
-from src.workdesk.extensions import db
+from src.ticketnode.extensions import db
 
-TEST_DATABASE_NAME = "workdesk_test"
+TEST_DATABASE_NAME = "ticketnode_test"
 
 
 def checked_database_url() -> str:
-    """La URL de la base de pruebas; `RuntimeError` si no es `workdesk_test`."""
+    """La URL de la base de pruebas; `RuntimeError` si no es `ticketnode_test`."""
     test_database_url = os.getenv("TEST_DATABASE_URL")
 
     if not test_database_url:
@@ -76,7 +76,7 @@ def checked_database_url() -> str:
 
     if database_name != TEST_DATABASE_NAME:
         raise RuntimeError(
-            "Los tests solo pueden ejecutarse sobre workdesk_test."
+            "Los tests solo pueden ejecutarse sobre ticketnode_test."
         )
 
     return test_database_url
@@ -149,12 +149,12 @@ def reusable_engine_options(database_url: str) -> dict:
     """Opciones del motor para que tome sus conexiones de la reserva del proceso.
 
     `database_url` debe venir de `checked_database_url`: la reserva nunca abre una
-    conexión a otra base que `workdesk_test`.
+    conexión a otra base que `ticketnode_test`.
     """
     url = make_url(database_url)
 
     if url.database != TEST_DATABASE_NAME:
-        raise RuntimeError("Las conexiones reutilizadas solo pueden apuntar a workdesk_test.")
+        raise RuntimeError("Las conexiones reutilizadas solo pueden apuntar a ticketnode_test.")
 
     conninfo = url.set(drivername="postgresql").render_as_string(hide_password=False)
     connect_kwargs = engine_options().get("connect_args", {})

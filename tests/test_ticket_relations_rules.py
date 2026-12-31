@@ -10,22 +10,22 @@ pantallas en `test_ticket_relations_screens.py`.
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     HistoryVisibility,
     RelationType,
     TicketEvent,
     TicketRelation,
     TipoRelacionTicket,
 )
-from src.workdesk.models.ticket_history import (
+from src.ticketnode.models.ticket_history import (
     DEFAULT_EVENT_VISIBILITY,
     TICKET_EVENT_LABELS,
 )
-from src.workdesk.security import can_manage_relations
-from src.workdesk.tickets.history import describe_history_changes
-from src.workdesk.tickets.relations import parse_ticket_number
-from src.workdesk.tickets.service import TicketRuleError, list_ticket_history
+from src.ticketnode.security import can_manage_relations
+from src.ticketnode.tickets.history import describe_history_changes
+from src.ticketnode.tickets.relations import parse_ticket_number
+from src.ticketnode.tickets.service import TicketRuleError, list_ticket_history
 from tests import relation_helpers
 from tests.relation_helpers import (
     add,

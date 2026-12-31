@@ -6,24 +6,24 @@ from datetime import timedelta
 import pytest
 from sqlalchemy import update
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Estado,
     Ticket,
     TicketRelation,
     TipoRelacionTicket,
 )
-from src.workdesk.seeds import (
+from src.ticketnode.seeds import (
     DemoTicketsError,
     seed_demo_tickets,
 )
-from src.workdesk.seeds.demo_tickets import validate_demo_tickets
-from src.workdesk.seeds.demo_tickets_data import (
+from src.ticketnode.seeds.demo_tickets import validate_demo_tickets
+from src.ticketnode.seeds.demo_tickets_data import (
     DEMO_TICKETS,
     DemoAdjustment,
 )
-from src.workdesk.sla.evaluation import SlaStatus, evaluate_ticket_sla
-from src.workdesk.sla.periods import list_periods
+from src.ticketnode.sla.evaluation import SlaStatus, evaluate_ticket_sla
+from src.ticketnode.sla.periods import list_periods
 from tests.demo_data import NOW, prepare
 from tests.seed_helpers import (
     ACTION_DESTINATION,
@@ -365,8 +365,8 @@ def test_what_each_role_sees_of_a_closed_and_rejected_ticket(app, seeded):
 def test_a_hand_made_closure_follows_the_refresh(app, seeded):
     """Un cierre hecho a mano sobre un ticket demo sigue su evento al refrescar
     y nunca queda antes de la resolución ni en el futuro."""
-    from src.workdesk.models import StateAction
-    from src.workdesk.tickets.lifecycle import change_state
+    from src.ticketnode.models import StateAction
+    from src.ticketnode.tickets.lifecycle import change_state
 
     with app.app_context():
         ticket = by_clave("lector-huella-no-reconoce")
@@ -399,8 +399,8 @@ def test_a_hand_made_closure_follows_the_refresh(app, seeded):
 
 
 def test_a_hand_made_reopening_keeps_the_ticket_without_closure_dates(app, seeded):
-    from src.workdesk.models import StateAction
-    from src.workdesk.tickets.lifecycle import change_state
+    from src.ticketnode.models import StateAction
+    from src.ticketnode.tickets.lifecycle import change_state
 
     with app.app_context():
         ticket = by_clave("cargador-notebook-bodega")
@@ -578,7 +578,7 @@ def test_a_duplicate_leaves_the_history_of_the_application(app, seeded):
 
 
 def test_the_principal_is_untouched_and_lists_its_duplicates(app, seeded):
-    from src.workdesk.tickets.relations import KIND_PRINCIPAL_OF, list_relations
+    from src.ticketnode.tickets.relations import KIND_PRINCIPAL_OF, list_relations
 
     with app.app_context():
         principal = by_clave("wifi-bodega")
@@ -679,7 +679,7 @@ def test_refreshing_keeps_the_relations_and_their_dates_in_order(app, seeded):
 
 
 def test_a_hand_made_relation_removal_follows_the_refresh(app, seeded):
-    from src.workdesk.tickets.relations import remove_relation
+    from src.ticketnode.tickets.relations import remove_relation
 
     with app.app_context():
         ticket = by_clave("wifi-reuniones-sigue-cayendo")
@@ -724,7 +724,7 @@ def test_the_command_asks_for_the_relation_types_first(app):
 def test_the_command_asks_to_enable_the_transitions_it_needs(app):
     """Si el Administrador deshabilitó transiciones que la demostración
     recorre, se detiene antes de cargar nada y dice cuáles son."""
-    from src.workdesk.models import TransicionEstado
+    from src.ticketnode.models import TransicionEstado
 
     prepare(app)
 
@@ -761,7 +761,7 @@ def test_renaming_the_states_does_not_affect_the_demo(app):
     prepare(app)
 
     with app.app_context():
-        from src.workdesk.models import Estado
+        from src.ticketnode.models import Estado
 
         for index, state in enumerate(db.session.scalars(db.select(Estado)), start=1):
             state.nombre_visible = f"Estado {index}"

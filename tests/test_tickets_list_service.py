@@ -3,16 +3,16 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from sqlalchemy import event
 
-from src.workdesk.catalogs.service import list_states
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.catalogs.service import list_states
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Estado,
     Prioridad,
     Ticket,
     User,
 )
-from src.workdesk.security import can_view_ticket
-from src.workdesk.tickets.queries import (
+from src.ticketnode.security import can_view_ticket
+from src.ticketnode.tickets.queries import (
     DEFAULT_SORT,
     PAGE_SIZE,
     SORT_OLDEST,

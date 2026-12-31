@@ -2,9 +2,9 @@
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Comment
-from src.workdesk.tasks.comments import add_comment, delete_comment, edit_comment
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Comment
+from src.ticketnode.tasks.comments import add_comment, delete_comment, edit_comment
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.task_helpers import load_task, new_task, update

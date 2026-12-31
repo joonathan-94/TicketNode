@@ -1,12 +1,12 @@
 # 18. Guía de uso
 
-Cómo se usa WorkDesk pantalla por pantalla: configurar los catálogos, crear y seguir tickets, los dashboards, la carga de trabajo, la reasignación, los reportes, las exportaciones, la retención, la configuración, la base de conocimiento y el ciclo de vida de un ticket. Al final, un recorrido de prueba con los usuarios de demostración, rol por rol.
+Cómo se usa TicketNode pantalla por pantalla: configurar los catálogos, crear y seguir tickets, los dashboards, la carga de trabajo, la reasignación, los reportes, las exportaciones, la retención, la configuración, la base de conocimiento y el ciclo de vida de un ticket. Al final, un recorrido de prueba con los usuarios de demostración, rol por rol.
 
 ---
 
 ## Configurar categorías y ubicaciones
 
-Los tickets necesitan una categoría y, opcionalmente, una ubicación. WorkDesk solo trae la categoría de respaldo `Sin clasificar`; el resto lo define cada organización desde la interfaz, con la sesión del Administrador iniciada:
+Los tickets necesitan una categoría y, opcionalmente, una ubicación. TicketNode solo trae la categoría de respaldo `Sin clasificar`; el resto lo define cada organización desde la interfaz, con la sesión del Administrador iniciada:
 
 1. En el menú lateral, abre **Administración**.
 2. **Categorías** → **Nueva categoría**. El nombre es obligatorio; la descripción y el orden son opcionales (las categorías con número menor aparecen primero). Para un equipo de soporte TI, por ejemplo: `Accesos y cuentas`, `Correo`, `Hardware`, `Software`, `Redes`, `Impresoras`.
@@ -69,7 +69,7 @@ Técnico, Supervisor y Administrador abren, al iniciar sesión, un resumen opera
 
 Las definiciones son las de la carga de trabajo (un ticket *activo* no está Resuelto ni Cerrado), así que las cifras coinciden entre las dos pantallas.
 
-**Si vienes de una versión anterior**, esta entrega incluye una migración (un índice del historial para la actividad reciente): ejecuta `python -m flask --app src.workdesk db upgrade`.
+**Si vienes de una versión anterior**, esta entrega incluye una migración (un índice del historial para la actividad reciente): ejecuta `python -m flask --app src.ticketnode db upgrade`.
 
 ---
 
@@ -97,7 +97,7 @@ La pestaña **Por semana** suma los tickets y las tareas de cada persona, en hor
 - **Pulsa un nombre** para ver de qué se compone. «Otros proyectos» son horas de proyectos que no puedes ver: no se dice cuáles.
 - **Desde un proyecto,** Supervisión abre la carga de sus personas con **Ver su carga por semana**.
 
-**Al asignar una tarea,** WorkDesk avisa si la persona estará ausente en esas fechas o si queda con más horas de las que tiene. La tarea se guarda igual: tú decides.
+**Al asignar una tarea,** TicketNode avisa si la persona estará ausente en esas fechas o si queda con más horas de las que tiene. La tarea se guarda igual: tú decides.
 
 ---
 
@@ -123,7 +123,7 @@ El personal tiene la opción **Ausencias** del menú (`/absences`): quién no es
 - **Registrar la de otra persona:** un Supervisor puede hacerlo con las de su equipo, y el Administrador, con las de todos. La persona recibe un aviso.
 - **El motivo es reservado.** Lo ven tú, tu Supervisor y el Administrador. Los demás ven tus días y la palabra «Reservado». Aun así, no escribas diagnósticos ni datos de salud en el detalle.
 - **Si cambian los planes,** usa **Editar** o **Anular**. Tu Supervisor recibe un aviso si cambian los días.
-- **Tus tickets siguen asignados a ti.** Al registrar la ausencia, WorkDesk te dice cuántos tienes en trabajo. Tu Supervisor ve ese número en el listado, con un enlace para repartirlos.
+- **Tus tickets siguen asignados a ti.** Al registrar la ausencia, TicketNode te dice cuántos tienes en trabajo. Tu Supervisor ve ese número en el listado, con un enlace para repartirlos.
 - **En un sprint** aparece cuántos días de trabajo perderá el equipo y quién falta. La capacidad la sigues decidiendo tú.
 
 ---
@@ -152,9 +152,9 @@ El listado de tickets, los reportes, la auditoría y los proyectos tienen dos bo
 - **CSV** va en UTF-8 y separado por comas, para importarlo en otra herramienta. En una hoja de cálculo configurada en español, abrirlo con doble clic puede dejar todo en una columna: usa Excel o la opción «Importar» de tu hoja de cálculo.
 - **Nada se ejecuta al abrir el archivo:** un texto que parece una fórmula (por ejemplo, un título que empieza por `=`) llega como texto. Es una defensa contra la inyección de fórmulas, un ataque conocido con las exportaciones.
 - **Cada exportación queda en la auditoría,** con quién la hizo, qué, en qué formato, cuántas filas y con qué filtros.
-- **Como mucho 50 000 filas.** Si son más, WorkDesk te pide acotar los filtros.
+- **Como mucho 50 000 filas.** Si son más, TicketNode te pide acotar los filtros.
 - **El archivo es una foto de un instante:** lo que otras personas crean mientras se escribe no se cuela a medias ni repite filas.
-- **Como mucho dos exportaciones a la vez.** Una exportación grande ocupa al servidor unos segundos; si ya hay dos en curso, WorkDesk te pide reintentar en unos segundos.
+- **Como mucho dos exportaciones a la vez.** Una exportación grande ocupa al servidor unos segundos; si ya hay dos en curso, TicketNode te pide reintentar en unos segundos.
 
 ---
 
@@ -171,7 +171,7 @@ El listado de tickets, los reportes, la auditoría y los proyectos tienen dos bo
 | Respaldos | Los más antiguos de la carpeta de respaldos, conservando los más recientes. | 14 respaldos |
 
 - **Antes de encender una, la pantalla te dice cuánto borraría hoy** con el plazo que tiene.
-- **Se conservan siempre** los tickets, su historial y la auditoría: son la historia y la evidencia de WorkDesk. Los logs tienen su propio límite, la rotación por tamaño.
+- **Se conservan siempre** los tickets, su historial y la auditoría: son la historia y la evidencia de TicketNode. Los logs tienen su propio límite, la rotación por tamaño.
 - **La aplica el planificador** (`run-scheduler`) en cada pasada, por tandas. Cada pasada que borra algo queda en la auditoría como «Retención aplicada», con cuánto borró de cada política, y `run-scheduler --once` lo informa en una línea («Retención: 4 elementos eliminados.»).
 - **Encenderla, apagarla o cambiar un plazo** queda en la auditoría como cualquier otro cambio de configuración.
 
@@ -179,7 +179,7 @@ El listado de tickets, los reportes, la auditoría y los proyectos tienen dos bo
 
 ## La configuración
 
-Desde **Administración**, el Administrador cambia sin tocar el `.env` los plazos, límites e interruptores de WorkDesk. Cada pantalla agrupa un tema:
+Desde **Administración**, el Administrador cambia sin tocar el `.env` los plazos, límites e interruptores de TicketNode. Cada pantalla agrupa un tema:
 
 | Pantalla | Qué se cambia |
 | --- | --- |
@@ -200,7 +200,7 @@ Desde **Administración**, el Administrador cambia sin tocar el `.env` los plazo
 - Si otra persona cambió la misma pantalla mientras la editabas, no se guarda nada y se avisa.
 - **Con el SLA apagado** no se muestra ni se avisa nada del SLA, pero se sigue calculando: al encenderlo, todo está al día.
 - **La auditoría** (**Administración → Auditoría**, solo el Administrador) reúne tres registros que nadie puede modificar ni borrar. **Administrativa** muestra quién cambió qué, con el antes y el después y el motivo. **Accesos** muestra cada inicio de sesión, cada intento fallido con su causa y cada cierre de sesión, con la IP. **Tickets** muestra todo lo que pasó en cada ticket, también lo interno. Se filtra por fechas, persona, tipo de acción, entidad, resultado, IP o número de ticket.
-- **Los avisos se apagan, no se inventan:** la pantalla de notificaciones solo permite apagar o encender los avisos que WorkDesk ya sabe enviar, así que ningún ajuste puede mandar algo interno a un Solicitante. Dos avisos son obligatorios.
+- **Los avisos se apagan, no se inventan:** la pantalla de notificaciones solo permite apagar o encender los avisos que TicketNode ya sabe enviar, así que ningún ajuste puede mandar algo interno a un Solicitante. Dos avisos son obligatorios.
 
 ---
 
@@ -243,7 +243,7 @@ Al importar usuarios, la última pantalla muestra la contraseña temporal de cad
 En **Nuevo proyecto**, **Usar una plantilla** abre la galería. Cada una trae sus estados, etiquetas y campos, y casi todas, las tareas con sus dependencias ya puestas.
 
 - **El nombre de una plantilla** lleva a su detalle: qué día empieza y termina cada tarea y a cuál espera.
-- **Usar esta plantilla** pide el nombre y el día en que empieza. WorkDesk calcula las demás fechas y se salta los fines de semana y los feriados.
+- **Usar esta plantilla** pide el nombre y el día en que empieza. TicketNode calcula las demás fechas y se salta los fines de semana y los feriados.
 - **Después todo se puede cambiar.** Las tareas nacen sin responsable, y el proyecto ya no depende de la plantilla.
 - **Guardar una propia:** un Supervisor o el Administrador abre un proyecto que gestiona y elige **Más acciones → Guardar como plantilla**. No se guardan las personas, las fechas, el avance, los comentarios ni los archivos. La verá todo el personal, así que conviene revisar los textos antes.
 - **Cambiarla:** guarda otro proyecto con el mismo nombre y acepta reemplazarla. Una que ya no sirve se archiva desde su detalle, y se puede restaurar.
@@ -253,8 +253,8 @@ En **Nuevo proyecto**, **Usar una plantilla** abre la galería. Cada una trae su
 **Nueva tarea**, en el encabezado del proyecto, pide solo el título. Quien participa en el proyecto crea tareas y edita las que creó o tiene asignadas; las demás las edita quien gestiona el proyecto.
 
 - **Subtareas:** hasta tres niveles. El avance de una tarea dividida se calcula con sus partes, según lo que dura cada una; el de las demás se informa en su página. Sus fechas también se calculan: del primer día al último de sus partes.
-- **Dependencias:** en la página de una tarea, quien gestiona el proyecto dice qué tiene que pasar antes, con una frase: «empieza cuando termina», «empieza junto con», «termina junto con» o «termina cuando empieza» otra tarea, y con días de espera si hacen falta. WorkDesk avisa si las fechas no lo cumplen o si alguien se adelanta, pero no lo impide.
-- **Estado, avance, fechas, prioridad y responsables** se cambian con un clic sobre cada dato. Una tarea con subtareas se termina cuando todas lo están: WorkDesk lo sugiere.
+- **Dependencias:** en la página de una tarea, quien gestiona el proyecto dice qué tiene que pasar antes, con una frase: «empieza cuando termina», «empieza junto con», «termina junto con» o «termina cuando empieza» otra tarea, y con días de espera si hacen falta. TicketNode avisa si las fechas no lo cumplen o si alguien se adelanta, pero no lo impide.
+- **Estado, avance, fechas, prioridad y responsables** se cambian con un clic sobre cada dato. Una tarea con subtareas se termina cuando todas lo están: TicketNode lo sugiere.
 - **Lista de verificación:** pasos cortos que se marcan con un clic.
 - **Bloquear** deja escrito qué impide avanzar, sin cambiar el estado.
 - **Conversación:** nombra a alguien con `@usuario` para avisarle. Siempre es interna: ningún Solicitante la ve.
@@ -273,7 +273,7 @@ En **Nuevo proyecto**, **Usar una plantilla** abre la galería. Cada una trae su
 - **Cada barra** es una tarea sobre sus días, del color de su estado. Una bandera es un hito, y el signo de exclamación, una tarea atrasada.
 - **Moverte:** las flechas cambian de mes o de semana y **Hoy** vuelve a la fecha actual.
 - **«+3 más»** aparece cuando un día tiene más tareas de las que caben. Haz clic y verás la semana completa.
-- **Elegir qué ver:** a la derecha, marca o desmarca las tareas, los hitos, solo las tuyas, las hechas y cada proyecto. WorkDesk lo recuerda en tu cuenta.
+- **Elegir qué ver:** a la derecha, marca o desmarca las tareas, los hitos, solo las tuyas, las hechas y cada proyecto. TicketNode lo recuerda en tu cuenta.
 - **Haz clic en una tarea** para abrirla a un lado y cambiarla sin salir del calendario.
 - **En el celular,** cada semana es una lista.
 
@@ -298,7 +298,7 @@ Cada proyecto puede tener datos que los demás no necesitan. Los define quien ge
 - **Desde un ticket,** el panel **Proyecto** lo vincula a una tarea que ya existe o crea una nueva. Solo muestra las tareas de los proyectos que puedes ver.
 - **Desde una tarea, Tickets y equipos → Gestionar** busca un ticket o un equipo para vincularlo, o crea un ticket con el título y la descripción de la tarea. Revísalos: quien lo solicita los verá.
 - **Una tarea por equipo:** en **Nueva tarea**, el enlace **Crea una tarea por cada uno** deja elegir varios equipos. Con «Renovar» se crea «Renovar NB-012 (Notebook Dell...)» para cada uno.
-- Cerrar un ticket no cambia sus tareas. Cuando todos los de una tarea están cerrados, WorkDesk sugiere terminarla.
+- Cerrar un ticket no cambia sus tareas. Cuando todos los de una tarea están cerrados, TicketNode sugiere terminarla.
 
 ### La Lista, el Tablero, la Tabla y el Gantt
 
@@ -373,7 +373,7 @@ Son para los proyectos **Scrum** y **Kanban**, en la pestaña **Versiones**. Una
 La primera tarjeta del **Resumen**, **Cómo va**, tiene dos partes: lo que cuenta quien gestiona el proyecto y lo que dicen sus fechas.
 
 - **Contarlo:** pulsa **Contar cómo va**, elige *En plazo*, *En riesgo* o *Atrasado* y escribe una o dos frases. No se puede cambiar después: si algo cambia, cuéntalo de nuevo. Todas quedan en **Ver todas las actualizaciones**.
-- **Según sus fechas:** WorkDesk mira cuántas de las tareas que quedan están vencidas y cuánto se corrió el término desde la última línea base. Siempre dice por qué. Si no coincide con lo que contaste, no está mal: tú sabes cosas que las fechas no dicen.
+- **Según sus fechas:** TicketNode mira cuántas de las tareas que quedan están vencidas y cuánto se corrió el término desde la última línea base. Siempre dice por qué. Si no coincide con lo que contaste, no está mal: tú sabes cosas que las fechas no dicen.
 - **Un recordatorio por semana:** en los proyectos de equipo en curso, sus Responsables reciben un aviso si pasan siete días sin contarlo.
 - **Para una reunión:** en **Datos del proyecto**, pulsa **Informe para imprimir**. Es una hoja con todo lo importante, que también puedes guardar como PDF.
 
@@ -400,14 +400,14 @@ La pestaña **Documentos** de un proyecto tiene dos vistas: **Páginas**, lo que
 - **Nuevo documento:** elige si es un acta, una especificación, un manual u otro. Los tres primeros traen un esquema para no empezar en blanco.
 - **El formato:** los botones **Título**, **Lista**, **Pasos** y **Negrita** ponen los signos por ti. También puedes escribirlos: `## ` hace un título, `- ` una lista, `1. ` unos pasos y `**así**`, negrita.
 - **Todos los que participan** pueden corregir cualquier documento. No se pierde nada: a la derecha están todas las versiones, con quién y cuándo. Abre una y pulsa **Recuperar esta** para volver a ella.
-- **Si alguien guardó mientras escribías,** WorkDesk te avisa y tu texto sigue ahí. Si guardas otra vez, queda como la versión siguiente.
+- **Si alguien guardó mientras escribías,** TicketNode te avisa y tu texto sigue ahí. Si guardas otra vez, queda como la versión siguiente.
 - **Descargar** entrega el texto en un archivo `.md`. **Archivar** lo saca de la lista sin borrarlo.
 
 ### Los riesgos, los problemas y las decisiones
 
 La pestaña **Riesgos** guarda lo que puede afectar al proyecto y no es una tarea:
 
-- **Riesgo:** algo que podría pasar. Dices qué tan probable es y cuánto afectaría, y WorkDesk calcula si es Alto, Medio o Bajo.
+- **Riesgo:** algo que podría pasar. Dices qué tan probable es y cuánto afectaría, y TicketNode calcula si es Alto, Medio o Bajo.
 - **Supuesto:** algo que das por cierto sin haberlo comprobado.
 - **Problema:** algo que ya está pasando.
 - **Decisión:** lo que se decidió, o falta decidir, y por qué. Sirve meses después, cuando nadie recuerda el motivo.
@@ -420,7 +420,7 @@ Lo abierto más grave se ve también en el Resumen del proyecto y en su informe.
 
 La pestaña **Automatización** reúne dos cosas.
 
-**Las tareas que se repiten.** «Revisar los respaldos cada lunes»: la programas una vez y WorkDesk la crea el día que toca, con sus responsables.
+**Las tareas que se repiten.** «Revisar los respaldos cada lunes»: la programas una vez y TicketNode la crea el día que toca, con sus responsables.
 
 - **Programar una tarea:** ponle título, elige cada cuánto (cada día laboral, por semanas o por meses) y cuántos días hay para terminarla.
 - **Si cae en feriado o en fin de semana,** se crea el siguiente día laboral.
@@ -476,7 +476,7 @@ Cuando el Administrador agrega un feriado, ninguna tarea se mueve sola. El **Res
 
 ### Mover una tarea
 
-Cambia sus fechas desde la Lista, la Tabla, el panel o su página, o arrastra su barra en el Gantt. Si otras dependen de ella, WorkDesk las mueve por ti, pero antes te muestra qué va a pasar:
+Cambia sus fechas desde la Lista, la Tabla, el panel o su página, o arrastra su barra en el Gantt. Si otras dependen de ella, TicketNode las mueve por ti, pero antes te muestra qué va a pasar:
 
 - **La vista previa** dice qué tareas se mueven, sus fechas de antes y después, y si cambia el término del proyecto. Nada cambia hasta que pulsas **Aplicar**.
 - **Solo las posterga.** Si adelantas una tarea, las demás se quedan donde estaban. Cada una conserva los días laborales que dura.
@@ -557,14 +557,14 @@ Si dos personas actúan sobre el mismo ticket a la vez, la segunda recibe un avi
 
 ## Recorrido de prueba
 
-Una lista de comprobación, de media hora si la sigues entera, para ver con tus propios ojos lo que hace WorkDesk en `v1.0.0`. Parte de una instalación terminada: los pasos 1 a 8 de la [preparación inicial](16_instalacion_y_operacion.md#preparación-inicial), es decir, con los usuarios de demostración (personas de cada rol), las categorías y ubicaciones de la demostración y los tickets de ejemplo ya cargados. Si prefieres no cargar los tickets de ejemplo, crea algunos a mano desde **Crear ticket**.
+Una lista de comprobación, de media hora si la sigues entera, para ver con tus propios ojos lo que hace TicketNode en `v1.0.0`. Parte de una instalación terminada: los pasos 1 a 8 de la [preparación inicial](16_instalacion_y_operacion.md#preparación-inicial), es decir, con los usuarios de demostración (personas de cada rol), las categorías y ubicaciones de la demostración y los tickets de ejemplo ya cargados. Si prefieres no cargar los tickets de ejemplo, crea algunos a mano desde **Crear ticket**.
 
 ### Tener tickets con los que probar
 
-Para ver la paginación, la búsqueda, los filtros y los historiales hacen falta muchos tickets. WorkDesk incluye un comando opcional que carga 108 tickets de demostración:
+Para ver la paginación, la búsqueda, los filtros y los historiales hacen falta muchos tickets. TicketNode incluye un comando opcional que carga 108 tickets de demostración:
 
 ```bash
-python -m flask --app src.workdesk seed-demo-tickets
+python -m flask --app src.ticketnode seed-demo-tickets
 ```
 
 **Antes de ejecutarlo** necesitas:
@@ -583,7 +583,7 @@ python -m flask --app src.workdesk seed-demo-tickets
 - Dos más, también al final, con archivos adjuntos reales (de texto: un registro de errores de un Solicitante, un diagnóstico del equipo y una lista `.csv` del ticket), guardados en `instance/uploads`. Así se puede probar la descarga y comprobar que los archivos de una nota interna no los ve el Solicitante.
 - Siete más, al final de todo, recorren la resolución y el cierre: uno **Resuelto** esperando que la solicitante lo confirme (ella ve el aviso «¿Tu solicitud quedó resuelta?»), uno que la solicitante **confirmó** y se cerró con el motivo «Resolución validada», uno que la solicitante **rechazó** («Sigo sin poder entrar...») y que el técnico resolvió por segunda vez, un **cierre directo** sin solicitante (una mantención rutinaria), una **cancelación** (cierre directo con ese motivo), uno **Resuelto sin solicitante** que cerró un Supervisor con un **cierre excepcional** y uno que se cerró y el personal **reabrió** porque el problema volvió. Así la pestaña **Cerrados** tiene tickets y se puede probar cada camino.
 - Cuatro más, al final de todo, con **duplicados y relaciones**: dos tickets de la bodega que repiten el del wifi (el personal los marca como duplicados y se cierran con el motivo «Duplicado», dejando al ticket del wifi como principal de ambos) y dos tickets que el personal relaciona con otros sin ser duplicados (una impresora y el wifi de la sala de reuniones). Solo el personal ve las relaciones.
-- Fechas repartidas hasta unas nueve semanas atrás, **relativas al día en que lo ejecutes** y medidas en **tiempo laboral**: «hace 3 días» son tres días laborales antes de hoy, cada ticket se crea dentro de la jornada y los pasos posteriores del personal avanzan en horas laborales (el reloj salta noches, fines de semana y feriados). La jornada es la del calendario laboral vigente: el que guarde el Administrador en **Administración → SLA** o, si no hay ninguno, el de por defecto (lunes a viernes de 09:00 a 18:00, que se define en `DEMO_CALENDAR`, en `src/workdesk/worktime.py`). Nada queda fuera de ese calendario ni en el futuro, y si lo ejecutas un fin de semana, cuenta desde el último día laboral. Así los filtros por fecha y «Recién actualizados» se ven vivos en cualquier demostración.
+- Fechas repartidas hasta unas nueve semanas atrás, **relativas al día en que lo ejecutes** y medidas en **tiempo laboral**: «hace 3 días» son tres días laborales antes de hoy, cada ticket se crea dentro de la jornada y los pasos posteriores del personal avanzan en horas laborales (el reloj salta noches, fines de semana y feriados). La jornada es la del calendario laboral vigente: el que guarde el Administrador en **Administración → SLA** o, si no hay ninguno, el de por defecto (lunes a viernes de 09:00 a 18:00, que se define en `DEMO_CALENDAR`, en `src/ticketnode/worktime.py`). Nada queda fuera de ese calendario ni en el futuro, y si lo ejecutas un fin de semana, cuenta desde el último día laboral. Así los filtros por fecha y «Recién actualizados» se ven vivos en cualquier demostración.
 
 **Cómo se comporta**
 
@@ -594,21 +594,21 @@ python -m flask --app src.workdesk seed-demo-tickets
 - Se niega a ejecutarse con `APP_ENV=production`.
 - Los tickets que no avanzaron en el flujo quedan en `Nuevo`. Los de la resolución y el cierre quedan Resueltos o Cerrados, así que la pestaña **Cerrados** tiene contenido. El comando necesita que `seed-catalogs` haya cargado las transiciones entre estados y los tipos de relación: si cargaste los catálogos antes de esta versión, ejecútalo de nuevo (no duplica nada).
 
-**Cómo mejorarlo.** Los textos están separados de la lógica: para cambiar un título, una prioridad o la antigüedad de un ticket, o para añadir más, se edita la lista de [`src/workdesk/seeds/demo_tickets_data.py`](../src/workdesk/seeds/demo_tickets_data.py) sin tocar el código que los carga. En el mismo archivo, `DEMO_CALENDAR` define los días laborales, la jornada y los feriados con los que se fechan los tickets (las horas de creación deben caer dentro de la jornada). Al volver a ejecutar el comando, los tickets ya cargados solo refrescan sus fechas: un cambio de texto, categoría o prioridad en la lista se ve en los tickets **nuevos** (los que tengan otra `clave`), pero no en los ya cargados. Para ver esos cambios en tickets existentes, recrea la base de desarrollo y vuelve a cargar los datos. Una vez cargado un ticket, no cambies su `clave`: es lo que lo identifica.
+**Cómo mejorarlo.** Los textos están separados de la lógica: para cambiar un título, una prioridad o la antigüedad de un ticket, o para añadir más, se edita la lista de [`src/ticketnode/seeds/demo_tickets_data.py`](../src/ticketnode/seeds/demo_tickets_data.py) sin tocar el código que los carga. En el mismo archivo, `DEMO_CALENDAR` define los días laborales, la jornada y los feriados con los que se fechan los tickets (las horas de creación deben caer dentro de la jornada). Al volver a ejecutar el comando, los tickets ya cargados solo refrescan sus fechas: un cambio de texto, categoría o prioridad en la lista se ve en los tickets **nuevos** (los que tengan otra `clave`), pero no en los ya cargados. Para ver esos cambios en tickets existentes, recrea la base de desarrollo y vuelve a cargar los datos. Una vez cargado un ticket, no cambies su `clave`: es lo que lo identifica.
 
-**Empezar de cero.** Recrear la base **borra todo lo que contiene** (usuarios, categorías, tickets...), así que hazlo solo en tu entorno de prueba. Detén WorkDesk (`Ctrl+C`) y, desde la consola de PostgreSQL como `postgres` (ver [Configuración de PostgreSQL](16_instalacion_y_operacion.md#configuración-de-postgresql)), ejecuta:
+**Empezar de cero.** Recrear la base **borra todo lo que contiene** (usuarios, categorías, tickets...), así que hazlo solo en tu entorno de prueba. Detén TicketNode (`Ctrl+C`) y, desde la consola de PostgreSQL como `postgres` (ver [Configuración de PostgreSQL](16_instalacion_y_operacion.md#configuración-de-postgresql)), ejecuta:
 
 ```sql
-DROP DATABASE workdesk_dev;
-CREATE DATABASE workdesk_dev OWNER workdesk_app;
+DROP DATABASE ticketnode_dev;
+CREATE DATABASE ticketnode_dev OWNER ticketnode_app;
 ```
 
-Después repite la [preparación inicial](16_instalacion_y_operacion.md#preparación-inicial) desde el paso 1. `DROP DATABASE` falla si queda alguna conexión abierta: cierra WorkDesk y cualquier herramienta (pgAdmin, `psql`) conectada a esa base.
+Después repite la [preparación inicial](16_instalacion_y_operacion.md#preparación-inicial) desde el paso 1. `DROP DATABASE` falla si queda alguna conexión abierta: cierra TicketNode y cualquier herramienta (pgAdmin, `psql`) conectada a esa base.
 
 ### Artículos de demostración
 
 ```bash
-python -m flask --app src.workdesk seed-demo-articles
+python -m flask --app src.ticketnode seed-demo-articles
 ```
 
 Carga 11 artículos de ejemplo con los servicios reales: publicados y borradores, públicos y privados, destacados y de distintas categorías. Si ya cargaste los tickets de demostración, vincula cinco artículos con su ticket. Necesita `seed-catalogs` y `seed-demo`, usa las categorías `Redes`, `Hardware`, `Correo` e `Impresoras` si existen (si no, la de respaldo, y te avisa), no repite un artículo ya cargado y no se ejecuta con `APP_ENV=production`.
@@ -616,7 +616,7 @@ Carga 11 artículos de ejemplo con los servicios reales: publicados y borradores
 ### Activos de demostración
 
 ```bash
-python -m flask --app src.workdesk seed-demo-assets
+python -m flask --app src.ticketnode seed-demo-assets
 ```
 
 Carga 32 equipos (notebooks, impresoras, teléfonos, equipos de red y un servidor) con quién los tiene, quién los tuvo y desde cuándo. Hay de todo: disponibles, en reparación, uno extraviado, dos dados de baja, cuatro con «Revisar reemplazo» y dos con la garantía por vencer. Si ya cargaste los tickets de demostración, une cada equipo con los suyos: la impresora `IMP-0401` tiene tres. Necesita `seed-demo`, no repite un activo ya cargado y no se ejecuta con `APP_ENV=production`.
@@ -624,7 +624,7 @@ Carga 32 equipos (notebooks, impresoras, teléfonos, equipos de red y un servido
 ### Proyectos de demostración
 
 ```bash
-python -m flask --app src.workdesk seed-demo-projects
+python -m flask --app src.ticketnode seed-demo-projects
 ```
 
 Carga cinco proyectos con 82 tareas, de todas las formas de trabajar. Las fechas se cuentan desde el día en que lo ejecutas, así que siempre hay algo hecho, algo en curso y algo atrasado. Sus tareas dependen unas de otras, y hay una dependencia que no se cumple, para ver cómo se avisa, y una tarea con fecha fija.
@@ -642,7 +642,7 @@ Si ya cargaste los tickets y los equipos de demostración, une cada tarea con lo
 ### Ausencias de demostración
 
 ```bash
-python -m flask --app src.workdesk seed-demo-absences
+python -m flask --app src.ticketnode seed-demo-absences
 ```
 
 Carga cinco ausencias, contadas desde el día en que lo ejecutas: la de `felipe.araya`, en curso y registrada por su Supervisor; medio día de `diego.soto`; las vacaciones de `valentina.pizarro`; dos días de `marcela.rojas`; y unas vacaciones de `francisca.munoz` que ya pasaron. No toca a quien ya tiene alguna ausencia registrada. Necesita `seed-demo` y no se ejecuta en producción.
@@ -675,13 +675,13 @@ Tu cuenta de Administrador es la que creaste con `create-admin`. Para cambiar de
 12. **Estados y transiciones:** en **Administración → Estados y transiciones** ves los seis estados con cuántos tickets hay en cada uno. Pulsa **Editar** en `En progreso`, cámbiale el nombre a `En curso` y guarda: el nuevo nombre aparece en el listado, el detalle y los botones, pero el historial de los tickets que ya pasaron por ahí conserva el que tenía entonces. Prueba a ponerle a otro estado un nombre que ya existe: lo rechaza. Más abajo están las transiciones, agrupadas por estado de origen, con quién ejecuta cada una. Algunas llevan la etiqueta **Protegida** (pasa el cursor para ver por qué): por ejemplo, confirmar la solución no se puede deshabilitar. Deshabilita **Iniciar trabajo** desde `Nuevo`: pide confirmación y, desde ahora, ese botón no se ofrece a los tickets `Nuevo`. Fíjate en el mismo botón desde `Asignado`: ahora aparece como **Protegida**, porque deshabilitarlo también dejaría `En progreso` sin camino de entrada desde `Nuevo`. Vuelve a habilitar la primera con **Habilitar**. Cada cambio queda registrado en la auditoría administrativa (**Administración → Auditoría**, paso 9 de la sección 6).
 13. **Calendario laboral:** en **Administración → SLA** ves el calendario laboral. Mientras no hayas guardado ninguno dice **Por defecto (sin configurar)**: lunes a viernes de 09:00 a 18:00, sin feriados. Pulsa **Configurar calendario**. El horario de cada día es un texto: déjale al viernes `09:00-17:00` y escribe en el sábado `10:00-12:00`; si quieres una pausa de almuerzo, usa `09:00-13:00, 14:00-18:00`. En **Feriados** escribe uno por línea, por ejemplo `25-12-2026 Navidad` (también vale `2026-12-25`). Guarda: la pantalla pasa a decir **Configurado · versión 1** y resume el horario («Lunes a jueves · 09:00–18:00», «Viernes · 09:00–17:00»…). Vuelve a configurarlo, cambia una hora y guarda: ahora hay una **versión 2** y la 1 queda en la tabla de versiones como **Anterior**, tal como se guardó. Prueba a escribir `mañana` en un día, una hora de fin anterior a la de inicio, dos franjas que se solapan o un feriado sin nombre: cada error aparece junto a su campo y lo escrito no se pierde. Para ver el control de versiones, abre **Configurar calendario** en dos pestañas, guarda en una y luego en la otra: la segunda avisa de que otra persona guardó mientras editabas y no pisa el cambio. Si no cambias nada y guardas, avisa de que no hay cambios y no crea una versión. Si ejecutas `seed-demo-tickets` de nuevo con un calendario guardado, las fechas de los tickets de demostración respetan sus franjas y sus feriados.
 14. **Objetivos de SLA:** en **Administración → SLA** ves, sobre el calendario, la tarjeta **Objetivos por prioridad** con una fila por prioridad: primera respuesta, resolución, umbral de aviso y si el reloj se pausa mientras el ticket está en espera. Si ejecutaste `seed-catalogs`, ya traen los valores iniciales (por ejemplo, Crítica: 30 min / 4 h / 75 %); si la tarjeta dice **Sin definir** en alguna, usa **Definir** o ejecuta `seed-catalogs` (no pisa nada). Pulsa **Editar** en `Alta`. Las duraciones se escriben como las dirías: `30 min`, `4 h` o `1 h 30 min` (son horas laborales: solo cuentan dentro del calendario). Cámbiale la resolución a `1 h 30 min` y guarda: pasa a mostrarse así en la tabla. Prueba a escribir `4` (te pide la unidad), `1,5 h` (no admite decimales), `2 días` (no admite días), una primera respuesta mayor que la resolución, o un umbral de `0` o de `101`: cada error aparece junto a su campo y todos a la vez, y lo escrito no se pierde. Vacía **Primera respuesta** para dejarla sin objetivo (la tabla dice «Sin objetivo») y desmarca la pausa para ver «No». Pulsa **Desactivar** en `Baja`: pide confirmación con un motivo opcional y la fila queda atenuada como **Inactiva** (esa prioridad ya no tiene SLA); **Reactivar** la devuelve con los mismos objetivos. Para ver el control de ediciones simultáneas, abre **Editar** en dos pestañas, guarda en una y luego en la otra: la segunda avisa de que otra persona modificó los objetivos y no pisa el cambio. Cada cambio queda en la auditoría administrativa. Los objetivos se aplican a los tickets de forma automática (ver el paso siguiente).
-15. **SLA de un ticket:** además de verlo en la interfaz (paso 18), puedes comprobarlo con un comando. Crea un ticket de prioridad **Alta** y apunta su número. En la terminal ejecuta `python -m flask --app src.workdesk sla-status 12` (cambia 12 por el número). Verás la prioridad, `SLA: dentro de plazo`, lo consumido (`0 min de 6 h`), cuándo vence y la lista de períodos con uno solo, **vigente**. Después prueba, volviendo a ejecutar el comando tras cada paso: **Iniciar trabajo** y **Poner en espera** (aparece un período nuevo y `SLA: pausado`: el tiempo en espera no cuenta), **Reactivar** (otro período, otra vez corriendo), **Cambiar prioridad** a Crítica con un motivo (se cierra el período y se abre otro con el objetivo de 4 h, descontando lo ya consumido: el reloj no se reinicia) y **Resolver** (el último período se cierra y el reloj se detiene). Si **Reabres** el ticket, sigue contando donde iba. El SLA corre solo en horario laboral del calendario: de noche y en fin de semana el consumo no avanza. Si cargaste tickets de demostración, `sla-status` también funciona con ellos (los de más días suelen salir vencidos).
-16. **Notificaciones:** en la barra superior, a la izquierda de tu nombre, hay una **campana**. Los avisos reales los generan los eventos de un ticket (ver el paso 17); para ver el centro sin provocar nada, carga avisos de ejemplo: con tickets ya cargados, ejecuta en la terminal `python -m flask --app src.workdesk seed-demo-notifications --username TU_USUARIO` (cambia `TU_USUARIO` por el usuario con el que entraste) y recarga la página: la campana muestra un **número azul** con los avisos sin leer. Púlsala: abre **Notificaciones** (también está en el menú lateral). Las no leídas tienen un punto y un fondo azul suave. Prueba **No leídas** (solo esas), **Marcar como leída** en una (el número baja), el título de una que tenga ticket (la marca como leída y abre el ticket) y **Marcar todas como leídas** (el número desaparece). Con la página abierta el número se actualiza solo cada 30 segundos. Cada persona ve solo los suyos: los avisos de ejemplo se crean por persona y el contador de cada una es independiente (los del personal hablan de asignaciones y SLA; los de un Solicitante, de cambios de estado y de la solución de su ticket). **La campana no mantiene viva una sesión abandonada:** su consulta automática no cuenta como actividad. Para verlo sin esperar media hora, pon `SESSION_IDLE_MINUTES=1` en tu `.env`, reinicia WorkDesk, entra y deja una página abierta, sin tocar nada, durante más de un minuto (la campana seguirá consultando sola); al pulsar cualquier enlace vuelves al login con «Tu sesión expiró». Devuelve el valor a `30` al terminar.
+15. **SLA de un ticket:** además de verlo en la interfaz (paso 18), puedes comprobarlo con un comando. Crea un ticket de prioridad **Alta** y apunta su número. En la terminal ejecuta `python -m flask --app src.ticketnode sla-status 12` (cambia 12 por el número). Verás la prioridad, `SLA: dentro de plazo`, lo consumido (`0 min de 6 h`), cuándo vence y la lista de períodos con uno solo, **vigente**. Después prueba, volviendo a ejecutar el comando tras cada paso: **Iniciar trabajo** y **Poner en espera** (aparece un período nuevo y `SLA: pausado`: el tiempo en espera no cuenta), **Reactivar** (otro período, otra vez corriendo), **Cambiar prioridad** a Crítica con un motivo (se cierra el período y se abre otro con el objetivo de 4 h, descontando lo ya consumido: el reloj no se reinicia) y **Resolver** (el último período se cierra y el reloj se detiene). Si **Reabres** el ticket, sigue contando donde iba. El SLA corre solo en horario laboral del calendario: de noche y en fin de semana el consumo no avanza. Si cargaste tickets de demostración, `sla-status` también funciona con ellos (los de más días suelen salir vencidos).
+16. **Notificaciones:** en la barra superior, a la izquierda de tu nombre, hay una **campana**. Los avisos reales los generan los eventos de un ticket (ver el paso 17); para ver el centro sin provocar nada, carga avisos de ejemplo: con tickets ya cargados, ejecuta en la terminal `python -m flask --app src.ticketnode seed-demo-notifications --username TU_USUARIO` (cambia `TU_USUARIO` por el usuario con el que entraste) y recarga la página: la campana muestra un **número azul** con los avisos sin leer. Púlsala: abre **Notificaciones** (también está en el menú lateral). Las no leídas tienen un punto y un fondo azul suave. Prueba **No leídas** (solo esas), **Marcar como leída** en una (el número baja), el título de una que tenga ticket (la marca como leída y abre el ticket) y **Marcar todas como leídas** (el número desaparece). Con la página abierta el número se actualiza solo cada 30 segundos. Cada persona ve solo los suyos: los avisos de ejemplo se crean por persona y el contador de cada una es independiente (los del personal hablan de asignaciones y SLA; los de un Solicitante, de cambios de estado y de la solución de su ticket). **La campana no mantiene viva una sesión abandonada:** su consulta automática no cuenta como actividad. Para verlo sin esperar media hora, pon `SESSION_IDLE_MINUTES=1` en tu `.env`, reinicia TicketNode, entra y deja una página abierta, sin tocar nada, durante más de un minuto (la campana seguirá consultando sola); al pulsar cualquier enlace vuelves al login con «Tu sesión expiró». Devuelve el valor a `30` al terminar.
 17. **Avisos reales:** necesitas dos personas a la vez (un navegador normal y una ventana de incógnito). Como Administrador (o Supervisor), abre un ticket de `paula.contreras` y pulsa **Asignar**: asígnalo a `diego.soto`. En la otra ventana, entra como `paula.contreras`: la campana muestra un **1** y el aviso dice que el ticket ya tiene técnico. Entra como `diego.soto`: tiene el aviso «Ticket asignado». Ahora, como `diego.soto`, pulsa **Iniciar trabajo** y **Resolver**: `paula.contreras` recibe «Ticket en progreso» y después «Revisa la solución»; tú, que no hiciste esos cambios, ya no recibes nada. Como `paula.contreras`, comenta en el ticket: `diego.soto` recibe «Respuesta del solicitante». Escribe una **nota interna** como Administrador: la recibe `diego.soto` y `paula.contreras` no recibe nada (ni el texto de la nota). Los avisos nunca copian el contenido de los comentarios: dicen quién escribió y en qué ticket.
 18. **Indicadores de SLA:** abre **Tickets**. Junto a Estado y Prioridad hay un filtro **SLA** y la tabla tiene una columna **SLA** con una insignia por ticket (verde «Dentro de SLA», ámbar «Próximo a vencer», roja «Vencido», gris «Pausado» o «Sin SLA») y, debajo, el tiempo laboral que queda o que se pasó. Elige **Vencido** en el filtro y pulsa **Filtrar**: quedan solo los vencidos y los contadores de las pestañas cambian con ellos. En **Ordenar por** elige **SLA más urgente**: primero los que vencen antes. Abre un ticket: bajo el **Resumen** hay una tarjeta **SLA** con la barra de consumo, cuándo vence y, plegados, sus **Períodos**. Ahora **Cambiar prioridad** en uno con el SLA vencido o próximo a vencer: arriba aparece una **alerta** que avisa antes de confirmar. Bájale la prioridad (con un motivo): los Supervisores del grupo del ticket (o todos, si no tiene grupo) reciben el aviso «Prioridad bajada con el SLA en riesgo». Si tus tickets de ejemplo son anteriores a esta versión y no ves «Próximo a vencer», ejecuta antes `sla-rebuild`.
 19. **Planificador (avisos de SLA y cierre automático):** se prueba en una segunda terminal y tiene un detalle: si tu base ya tenía tickets antes de actualizar a esta versión, la migración dejó como «ya avisados» los SLA que entonces estaban vencidos (para que la primera ejecución no te llene de avisos atrasados), así que el comando diría `0` en todo. Para ver los avisos hay que reiniciar esa marca en unos pocos períodos. Con `seed-demo-tickets` cargado:
 
-    1. Abre `psql` conectado a `workdesk_dev` y ejecuta, una tras otra, estas dos sentencias (la primera elige hasta 3 SLA vencidos de tickets con técnico asignado; la segunda, hasta 2 próximos a vencer):
+    1. Abre `psql` conectado a `ticketnode_dev` y ejecuta, una tras otra, estas dos sentencias (la primera elige hasta 3 SLA vencidos de tickets con técnico asignado; la segunda, hasta 2 próximos a vencer):
 
        ```sql
        UPDATE tickets_sla_periodos
@@ -705,7 +705,7 @@ Tu cuenta de Administrador es la que creaste con `create-admin`. Para cambiar de
        ```
 
        Responden `UPDATE 3` y `UPDATE 2` (menos si tu demostración tiene menos casos de cada tipo).
-    2. En otra terminal (carpeta del proyecto, entorno virtual activado) ejecuta `python -m flask --app src.workdesk run-scheduler --once`. Imprime una línea como `SLA próximo a vencer: 2. SLA vencido: 3. Tickets cerrados automáticamente: 0. Errores: 0.` (los números son los de los dos `UPDATE`).
+    2. En otra terminal (carpeta del proyecto, entorno virtual activado) ejecuta `python -m flask --app src.ticketnode run-scheduler --once`. Imprime una línea como `SLA próximo a vencer: 2. SLA vencido: 3. Tickets cerrados automáticamente: 0. Errores: 0.` (los números son los de los dos `UPDATE`).
     3. Ejecútalo otra vez: todo `0`, porque ya avisó y no repite.
     4. Entra como `marcela.rojas` (Supervisor) y abre **Notificaciones**: están los avisos «SLA vencido» y «SLA próximo a vencer» con el nombre de cada ticket. Abre uno de los vencidos: en su historial aparece **SLA vencido**, hecho por **Sistema** (el incumplimiento queda registrado; solo lo ve el personal). Entra como el técnico asignado a uno de esos tickets (por ejemplo `diego.soto`): solo ve el de su ticket. Un Solicitante no recibe ninguno.
     5. **Cierre automático:** como Técnico, abre un ticket y pulsa **Resolver**. En `psql`: `UPDATE tickets SET fecha_resolucion = now() - interval '25 hours' WHERE public_id = '12';` (cambia `12` por su número; responde `UPDATE 1`). Ejecuta de nuevo el comando: ahora dice `Tickets cerrados automáticamente: 1`. El ticket queda **Cerrado** con motivo «Inactividad», el historial dice «Ticket cerrado» hecho por **Sistema** y su solicitante y su técnico reciben «Ticket cerrado automáticamente». Se puede reabrir como cualquier otro.
@@ -1032,10 +1032,10 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 ### 9. El detalle del ticket, los archivos y el celular
 
 1. **Pestañas.** Abre el ticket #64 como `marcela.rojas`: **Conversación**, **Archivos** e **Historial**. La pestaña elegida queda en la dirección, así que recargar la página la conserva. El historial es una línea de tiempo con un filtro por tipo de evento.
-2. **Visor de imágenes.** En **Archivos**, arrastra una captura de pantalla al recuadro de subida (los tickets de demostración solo traen archivos de texto) y pulsa su miniatura: se abre el visor de WorkDesk, con zoom, rotación y galería, y se cierra con Escape. **Descargar todo** baja un ZIP con lo que esa persona puede ver.
+2. **Visor de imágenes.** En **Archivos**, arrastra una captura de pantalla al recuadro de subida (los tickets de demostración solo traen archivos de texto) y pulsa su miniatura: se abre el visor de TicketNode, con zoom, rotación y galería, y se cierra con Escape. **Descargar todo** baja un ZIP con lo que esa persona puede ver.
 3. **Confirmaciones en un modal.** Pulsa **Resolver** en un ticket En progreso: la confirmación se abre en una ventana sobre la página. En un ticket Resuelto, pulsa **Cerrar sin validación** (en **Más acciones**) y confirma sin escribir el motivo, que es obligatorio: el error aparece en la misma ventana. Con el JavaScript apagado, los mismos enlaces abren la pantalla de siempre.
 4. **Sugerencias al crear un ticket.** Como `lorena.torres`, en **Crear ticket** escribe `impresora` en el título: debajo aparecen artículos de la base de conocimiento que podrían resolverlo antes de crear nada.
-5. **En el celular.** Abre WorkDesk en un teléfono (o en las herramientas del navegador, con la vista de celular): el menú lateral se vuelve un panel, las tablas se convierten en tarjetas y ninguna pantalla se desplaza de lado.
+5. **En el celular.** Abre TicketNode en un teléfono (o en las herramientas del navegador, con la vista de celular): el menú lateral se vuelve un panel, las tablas se convierten en tarjetas y ninguna pantalla se desplaza de lado.
 6. **El tema claro u oscuro.** Abre el menú de tu nombre (arriba a la derecha): en **Tema** elige **Oscuro** y la pantalla cambia al instante, sin recargar. La elección se guarda en tu cuenta, así que la verás igual en otro navegador; también se elige en **Mi cuenta → Apariencia**, que funciona aunque el navegador no tenga JavaScript. **Sistema** (lo que tiene una cuenta nueva) sigue al tema de tu equipo, también si cambia con la página abierta. Al cerrar la sesión, el Login se ve con el tema de quien acaba de salir.
 
 ### Lo que todavía no verás

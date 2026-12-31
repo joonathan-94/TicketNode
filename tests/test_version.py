@@ -1,4 +1,4 @@
-"""La versión de WorkDesk (`src/workdesk/version.py`): un solo número, el mismo en todas partes.
+"""La versión de TicketNode (`src/ticketnode/version.py`): un solo número, el mismo en todas partes.
 
 La ve el Administrador en «Estado del sistema» y la dice el README. No aparece en `/health`,
 que es público: la versión exacta solo le sirve a quien busca un fallo conocido de ella.
@@ -7,7 +7,7 @@ que es público: la versión exacta solo le sirve a quien busca un fallo conocid
 import re
 from pathlib import Path
 
-from src.workdesk.version import VERSION
+from src.ticketnode.version import VERSION
 from tests.ticket_helpers import login
 
 ROOT = Path(__file__).resolve().parent.parent

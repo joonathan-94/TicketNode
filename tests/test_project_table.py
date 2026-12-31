@@ -5,14 +5,14 @@ from decimal import Decimal
 
 import pytest
 
-from src.workdesk.cleaning import parse_decimal
-from src.workdesk.extensions import db
-from src.workdesk.formatting import format_number
-from src.workdesk.models import FieldType, Prioridad, TaskCategory
-from src.workdesk.projects.fields import archive_field
-from src.workdesk.projects.labels import archive_label
-from src.workdesk.projects.service import set_archived
-from src.workdesk.tasks import table
+from src.ticketnode.cleaning import parse_decimal
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import format_number
+from src.ticketnode.models import FieldType, Prioridad, TaskCategory
+from src.ticketnode.projects.fields import archive_field
+from src.ticketnode.projects.labels import archive_label
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.tasks import table
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.task_helpers import (

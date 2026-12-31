@@ -5,13 +5,13 @@ import re
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import FieldType, TareaEtiqueta, User, ValorCampo
-from src.workdesk.projects.base import ProjectDataError
-from src.workdesk.projects.fields import archive_field, restore_field, update_field
-from src.workdesk.projects.labels import archive_label
-from src.workdesk.tasks import service
-from src.workdesk.tasks.custom import raw_custom, shown_custom
+from src.ticketnode.extensions import db
+from src.ticketnode.models import FieldType, TareaEtiqueta, User, ValorCampo
+from src.ticketnode.projects.base import ProjectDataError
+from src.ticketnode.projects.fields import archive_field, restore_field, update_field
+from src.ticketnode.projects.labels import archive_label
+from src.ticketnode.tasks import service
+from src.ticketnode.tasks.custom import raw_custom, shown_custom
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.task_helpers import (

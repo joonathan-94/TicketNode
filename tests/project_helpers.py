@@ -2,10 +2,10 @@
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, Proyecto, User
-from src.workdesk.projects.members import add_member
-from src.workdesk.projects.service import create_project
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, Proyecto, User
+from src.ticketnode.projects.members import add_member
+from src.ticketnode.projects.service import create_project
 from tests.group_helpers import new_group, with_supervisor
 from tests.ticket_helpers import audit_entries
 

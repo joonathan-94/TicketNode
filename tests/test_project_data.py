@@ -4,19 +4,19 @@ import re
 
 import pytest
 
-from src.workdesk.audit import AuditAction
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     CampoPersonalizado,
     Etiqueta,
     FieldType,
     ProjectEvent,
     Proyecto,
 )
-from src.workdesk.projects import fields, labels
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.service import delete_project, set_archived
-from src.workdesk.projects.states import active_states
+from src.ticketnode.projects import fields, labels
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.service import delete_project, set_archived
+from src.ticketnode.projects.states import active_states
 from tests import group_helpers, project_helpers
 from tests.project_helpers import join, new_project, project_audit, who
 from tests.task_helpers import event_names, load_project, new_field, new_label, new_task

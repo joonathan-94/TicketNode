@@ -1,4 +1,4 @@
-# Documento de Visión — WorkDesk
+# Documento de Visión — TicketNode
 
 > **Estado:** Vigente como marco de visión (las decisiones funcionales y técnicas detalladas se definen en `03` a `12`)  
 > **Versión:** 0.3.0  
@@ -8,13 +8,13 @@
 
 ## 1. Introducción
 
-WorkDesk es un proyecto de desarrollo de software orientado a la creación de una plataforma web para la gestión, organización y seguimiento centralizado del trabajo dentro de una organización.
+TicketNode es un proyecto de desarrollo de software orientado a la creación de una plataforma web para la gestión, organización y seguimiento centralizado del trabajo dentro de una organización.
 
-El proyecto tendrá como punto de partida un sistema avanzado de gestión de tickets, orientado al registro, clasificación, asignación, seguimiento y resolución de incidencias, solicitudes y requerimientos. A partir de este núcleo, WorkDesk se concibe como una plataforma con capacidad de evolucionar progresivamente hacia la gestión de tareas, proyectos y otros procesos relacionados con la organización y coordinación del trabajo.
+El proyecto tendrá como punto de partida un sistema avanzado de gestión de tickets, orientado al registro, clasificación, asignación, seguimiento y resolución de incidencias, solicitudes y requerimientos. A partir de este núcleo, TicketNode se concibe como una plataforma con capacidad de evolucionar progresivamente hacia la gestión de tareas, proyectos y otros procesos relacionados con la organización y coordinación del trabajo.
 
 El producto busca abordar problemáticas asociadas a la dispersión de solicitudes y actividades entre diferentes canales y herramientas, proporcionando una base centralizada que permita mejorar la visibilidad, trazabilidad, organización y coordinación del trabajo.
 
-WorkDesk será desarrollado inicialmente como un proyecto de alcance local y progresivo, utilizando tecnologías web y de desarrollo de software que permitan construir una solución funcional y técnicamente demostrable.
+TicketNode será desarrollado inicialmente como un proyecto de alcance local y progresivo, utilizando tecnologías web y de desarrollo de software que permitan construir una solución funcional y técnicamente demostrable.
 
 Este documento establece la visión inicial del producto y servirá como referencia para la definición progresiva de sus objetivos, alcance, requisitos, diseño, arquitectura y evolución.
 
@@ -22,13 +22,13 @@ Este documento establece la visión inicial del producto y servirá como referen
 
 ## 2. Propósito del documento
 
-El presente documento tiene como propósito establecer y comunicar la visión general de WorkDesk, definiendo su contexto, propósito, dirección estratégica, objetivos, alcance inicial y evolución esperada.
+El presente documento tiene como propósito establecer y comunicar la visión general de TicketNode, definiendo su contexto, propósito, dirección estratégica, objetivos, alcance inicial y evolución esperada.
 
 Su función principal es proporcionar una referencia común para la toma de decisiones durante las distintas etapas de definición, diseño y desarrollo del producto.
 
 El documento busca mantener claridad respecto de:
 
-- qué es WorkDesk;
+- qué es TicketNode;
 - qué problema busca abordar;
 - quiénes son sus usuarios objetivo;
 - qué se pretende construir inicialmente;
@@ -39,7 +39,7 @@ El documento busca mantener claridad respecto de:
 
 El Documento de Visión no tiene como objetivo definir en detalle los requisitos funcionales, casos de uso, arquitectura técnica, modelo de datos, interfaces ni decisiones específicas de implementación.
 
-Dichos aspectos serán abordados progresivamente mediante documentación especializada a medida que avance el ciclo de definición y desarrollo de WorkDesk.
+Dichos aspectos serán abordados progresivamente mediante documentación especializada a medida que avance el ciclo de definición y desarrollo de TicketNode.
 
 ---
 
@@ -53,7 +53,7 @@ Los sistemas de gestión de tickets permiten abordar parte de esta problemática
 
 Sin embargo, las necesidades de una organización pueden extenderse más allá de la atención tradicional de incidencias o solicitudes de soporte.
 
-WorkDesk parte de esta problemática proponiendo un núcleo de gestión de tickets que pueda evolucionar progresivamente hacia una plataforma más amplia para organizar y coordinar diferentes tipos de trabajo.
+TicketNode parte de esta problemática proponiendo un núcleo de gestión de tickets que pueda evolucionar progresivamente hacia una plataforma más amplia para organizar y coordinar diferentes tipos de trabajo.
 
 Aunque el escenario inicial estará orientado principalmente a entornos de soporte TI y áreas tecnológicas, la visión del producto contempla la posibilidad de extender sus capacidades hacia otros equipos, áreas y contextos organizacionales.
 
@@ -61,11 +61,11 @@ Aunque el escenario inicial estará orientado principalmente a entornos de sopor
 
 ## 4. Visión del proyecto
 
-La visión de WorkDesk es evolucionar progresivamente desde un sistema avanzado de gestión de tickets hacia una plataforma flexible para la organización, gestión, coordinación y seguimiento del trabajo dentro de diferentes contextos organizacionales.
+La visión de TicketNode es evolucionar progresivamente desde un sistema avanzado de gestión de tickets hacia una plataforma flexible para la organización, gestión, coordinación y seguimiento del trabajo dentro de diferentes contextos organizacionales.
 
 El núcleo inicial estará orientado a centralizar y estructurar la gestión de incidencias, solicitudes y requerimientos, proporcionando mecanismos para su registro, clasificación, asignación, seguimiento y resolución.
 
-A partir de este núcleo, WorkDesk podrá ampliar progresivamente sus capacidades hacia la gestión de tareas, proyectos, equipos, planificación y otros procesos relacionados con la organización del trabajo.
+A partir de este núcleo, TicketNode podrá ampliar progresivamente sus capacidades hacia la gestión de tareas, proyectos, equipos, planificación y otros procesos relacionados con la organización del trabajo.
 
 La visión a largo plazo es construir una plataforma capaz de adaptarse a diferentes necesidades organizacionales sin quedar limitada exclusivamente al ámbito del soporte TI.
 
@@ -94,23 +94,23 @@ Como consecuencia, los solicitantes pueden tener una visibilidad limitada sobre 
 
 A nivel organizacional, la falta de centralización también puede dificultar la obtención de información confiable sobre el volumen, estado, evolución y desempeño del trabajo gestionado.
 
-WorkDesk busca abordar esta problemática mediante una plataforma centralizada para registrar, organizar, asignar y realizar seguimiento de elementos de trabajo, estableciendo como punto de partida un núcleo avanzado de gestión de tickets.
+TicketNode busca abordar esta problemática mediante una plataforma centralizada para registrar, organizar, asignar y realizar seguimiento de elementos de trabajo, estableciendo como punto de partida un núcleo avanzado de gestión de tickets.
 
 ---
 
 ## 6. Objetivo general
 
-Diseñar y desarrollar WorkDesk como una plataforma web escalable para la gestión centralizada, estructurada y trazable de incidencias, solicitudes, requerimientos y otros elementos de trabajo, estableciendo como núcleo funcional un sistema avanzado de gestión de tickets.
+Diseñar y desarrollar TicketNode como una plataforma web escalable para la gestión centralizada, estructurada y trazable de incidencias, solicitudes, requerimientos y otros elementos de trabajo, estableciendo como núcleo funcional un sistema avanzado de gestión de tickets.
 
 El producto buscará proporcionar mecanismos que faciliten la organización, clasificación, priorización, asignación, seguimiento y resolución de los elementos gestionados.
 
-A partir de este núcleo, WorkDesk estará concebido para evolucionar progresivamente mediante la incorporación de capacidades complementarias relacionadas con la gestión de tareas, proyectos y otros procesos de trabajo, manteniendo una evolución controlada y coherente con las necesidades identificadas.
+A partir de este núcleo, TicketNode estará concebido para evolucionar progresivamente mediante la incorporación de capacidades complementarias relacionadas con la gestión de tareas, proyectos y otros procesos de trabajo, manteniendo una evolución controlada y coherente con las necesidades identificadas.
 
 ---
 
 ## 7. Objetivos específicos
 
-Para alcanzar el objetivo general de WorkDesk, el proyecto perseguirá los siguientes objetivos específicos:
+Para alcanzar el objetivo general de TicketNode, el proyecto perseguirá los siguientes objetivos específicos:
 
 1. **Centralizar la gestión del trabajo**, proporcionando un entorno estructurado para registrar y administrar incidencias, solicitudes, requerimientos y otros elementos de trabajo.
 
@@ -132,11 +132,11 @@ Para alcanzar el objetivo general de WorkDesk, el proyecto perseguirá los sigui
 
 ## 8. Público objetivo
 
-WorkDesk está orientado a organizaciones, equipos y áreas que requieren una solución centralizada para registrar, organizar, asignar y realizar seguimiento de incidencias, solicitudes, requerimientos y otros elementos de trabajo.
+TicketNode está orientado a organizaciones, equipos y áreas que requieren una solución centralizada para registrar, organizar, asignar y realizar seguimiento de incidencias, solicitudes, requerimientos y otros elementos de trabajo.
 
 ### 8.1. Público objetivo inicial
 
-Durante su primera etapa, WorkDesk estará orientado principalmente a:
+Durante su primera etapa, TicketNode estará orientado principalmente a:
 
 - equipos de soporte TI;
 - áreas tecnológicas;
@@ -151,7 +151,7 @@ La definición específica de roles, permisos y responsabilidades será abordada
 
 ### 8.2. Público objetivo evolutivo
 
-A medida que WorkDesk amplíe sus capacidades, podrá extender su aplicabilidad hacia:
+A medida que TicketNode amplíe sus capacidades, podrá extender su aplicabilidad hacia:
 
 - equipos operativos;
 - áreas administrativas;
@@ -166,13 +166,13 @@ La expansión hacia estos escenarios deberá realizarse progresivamente, validan
 
 El público objetivo inicial proporcionará un contexto concreto para diseñar y consolidar las capacidades fundamentales del producto.
 
-La expansión hacia otros contextos deberá producirse únicamente después de establecer una base funcional suficientemente sólida y de validar que las nuevas necesidades sean compatibles con la dirección estratégica de WorkDesk.
+La expansión hacia otros contextos deberá producirse únicamente después de establecer una base funcional suficientemente sólida y de validar que las nuevas necesidades sean compatibles con la dirección estratégica de TicketNode.
 
 ---
 
 ## 9. Alcance inicial
 
-El alcance inicial de WorkDesk estará centrado en la definición y construcción de un núcleo funcional sólido para la gestión avanzada de tickets.
+El alcance inicial de TicketNode estará centrado en la definición y construcción de un núcleo funcional sólido para la gestión avanzada de tickets.
 
 La primera etapa buscará establecer las capacidades fundamentales necesarias para registrar, organizar, asignar, gestionar y realizar seguimiento de incidencias, solicitudes y requerimientos.
 
@@ -258,7 +258,7 @@ La ampliación del alcance deberá producirse únicamente después de consolidar
 
 ## 10. Visión a futuro
 
-WorkDesk está concebido como un producto evolutivo cuyo desarrollo inicial se concentrará en la consolidación de un núcleo avanzado de gestión de tickets.
+TicketNode está concebido como un producto evolutivo cuyo desarrollo inicial se concentrará en la consolidación de un núcleo avanzado de gestión de tickets.
 
 A largo plazo, el producto podrá ampliar sus capacidades hacia una plataforma más completa para la gestión, organización y coordinación del trabajo.
 
@@ -266,7 +266,7 @@ La evolución deberá responder a necesidades funcionales concretas y no tendrá
 
 ### 10.1. Gestión de tareas
 
-WorkDesk podrá evolucionar hacia capacidades que permitan gestionar tareas asociadas a usuarios, equipos, tickets y otros elementos de trabajo.
+TicketNode podrá evolucionar hacia capacidades que permitan gestionar tareas asociadas a usuarios, equipos, tickets y otros elementos de trabajo.
 
 Esta evolución permitirá ampliar el concepto de ticket hacia una gestión más general de actividades y responsabilidades.
 
@@ -278,7 +278,7 @@ Estas capacidades podrán permitir relacionar proyectos con tareas, tickets, res
 
 ### 10.3. Planificación y seguimiento
 
-Como parte de una posible evolución, WorkDesk podrá incorporar mecanismos destinados a mejorar la planificación y visualización del trabajo, incluyendo potencialmente:
+Como parte de una posible evolución, TicketNode podrá incorporar mecanismos destinados a mejorar la planificación y visualización del trabajo, incluyendo potencialmente:
 
 - calendarios;
 - planificación temporal;
@@ -292,7 +292,7 @@ La incorporación de estas capacidades deberá evaluarse según las necesidades 
 
 ### 10.4. Automatización y capacidades avanzadas
 
-WorkDesk podrá evolucionar hacia capacidades más avanzadas relacionadas con:
+TicketNode podrá evolucionar hacia capacidades más avanzadas relacionadas con:
 
 - automatización de procesos;
 - reglas de negocio;
@@ -306,13 +306,13 @@ WorkDesk podrá evolucionar hacia capacidades más avanzadas relacionadas con:
 
 ### 10.5. Adaptación a nuevos contextos organizacionales
 
-Aunque el escenario inicial estará orientado principalmente a soporte TI y áreas tecnológicas, WorkDesk podrá extenderse hacia otros equipos, áreas y procesos organizacionales.
+Aunque el escenario inicial estará orientado principalmente a soporte TI y áreas tecnológicas, TicketNode podrá extenderse hacia otros equipos, áreas y procesos organizacionales.
 
 Esta evolución deberá considerar las particularidades de cada contexto y evitar una generalización excesiva que comprometa la claridad y coherencia del producto.
 
 ### 10.6. Evolución hacia un producto multiempresa
 
-Como parte de la visión comercial futura, WorkDesk podrá evolucionar hacia un producto capaz de soportar múltiples organizaciones o clientes.
+Como parte de la visión comercial futura, TicketNode podrá evolucionar hacia un producto capaz de soportar múltiples organizaciones o clientes.
 
 Esta posibilidad podría conducir a un modelo multiempresa o multi-tenant, permitiendo que diferentes organizaciones utilicen la plataforma de manera independiente.
 
@@ -328,7 +328,7 @@ Cada nueva capacidad deberá ser analizada y priorizada de manera independiente,
 - impacto arquitectónico;
 - mantenibilidad;
 - esfuerzo de desarrollo;
-- y relación con la visión general de WorkDesk.
+- y relación con la visión general de TicketNode.
 
 La consolidación del núcleo principal tendrá prioridad sobre la incorporación continua de nuevas funcionalidades.
 
@@ -336,7 +336,7 @@ La consolidación del núcleo principal tendrá prioridad sobre la incorporació
 
 ## 11. Principios del proyecto
 
-El diseño, desarrollo y evolución de WorkDesk estarán guiados por un conjunto de principios destinados a mantener la coherencia del producto, controlar su crecimiento y favorecer la construcción de una solución funcional, mantenible y preparada para evolucionar.
+El diseño, desarrollo y evolución de TicketNode estarán guiados por un conjunto de principios destinados a mantener la coherencia del producto, controlar su crecimiento y favorecer la construcción de una solución funcional, mantenible y preparada para evolucionar.
 
 ### 11.1. Enfoque en problemas y necesidades reales
 
@@ -346,7 +346,7 @@ La posibilidad técnica de implementar una funcionalidad no será suficiente par
 
 ### 11.2. Simplicidad y claridad
 
-WorkDesk buscará mantener un equilibrio entre riqueza funcional y facilidad de uso.
+TicketNode buscará mantener un equilibrio entre riqueza funcional y facilidad de uso.
 
 La complejidad deberá incorporarse cuando aporte valor suficiente para justificarla.
 
@@ -374,7 +374,7 @@ La aplicación concreta de este principio a nivel técnico será definida poster
 
 ### 11.6. Trazabilidad y consistencia de la información
 
-La información gestionada por WorkDesk deberá mantener una estructura que facilite su seguimiento y comprensión a lo largo del tiempo.
+La información gestionada por TicketNode deberá mantener una estructura que facilite su seguimiento y comprensión a lo largo del tiempo.
 
 Las decisiones relacionadas con los elementos de trabajo deberán considerar la necesidad de conservar información relevante sobre su creación, evolución, cambios y participación de los usuarios involucrados.
 
@@ -386,7 +386,7 @@ La incorporación de nuevas capacidades deberá buscar un equilibrio entre funci
 
 ### 11.8. Calidad y mejora continua
 
-WorkDesk será desarrollado bajo una perspectiva de mejora continua.
+TicketNode será desarrollado bajo una perspectiva de mejora continua.
 
 Las decisiones, diseños y funcionalidades podrán ser revisados y ajustados a medida que aumente la comprensión del problema, aparezcan nuevas necesidades o se obtengan nuevos conocimientos técnicos.
 
@@ -404,13 +404,13 @@ Este principio busca evitar la incorporación de tecnologías, patrones o soluci
 
 ## 12. Criterios de éxito inicial
 
-El éxito de la primera etapa de WorkDesk será evaluado principalmente en función de la capacidad del proyecto para consolidar un núcleo funcional coherente, completo y demostrable alrededor de la gestión de tickets.
+El éxito de la primera etapa de TicketNode será evaluado principalmente en función de la capacidad del proyecto para consolidar un núcleo funcional coherente, completo y demostrable alrededor de la gestión de tickets.
 
 La finalización de esta etapa no estará determinada únicamente por la cantidad de funcionalidades desarrolladas, sino por la capacidad de la solución para resolver de manera consistente los principales flujos de trabajo definidos para la primera versión.
 
 ### 12.1. Consolidación del núcleo funcional
 
-Se considerará exitoso el desarrollo inicial cuando WorkDesk permita gestionar de manera coherente el ciclo de vida de los tickets desde su creación hasta su resolución o cierre.
+Se considerará exitoso el desarrollo inicial cuando TicketNode permita gestionar de manera coherente el ciclo de vida de los tickets desde su creación hasta su resolución o cierre.
 
 ### 12.2. Gestión integrada de los principales flujos
 
@@ -446,7 +446,7 @@ Este criterio no implica anticipar todas las funcionalidades futuras, sino evita
 
 ### 12.6. Calidad técnica y demostración
 
-WorkDesk deberá constituir una solución técnicamente demostrable que evidencie la aplicación integrada de conocimientos relacionados con el desarrollo de software.
+TicketNode deberá constituir una solución técnicamente demostrable que evidencie la aplicación integrada de conocimientos relacionados con el desarrollo de software.
 
 El proyecto deberá reflejar de manera progresiva las distintas etapas del ciclo de vida del software, incluyendo análisis, definición, diseño, implementación, pruebas, documentación y evolución.
 
@@ -454,13 +454,13 @@ El proyecto deberá reflejar de manera progresiva las distintas etapas del ciclo
 
 ## 13. Restricciones y consideraciones iniciales
 
-El desarrollo de WorkDesk estará condicionado por un conjunto de restricciones y consideraciones iniciales que deberán ser tenidas en cuenta durante las distintas etapas del proyecto.
+El desarrollo de TicketNode estará condicionado por un conjunto de restricciones y consideraciones iniciales que deberán ser tenidas en cuenta durante las distintas etapas del proyecto.
 
 Estas condiciones representan principalmente el contexto bajo el cual se desarrollará la primera etapa y podrán evolucionar a medida que el producto avance.
 
 ### 13.1. Desarrollo progresivo y control del alcance
 
-WorkDesk será desarrollado como un proyecto de largo plazo y su evolución se realizará progresivamente.
+TicketNode será desarrollado como un proyecto de largo plazo y su evolución se realizará progresivamente.
 
 La primera etapa estará centrada en la consolidación del núcleo de gestión de tickets.
 
@@ -495,7 +495,7 @@ La selección de nuevas tecnologías deberá considerar su aporte al proyecto, c
 
 ### 13.4. Infraestructura inicial
 
-Durante la primera etapa, WorkDesk será desarrollado y ejecutado principalmente en un entorno local.
+Durante la primera etapa, TicketNode será desarrollado y ejecutado principalmente en un entorno local.
 
 El sistema deberá poder ser desarrollado, configurado y probado sin requerir infraestructura externa de pago.
 
@@ -523,7 +523,7 @@ Los datos de demostración deberán permitir representar escenarios realistas si
 
 ### 13.8. Orientación futura del producto
 
-Aunque la primera etapa será desarrollada principalmente como una aplicación local y proyecto de aprendizaje y portafolio, las decisiones relacionadas con el diseño y evolución del sistema deberán considerar la posibilidad de que WorkDesk pueda convertirse posteriormente en un producto desplegable y potencialmente comercializable.
+Aunque la primera etapa será desarrollada principalmente como una aplicación local y proyecto de aprendizaje y portafolio, las decisiones relacionadas con el diseño y evolución del sistema deberán considerar la posibilidad de que TicketNode pueda convertirse posteriormente en un producto desplegable y potencialmente comercializable.
 
 Dentro de esta visión futura se contempla la posibilidad de soportar diferentes organizaciones o clientes mediante un modelo multiempresa o multi-tenant.
 
@@ -531,7 +531,7 @@ Esta capacidad no forma parte del alcance inicial y no deberá implementarse pre
 
 ### 13.9. Complejidad y escalabilidad
 
-WorkDesk será concebido como un proyecto ambicioso y con capacidad de evolución hacia funcionalidades avanzadas.
+TicketNode será concebido como un proyecto ambicioso y con capacidad de evolución hacia funcionalidades avanzadas.
 
 Sin embargo, la complejidad técnica no deberá incorporarse únicamente con el objetivo de aumentar el nivel de sofisticación del sistema.
 
@@ -543,13 +543,13 @@ La evolución deberá mantener un equilibrio entre capacidad futura, complejidad
 
 ## 14. Supuestos iniciales
 
-Para efectos de la planificación y desarrollo inicial de WorkDesk, se establecen los siguientes supuestos.
+Para efectos de la planificación y desarrollo inicial de TicketNode, se establecen los siguientes supuestos.
 
 Estos representan condiciones consideradas válidas en la etapa actual y podrán ser revisados, modificados o descartados a medida que avance el análisis y se obtenga mayor información.
 
 ### 14.1. La gestión de tickets constituye el núcleo inicial
 
-Se asume que la gestión de tickets será el principal caso de uso de WorkDesk durante su primera etapa.
+Se asume que la gestión de tickets será el principal caso de uso de TicketNode durante su primera etapa.
 
 Las funcionalidades y decisiones iniciales se estructurarán alrededor de este núcleo.
 
@@ -567,7 +567,7 @@ Esta organización servirá como contexto para definir usuarios, equipos, respon
 
 ### 14.4. Existirán diferentes perfiles de usuario
 
-Se asume que WorkDesk requerirá diferentes niveles de participación dentro del sistema.
+Se asume que TicketNode requerirá diferentes niveles de participación dentro del sistema.
 
 Los usuarios podrán desempeñar funciones relacionadas con la generación, gestión, supervisión o administración del trabajo.
 
@@ -593,7 +593,7 @@ Esto no implica anticipar todas las necesidades futuras, sino evitar decisiones 
 
 ### 14.8. La evolución funcional será determinada progresivamente
 
-Se asume que no todos los requisitos de WorkDesk serán conocidos al inicio.
+Se asume que no todos los requisitos de TicketNode serán conocidos al inicio.
 
 A medida que avance el análisis, desarrollo y aprendizaje obtenido mediante la construcción del sistema, podrán surgir nuevas necesidades y oportunidades.
 
@@ -615,7 +615,7 @@ Las necesidades de infraestructura adicional, despliegue público y operación r
 
 ## 15. Riesgos iniciales
 
-El desarrollo de WorkDesk contempla una serie de riesgos que podrían afectar su alcance, evolución, calidad o continuidad.
+El desarrollo de TicketNode contempla una serie de riesgos que podrían afectar su alcance, evolución, calidad o continuidad.
 
 La identificación temprana de estos riesgos permitirá establecer estrategias preventivas y mecanismos de mitigación desde las primeras etapas del proyecto.
 
@@ -624,7 +624,7 @@ Los riesgos identificados podrán ser revisados y actualizados a medida que avan
 ### 15.1. Crecimiento descontrolado del alcance
 
 **Descripción:**  
-Existe el riesgo de incorporar continuamente nuevas funcionalidades debido a la amplitud de la visión futura de WorkDesk.
+Existe el riesgo de incorporar continuamente nuevas funcionalidades debido a la amplitud de la visión futura de TicketNode.
 
 **Impacto potencial:**  
 Retrasos, aumento innecesario de la complejidad, dificultad para finalizar una primera versión y pérdida de foco.
@@ -702,7 +702,7 @@ Priorizar tecnologías gratuitas, de código abierto y soluciones que permitan m
 ### 15.7. Dificultad para mantener la coherencia a medida que crece el sistema
 
 **Descripción:**  
-A medida que WorkDesk incorpore nuevos módulos y capacidades, existe el riesgo de generar inconsistencias entre diferentes partes del sistema.
+A medida que TicketNode incorpore nuevos módulos y capacidades, existe el riesgo de generar inconsistencias entre diferentes partes del sistema.
 
 **Impacto potencial:**  
 Mayor dificultad de mantenimiento, comportamiento inconsistente, aumento de deuda técnica y dificultad para incorporar nuevas funcionalidades.
@@ -741,7 +741,7 @@ Mantener la documentación como parte integral del ciclo de desarrollo y actuali
 ### 15.10. Riesgo de no completar una primera versión funcional
 
 **Descripción:**  
-Debido a la amplitud de la visión de largo plazo, existe el riesgo de dedicar demasiado tiempo a funcionalidades futuras sin alcanzar una primera versión funcional y demostrable del núcleo de WorkDesk.
+Debido a la amplitud de la visión de largo plazo, existe el riesgo de dedicar demasiado tiempo a funcionalidades futuras sin alcanzar una primera versión funcional y demostrable del núcleo de TicketNode.
 
 **Impacto potencial:**  
 El proyecto podría permanecer indefinidamente en desarrollo sin alcanzar un estado suficientemente estable para ser utilizado, probado o presentado.

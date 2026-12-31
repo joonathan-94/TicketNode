@@ -2,12 +2,12 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from src.workdesk.auth.session import load_user
-from src.workdesk.extensions import db
-from src.workdesk.models import User
-from src.workdesk.security import PasswordPolicyError, verify_password
-from src.workdesk.users import service
-from src.workdesk.users.service import (
+from src.ticketnode.auth.session import load_user
+from src.ticketnode.extensions import db
+from src.ticketnode.models import User
+from src.ticketnode.security import PasswordPolicyError, verify_password
+from src.ticketnode.users import service
+from src.ticketnode.users.service import (
     DuplicateUserError,
     LastAdministratorError,
     NothingToChangeError,
@@ -131,13 +131,13 @@ def test_update_profile_normalizes_the_input(
             **profile_data(
                 target,
                 nombre="  Tony  ",
-                email="  TONY@WorkDesk.Local ",
+                email="  TONY@TicketNode.Local ",
                 telefono="   ",
             ),
         )
 
         assert target.nombre == "Tony"
-        assert target.email == "tony@workdesk.local"
+        assert target.email == "tony@ticketnode.local"
         assert target.telefono is None
 
 

@@ -16,7 +16,7 @@ consulta por petición (o deshace una de estas), esto falla.
 import pytest
 from sqlalchemy import event
 
-from src.workdesk.extensions import db
+from src.ticketnode.extensions import db
 from tests.ticket_helpers import login
 
 ROLES = ["SOLICITANTE", "TECNICO", "SUPERVISOR", "ADMINISTRADOR"]
