@@ -1,25 +1,25 @@
-"""La salud que WorkDesk calcula de un proyecto (docs/06, RN-235): los umbrales, qué tareas cuentan y
+"""La salud que TicketNode calcula de un proyecto (docs/06, RN-235): los umbrales, qué tareas cuentan y
 cuándo no se calcula. Lo que cuenta quien lo gestiona está en `test_project_status.py`."""
 
 from datetime import date, timedelta
 
 import pytest
 
-from src.workdesk import settings
-from src.workdesk.configuration import save_setting
-from src.workdesk.extensions import db
-from src.workdesk.models import ProjectHealth, ProjectState, Proyecto, TaskCategory
-from src.workdesk.projects import health as health_module
-from src.workdesk.projects.baselines import compare, save_baseline, saved_ends
-from src.workdesk.projects.health import (
+from src.ticketnode import settings
+from src.ticketnode.configuration import save_setting
+from src.ticketnode.extensions import db
+from src.ticketnode.models import ProjectHealth, ProjectState, Proyecto, TaskCategory
+from src.ticketnode.projects import health as health_module
+from src.ticketnode.projects.baselines import compare, save_baseline, saved_ends
+from src.ticketnode.projects.health import (
     NO_DATES,
     NOT_RUNNING,
     health_of,
     project_health,
 )
-from src.workdesk.projects.service import ACTIONS, change_state, set_archived
-from src.workdesk.tasks.progress import ProjectProgress, TaskNode, project_progress
-from src.workdesk.tasks.workdays import Workdays
+from src.ticketnode.projects.service import ACTIONS, change_state, set_archived
+from src.ticketnode.tasks.progress import ProjectProgress, TaskNode, project_progress
+from src.ticketnode.tasks.workdays import Workdays
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.task_helpers import milestone_type, move, new_task, update

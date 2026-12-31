@@ -13,18 +13,18 @@ from zoneinfo import ZoneInfo
 import pytest
 from sqlalchemy import event
 
-from src.workdesk.audit import AuditAction, record_admin_event
-from src.workdesk.audit.labels import AUDIT_ACTION_LABELS, ENTITY_LABELS
-from src.workdesk.catalogs.service import ENTITY_TYPES as CATALOG_ENTITY_TYPES
-from src.workdesk.extensions import db
-from src.workdesk.groups.service import ENTITY_TYPE as GROUP_ENTITY_TYPE
-from src.workdesk.knowledge.service import ENTITY as ARTICLE_ENTITY_TYPE
-from src.workdesk.models import AuthEvent, CommentType, Ticket
-from src.workdesk.sla.policies import ENTITY_TYPE as POLICY_ENTITY_TYPE
-from src.workdesk.tickets.comments import add_comment
+from src.ticketnode.audit import AuditAction, record_admin_event
+from src.ticketnode.audit.labels import AUDIT_ACTION_LABELS, ENTITY_LABELS
+from src.ticketnode.catalogs.service import ENTITY_TYPES as CATALOG_ENTITY_TYPES
+from src.ticketnode.extensions import db
+from src.ticketnode.groups.service import ENTITY_TYPE as GROUP_ENTITY_TYPE
+from src.ticketnode.knowledge.service import ENTITY as ARTICLE_ENTITY_TYPE
+from src.ticketnode.models import AuthEvent, CommentType, Ticket
+from src.ticketnode.sla.policies import ENTITY_TYPE as POLICY_ENTITY_TYPE
+from src.ticketnode.tickets.comments import add_comment
 from tests.ticket_helpers import login, make_ticket, person
 
-PACKAGE = Path(__file__).resolve().parent.parent / "src" / "workdesk"
+PACKAGE = Path(__file__).resolve().parent.parent / "src" / "ticketnode"
 
 
 @pytest.fixture()

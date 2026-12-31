@@ -13,13 +13,13 @@ from pathlib import Path
 import pytest
 from sqlalchemy import func, select, text
 
-from src.workdesk.audit import AuditAction, AuditResult
-from src.workdesk.backups import BackupError, create_backup, package, restore
-from src.workdesk.backups.package import Signature
-from src.workdesk.backups.restore import RestoreRefused, plan_restore, restore_backup
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, Attachment, Ticket, User
-from src.workdesk.system.migrations import RevisionMatch, code_heads, known_revisions
+from src.ticketnode.audit import AuditAction, AuditResult
+from src.ticketnode.backups import BackupError, create_backup, package, restore
+from src.ticketnode.backups.package import Signature
+from src.ticketnode.backups.restore import RestoreRefused, plan_restore, restore_backup
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, Attachment, Ticket, User
+from src.ticketnode.system.migrations import RevisionMatch, code_heads, known_revisions
 from tests.backup_helpers import (
     MOMENT,
     install_alembic_version,
@@ -344,8 +344,8 @@ def test_the_schema_itself_is_not_recreated_only_what_is_inside():
         "; Selected TOC Entries:\n"
         "4; 2615 2200 SCHEMA - public pg_database_owner\n"
         "5614; 0 0 COMMENT - SCHEMA public pg_database_owner\n"
-        "219; 1259 16390 TABLE public alembic_version workdesk_app\n"
-        "258; 1259 10974819 TABLE public archivos workdesk_app\n"
+        "219; 1259 16390 TABLE public alembic_version ticketnode_app\n"
+        "258; 1259 10974819 TABLE public archivos ticketnode_app\n"
     )
     kept = [line for line in listing.splitlines() if not restore._SCHEMA_ENTRY.match(line)]
 
@@ -376,7 +376,7 @@ def test_the_command_asks_for_the_database_name_before_anything(app, seeded, at_
     _change_everything(app, make_user)
     changed = _state(app)
 
-    result = _run(app, "backup-restore", backup.path.name, "--ignore-connections", input="workdesk_dev\n")
+    result = _run(app, "backup-restore", backup.path.name, "--ignore-connections", input="ticketnode_dev\n")
 
     assert result.exit_code == 1
     assert "Se reemplazará" in result.output

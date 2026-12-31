@@ -4,8 +4,8 @@ y RN-220)."""
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     ErrorEscalado,
     ProjectEvent,
     ProjectState,
@@ -14,20 +14,20 @@ from src.workdesk.models import (
     Tarea,
     TareaTicket,
 )
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.history import describe
-from src.workdesk.projects.service import (
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.history import describe
+from src.ticketnode.projects.service import (
     ACTIONS,
     change_state,
     set_archived,
     set_receives_errors,
     update_project,
 )
-from src.workdesk.projects.sprints import create_sprint
-from src.workdesk.tasks import triage
-from src.workdesk.tasks.links import link_ticket
-from src.workdesk.tickets.history import describe_history_changes
-from src.workdesk.tickets.service import list_ticket_history
+from src.ticketnode.projects.sprints import create_sprint
+from src.ticketnode.tasks import triage
+from src.ticketnode.tasks.links import link_ticket
+from src.ticketnode.tickets.history import describe_history_changes
+from src.ticketnode.tickets.service import list_ticket_history
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, project_audit, raw, who
 from tests.resolution_helpers import act, close_reason

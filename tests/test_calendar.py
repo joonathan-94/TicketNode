@@ -5,13 +5,19 @@ from datetime import date, timedelta
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import TaskCategory, User
-from src.workdesk.projects.service import ACTIONS, change_state, set_archived
-from src.workdesk.sla import work_calendar
-from src.workdesk.tasks import calendar
-from src.workdesk.tasks.calendar import Layers, Period, Span, load_calendar, save_layers
-from src.workdesk.worktime import WorkCalendar
+from src.ticketnode.extensions import db
+from src.ticketnode.models import TaskCategory, User
+from src.ticketnode.projects.service import ACTIONS, change_state, set_archived
+from src.ticketnode.sla import work_calendar
+from src.ticketnode.tasks import calendar
+from src.ticketnode.tasks.calendar import (
+    Layers,
+    Period,
+    Span,
+    load_calendar,
+    save_layers,
+)
+from src.ticketnode.worktime import WorkCalendar
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, team_project, who
 from tests.task_helpers import load_project, milestone_type, move, new_task
@@ -370,7 +376,7 @@ def test_a_change_from_the_panel_returns_to_the_calendar(client, app, team, vari
     page = client.get(
         f"/tasks/{number}/panel",
         query_string={"volver": here},
-        headers={"X-WorkDesk-Fetch": "1"},
+        headers={"X-TicketNode-Fetch": "1"},
     )
 
     assert f'value="{here}#tarea-{number}"' in text(page)

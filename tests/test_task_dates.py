@@ -4,11 +4,11 @@ from datetime import date
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import ProjectEvent, TaskCategory
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.tasks.changes import change_field, undo_change
-from src.workdesk.tasks.dates import span
+from src.ticketnode.extensions import db
+from src.ticketnode.models import ProjectEvent, TaskCategory
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.tasks.changes import change_field, undo_change
+from src.ticketnode.tasks.dates import span
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.task_helpers import (

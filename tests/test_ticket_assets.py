@@ -4,17 +4,17 @@ import re
 
 import pytest
 
-from src.workdesk.assets.service import assign_asset, create_asset, retire_asset
-from src.workdesk.extensions import db
-from src.workdesk.models import Activo, TicketAsset, TicketEvent, User
-from src.workdesk.tickets.asset_links import (
+from src.ticketnode.assets.service import assign_asset, create_asset, retire_asset
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Activo, TicketAsset, TicketEvent, User
+from src.ticketnode.tickets.asset_links import (
     link_asset,
     list_asset_links,
     suggested_assets,
     unlink_asset,
 )
-from src.workdesk.tickets.history import describe_history_changes
-from src.workdesk.tickets.service import TicketRuleError, list_ticket_history
+from src.ticketnode.tickets.history import describe_history_changes
+from src.ticketnode.tickets.service import TicketRuleError, list_ticket_history
 from tests.test_assets_service import raw
 from tests.ticket_helpers import (
     login,

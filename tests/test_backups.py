@@ -21,9 +21,9 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.engine import make_url
 
-from src.workdesk import create_app
-from src.workdesk.audit import AuditAction, AuditResult
-from src.workdesk.backups import (
+from src.ticketnode import create_app
+from src.ticketnode.audit import AuditAction, AuditResult
+from src.ticketnode.backups import (
     BackupError,
     create_backup,
     creation,
@@ -32,10 +32,10 @@ from src.workdesk.backups import (
     postgres,
     verify_backup,
 )
-from src.workdesk.backups.package import Signature
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, Attachment, Ticket, User
-from src.workdesk.security.startup import storage_problems
+from src.ticketnode.backups.package import Signature
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, Attachment, Ticket, User
+from src.ticketnode.security.startup import storage_problems
 from tests.backup_helpers import (
     MOMENT,
     PG_RESTORE,
@@ -134,14 +134,14 @@ def test_the_passfile_escapes_what_libpq_treats_as_separators():
 
 def test_the_password_never_goes_in_the_connection_string():
     connection = postgres.connection_for(
-        "postgresql+psycopg://app:p%40ss%3Aw'rd@db.local:5433/workdesk?sslmode=require"
+        "postgresql+psycopg://app:p%40ss%3Aw'rd@db.local:5433/ticketnode?sslmode=require"
     )
 
     assert connection.password == "p@ss:w'rd"
     assert "p@ss" not in connection.conninfo
     assert "host='db.local'" in connection.conninfo
     assert "port='5433'" in connection.conninfo
-    assert "dbname='workdesk'" in connection.conninfo
+    assert "dbname='ticketnode'" in connection.conninfo
     assert "sslmode='require'" in connection.conninfo
 
 
@@ -153,13 +153,13 @@ def test_a_value_with_quotes_cannot_add_connection_options():
 
 def test_only_postgresql_can_be_backed_up():
     with pytest.raises(BackupError, match="PostgreSQL"):
-        postgres.connection_for("sqlite:///workdesk.db")
+        postgres.connection_for("sqlite:///ticketnode.db")
 
 
 def test_the_password_file_is_private_and_disappears(monkeypatch):
     monkeypatch.setenv("PGPASSWORD", "la-del-entorno")
     # `python-dotenv` deja el `.env` en el entorno del proceso: nada de eso llega al hijo.
-    monkeypatch.setenv("DATABASE_URL", "postgresql://app:secreta@localhost/workdesk")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://app:secreta@localhost/ticketnode")
     monkeypatch.setenv("SECRET_KEY", "la-clave-de-las-cookies")
     monkeypatch.setenv("OTRA_COPIA", "contiene secreta dentro")
     connection = postgres.Connection(conninfo="dbname='x'", password="secreta")
@@ -196,12 +196,12 @@ def test_a_failing_tool_reports_its_last_words(tmp_path):
 def test_the_name_carries_the_utc_time():
     local = datetime(2026, 11, 27, 15, 35, 22, tzinfo=UTC) - timedelta(hours=3)
 
-    assert package.backup_name(local) == "workdesk-respaldo-20261127-123522Z.zip"
+    assert package.backup_name(local) == "ticketnode-respaldo-20261127-123522Z.zip"
     assert package.NAME_PATTERN.match(package.backup_name(MOMENT))
 
 
 def test_the_signature_key_is_derived_from_the_secret_and_not_the_secret_itself():
-    manifest = b'{"formato": "workdesk-respaldo/1"}'
+    manifest = b'{"formato": "ticketnode-respaldo/1"}'
     signature = package.sign(manifest, SECRET).encode()
 
     assert signature != hmac.new(SECRET.encode(), manifest, "sha256").hexdigest().encode()
@@ -250,7 +250,7 @@ def test_nothing_is_stored_where_the_web_serves_it_or_inside_each_other(tmp_path
 
 
 def test_the_application_refuses_to_start_with_backups_inside_static(tmp_path):
-    static = Path(__file__).resolve().parent.parent / "src" / "workdesk" / "static"
+    static = Path(__file__).resolve().parent.parent / "src" / "ticketnode" / "static"
 
     with pytest.raises(RuntimeError, match="BACKUPS_DIR"):
         create_app(
@@ -288,7 +288,7 @@ def test_a_backup_holds_the_dump_every_attachment_and_a_manifest_that_describes_
         users = db.session.scalar(select(func.count()).select_from(User))
         attachments = db.session.execute(select(Attachment.ruta_archivo, Attachment.hash)).all()
 
-    assert result.path.name == "workdesk-respaldo-20261127-183522Z.zip"
+    assert result.path.name == "ticketnode-respaldo-20261127-183522Z.zip"
     assert attachments, "los tickets de demostración traen adjuntos"
     assert manifest["formato"] == package.FORMAT
     assert manifest["creado_en"] == "2026-11-27T18:35:22+00:00"
@@ -692,7 +692,7 @@ def test_without_its_checksum_file_the_contents_are_still_checked(golden):
 
 @needs_tools
 def test_a_file_that_is_not_a_zip_does_not_verify(tmp_path):
-    path = tmp_path / "workdesk-respaldo-20261127-183522Z.zip"
+    path = tmp_path / "ticketnode-respaldo-20261127-183522Z.zip"
     path.write_bytes(b"no soy un zip")
 
     result = _verify(path)
@@ -720,7 +720,7 @@ def test_backups_are_listed_newest_first_with_what_they_hold(app, migrated, tmp_
     newer = _create(app, MOMENT)
     folder = Path(app.config["BACKUPS_DIR"])
     (folder / "notas.txt").write_text("no es un respaldo", encoding="utf-8")
-    broken = folder / "workdesk-respaldo-20261120-000000Z.zip"
+    broken = folder / "ticketnode-respaldo-20261120-000000Z.zip"
     broken.write_bytes(b"roto")
     package.checksum_path(older.path).unlink()
 
@@ -741,10 +741,10 @@ def test_an_empty_or_absent_folder_lists_nothing(tmp_path):
 
 
 def test_the_latest_backup_is_found_by_name_order(tmp_path):
-    for name in ("workdesk-respaldo-20261126-000000Z.zip", "workdesk-respaldo-20261127-000000Z.zip", "otro.zip"):
+    for name in ("ticketnode-respaldo-20261126-000000Z.zip", "ticketnode-respaldo-20261127-000000Z.zip", "otro.zip"):
         (tmp_path / name).write_bytes(b"")
 
-    assert package.resolve_backup(tmp_path, None).name == "workdesk-respaldo-20261127-000000Z.zip"
+    assert package.resolve_backup(tmp_path, None).name == "ticketnode-respaldo-20261127-000000Z.zip"
     assert package.resolve_backup(tmp_path, "otro.zip") == tmp_path / "otro.zip"
 
     with pytest.raises(FileNotFoundError):
@@ -763,7 +763,7 @@ def test_the_commands_create_verify_and_list(app, seeded, migrated):
     created = _run(app, "backup-create")
 
     assert created.exit_code == 0, created.output
-    assert re.search(r"^Respaldo creado: .*workdesk-respaldo-\d{8}-\d{6}Z\.zip$", created.output, re.MULTILINE)
+    assert re.search(r"^Respaldo creado: .*ticketnode-respaldo-\d{8}-\d{6}Z\.zip$", created.output, re.MULTILINE)
     assert "Contenido: " in created.output and "tickets" in created.output
     assert re.search(r"^SHA-256: [0-9a-f]{64}$", created.output, re.MULTILINE)
 

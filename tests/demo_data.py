@@ -13,16 +13,16 @@ cercano hacia atrás. Todas las contraseñas del equipo demo son `DEMO_PASSWORD`
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Categoria, Ubicacion
-from src.workdesk.seeds import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Categoria, Ubicacion
+from src.ticketnode.seeds import (
     seed_catalogs,
     seed_demo_groups,
     seed_demo_users,
     seed_roles,
 )
-from src.workdesk.seeds.demo import DEMO_USERS
-from src.workdesk.seeds.demo_tickets_data import MARCOLETA, MATTA
+from src.ticketnode.seeds.demo import DEMO_USERS
+from src.ticketnode.seeds.demo_tickets_data import MARCOLETA, MATTA
 
 DEMO_PASSWORD = "ClaveDemoSegura2026"
 ZONE = ZoneInfo("America/Santiago")

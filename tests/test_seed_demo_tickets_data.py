@@ -4,22 +4,22 @@ from dataclasses import replace
 
 import pytest
 
-from src.workdesk.models import (
+from src.ticketnode.models import (
     Ticket,
 )
-from src.workdesk.seeds import (
+from src.ticketnode.seeds import (
     DemoTicketsError,
     seed_catalogs,
     seed_roles,
 )
-from src.workdesk.seeds.demo_tickets import validate_demo_tickets
-from src.workdesk.seeds.demo_tickets_data import (
+from src.ticketnode.seeds.demo_tickets import validate_demo_tickets
+from src.ticketnode.seeds.demo_tickets_data import (
     DEMO_CATEGORIES,
     DEMO_LOCATIONS,
     DEMO_TICKETS,
     DemoAdjustment,
 )
-from src.workdesk.worktime import WorkCalendar
+from src.ticketnode.worktime import WorkCalendar
 from tests.demo_data import ROLES, SOLICITANTES
 from tests.seed_helpers import count, final_state, run_command
 

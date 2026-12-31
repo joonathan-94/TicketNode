@@ -2,7 +2,7 @@
 
 ## 1. Propósito del documento
 
-El presente documento define los **casos de uso de WorkDesk**, describiendo las interacciones entre los actores del sistema y las principales funcionalidades del MVP.
+El presente documento define los **casos de uso de TicketNode**, describiendo las interacciones entre los actores del sistema y las principales funcionalidades del MVP.
 
 Los casos de uso representan escenarios concretos de utilización derivados de los requisitos funcionales definidos en:
 
@@ -23,13 +23,13 @@ Los casos de uso servirán como base para:
 * Pruebas funcionales.
 * Validación del MVP.
 
-Este documento describe **cómo interactúan los actores con WorkDesk**, pero no define detalles técnicos de implementación.
+Este documento describe **cómo interactúan los actores con TicketNode**, pero no define detalles técnicos de implementación.
 
 ---
 
 # 2. Alcance
 
-Los casos de uso definidos en este documento corresponden al **MVP de WorkDesk**.
+Los casos de uso definidos en este documento corresponden al **MVP de TicketNode**.
 
 El alcance contempla las siguientes áreas:
 
@@ -156,7 +156,7 @@ Entre sus principales interacciones se encuentran:
 
 ## 3.5. Sistema
 
-Actor lógico que representa procesos automáticos de WorkDesk.
+Actor lógico que representa procesos automáticos de TicketNode.
 
 Entre sus principales responsabilidades se encuentran:
 
@@ -203,13 +203,13 @@ Los casos de uso representan comportamiento funcional y no describen tecnología
 
 **Actores:** Solicitante, Técnico, Supervisor, Administrador.
 
-**Objetivo:** Permitir que un usuario registrado acceda a WorkDesk de forma autenticada.
+**Objetivo:** Permitir que un usuario registrado acceda a TicketNode de forma autenticada.
 
 **Precondiciones:**
 
 * El usuario debe estar registrado.
 * El usuario debe encontrarse habilitado.
-* WorkDesk debe encontrarse disponible.
+* TicketNode debe encontrarse disponible.
 
 **Disparador:**
 
@@ -218,35 +218,35 @@ El usuario intenta acceder al sistema.
 ### Flujo principal
 
 1. El usuario ingresa sus credenciales.
-2. WorkDesk recibe la solicitud de autenticación.
+2. TicketNode recibe la solicitud de autenticación.
 3. El sistema valida las credenciales.
 4. El sistema valida que la cuenta pueda utilizarse.
 5. El sistema establece la sesión.
 6. El sistema identifica el rol del usuario.
-7. WorkDesk permite el acceso a las funcionalidades autorizadas.
+7. TicketNode permite el acceso a las funcionalidades autorizadas.
 8. El usuario accede a su vista principal.
 
 ### Flujos alternativos y excepciones
 
 **A1. Credenciales incorrectas**
 
-1. WorkDesk rechaza la autenticación.
+1. TicketNode rechaza la autenticación.
 2. Se registra el intento fallido.
 3. Se informa al usuario que las credenciales no son válidas.
 
 **A2. Límite de intentos alcanzado**
 
-1. WorkDesk aplica la política de bloqueo temporal configurada.
+1. TicketNode aplica la política de bloqueo temporal configurada.
 2. Se informa al usuario que no puede autenticarse temporalmente.
 
 **A3. Usuario desactivado**
 
-1. WorkDesk rechaza el acceso.
+1. TicketNode rechaza el acceso.
 2. El sistema conserva la información histórica del usuario.
 
 **A4. Error interno**
 
-1. WorkDesk informa una falla controlada.
+1. TicketNode informa una falla controlada.
 2. El error queda registrado.
 
 **Postcondiciones:**
@@ -271,7 +271,7 @@ El usuario intenta acceder al sistema.
 ### Flujo principal
 
 1. El usuario solicita cerrar sesión.
-2. WorkDesk invalida la sesión actual.
+2. TicketNode invalida la sesión actual.
 3. El sistema devuelve al usuario al acceso de autenticación.
 
 **Postcondiciones:**
@@ -292,10 +292,10 @@ El usuario intenta acceder al sistema.
 
 ### Flujo principal
 
-1. WorkDesk mantiene activa la sesión mientras sea válida.
+1. TicketNode mantiene activa la sesión mientras sea válida.
 2. El sistema controla el tiempo de inactividad.
 3. El sistema controla la duración máxima de la sesión.
-4. Cuando una política obliga a invalidar la sesión, WorkDesk la invalida.
+4. Cuando una política obliga a invalidar la sesión, TicketNode la invalida.
 5. El usuario deberá autenticarse nuevamente.
 
 ### Casos relacionados
@@ -319,7 +319,7 @@ El usuario intenta acceder al sistema.
 
 **Actor:** Administrador.
 
-**Objetivo:** Crear y administrar las cuentas de usuario de WorkDesk.
+**Objetivo:** Crear y administrar las cuentas de usuario de TicketNode.
 
 ### Flujo principal
 
@@ -329,7 +329,7 @@ El usuario intenta acceder al sistema.
 4. Ingresa la información requerida.
 5. Asigna el rol correspondiente.
 6. Guarda la información.
-7. WorkDesk registra la operación.
+7. TicketNode registra la operación.
 8. El nuevo usuario queda disponible según su estado.
 
 El Administrador también puede:
@@ -344,12 +344,12 @@ El Administrador también puede:
 **A1. Desactivación de usuario**
 
 1. El Administrador desactiva la cuenta.
-2. WorkDesk impide nuevos accesos normales.
+2. TicketNode impide nuevos accesos normales.
 3. La información histórica permanece disponible.
 
 **A2. Usuario desactivado con tickets activos**
 
-1. WorkDesk identifica los tickets afectados.
+1. TicketNode identifica los tickets afectados.
 2. El Supervisor o Administrador puede iniciar su redistribución.
 3. Las asignaciones anteriores se conservan en el historial.
 
@@ -377,7 +377,7 @@ El Administrador también puede:
 4. Puede modificar un grupo.
 5. Puede activar o desactivar un grupo.
 6. Puede asociar técnicos a uno o más grupos.
-7. WorkDesk registra los cambios relevantes.
+7. TicketNode registra los cambios relevantes.
 
 **RF relacionados:** RF-008, RF-009, RF-117.
 
@@ -399,7 +399,7 @@ El Administrador también puede:
 2. Puede crear nuevas categorías.
 3. Puede modificar categorías.
 4. Puede activar o desactivar categorías.
-5. WorkDesk mantiene disponibles las categorías activas.
+5. TicketNode mantiene disponibles las categorías activas.
 6. Los cambios relevantes quedan registrados.
 
 **RF relacionados:** RF-020, RF-021, RF-114.
@@ -421,7 +421,7 @@ El Administrador también puede:
 1. El Administrador consulta las ubicaciones.
 2. Crea, modifica, activa o desactiva ubicaciones.
 3. Define la política de obligatoriedad.
-4. WorkDesk aplica la configuración a la creación de tickets.
+4. TicketNode aplica la configuración a la creación de tickets.
 
 **RF relacionados:** RF-018, RF-019, RF-116.
 
@@ -437,7 +437,7 @@ El Administrador también puede:
 
 **Actores:** Solicitante, Técnico, Supervisor, Administrador.
 
-**Objetivo:** Registrar una nueva solicitud en WorkDesk.
+**Objetivo:** Registrar una nueva solicitud en TicketNode.
 
 **Precondiciones:**
 
@@ -447,7 +447,7 @@ El Administrador también puede:
 ### Flujo principal
 
 1. El usuario selecciona la opción de crear ticket.
-2. WorkDesk presenta el formulario correspondiente.
+2. TicketNode presenta el formulario correspondiente.
 3. El usuario ingresa el título.
 4. Ingresa la descripción.
 5. Selecciona o utiliza una categoría válida.
@@ -457,7 +457,7 @@ El Administrador también puede:
 9. Puede asociar solicitantes.
 10. Puede adjuntar archivos.
 11. El usuario confirma la creación.
-12. WorkDesk genera el identificador único.
+12. TicketNode genera el identificador único.
 13. Registra la fecha y hora.
 14. Registra al usuario creador.
 15. Establece el estado inicial correspondiente.
@@ -481,7 +481,7 @@ El Administrador también puede:
 **A3. Creación en nombre de otro usuario**
 
 1. Un usuario autorizado selecciona uno o más solicitantes.
-2. WorkDesk registra separadamente al creador y a los solicitantes.
+2. TicketNode registra separadamente al creador y a los solicitantes.
 
 **RF relacionados:** RF-012 a RF-022.
 
@@ -500,11 +500,11 @@ El Administrador también puede:
 ### Flujo principal
 
 1. El usuario localiza un ticket.
-2. WorkDesk valida que tenga autorización para acceder.
+2. TicketNode valida que tenga autorización para acceder.
 3. El sistema muestra la información disponible.
 4. El usuario consulta el estado actual, prioridad, clasificación, solicitantes, técnicos, comentarios, archivos, SLA e historial según sus permisos.
 5. El usuario puede ejecutar acciones permitidas por su rol.
-6. WorkDesk valida las reglas de negocio antes de cada operación.
+6. TicketNode valida las reglas de negocio antes de cada operación.
 7. Los cambios relevantes quedan registrados.
 
 **RF relacionados:** RF-017, RF-022, RF-042 y los correspondientes a cada operación específica.
@@ -525,7 +525,7 @@ El Administrador también puede:
 
 1. El usuario abre el ticket.
 2. Solicita agregar o eliminar solicitantes.
-3. WorkDesk valida los permisos.
+3. TicketNode valida los permisos.
 4. El sistema actualiza las asociaciones.
 5. Los cambios quedan registrados.
 6. Las reglas de visibilidad se actualizan según corresponda.
@@ -559,9 +559,9 @@ La eliminación de un solicitante no elimina la identidad del creador original n
 ### Flujo principal
 
 1. El usuario crea o abre un ticket.
-2. WorkDesk determina si posee permisos para modificar la prioridad.
+2. TicketNode determina si posee permisos para modificar la prioridad.
 3. El usuario selecciona la prioridad e indica el motivo del cambio (obligatorio al modificar un ticket existente).
-4. WorkDesk valida que la prioridad esté activa y que el ticket no esté `Cerrado`.
+4. TicketNode valida que la prioridad esté activa y que el ticket no esté `Cerrado`.
 5. Se actualiza el ticket y se aplica la política de continuidad del SLA (RN-88).
 6. El cambio queda registrado con prioridad anterior, nueva, usuario, fecha y motivo.
 
@@ -593,14 +593,14 @@ La eliminación de un solicitante no elimina la identidad del creador original n
 
 1. El usuario abre el ticket.
 2. Selecciona la acción de asignación.
-3. WorkDesk valida sus permisos.
+3. TicketNode valida sus permisos.
 4. Puede:
 
    * Autoasignarse.
    * Agregar técnicos.
    * Retirar técnicos.
    * Reasignar técnicos cuando posea permisos.
-5. WorkDesk actualiza las asociaciones.
+5. TicketNode actualiza las asociaciones.
 6. Registra el historial de asignación.
 7. Genera las notificaciones correspondientes.
 
@@ -628,7 +628,7 @@ La eliminación de un solicitante no elimina la identidad del creador original n
 ### Flujo principal
 
 1. El usuario accede a la información de carga.
-2. WorkDesk calcula o recupera los indicadores disponibles.
+2. TicketNode calcula o recupera los indicadores disponibles.
 3. Se muestran métricas como:
 
    * Tickets asignados.
@@ -664,12 +664,12 @@ La información es de apoyo y no bloquea asignaciones.
 ### Flujo principal
 
 1. El usuario selecciona un técnico afectado.
-2. WorkDesk identifica los tickets correspondientes.
+2. TicketNode identifica los tickets correspondientes.
 3. El usuario selecciona los tickets a transferir.
 4. Selecciona uno o más técnicos destino.
-5. WorkDesk muestra la operación antes de confirmar.
+5. TicketNode muestra la operación antes de confirmar.
 6. El usuario confirma.
-7. WorkDesk ejecuta las reasignaciones autorizadas.
+7. TicketNode ejecuta las reasignaciones autorizadas.
 8. Se actualizan las asociaciones.
 9. Se registra el técnico anterior.
 10. Se registra el técnico nuevo.
@@ -712,7 +712,7 @@ Esta operación puede utilizarse ante:
    * Otro grupo.
    * Otro técnico.
    * Nivel superior de atención.
-4. WorkDesk valida los permisos.
+4. TicketNode valida los permisos.
 5. Se actualizan las asociaciones correspondientes.
 6. Se registra la operación.
 7. Se notifican los participantes correspondientes.
@@ -743,10 +743,10 @@ Esta operación puede utilizarse ante:
 ### Flujo principal
 
 1. El usuario abre el ticket.
-2. WorkDesk identifica el estado actual.
+2. TicketNode identifica el estado actual.
 3. Identifica las transiciones disponibles.
 4. El usuario selecciona una transición.
-5. WorkDesk valida:
+5. TicketNode valida:
 
    * Rol.
    * Permisos.
@@ -786,11 +786,11 @@ La reapertura no constituye un estado independiente.
 
 1. El usuario abre el ticket.
 2. Selecciona `En espera`.
-3. WorkDesk valida que la transición esté permitida.
+3. TicketNode valida que la transición esté permitida.
 4. El usuario puede seleccionar o registrar opcionalmente un motivo de espera.
 5. El ticket pasa a `En espera` aunque no se haya informado un motivo.
 6. Se registra la operación.
-7. WorkDesk aplica la política de SLA configurada.
+7. TicketNode aplica la política de SLA configurada.
 8. Se generan las notificaciones correspondientes.
 
 ### Flujos alternativos
@@ -799,7 +799,7 @@ La reapertura no constituye un estado independiente.
 
 1. Desaparece la causa de la espera.
 2. El usuario solicita reactivar el ticket.
-3. WorkDesk lo devuelve a un estado operativo.
+3. TicketNode lo devuelve a un estado operativo.
 4. Se registra la acción.
 
 **RF relacionados:** RF-043, RF-044, RF-045, RF-080.
@@ -822,11 +822,11 @@ La reapertura no constituye un estado independiente.
 
 1. El usuario abre el ticket.
 2. Selecciona `Resuelto`.
-3. WorkDesk valida que el estado actual sea `Nuevo`, `Asignado`, `En progreso` o `En espera`, o que exista una excepción estructuralmente válida autorizada.
+3. TicketNode valida que el estado actual sea `Nuevo`, `Asignado`, `En progreso` o `En espera`, o que exista una excepción estructuralmente válida autorizada.
 4. Se registra al responsable y la fecha.
 5. El ticket pasa a `Resuelto`.
 6. Se activa el mecanismo de validación.
-7. WorkDesk notifica a los solicitantes cuando corresponda.
+7. TicketNode notifica a los solicitantes cuando corresponda.
 8. El ticket queda pendiente de confirmación o de cierre automático.
 
 ### Reglas especiales
@@ -853,9 +853,9 @@ La reapertura no constituye un estado independiente.
 
 1. El usuario abre el ticket.
 2. Selecciona la acción de cierre directo.
-3. WorkDesk valida los permisos.
+3. TicketNode valida los permisos.
 4. El usuario selecciona o registra el motivo de cierre cuando corresponda.
-5. WorkDesk cambia el estado a `Cerrado`.
+5. TicketNode cambia el estado a `Cerrado`.
 6. Registra:
 
    * Usuario.
@@ -896,7 +896,7 @@ El cierre directo:
 2. Accede al ticket.
 3. Revisa la solución.
 4. Selecciona la confirmación.
-5. WorkDesk valida que el ticket se encuentre en `Resuelto`.
+5. TicketNode valida que el ticket se encuentre en `Resuelto`.
 6. El sistema registra:
 
    * Solicitante que confirmó.
@@ -927,11 +927,11 @@ Si existen múltiples solicitantes, **la confirmación positiva de uno de ellos 
 ### Flujo principal
 
 1. Un ticket se encuentra en `Resuelto`.
-2. WorkDesk inicia el período de espera configurado.
+2. TicketNode inicia el período de espera configurado.
 3. El sistema verifica periódicamente si existe una validación.
 4. Si un solicitante confirma, el ticket se cierra por validación.
 5. Si un solicitante reabre el ticket, no se ejecuta el cierre automático.
-6. Si finaliza el período sin validación positiva ni negativa, WorkDesk cierra automáticamente el ticket.
+6. Si finaliza el período sin validación positiva ni negativa, TicketNode cierra automáticamente el ticket.
 7. El sistema registra la acción como realizada por el propio sistema.
 8. Se generan las notificaciones correspondientes.
 
@@ -962,12 +962,12 @@ Cuando el ticket no posee solicitantes:
 
 1. El solicitante accede al ticket `Resuelto`.
 2. Selecciona `Reabrir ticket`.
-3. WorkDesk valida que la política de reapertura lo permita.
+3. TicketNode valida que la política de reapertura lo permita.
 4. El ticket retorna a un estado operativo.
 5. Como comportamiento predeterminado pasa a `En progreso`.
 6. Se conservan inicialmente los técnicos participantes.
 7. El solicitante puede agregar un comentario público explicando la situación.
-8. WorkDesk registra la reapertura.
+8. TicketNode registra la reapertura.
 9. Se notifica a los técnicos correspondientes.
 
 **RF relacionados:** RF-051, RF-055 a RF-059.
@@ -988,7 +988,7 @@ Cuando el ticket no posee solicitantes:
 
 1. El usuario autorizado consulta el ticket cerrado.
 2. Solicita la reapertura.
-3. WorkDesk valida permisos y período de reapertura.
+3. TicketNode valida permisos y período de reapertura.
 4. El sistema determina el estado operativo de destino.
 5. Como comportamiento predeterminado, utiliza `En progreso`.
 6. Se conservan los técnicos participantes anteriores.
@@ -1013,10 +1013,10 @@ Cuando el ticket no posee solicitantes:
 
 ### Flujo principal
 
-1. WorkDesk detecta o permite identificar una posible coincidencia.
+1. TicketNode detecta o permite identificar una posible coincidencia.
 2. El usuario consulta los tickets relacionados.
 3. Selecciona la vinculación correspondiente.
-4. WorkDesk registra la relación.
+4. TicketNode registra la relación.
 5. Cuando un ticket sea duplicado, puede utilizarse un motivo de cierre de duplicidad.
 6. El vínculo con el ticket original permanece disponible.
 7. Se conserva la trazabilidad.
@@ -1048,7 +1048,7 @@ Cuando el ticket no posee solicitantes:
 1. El usuario abre el ticket.
 2. Selecciona comentarios públicos.
 3. Ingresa la información.
-4. WorkDesk valida que tenga permisos.
+4. TicketNode valida que tenga permisos.
 5. El sistema registra el comentario.
 6. El comentario queda asociado cronológicamente al ticket.
 7. Se generan las notificaciones correspondientes cuando aplique.
@@ -1072,7 +1072,7 @@ Cuando el ticket no posee solicitantes:
 1. El usuario abre el ticket.
 2. Selecciona la opción de nota interna.
 3. Ingresa la información.
-4. WorkDesk registra la nota.
+4. TicketNode registra la nota.
 5. La nota queda asociada al ticket.
 6. Los Solicitantes no pueden visualizarla.
 
@@ -1095,7 +1095,7 @@ Cuando el ticket no posee solicitantes:
 1. El solicitante reabre el ticket.
 2. El sistema devuelve el ticket a un estado operativo.
 3. El solicitante agrega un comentario público.
-4. WorkDesk registra el comentario.
+4. TicketNode registra el comentario.
 5. Los técnicos correspondientes reciben una notificación.
 
 **RF relacionados:** RF-057, RF-068.
@@ -1119,7 +1119,7 @@ Cuando el ticket no posee solicitantes:
 1. El usuario abre el ticket.
 2. Selecciona adjuntar archivo.
 3. Selecciona el archivo.
-4. WorkDesk valida:
+4. TicketNode valida:
 
    * Tipo.
    * Tamaño.
@@ -1132,7 +1132,7 @@ Cuando el ticket no posee solicitantes:
 
 **A1. Archivo no permitido**
 
-1. WorkDesk rechaza el archivo.
+1. TicketNode rechaza el archivo.
 2. Informa el motivo.
 3. No almacena el archivo.
 
@@ -1154,7 +1154,7 @@ Cuando el ticket no posee solicitantes:
 
 1. El usuario abre el ticket.
 2. Selecciona un archivo.
-3. WorkDesk valida sus permisos.
+3. TicketNode valida sus permisos.
 4. El sistema permite visualizar o descargar el archivo según corresponda.
 
 **RF relacionados:** RF-076.
@@ -1175,7 +1175,7 @@ Cuando el ticket no posee solicitantes:
 
 ### Flujo principal
 
-1. WorkDesk identifica la política aplicable.
+1. TicketNode identifica la política aplicable.
 2. El sistema determina el tiempo objetivo.
 3. Considera horarios laborales, días hábiles y feriados configurados.
 4. Calcula el tiempo utilizado.
@@ -1212,7 +1212,7 @@ Cuando el ticket no posee solicitantes:
 
 1. El usuario autorizado consulta el ticket.
 2. Selecciona la acción de excepción.
-3. WorkDesk valida el nivel de autorización.
+3. TicketNode valida el nivel de autorización.
 4. El Supervisor puede gestionar excepciones operativas.
 5. El Administrador puede gestionar políticas y excepciones administrativas.
 6. Se aplica el cambio autorizado.
@@ -1238,11 +1238,11 @@ El Técnico puede consultar el SLA, pero no puede modificarlo, reiniciarlo ni al
 
 **Actores:** Sistema, usuarios.
 
-**Objetivo:** Informar eventos relevantes dentro de WorkDesk.
+**Objetivo:** Informar eventos relevantes dentro de TicketNode.
 
 ### Flujo principal
 
-1. WorkDesk detecta un evento relevante.
+1. TicketNode detecta un evento relevante.
 2. El sistema determina los destinatarios.
 3. Genera la notificación.
 4. La notificación queda disponible en el centro de notificaciones.
@@ -1304,7 +1304,7 @@ El Técnico puede consultar el SLA, pero no puede modificarlo, reiniciarlo ni al
    * SLA.
 4. Puede combinar múltiples filtros.
 5. Puede ordenar los resultados.
-6. WorkDesk muestra únicamente información para la que el usuario posee permisos.
+6. TicketNode muestra únicamente información para la que el usuario posee permisos.
 
 **RF relacionados:** RF-088 a RF-092.
 
@@ -1325,7 +1325,7 @@ El Técnico puede consultar el SLA, pero no puede modificarlo, reiniciarlo ni al
 ### Flujo principal
 
 1. El usuario inicia sesión.
-2. WorkDesk identifica su rol.
+2. TicketNode identifica su rol.
 3. El sistema carga el dashboard correspondiente.
 4. Muestra indicadores autorizados.
 
@@ -1384,14 +1384,14 @@ Puede mostrar:
 
 **Actores:** Usuarios autorizados.
 
-**Objetivo:** Obtener información operacional en formatos utilizables fuera de WorkDesk.
+**Objetivo:** Obtener información operacional en formatos utilizables fuera de TicketNode.
 
 ### Flujo principal
 
 1. El usuario accede a reportes.
 2. Selecciona el conjunto de información requerido.
 3. Aplica filtros cuando corresponda.
-4. WorkDesk valida sus permisos.
+4. TicketNode valida sus permisos.
 5. El sistema genera el resultado.
 6. El usuario puede exportarlo.
 7. El formato puede ser:
@@ -1440,7 +1440,7 @@ Las exportaciones deben respetar los filtros y permisos aplicados.
 
 1. El usuario consulta un ticket.
 2. Selecciona un artículo existente o genera uno a partir de la resolución.
-3. WorkDesk registra la relación.
+3. TicketNode registra la relación.
 4. El conocimiento queda disponible según su configuración de visibilidad.
 
 **RF relacionados:** RF-104, RF-105.
@@ -1461,7 +1461,7 @@ Las exportaciones deben respetar los filtros y permisos aplicados.
 
 1. El usuario abre un ticket.
 2. Accede al historial.
-3. WorkDesk presenta los eventos cronológicamente.
+3. TicketNode presenta los eventos cronológicamente.
 4. Se muestran, cuando corresponda:
 
    * Acción.
@@ -1491,7 +1491,7 @@ El historial no puede modificarse desde la interfaz.
 
 1. El Administrador accede a la auditoría.
 2. Consulta los eventos disponibles.
-3. WorkDesk muestra la información según permisos.
+3. TicketNode muestra la información según permisos.
 4. El sistema conserva la diferenciación entre:
 
    * Historial operativo de tickets.
@@ -1524,7 +1524,7 @@ El historial no puede modificarse desde la interfaz.
    * Archivar.
    * Eliminar.
 5. Guarda la política.
-6. WorkDesk registra el cambio en la auditoría.
+6. TicketNode registra el cambio en la auditoría.
 
 ### Elementos aplicables
 
@@ -1555,7 +1555,7 @@ Ninguna política de retención puede ejecutarse sin una configuración administ
 
 ### Flujo principal
 
-1. WorkDesk identifica información que alcanzó el período configurado.
+1. TicketNode identifica información que alcanzó el período configurado.
 2. Verifica que exista una política habilitada.
 3. Determina la acción configurada.
 4. Aplica:
@@ -1580,14 +1580,14 @@ Ninguna política de retención puede ejecutarse sin una configuración administ
 
 **Actor:** Administrador.
 
-**Objetivo:** Adaptar WorkDesk a las necesidades de una organización sin modificar el código fuente.
+**Objetivo:** Adaptar TicketNode a las necesidades de una organización sin modificar el código fuente.
 
 ### Flujo principal
 
 1. El Administrador accede a configuración.
 2. Selecciona el componente a administrar.
 3. Modifica los parámetros permitidos.
-4. WorkDesk valida las restricciones estructurales.
+4. TicketNode valida las restricciones estructurales.
 5. Guarda el cambio.
 6. Registra la modificación en auditoría.
 
@@ -1642,7 +1642,7 @@ La personalización de estados deberá limitarse a atributos permitidos y a tran
 4. Configura las políticas de reapertura.
 5. Define el período permitido para reabrir.
 6. Guarda la configuración.
-7. WorkDesk registra los cambios.
+7. TicketNode registra los cambios.
 
 ### Restricciones
 
@@ -1660,7 +1660,7 @@ La personalización de estados deberá limitarse a atributos permitidos y a tran
 
 # 27. Casos de uso de inicialización
 
-## CU-044 — Inicializar WorkDesk
+## CU-044 — Inicializar TicketNode
 
 **Actor:** Administrador / Sistema.
 
@@ -1668,7 +1668,7 @@ La personalización de estados deberá limitarse a atributos permitidos y a tran
 
 ### Flujo principal
 
-1. WorkDesk detecta que corresponde realizar la inicialización.
+1. TicketNode detecta que corresponde realizar la inicialización.
 2. Se establece la cuenta Administrador inicial.
 3. Se configura la información inicial necesaria.
 4. El sistema carga valores base.
@@ -1697,12 +1697,12 @@ Puede contemplar:
 
 **Actor:** Administrador.
 
-**Objetivo:** Crear un respaldo utilizable de la información de WorkDesk.
+**Objetivo:** Crear un respaldo utilizable de la información de TicketNode.
 
 ### Flujo principal
 
 1. El Administrador inicia la operación.
-2. WorkDesk genera o integra el mecanismo de respaldo.
+2. TicketNode genera o integra el mecanismo de respaldo.
 3. Se incluye la base de datos PostgreSQL.
 4. Se incluyen los archivos adjuntos.
 5. El respaldo queda almacenado en una ubicación no expuesta públicamente.
@@ -1725,7 +1725,7 @@ Puede contemplar:
 ### Flujo principal
 
 1. El Administrador selecciona el respaldo.
-2. WorkDesk verifica o permite comprobar su integridad.
+2. TicketNode verifica o permite comprobar su integridad.
 3. El sistema ejecuta el procedimiento de restauración.
 4. Se restaura la información estructurada.
 5. Se restauran los archivos adjuntos.
@@ -1751,11 +1751,11 @@ Puede contemplar:
 
 **Actor:** Sistema.
 
-**Objetivo:** Registrar errores sin comprometer innecesariamente la operación de WorkDesk.
+**Objetivo:** Registrar errores sin comprometer innecesariamente la operación de TicketNode.
 
 ### Flujo principal
 
-1. WorkDesk detecta una excepción o error.
+1. TicketNode detecta una excepción o error.
 2. El sistema clasifica o registra el evento.
 3. Se genera información para diagnóstico.
 4. Se evita exponer información técnica sensible al usuario.
@@ -1773,12 +1773,12 @@ Puede contemplar:
 
 **Actores:** Administrador / Sistema.
 
-**Objetivo:** Conocer el estado básico de WorkDesk y sus componentes principales.
+**Objetivo:** Conocer el estado básico de TicketNode y sus componentes principales.
 
 ### Flujo principal
 
 1. Se solicita el estado.
-2. WorkDesk comprueba la aplicación.
+2. TicketNode comprueba la aplicación.
 3. Comprueba la conectividad con PostgreSQL.
 4. Identifica errores relevantes.
 5. Devuelve el resultado correspondiente.
@@ -1802,11 +1802,11 @@ Puede contemplar:
 ### Flujo principal
 
 1. Un usuario abre un ticket para editarlo.
-2. WorkDesk registra temporalmente el recurso como bloqueado para edición.
+2. TicketNode registra temporalmente el recurso como bloqueado para edición.
 3. Otro usuario intenta editar el mismo ticket.
-4. WorkDesk informa que el recurso está siendo editado.
+4. TicketNode informa que el recurso está siendo editado.
 5. El segundo usuario puede consultar la información, pero no modificarla mientras el bloqueo permanezca activo.
-6. WorkDesk informa quién mantiene el bloqueo cuando corresponda.
+6. TicketNode informa quién mantiene el bloqueo cuando corresponda.
 7. Al liberarse el recurso, otro usuario puede iniciar la edición.
 
 ### Regla especial
@@ -1825,7 +1825,7 @@ El bloqueo visual de edición no sustituye los mecanismos backend de integridad 
 
 # 31. Reglas transversales aplicables a todos los casos de uso
 
-Todos los casos de uso de WorkDesk deberán respetar las siguientes condiciones generales.
+Todos los casos de uso de TicketNode deberán respetar las siguientes condiciones generales.
 
 ## 31.1. Autorización
 
@@ -1869,7 +1869,7 @@ La configuración administrativa debe facilitar la adaptación del sistema sin p
 
 ## 31.7. Estado del ticket
 
-WorkDesk utilizará los seis estados estructurales:
+TicketNode utilizará los seis estados estructurales:
 
 ```text
 Nuevo
@@ -2189,7 +2189,7 @@ Estas capacidades podrán desarrollarse posteriormente sin formar parte de los f
 
 # 39. Principio general de los casos de uso
 
-Los casos de uso de WorkDesk deberán mantener el siguiente principio:
+Los casos de uso de TicketNode deberán mantener el siguiente principio:
 
 > **El sistema debe proporcionar herramientas claras para que los usuarios autorizados puedan gestionar tickets de manera flexible, colaborativa y trazable, manteniendo siempre la integridad de la información y respetando las reglas de negocio.**
 

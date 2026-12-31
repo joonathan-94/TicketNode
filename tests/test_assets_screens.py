@@ -4,9 +4,9 @@ import re
 
 import pytest
 
-from src.workdesk.assets.service import assign_asset, create_asset
-from src.workdesk.extensions import db
-from src.workdesk.models import Activo, User
+from src.ticketnode.assets.service import assign_asset, create_asset
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Activo, User
 from tests.test_assets_service import raw
 from tests.ticket_helpers import login, text
 

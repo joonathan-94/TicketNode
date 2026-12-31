@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from src.workdesk.worktime import (
+from src.ticketnode.worktime import (
     DEMO_CALENDAR,
     TIME_PATTERN,
     WEEKDAY_NAMES,

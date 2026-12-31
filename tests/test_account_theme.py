@@ -7,12 +7,12 @@ import re
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.account.service import set_theme_preference
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, ThemePreference, User
+from src.ticketnode.account.service import set_theme_preference
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, ThemePreference, User
 from tests.ticket_helpers import login
 
-FETCH = {"X-WorkDesk-Fetch": "1"}
+FETCH = {"X-TicketNode-Fetch": "1"}
 
 
 def preference(app, user_data) -> str:

@@ -4,8 +4,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from flask_login import AnonymousUserMixin
 
-from src.workdesk.models import CommentType
-from src.workdesk.security import (
+from src.ticketnode.models import CommentType
+from src.ticketnode.security import (
     can_assign_self,
     can_change_priority,
     can_change_state,
@@ -21,7 +21,7 @@ from src.workdesk.security import (
     can_view_ticket,
     can_write_internal_note,
 )
-from src.workdesk.security.authorization import INTERNAL_COMMENT_TYPE
+from src.ticketnode.security.authorization import INTERNAL_COMMENT_TYPE
 
 ALL_ROLES = ("SOLICITANTE", "TECNICO", "SUPERVISOR", "ADMINISTRADOR")
 STAFF_ROLES = ("TECNICO", "SUPERVISOR", "ADMINISTRADOR")

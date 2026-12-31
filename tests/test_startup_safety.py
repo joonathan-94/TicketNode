@@ -2,8 +2,8 @@
 
 import pytest
 
-from src.workdesk import create_app
-from src.workdesk.security.startup import (
+from src.ticketnode import create_app
+from src.ticketnode.security.startup import (
     KNOWN_ENVIRONMENTS,
     MIN_SECRET_KEY_LENGTH,
     SECURE_SESSION_COOKIE,
@@ -79,7 +79,7 @@ def test_over_https_the_cookie_carries_the_host_prefix():
     assert app.config["SESSION_COOKIE_DOMAIN"] in (None, False)
 
 
-def test_the_login_sets_the_workdesk_cookie(client, admin_user):
+def test_the_login_sets_the_ticketnode_cookie(client, admin_user):
     response = client.post(
         "/login", data={"username": admin_user["username"], "password": admin_user["password"]}
     )

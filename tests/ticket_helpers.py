@@ -4,8 +4,8 @@ import re
 import threading
 from datetime import UTC, datetime
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     AdminAuditLog,
     Estado,
     MotivoCierre,
@@ -13,7 +13,7 @@ from src.workdesk.models import (
     TicketRequester,
     User,
 )
-from src.workdesk.tickets.service import TicketRuleError, create_ticket
+from src.ticketnode.tickets.service import TicketRuleError, create_ticket
 
 
 def login(client, user_data, password=None):

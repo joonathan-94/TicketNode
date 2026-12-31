@@ -5,16 +5,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.workdesk.assets.service import create_asset
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import Tarea, Ticket, TipoTarea, User
-from src.workdesk.projects.service import create_project
-from src.workdesk.sla.periods import current_time
-from src.workdesk.tasks import service
-from src.workdesk.tasks.dependency_changes import add_dependency
-from src.workdesk.tasks.links import link_asset, link_ticket
-from src.workdesk.tickets.tasks import add_task, set_done
+from src.ticketnode.assets.service import create_asset
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import Tarea, Ticket, TipoTarea, User
+from src.ticketnode.projects.service import create_project
+from src.ticketnode.sla.periods import current_time
+from src.ticketnode.tasks import service
+from src.ticketnode.tasks.dependency_changes import add_dependency
+from src.ticketnode.tasks.links import link_asset, link_ticket
+from src.ticketnode.tickets.tasks import add_task, set_done
 from tests import test_browser
 from tests.test_assets_service import raw as asset_raw
 from tests.test_browser import (

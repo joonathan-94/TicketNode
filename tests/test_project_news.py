@@ -5,12 +5,12 @@ import re
 
 import pytest
 
-from src.workdesk.auth.session import SESSION_ACTIVITY_KEY
-from src.workdesk.extensions import db
-from src.workdesk.models import User
-from src.workdesk.projects.labels import add_label
-from src.workdesk.tasks.comments import add_comment
-from src.workdesk.tasks.service import add_step
+from src.ticketnode.auth.session import SESSION_ACTIVITY_KEY
+from src.ticketnode.extensions import db
+from src.ticketnode.models import User
+from src.ticketnode.projects.labels import add_label
+from src.ticketnode.tasks.comments import add_comment
+from src.ticketnode.tasks.service import add_step
 from tests import group_helpers, project_helpers
 from tests.project_helpers import join, new_project, who
 from tests.task_helpers import load_project, load_task, move, new_task, update

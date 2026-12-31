@@ -5,7 +5,7 @@ from flask import current_app
 
 from alembic import context
 
-import src.workdesk.models  # noqa: F401
+import src.ticketnode.models  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -108,7 +108,7 @@ def run_migrations_online():
         with context.begin_transaction():
             # Una migración puede tardar más que una petición (un índice sobre una tabla
             # grande): los tiempos máximos de las conexiones de la aplicación
-            # (`src/workdesk/database.py`) no rigen aquí. La espera de un bloqueo sí: mejor
+            # (`src/ticketnode/database.py`) no rigen aquí. La espera de un bloqueo sí: mejor
             # fallar que dejar en cola a todas las peticiones detrás de la migración.
             connection.exec_driver_sql("SET LOCAL statement_timeout = 0")
             connection.exec_driver_sql("SET LOCAL idle_in_transaction_session_timeout = 0")

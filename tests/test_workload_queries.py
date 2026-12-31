@@ -10,12 +10,19 @@ solo del personal y que el número de consultas no crece con el equipo.
 import pytest
 from sqlalchemy import event
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Estado, Grupo, Prioridad, Ticket, TicketTechnician, User
-from src.workdesk.sla.queries import SlaFilter
-from src.workdesk.tickets.assignment import assign_technician
-from src.workdesk.tickets.queries import TAB_ALL, TicketFilters, list_tickets
-from src.workdesk.workload import WorkloadFilters, is_high_load, workload_overview
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
+    Estado,
+    Grupo,
+    Prioridad,
+    Ticket,
+    TicketTechnician,
+    User,
+)
+from src.ticketnode.sla.queries import SlaFilter
+from src.ticketnode.tickets.assignment import assign_technician
+from src.ticketnode.tickets.queries import TAB_ALL, TicketFilters, list_tickets
+from src.ticketnode.workload import WorkloadFilters, is_high_load, workload_overview
 from tests.demo_data import NOW, SOLICITANTES
 from tests.ticket_helpers import make_ticket, set_state, ticket_by_public_id
 
@@ -312,10 +319,10 @@ def test_the_default_threshold_is_ten(app):
 
 
 def test_a_negative_threshold_does_not_start_the_app():
-    from src import workdesk as workdesk_package
+    from src import ticketnode as ticketnode_package
 
     with pytest.raises(RuntimeError, match="WORKLOAD_HIGH_ACTIVE_TICKETS"):
-        workdesk_package.create_app(
+        ticketnode_package.create_app(
             {
                 "TESTING": True,
                 "SECRET_KEY": "test-secret-key",

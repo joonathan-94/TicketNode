@@ -23,8 +23,8 @@ from collections import Counter
 import pytest
 from sqlalchemy import event
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Attachment,
     Grupo,
     Prioridad,
@@ -36,7 +36,7 @@ from src.workdesk.models import (
     TicketTechnician,
     User,
 )
-from src.workdesk.seeds.demo_tickets_data import DEMO_TICKETS
+from src.ticketnode.seeds.demo_tickets_data import DEMO_TICKETS
 from tests.demo_data import DEMO_PASSWORD
 from tests.ticket_helpers import login
 

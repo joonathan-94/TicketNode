@@ -1,4 +1,4 @@
-"""Las áreas de la suite: qué módulo de tests pertenece a qué parte de WorkDesk.
+"""Las áreas de la suite: qué módulo de tests pertenece a qué parte de TicketNode.
 
 Cada test recibe automáticamente el marcador de su área (`conftest.py`), de modo que se
 puede ejecutar solo lo que corresponde a lo que se está tocando:
@@ -240,7 +240,7 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_notifications_routes",
         "test_notification_events",
     ),
-    # WorkDesk en un navegador de verdad: JavaScript, política de contenido y caché.
+    # TicketNode en un navegador de verdad: JavaScript, política de contenido y caché.
     "browser": (
         "test_browser",
         "test_browser_absences",

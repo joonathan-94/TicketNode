@@ -7,11 +7,11 @@ from datetime import datetime
 import pytest
 from openpyxl import load_workbook
 
-from src.workdesk import exports
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, FieldType
-from src.workdesk.projects.service import ACTIONS, change_state
-from src.workdesk.projects.status_updates import publish_status
+from src.ticketnode import exports
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, FieldType
+from src.ticketnode.projects.service import ACTIONS, change_state
+from src.ticketnode.projects.status_updates import publish_status
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, team_project, who
 from tests.task_helpers import (
@@ -91,7 +91,7 @@ def test_the_tasks_of_a_project(client, app, team, project):
     response = client.get(f"/projects/{project}/export?formato=xlsx")
     rows = as_sheet(response)
 
-    assert f"workdesk-P-{project}-tareas-" in response.headers["Content-Disposition"]
+    assert f"ticketnode-P-{project}-tareas-" in response.headers["Content-Disposition"]
     # En el orden de la Lista, con los números y las fechas como tales.
     assert [row["Título"] for row in rows] == ["Fase", "Medir", "Cablear", "Entrega"]
     measured = rows[1]
@@ -156,7 +156,7 @@ def test_an_unknown_format_or_too_many_rows(client, app, team, project, monkeypa
         assert client.get(url).status_code == 404
         assert client.get(f"{url}?formato=pdf").status_code == 404
 
-    monkeypatch.setattr("src.workdesk.projects.export_routes.MAX_EXPORT_ROWS", 0)
+    monkeypatch.setattr("src.ticketnode.projects.export_routes.MAX_EXPORT_ROWS", 0)
     back = client.get(f"/projects/{project}/export?formato=csv&q=medir")
     assert back.status_code == 302
     # Vuelve a la vista con los filtros puestos, para acotarlos.

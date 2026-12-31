@@ -7,7 +7,7 @@ Administrador y la referencia desde el historial de un ticket.
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.catalogs.service import (
+from src.ticketnode.catalogs.service import (
     NothingToChangeError,
     activate_item,
     create_wait_reason,
@@ -16,17 +16,17 @@ from src.workdesk.catalogs.service import (
     list_wait_reasons,
     update_wait_reason,
 )
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     MotivoEspera,
     Ticket,
     TicketEvent,
     TicketHistory,
     User,
 )
-from src.workdesk.seeds import seed_catalogs
-from src.workdesk.seeds.catalogs import INITIAL_WAIT_REASONS
-from src.workdesk.tickets.service import record_ticket_event
+from src.ticketnode.seeds import seed_catalogs
+from src.ticketnode.seeds.catalogs import INITIAL_WAIT_REASONS
+from src.ticketnode.tickets.service import record_ticket_event
 from tests.ticket_helpers import audit_entries, login, make_ticket, text
 
 NON_ADMIN_ROLES = ("SOLICITANTE", "TECNICO", "SUPERVISOR")
@@ -183,7 +183,7 @@ def test_create_wait_reason_saves_the_data_the_creator_and_the_audit(
 
 
 def test_create_wait_reason_rejects_a_repeated_name(app, admin_id):
-    from src.workdesk.catalogs.service import DuplicateNameError
+    from src.ticketnode.catalogs.service import DuplicateNameError
 
     with app.app_context():
         actor = db.session.get(User, admin_id)

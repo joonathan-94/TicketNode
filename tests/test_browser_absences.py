@@ -3,7 +3,7 @@ están en `test_absences_service.py` y lo que muestra cada página, en `test_abs
 
 import pytest
 
-from src.workdesk.seeds import seed_demo_absences
+from src.ticketnode.seeds import seed_demo_absences
 from tests import test_browser
 from tests.test_absences_service import day
 from tests.test_browser import expect, horizontal_overflow, inspect

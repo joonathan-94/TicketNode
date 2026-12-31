@@ -10,10 +10,10 @@ from flask_login import AnonymousUserMixin
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.groups.service import remove_supervisor, visible_groups_condition
-from src.workdesk.models import Grupo, GrupoSupervisor, User, UsuarioGrupo
-from src.workdesk.security import (
+from src.ticketnode.extensions import db
+from src.ticketnode.groups.service import remove_supervisor, visible_groups_condition
+from src.ticketnode.models import Grupo, GrupoSupervisor, User, UsuarioGrupo
+from src.ticketnode.security import (
     can_access_groups,
     can_manage_group_members,
     can_manage_groups,

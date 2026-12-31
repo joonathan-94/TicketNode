@@ -9,7 +9,7 @@ import pytest
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.absences.queries import (
+from src.ticketnode.absences.queries import (
     MINE,
     NOTICE_DAYS,
     PAST,
@@ -22,16 +22,16 @@ from src.workdesk.absences.queries import (
     periods_between,
     visible_absences_condition,
 )
-from src.workdesk.absences.service import (
+from src.ticketnode.absences.service import (
     AbsenceDataError,
     AbsenceRuleError,
     cancel_absence,
     create_absence,
     update_absence,
 )
-from src.workdesk.audit import AuditAction
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Ausencia,
     AwayPeriod,
     DayPart,
@@ -40,7 +40,7 @@ from src.workdesk.models import (
     User,
     UsuarioGrupo,
 )
-from src.workdesk.security import can_manage_absences_of, can_view_absence
+from src.ticketnode.security import can_manage_absences_of, can_view_absence
 from tests import group_helpers
 from tests.group_helpers import new_group, user, with_member, with_supervisor
 from tests.ticket_helpers import audit_entries, run_in_threads

@@ -20,12 +20,12 @@ import pytest
 from openpyxl import load_workbook
 from sqlalchemy import event
 
-from src.workdesk import exports, settings
-from src.workdesk.audit import AuditAction
-from src.workdesk.audit import export as audit_export
-from src.workdesk.audit.queries import AuditFilters, AuditView, count_audit_rows
-from src.workdesk.configuration import save_setting
-from src.workdesk.exports import (
+from src.ticketnode import exports, settings
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.audit import export as audit_export
+from src.ticketnode.audit.queries import AuditFilters, AuditView, count_audit_rows
+from src.ticketnode.configuration import save_setting
+from src.ticketnode.exports import (
     FORMULA_STARTS,
     ExportFormat,
     Table,
@@ -35,15 +35,15 @@ from src.workdesk.exports import (
     to_csv,
     to_xlsx,
 )
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, Prioridad, Ticket, User
-from src.workdesk.reports import ReportFilters, build_report, preset_period
-from src.workdesk.sla import periods as sla_periods
-from src.workdesk.sla.evaluation import evaluate_tickets_sla
-from src.workdesk.sla.queries import SLA_FILTER_LABELS, filter_of
-from src.workdesk.tickets import export as ticket_export
-from src.workdesk.tickets.queries import TAB_ALL, TicketFilters, list_tickets
-from src.workdesk.tickets.service import create_ticket
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, Prioridad, Ticket, User
+from src.ticketnode.reports import ReportFilters, build_report, preset_period
+from src.ticketnode.sla import periods as sla_periods
+from src.ticketnode.sla.evaluation import evaluate_tickets_sla
+from src.ticketnode.sla.queries import SLA_FILTER_LABELS, filter_of
+from src.ticketnode.tickets import export as ticket_export
+from src.ticketnode.tickets.queries import TAB_ALL, TicketFilters, list_tickets
+from src.ticketnode.tickets.service import create_ticket
 from tests.demo_data import DEMO_PASSWORD, NOW, SOLICITANTES
 from tests.ticket_helpers import login, make_ticket, person
 
@@ -269,7 +269,7 @@ def test_the_file_is_a_private_download(seeded, client):
     assert response.status_code == 200
     assert response.mimetype == exports.MIMETYPES[ExportFormat.XLSX]
     assert re.fullmatch(
-        r'attachment; filename="workdesk-tickets-\d{4}-\d{2}-\d{2}\.xlsx"',
+        r'attachment; filename="ticketnode-tickets-\d{4}-\d{2}-\d{2}\.xlsx"',
         response.headers["Content-Disposition"],
     )
     assert response.headers["Cache-Control"] == "no-store"
@@ -291,7 +291,7 @@ def test_without_a_session_nothing_is_exported(client):
 
 
 def test_too_many_rows_asks_to_narrow_the_filters(seeded, client, monkeypatch):
-    monkeypatch.setattr("src.workdesk.tickets.routes.listing.MAX_EXPORT_ROWS", 10)
+    monkeypatch.setattr("src.ticketnode.tickets.routes.listing.MAX_EXPORT_ROWS", 10)
     sign_in(client, "marcela.rojas")
 
     response = client.get("/tickets/export?formato=csv&vista=todos&q=a", follow_redirects=True)
@@ -327,7 +327,7 @@ def test_every_export_is_recorded_with_who_what_and_how(seeded, app, client):
 
 
 def test_a_refused_export_is_not_recorded(seeded, app, client, monkeypatch):
-    monkeypatch.setattr("src.workdesk.tickets.routes.listing.MAX_EXPORT_ROWS", 1)
+    monkeypatch.setattr("src.ticketnode.tickets.routes.listing.MAX_EXPORT_ROWS", 1)
     sign_in(client, "marcela.rojas")
     client.get("/tickets/export?formato=csv&vista=todos")
 
@@ -355,7 +355,7 @@ def test_the_listing_export_reads_in_chunks_without_losing_or_repeating_rows(
     seeded, app, client, monkeypatch
 ):
     """Con tramos de 7 tickets, los 108 de demostración cruzan muchos tramos."""
-    monkeypatch.setattr("src.workdesk.tickets.export.CHUNK", 7)
+    monkeypatch.setattr("src.ticketnode.tickets.export.CHUNK", 7)
     sign_in(client, "marcela.rojas")
     rows = read_csv(client.get("/tickets/export?formato=csv&vista=todos&orden=prioridad"))
 
@@ -506,7 +506,7 @@ def test_the_audit_export_reads_in_chunks_without_losing_or_repeating_rows(
     admin = make_user("ADMINISTRADOR", username="admin_export")
     login(client, admin)
     whole = read_csv(client.get("/admin/audit/export?formato=csv&vista=tickets"))
-    monkeypatch.setattr("src.workdesk.audit.export.CHUNK", 9)
+    monkeypatch.setattr("src.ticketnode.audit.export.CHUNK", 9)
     chunked = read_csv(client.get("/admin/audit/export?formato=csv&vista=tickets"))
 
     assert len(whole) > 100
@@ -575,7 +575,7 @@ def test_a_ticket_created_during_the_export_does_not_repeat_or_drop_a_row(
     """Se lee por tramos: sin una sola foto, el ticket nuevo desplazaría las filas entre un
     tramo y el siguiente y una saldría dos veces."""
     expected = _listing_numbers(app, "marcela.rojas", TicketFilters(), TAB_ALL)
-    monkeypatch.setattr("src.workdesk.tickets.export.CHUNK", 7)
+    monkeypatch.setattr("src.ticketnode.tickets.export.CHUNK", 7)
     _arriving_after_the_first_row(app, monkeypatch, ticket_export, "_row")
     sign_in(client, "marcela.rojas")
 
@@ -596,7 +596,7 @@ def test_an_event_recorded_during_the_audit_export_does_not_repeat_or_drop_a_row
     admin = make_user("ADMINISTRADOR", username="admin_export")
     login(client, admin)
     expected = read_csv(client.get("/admin/audit/export?formato=csv&vista=tickets"))
-    monkeypatch.setattr("src.workdesk.audit.export.CHUNK", 9)
+    monkeypatch.setattr("src.ticketnode.audit.export.CHUNK", 9)
     real = audit_export._LINES[AuditView.TICKETS]
     calls = []
 
@@ -655,7 +655,7 @@ def test_the_audit_export_asks_to_retry_too(seeded, client, make_user):
 
 
 def test_an_export_gives_back_its_slot_also_when_it_is_refused(seeded, client, monkeypatch):
-    monkeypatch.setattr("src.workdesk.tickets.routes.listing.MAX_EXPORT_ROWS", 1)
+    monkeypatch.setattr("src.ticketnode.tickets.routes.listing.MAX_EXPORT_ROWS", 1)
     sign_in(client, "marcela.rojas")
     client.get("/tickets/export?formato=csv&vista=todos")
     monkeypatch.undo()

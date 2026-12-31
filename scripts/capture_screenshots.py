@@ -1,6 +1,7 @@
-"""Genera las capturas de pantalla de la documentación (`docs/assets/screenshots/`).
+"""Genera las capturas de pantalla de la documentación (`docs/assets/screenshots/`) y la imagen
+de portada del proyecto (`ticketnode-social-preview.png`, en la carpeta de la marca).
 
-Con WorkDesk en marcha sobre una instalación de demostración (`seed-demo`,
+Con TicketNode en marcha sobre una instalación de demostración (`seed-demo`,
 `seed-demo-tickets`, `seed-demo-articles`, `seed-demo-assets`, `seed-demo-projects`,
 `seed-demo-absences` y `seed-demo-notifications`, más un Administrador):
 
@@ -18,7 +19,9 @@ Trabaja en dos pasos:
 2. **Las presenta**: cada pantalla de escritorio va dentro de un marco de navegador sobre un
    fondo con los colores de la marca, los celulares van en un marco de teléfono y la
    portada junta las dos cosas. La presentación se dibuja con HTML en el mismo navegador:
-   no hay que editar nada a mano ni instalar nada.
+   no hay que editar nada a mano ni instalar nada. La imagen de portada del proyecto se
+   compone igual, con el logotipo oficial y el dashboard recién fotografiado: así la marca y
+   la pantalla que muestra siempre son las actuales.
 
 Antes de guardar cada captura se comprueba que la pantalla no muestre nada que no deba llevar
 una documentación pública: rutas de carpetas, el nombre de usuario de Windows de quien la
@@ -40,6 +43,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
+BRAND = ROOT / "src" / "ticketnode" / "static" / "img" / "brand"
+ICONS = ROOT / "src" / "ticketnode" / "static" / "vendor" / "bootstrap-icons" / "font" / "fonts"
 
 DESKTOP = {"width": 1440, "height": 900}
 PHONE = {"width": 390, "height": 844}
@@ -97,8 +102,42 @@ body {
 """
 
 
+# La imagen de portada: 1280 × 640 (la proporción que pide GitHub), con más densidad de píxeles
+# para que se vea nítida a todo el ancho del README sin pasar de 1 MB, su límite.
+COVER = {"width": 1280, "height": 640}
+COVER_SCALE = 1.5
+COVER_CSS = """
+@font-face { font-family: "bi"; src: url("%(icons)s") format("woff2"); }
+.cover { position: relative; width: 1280px; height: 640px; overflow: hidden; color: #f8fafc; }
+.cover::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(760px 520px at 12%% 20%%, #000, transparent 78%%);
+}
+.pitch { position: absolute; left: 64px; top: 0; width: 470px; height: 640px;
+  display: flex; flex-direction: column; justify-content: center; }
+.pitch img { width: 330px; display: block; margin-left: -4px; }
+.pitch h1 { font-size: 46px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; margin: 38px 0 16px; }
+.pitch p { font-size: 20px; line-height: 1.5; color: #cbd5e1; }
+.modules { display: flex; gap: 10px; margin-top: 32px; }
+.modules span { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 16px; border-radius: 8px;
+  font-size: 16px; font-weight: 600; color: #cbd5e1; background: rgba(148, 163, 184, 0.10);
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.22); }
+.modules .main { color: #fff; background: #1d4ed8; box-shadow: none; }
+.modules i { font: 400 18px/1 "bi"; color: #67e8f9; }
+.tech { margin-top: 34px; font-size: 15px; color: #94a3b8; }
+.screen3d { position: absolute; left: 580px; top: 74px; perspective: 2200px; }
+.screen3d .window { transform: rotateY(-9deg) rotateX(2deg); transform-origin: 0 50%%; }
+"""
+
+
 def data_uri(path: Path) -> str:
-    return f"data:image/png;base64,{base64.b64encode(path.read_bytes()).decode()}"
+    kind = {".svg": "image/svg+xml", ".woff2": "font/woff2"}.get(path.suffix, "image/png")
+
+    return f"data:{kind};base64,{base64.b64encode(path.read_bytes()).decode()}"
 
 
 def window_html(image: Path, url: str, width: int, height: int) -> str:
@@ -206,6 +245,28 @@ class Capture:
         page.context.close()
         self.saved.append(path)
         print(f"ok  {name}  ({path.stat().st_size // 1024} KB)")
+
+    def cover(self, dashboard: Path, path: Path) -> None:
+        """La imagen de portada: el logotipo oficial, qué es y el dashboard de verdad."""
+        page = self.browser.new_context(viewport=COVER, device_scale_factor=COVER_SCALE).new_page()
+        css = STAGE_CSS + COVER_CSS % {"icons": data_uri(ICONS / "bootstrap-icons.woff2")}
+        modules = "".join(
+            f'<span class="{kind}"><i>&#x{icon};</i>{name}</span>' for kind, icon, name in COVER_MODULES
+        )
+        page.set_content(
+            f'<style>{css}</style><div class="cover"><div class="pitch">'
+            f'<img src="{data_uri(BRAND / "ticketnode-logo-inverse.svg")}" alt="">'
+            "<h1>Gestión de tickets<br>de soporte TI</h1>"
+            "<p>Cada solicitud con responsable, plazo e historial. Conectada con tus activos y proyectos.</p>"
+            f'<div class="modules">{modules}</div>'
+            '<div class="tech">100 % local · Python, Flask y PostgreSQL</div></div>'
+            f'<div class="screen3d">{window_html(dashboard, "/dashboard", 1000, 625)}</div></div>'
+        )
+        page.evaluate("document.fonts.ready")
+        page.wait_for_timeout(300)
+        page.screenshot(path=str(path))
+        page.context.close()
+        print(f"ok  {path.name}  ({path.stat().st_size // 1024} KB)")
 
     def framed(self, raw: Path, name: str, url: str) -> None:
         width, height = image_size(raw)
@@ -705,9 +766,14 @@ def present(cap: Capture, s: dict[str, Path]) -> None:
         )
 
 
+# Los módulos de la portada: los tickets, el núcleo; los activos y los proyectos lo complementan.
+# El icono es su código en Bootstrap Icons (ticket-perforated, pc-display y kanban).
+COVER_MODULES = (("main", "f6ca", "Tickets"), ("", "f6a6", "Activos"), ("", "f44d", "Proyectos"))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--base", default="http://127.0.0.1:5000", help="dirección de WorkDesk")
+    parser.add_argument("--base", default="http://127.0.0.1:5000", help="dirección de TicketNode")
     parser.add_argument("--demo-password", required=True, help="contraseña de las cuentas de demostración")
     parser.add_argument("--admin", required=True, help="usuario del Administrador")
     parser.add_argument("--admin-password", required=True, help="contraseña del Administrador")
@@ -728,6 +794,7 @@ def main() -> int:
                 old.unlink()
 
         present(cap, shots)
+        cap.cover(shots["dashboard"], BRAND / "ticketnode-social-preview.png")
         browser.close()
 
     total = sum(path.stat().st_size for path in cap.saved)

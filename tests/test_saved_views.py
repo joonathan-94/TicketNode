@@ -5,11 +5,11 @@ import re
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import FieldType, VistaGuardada
-from src.workdesk.projects import saved_views
-from src.workdesk.projects.fields import archive_field
-from src.workdesk.projects.service import delete_project, set_archived
+from src.ticketnode.extensions import db
+from src.ticketnode.models import FieldType, VistaGuardada
+from src.ticketnode.projects import saved_views
+from src.ticketnode.projects.fields import archive_field
+from src.ticketnode.projects.service import delete_project, set_archived
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, project_audit, team_project, who
 from tests.task_helpers import event_names, load_project, new_field, new_task

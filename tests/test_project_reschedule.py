@@ -6,12 +6,12 @@ from datetime import date
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import TaskCategory
-from src.workdesk.projects.service import set_archived
-from src.workdesk.sla import work_calendar
-from src.workdesk.tasks.dependency_changes import add_dependency
-from src.workdesk.worktime import WorkCalendar
+from src.ticketnode.extensions import db
+from src.ticketnode.models import TaskCategory
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.sla import work_calendar
+from src.ticketnode.tasks.dependency_changes import add_dependency
+from src.ticketnode.worktime import WorkCalendar
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.task_helpers import load_project, load_task, move, new_task, update

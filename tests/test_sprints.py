@@ -7,9 +7,9 @@ from decimal import Decimal
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import (
     ProjectEvent,
     ProjectHistory,
     Sprint,
@@ -18,14 +18,14 @@ from src.workdesk.models import (
     TareaSprint,
     TaskCategory,
 )
-from src.workdesk.projects import sprints
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.history import describe
-from src.workdesk.projects.service import ACTIONS, change_state, update_project
-from src.workdesk.sla.periods import current_time
-from src.workdesk.tasks import backlog, service
-from src.workdesk.tasks.bulk import change_tasks
-from src.workdesk.tasks.changes import change_field, undo_change
+from src.ticketnode.projects import sprints
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.history import describe
+from src.ticketnode.projects.service import ACTIONS, change_state, update_project
+from src.ticketnode.sla.periods import current_time
+from src.ticketnode.tasks import backlog, service
+from src.ticketnode.tasks.bulk import change_tasks
+from src.ticketnode.tasks.changes import change_field, undo_change
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, raw, who
 from tests.task_helpers import milestone_type, move, new_task, update

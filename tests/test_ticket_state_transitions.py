@@ -9,8 +9,8 @@ resolución, el cierre y la reapertura tienen sus propios archivos
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Estado,
     MotivoEspera,
     StateAction,
@@ -19,16 +19,16 @@ from src.workdesk.models import (
     TransicionEstado,
     User,
 )
-from src.workdesk.seeds import seed_catalogs
-from src.workdesk.seeds.catalogs import INITIAL_TRANSITIONS
-from src.workdesk.tickets.lifecycle import (
+from src.ticketnode.seeds import seed_catalogs
+from src.ticketnode.seeds.catalogs import INITIAL_TRANSITIONS
+from src.ticketnode.tickets.lifecycle import (
     StateTransitionError,
     available_actions,
     change_state,
 )
-from src.workdesk.tickets.service import TicketRuleError
-from src.workdesk.tickets.state_actions import ACTION_BY_SLUG, STATE_ACTIONS
-from src.workdesk.tickets.versioning import (
+from src.ticketnode.tickets.service import TicketRuleError
+from src.ticketnode.tickets.state_actions import ACTION_BY_SLUG, STATE_ACTIONS
+from src.ticketnode.tickets.versioning import (
     TicketClosedError,
     TicketConflictError,
 )

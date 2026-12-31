@@ -11,11 +11,11 @@ import re
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import StateAction, Ticket, User
-from src.workdesk.models.transicion_estado import STATE_ACTION_LABELS
-from src.workdesk.security import RoleCode
-from src.workdesk.tickets.state_actions import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import StateAction, Ticket, User
+from src.ticketnode.models.transicion_estado import STATE_ACTION_LABELS
+from src.ticketnode.security import RoleCode
+from src.ticketnode.tickets.state_actions import (
     ACTION_BY_SLUG,
     AUTOMATIC_ACTIONS,
     ESSENTIAL_ACTIONS,

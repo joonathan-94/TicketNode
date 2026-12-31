@@ -6,10 +6,10 @@ import pytest
 from sqlalchemy import text as sql
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.audit import AuditAction
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import (
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import (
     EstadoTareaProyecto,
     Prioridad,
     Proyecto,
@@ -17,8 +17,8 @@ from src.workdesk.models import (
     ProyectoMiembro,
     TipoProyecto,
 )
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.service import (
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.service import (
     ACTIONS,
     ProjectConflictError,
     available_actions,
@@ -28,7 +28,7 @@ from src.workdesk.projects.service import (
     set_favorite,
     update_project,
 )
-from src.workdesk.sla.periods import current_time
+from src.ticketnode.sla.periods import current_time
 from tests import group_helpers, project_helpers
 from tests.project_helpers import (
     join,
@@ -231,7 +231,7 @@ def test_a_project_led_by_a_technician_cannot_become_a_team_project(ctx):
 
     assert set(problems(to_team)) == {"visibilidad"}
 
-    from src.workdesk.projects.members import change_member_role
+    from src.ticketnode.projects.members import change_member_role
 
     join(ctx, project, "sup", "RESPONSABLE")
     lead = next(m for m in project.miembros_vigentes if m.usuario_id == ctx["tec"]["id"])

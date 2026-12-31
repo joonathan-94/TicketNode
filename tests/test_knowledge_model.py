@@ -5,15 +5,15 @@ import pytest
 from flask_login import AnonymousUserMixin
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.audit import AuditAction
-from src.workdesk.extensions import db
-from src.workdesk.knowledge.queries import (
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.extensions import db
+from src.ticketnode.knowledge.queries import (
     get_article,
     published_articles_condition,
     search_articles,
     visible_articles_condition,
 )
-from src.workdesk.knowledge.service import (
+from src.ticketnode.knowledge.service import (
     ArticleConflictError,
     ArticleRuleError,
     activate_article,
@@ -24,7 +24,7 @@ from src.workdesk.knowledge.service import (
     unpublish_article,
     update_article,
 )
-from src.workdesk.models import (
+from src.ticketnode.models import (
     Article,
     ArticleLinkType,
     ArticleVisibility,
@@ -32,8 +32,8 @@ from src.workdesk.models import (
     TicketArticle,
     User,
 )
-from src.workdesk.search import without_accents
-from src.workdesk.security import (
+from src.ticketnode.search import without_accents
+from src.ticketnode.security import (
     PUBLIC_ARTICLE,
     can_create_article,
     can_deactivate_article,
@@ -41,12 +41,12 @@ from src.workdesk.security import (
     can_publish_article,
     can_view_article,
 )
-from src.workdesk.seeds import seed_catalogs, seed_demo_users, seed_roles
-from src.workdesk.seeds.demo_articles import (
+from src.ticketnode.seeds import seed_catalogs, seed_demo_users, seed_roles
+from src.ticketnode.seeds.demo_articles import (
     DemoArticlesError,
     seed_demo_articles,
 )
-from src.workdesk.seeds.demo_articles_data import DEMO_ARTICLES
+from src.ticketnode.seeds.demo_articles_data import DEMO_ARTICLES
 from tests.ticket_helpers import audit_entries, make_ticket, run_in_threads
 
 ROLES = ("SOLICITANTE", "TECNICO", "SUPERVISOR", "ADMINISTRADOR")

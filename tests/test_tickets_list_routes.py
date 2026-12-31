@@ -3,8 +3,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Categoria, Estado
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Categoria, Estado
 from tests.ticket_helpers import (
     login,
     make_ticket,

@@ -1,6 +1,6 @@
 # 08 — Flujo de Tickets
 
-## WorkDesk
+## TicketNode
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Campo          | Valor                                                                                                              |
 | -------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Proyecto       | WorkDesk                                                                                                           |
+| Proyecto       | TicketNode                                                                                                           |
 | Documento      | Flujo de Tickets                                                                                                   |
 | Archivo        | `08_flujo_de_tickets.md`                                                                                           |
 | Versión        | 1.2                                                                                                                |
@@ -21,7 +21,7 @@
 
 # 2. Propósito
 
-El presente documento define el flujo operacional de los tickets dentro de WorkDesk.
+El presente documento define el flujo operacional de los tickets dentro de TicketNode.
 
 Su objetivo es establecer de manera clara y ordenada:
 
@@ -813,7 +813,7 @@ Los cambios deben quedar registrados.
 
 # 25. Duplicados
 
-WorkDesk debe permitir identificar posibles tickets duplicados.
+TicketNode debe permitir identificar posibles tickets duplicados.
 
 La detección puede producir una advertencia antes o durante la creación.
 
@@ -1162,7 +1162,7 @@ La configuración no podrá:
 * Convertir `Reabierto` en un estado.
 * Eliminar etapas fundamentales.
 * Crear combinaciones incoherentes.
-* Romper el ciclo de vida definido por WorkDesk.
+* Romper el ciclo de vida definido por TicketNode.
 
 Los seis estados base deben permanecer.
 
@@ -1375,7 +1375,7 @@ Ante una operación fallida, el sistema debe conservar el último estado consist
 
 # 43. Integridad del flujo
 
-WorkDesk debe impedir transiciones que produzcan situaciones inconsistentes.
+TicketNode debe impedir transiciones que produzcan situaciones inconsistentes.
 
 No deben permitirse, por ejemplo:
 
@@ -1647,7 +1647,7 @@ El flujo de tickets podrá considerarse correctamente implementado cuando:
 
 # 55. Principio fundamental del flujo
 
-El flujo de WorkDesk debe equilibrar dos objetivos:
+El flujo de TicketNode debe equilibrar dos objetivos:
 
 ```text
              FLEXIBILIDAD OPERATIVA
@@ -1775,7 +1775,7 @@ Cualquier modificación posterior que altere:
 * Permisos.
 * Comportamiento del flujo.
 
-deberá reflejarse también en los documentos relacionados para preservar la consistencia documental de WorkDesk.
+deberá reflejarse también en los documentos relacionados para preservar la consistencia documental de TicketNode.
 
 ---
 

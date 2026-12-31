@@ -6,13 +6,13 @@ from datetime import timedelta
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import Prioridad, ProjectEvent, TaskCategory
-from src.workdesk.projects.service import set_archived
-from src.workdesk.sla.periods import current_time
-from src.workdesk.tasks import service, views
-from src.workdesk.tasks.comments import add_comment
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import Prioridad, ProjectEvent, TaskCategory
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.sla.periods import current_time
+from src.ticketnode.tasks import service, views
+from src.ticketnode.tasks.comments import add_comment
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.task_helpers import (
@@ -32,7 +32,7 @@ from tests.ticket_helpers import login, plain_text, text
 people = group_helpers.people
 team = project_helpers.team
 
-FETCH = {"X-WorkDesk-Fetch": "1"}
+FETCH = {"X-TicketNode-Fetch": "1"}
 
 
 @pytest.fixture()

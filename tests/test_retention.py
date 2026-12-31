@@ -7,11 +7,11 @@ import pytest
 from sqlalchemy import func, insert, select, text, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-from src.workdesk import retention, settings
-from src.workdesk.audit import AuditAction
-from src.workdesk.backups.package import backup_name, checksum_path
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode import retention, settings
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.backups.package import backup_name, checksum_path
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     AdminAuditLog,
     Attachment,
     Ausencia,
@@ -20,7 +20,7 @@ from src.workdesk.models import (
     Ticket,
     User,
 )
-from src.workdesk.scheduler import run_once
+from src.ticketnode.scheduler import run_once
 from tests.ticket_helpers import login
 
 NOW = datetime.now(UTC)

@@ -7,8 +7,8 @@ ve el ticket cuando cambian los solicitantes y las pantallas.
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     HistoryVisibility,
     Ticket,
     TicketEvent,
@@ -16,21 +16,21 @@ from src.workdesk.models import (
     TicketRequester,
     User,
 )
-from src.workdesk.models.ticket_history import (
+from src.ticketnode.models.ticket_history import (
     DEFAULT_EVENT_VISIBILITY,
     TICKET_EVENT_LABELS,
 )
-from src.workdesk.security import can_view_ticket
-from src.workdesk.tickets.editing import update_ticket
-from src.workdesk.tickets.history import describe_history_changes
-from src.workdesk.tickets.queries import TAB_ALL, TicketFilters, list_tickets
-from src.workdesk.tickets.requesters import (
+from src.ticketnode.security import can_view_ticket
+from src.ticketnode.tickets.editing import update_ticket
+from src.ticketnode.tickets.history import describe_history_changes
+from src.ticketnode.tickets.queries import TAB_ALL, TicketFilters, list_tickets
+from src.ticketnode.tickets.requesters import (
     add_requester,
     list_addable_requesters,
     remove_requester,
 )
-from src.workdesk.tickets.service import TicketRuleError, list_ticket_history
-from src.workdesk.tickets.versioning import TicketClosedError
+from src.ticketnode.tickets.service import TicketRuleError, list_ticket_history
+from src.ticketnode.tickets.versioning import TicketClosedError
 from tests.ticket_helpers import (
     login,
     make_ticket,

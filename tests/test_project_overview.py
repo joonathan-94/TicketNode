@@ -6,15 +6,15 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import ProjectHistory, Proyecto, User
-from src.workdesk.projects.overview import OVERVIEW_VIEWS, load_overview
-from src.workdesk.projects.service import ACTIONS, change_state, set_archived
-from src.workdesk.projects.status_updates import publish_status
-from src.workdesk.security import can_view_project
-from src.workdesk.sla.periods import current_time
-from src.workdesk.tasks.service import block_task
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import ProjectHistory, Proyecto, User
+from src.ticketnode.projects.overview import OVERVIEW_VIEWS, load_overview
+from src.ticketnode.projects.service import ACTIONS, change_state, set_archived
+from src.ticketnode.projects.status_updates import publish_status
+from src.ticketnode.security import can_view_project
+from src.ticketnode.sla.periods import current_time
+from src.ticketnode.tasks.service import block_task
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, team_project, who
 from tests.task_helpers import (

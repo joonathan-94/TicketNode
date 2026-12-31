@@ -14,15 +14,15 @@ import pytest
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk import create_app
-from src.workdesk.extensions import db
-from src.workdesk.models import TicketEditLock
-from src.workdesk.tickets.locking import (
+from src.ticketnode import create_app
+from src.ticketnode.extensions import db
+from src.ticketnode.models import TicketEditLock
+from src.ticketnode.tickets.locking import (
     acquire_edit_lock,
     current_edit_lock,
     release_edit_lock,
 )
-from src.workdesk.tickets.service import TicketRuleError
+from src.ticketnode.tickets.service import TicketRuleError
 from tests.ticket_helpers import (
     login,
     make_ticket,

@@ -13,14 +13,14 @@ import re
 import pytest
 from sqlalchemy import event
 
-from src.workdesk.extensions import db
-from src.workdesk.knowledge.service import (
+from src.ticketnode.extensions import db
+from src.ticketnode.knowledge.service import (
     create_article,
     deactivate_article,
     publish_article,
     set_featured,
 )
-from src.workdesk.models import Article, ArticleVisibility, Categoria, User
+from src.ticketnode.models import Article, ArticleVisibility, Categoria, User
 from tests.ticket_helpers import login, plain_text
 
 ROLES = ("SOLICITANTE", "TECNICO", "SUPERVISOR", "ADMINISTRADOR")

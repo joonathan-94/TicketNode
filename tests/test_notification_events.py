@@ -9,23 +9,23 @@ historial.
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     CommentType,
     Notificacion,
     NotificationEvent,
     StateAction,
 )
-from src.workdesk.notifications.events import STATE_NOTICES
-from src.workdesk.tickets.assignment import (
+from src.ticketnode.notifications.events import STATE_NOTICES
+from src.ticketnode.tickets.assignment import (
     assign_technician,
     escalate_ticket,
     unassign_technician,
 )
-from src.workdesk.tickets.comments import add_comment
-from src.workdesk.tickets.lifecycle import change_state
-from src.workdesk.tickets.requesters import remove_requester
-from src.workdesk.tickets.state_actions import STATE_ACTIONS
+from src.ticketnode.tickets.comments import add_comment
+from src.ticketnode.tickets.lifecycle import change_state
+from src.ticketnode.tickets.requesters import remove_requester
+from src.ticketnode.tickets.state_actions import STATE_ACTIONS
 from tests.ticket_helpers import make_ticket, person, ticket_by_public_id
 
 E = NotificationEvent

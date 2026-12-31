@@ -8,9 +8,9 @@ pantalla de creación trae el panel.
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.knowledge.queries import SUGGEST_LIMIT, suggest_articles
-from src.workdesk.models import User
+from src.ticketnode.extensions import db
+from src.ticketnode.knowledge.queries import SUGGEST_LIMIT, suggest_articles
+from src.ticketnode.models import User
 from tests import test_knowledge_screens as screens
 
 # Los mismos datos que las pantallas de la base de conocimiento.

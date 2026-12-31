@@ -18,8 +18,8 @@ import pytest
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Comment,
     Estado,
     PeriodoSla,
@@ -27,22 +27,22 @@ from src.workdesk.models import (
     TicketHistory,
     TicketRequester,
 )
-from src.workdesk.models.comment import CommentType
-from src.workdesk.sla.evaluation import SlaStatus, evaluate_ticket_sla
-from src.workdesk.sla.periods import (
+from src.ticketnode.models.comment import CommentType
+from src.ticketnode.sla.evaluation import SlaStatus, evaluate_ticket_sla
+from src.ticketnode.sla.periods import (
     accumulated_seconds,
     current_time,
     first_response_at,
     list_periods,
     reconcile_sla,
 )
-from src.workdesk.sla.rebuild import rebuild_periods, rebuild_ticket_periods
-from src.workdesk.sla.work_calendar import save_work_calendar
-from src.workdesk.tickets.comments import add_comment, delete_comment
-from src.workdesk.tickets.editing import change_priority
-from src.workdesk.tickets.service import TicketRuleError, create_ticket
-from src.workdesk.tickets.versioning import TicketConflictError
-from src.workdesk.worktime import Franja, parse_time
+from src.ticketnode.sla.rebuild import rebuild_periods, rebuild_ticket_periods
+from src.ticketnode.sla.work_calendar import save_work_calendar
+from src.ticketnode.tickets.comments import add_comment, delete_comment
+from src.ticketnode.tickets.editing import change_priority
+from src.ticketnode.tickets.service import TicketRuleError, create_ticket
+from src.ticketnode.tickets.versioning import TicketConflictError
+from src.ticketnode.worktime import Franja, parse_time
 from tests.sla_helpers import (
     HOUR,
     ZONE,

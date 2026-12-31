@@ -2,8 +2,8 @@
 
 from datetime import date
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     FieldType,
     Notificacion,
     ProjectHistory,
@@ -12,9 +12,9 @@ from src.workdesk.models import (
     TaskCategory,
     TipoTarea,
 )
-from src.workdesk.projects.fields import add_field
-from src.workdesk.projects.labels import add_label
-from src.workdesk.tasks import service
+from src.ticketnode.projects.fields import add_field
+from src.ticketnode.projects.labels import add_label
+from src.ticketnode.tasks import service
 from tests.project_helpers import who
 
 MONDAY = date(2026, 11, 9)

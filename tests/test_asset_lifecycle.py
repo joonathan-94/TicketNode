@@ -5,8 +5,8 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from src.workdesk import scheduler, settings
-from src.workdesk.assets.lifecycle import (
+from src.ticketnode import scheduler, settings
+from src.ticketnode.assets.lifecycle import (
     CYCLE_FILTERS,
     CYCLE_REVIEW,
     CYCLE_WARRANTY,
@@ -15,16 +15,16 @@ from src.workdesk.assets.lifecycle import (
     cycles_of,
     life_end,
 )
-from src.workdesk.assets.service import create_asset, retire_asset, update_asset
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.assets.service import create_asset, retire_asset, update_asset
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Activo,
     Notificacion,
     NotificationEvent,
     TicketAsset,
     User,
 )
-from src.workdesk.notifications.preferences import save_disabled_keys
+from src.ticketnode.notifications.preferences import save_disabled_keys
 from tests.relation_helpers import duplicate
 from tests.test_assets_service import raw
 from tests.ticket_helpers import (

@@ -6,21 +6,21 @@ from decimal import Decimal
 
 import pytest
 
-from src.workdesk.absences.queries import managed_people_condition
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.absences.queries import managed_people_condition
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Ausencia,
     DayPart,
     Grupo,
     TaskCategory,
     User,
 )
-from src.workdesk.projects.service import ACTIONS, change_state, set_archived
-from src.workdesk.security import can_view_load_of
-from src.workdesk.sla.work_calendar import Holiday, save_work_calendar
-from src.workdesk.tasks.workdays import Workdays
-from src.workdesk.tickets.assignment import assign_technician
-from src.workdesk.workload.weekly import (
+from src.ticketnode.projects.service import ACTIONS, change_state, set_archived
+from src.ticketnode.security import can_view_load_of
+from src.ticketnode.sla.work_calendar import Holiday, save_work_calendar
+from src.ticketnode.tasks.workdays import Workdays
+from src.ticketnode.tickets.assignment import assign_technician
+from src.ticketnode.workload.weekly import (
     WEEKS,
     Level,
     LoadFilters,
@@ -33,7 +33,7 @@ from src.workdesk.workload.weekly import (
     person_in_charge,
     short_hours,
 )
-from src.workdesk.worktime import Franja
+from src.ticketnode.worktime import Franja
 from tests import group_helpers, project_helpers
 from tests.group_helpers import with_member
 from tests.project_helpers import new_project, team_project, who

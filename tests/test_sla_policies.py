@@ -12,12 +12,12 @@ import pytest
 from sqlalchemy import event
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, Estado, PoliticaSla, Prioridad
-from src.workdesk.seeds import seed_catalogs
-from src.workdesk.seeds.catalogs import INITIAL_SLA_POLICIES
-from src.workdesk.sla import policies
-from src.workdesk.sla.policies import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, Estado, PoliticaSla, Prioridad
+from src.ticketnode.seeds import seed_catalogs
+from src.ticketnode.seeds.catalogs import INITIAL_SLA_POLICIES
+from src.ticketnode.sla import policies
+from src.ticketnode.sla.policies import (
     CONFLICT_MESSAGE,
     MAX_TARGET_MINUTES,
     NO_POLICY_TOKEN,

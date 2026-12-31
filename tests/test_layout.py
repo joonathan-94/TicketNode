@@ -7,8 +7,8 @@ import pytest
 from flask import url_for
 from flask_login import AnonymousUserMixin
 
-from src.workdesk.admin.hub import HUB_SECTIONS
-from src.workdesk.navigation import (
+from src.ticketnode.admin.hub import HUB_SECTIONS
+from src.ticketnode.navigation import (
     ACCOUNT_NAVIGATION,
     MAIN_NAVIGATION,
     build_links,
@@ -16,7 +16,7 @@ from src.workdesk.navigation import (
 )
 from tests.ticket_helpers import login
 
-PACKAGE_DIR = Path(__file__).resolve().parents[1] / "src" / "workdesk"
+PACKAGE_DIR = Path(__file__).resolve().parents[1] / "src" / "ticketnode"
 TEMPLATES_DIR = PACKAGE_DIR / "templates"
 STATIC_DIR = PACKAGE_DIR / "static"
 VENDOR_DIR = STATIC_DIR / "vendor"

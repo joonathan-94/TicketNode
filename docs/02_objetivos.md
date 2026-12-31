@@ -1,4 +1,4 @@
-# Documento de Objetivos — WorkDesk
+# Documento de Objetivos — TicketNode
 
 > **Estado:** Vigente como marco de objetivos (las decisiones detalladas se definen en `03` a `12`)
 > **Versión:** 0.2.0
@@ -8,11 +8,11 @@
 
 ## 1. Propósito del documento
 
-El presente documento establece los objetivos que orientarán la definición, desarrollo y evolución de WorkDesk.
+El presente documento establece los objetivos que orientarán la definición, desarrollo y evolución de TicketNode.
 
 Su propósito es transformar la visión general del producto en objetivos concretos que permitan mantener una dirección clara durante las distintas etapas del proyecto, establecer prioridades, delimitar el alcance de cada versión y evaluar posteriormente el grado de cumplimiento alcanzado.
 
-Los objetivos definidos en este documento representan resultados y capacidades que WorkDesk busca alcanzar. No constituyen una especificación técnica ni definen por sí mismos la implementación concreta del sistema.
+Los objetivos definidos en este documento representan resultados y capacidades que TicketNode busca alcanzar. No constituyen una especificación técnica ni definen por sí mismos la implementación concreta del sistema.
 
 Los requisitos funcionales, requisitos no funcionales, reglas de negocio, arquitectura, modelo de datos y decisiones técnicas serán definidos posteriormente en los documentos correspondientes.
 
@@ -20,7 +20,7 @@ Los requisitos funcionales, requisitos no funcionales, reglas de negocio, arquit
 
 ## 2. Relación con el Documento de Visión
 
-WorkDesk se concibe como una plataforma orientada a la gestión centralizada, estructurada y trazable del trabajo, cuyo punto de partida será un núcleo avanzado de gestión de tickets.
+TicketNode se concibe como una plataforma orientada a la gestión centralizada, estructurada y trazable del trabajo, cuyo punto de partida será un núcleo avanzado de gestión de tickets.
 
 La primera etapa estará enfocada en consolidar dicho núcleo antes de ampliar progresivamente el producto hacia capacidades relacionadas con tareas, proyectos, coordinación del trabajo y otros escenarios organizacionales.
 
@@ -32,13 +32,13 @@ Los objetivos establecidos en este documento deben interpretarse como una evoluc
 
 ### 3.1. Objetivo
 
-Desarrollar WorkDesk como una plataforma web para centralizar, organizar, asignar, gestionar y realizar seguimiento de incidencias, solicitudes y requerimientos, proporcionando trazabilidad sobre su ciclo de vida y facilitando la coordinación entre los usuarios y equipos responsables.
+Desarrollar TicketNode como una plataforma web para centralizar, organizar, asignar, gestionar y realizar seguimiento de incidencias, solicitudes y requerimientos, proporcionando trazabilidad sobre su ciclo de vida y facilitando la coordinación entre los usuarios y equipos responsables.
 
 El sistema tendrá como núcleo inicial la gestión de tickets de soporte TI y deberá establecer una base funcional y técnica que permita evolucionar progresivamente hacia una plataforma más amplia para la gestión del trabajo.
 
 ### 3.2. Resultado esperado
 
-WorkDesk deberá transformar un escenario caracterizado por solicitudes dispersas, falta de seguimiento, ausencia de responsables claros y pérdida de conocimiento, en un entorno centralizado donde el trabajo pueda ser registrado, organizado, atendido, supervisado y consultado de manera estructurada.
+TicketNode deberá transformar un escenario caracterizado por solicitudes dispersas, falta de seguimiento, ausencia de responsables claros y pérdida de conocimiento, en un entorno centralizado donde el trabajo pueda ser registrado, organizado, atendido, supervisado y consultado de manera estructurada.
 
 El objetivo no consiste únicamente en registrar tickets, sino en proporcionar un sistema que permita comprender qué trabajo existe, quién es responsable, cuál es su estado, qué acciones se han realizado y qué conocimiento puede reutilizarse.
 
@@ -50,7 +50,7 @@ El objetivo no consiste únicamente en registrar tickets, sino en proporcionar u
 
 Establecer un punto centralizado para registrar y gestionar las incidencias, solicitudes y requerimientos que sean atendidos por los equipos responsables.
 
-WorkDesk deberá reducir la dependencia de canales informales o dispersos como correos electrónicos, mensajería instantánea, llamadas o conversaciones personales para el seguimiento del trabajo.
+TicketNode deberá reducir la dependencia de canales informales o dispersos como correos electrónicos, mensajería instantánea, llamadas o conversaciones personales para el seguimiento del trabajo.
 
 ---
 
@@ -66,7 +66,7 @@ El ciclo de vida deberá permitir representar de manera coherente las diferentes
 
 Mantener información suficiente para reconstruir la evolución de cada elemento gestionado.
 
-Como objetivo transversal, WorkDesk deberá permitir conocer, al menos, quién creó una solicitud, quién participó en su gestión, qué cambios se realizaron, cuándo ocurrieron y cómo evolucionó hasta su resolución o cierre.
+Como objetivo transversal, TicketNode deberá permitir conocer, al menos, quién creó una solicitud, quién participó en su gestión, qué cambios se realizaron, cuándo ocurrieron y cómo evolucionó hasta su resolución o cierre.
 
 La trazabilidad deberá constituir una característica fundamental del producto y no una capacidad secundaria.
 
@@ -76,7 +76,7 @@ La trazabilidad deberá constituir una característica fundamental del producto 
 
 Facilitar la identificación de las personas, equipos y áreas relacionadas con cada elemento de trabajo.
 
-WorkDesk deberá reducir situaciones en las que una solicitud permanezca sin responsable definido, exista incertidumbre sobre quién debe atenderla o diferentes participantes asuman que otra persona se hará cargo.
+TicketNode deberá reducir situaciones en las que una solicitud permanezca sin responsable definido, exista incertidumbre sobre quién debe atenderla o diferentes participantes asuman que otra persona se hará cargo.
 
 La definición detallada de roles, permisos y reglas de asignación será desarrollada posteriormente durante el análisis funcional.
 
@@ -112,7 +112,7 @@ La plataforma deberá permitir que cada perfil obtenga la información relevante
 
 Permitir recopilar y presentar información que ayude a comprender el volumen, distribución, tiempos y evolución de las solicitudes.
 
-WorkDesk deberá facilitar el análisis de indicadores operativos como volumen de solicitudes, tiempos de resolución, cumplimiento de niveles de servicio, carga de trabajo, distribución por categorías y evolución temporal.
+TicketNode deberá facilitar el análisis de indicadores operativos como volumen de solicitudes, tiempos de resolución, cumplimiento de niveles de servicio, carga de trabajo, distribución por categorías y evolución temporal.
 
 El propósito de las métricas será apoyar la toma de decisiones, identificar cuellos de botella, detectar problemas recurrentes y facilitar la mejora continua.
 
@@ -130,7 +130,7 @@ Este objetivo busca reducir la dependencia de conocimientos exclusivamente perso
 
 ### 4.10. Mantener una experiencia de uso clara y comprensible
 
-Diseñar los principales flujos de WorkDesk de forma que los usuarios puedan realizar las tareas correspondientes a su rol sin requerir conocimientos técnicos especializados ni capacitación extensa.
+Diseñar los principales flujos de TicketNode de forma que los usuarios puedan realizar las tareas correspondientes a su rol sin requerir conocimientos técnicos especializados ni capacitación extensa.
 
 La interfaz deberá priorizar claridad, consistencia y facilidad de uso por sobre la incorporación innecesaria de complejidad visual o funcional.
 
@@ -148,7 +148,7 @@ Este objetivo no implica implementar anticipadamente funcionalidades futuras, si
 
 ## 5. Objetivos específicos del MVP
 
-La primera versión de WorkDesk estará orientada exclusivamente a consolidar el núcleo de gestión de tickets.
+La primera versión de TicketNode estará orientada exclusivamente a consolidar el núcleo de gestión de tickets.
 
 El MVP deberá priorizar profundidad, coherencia y calidad por sobre cantidad de funcionalidades.
 
@@ -230,7 +230,7 @@ El MVP deberá proporcionar un mecanismo de notificación dentro de la propia ap
 
 Las notificaciones internas forman parte del alcance del MVP.
 
-WorkDesk no incorporará mecanismos de notificación externos tales como correo electrónico, SMS, servicios de mensajería o servicios de terceros: las notificaciones son siempre internas (decisión posterior; `docs/13_evolucion_post_mvp.md`, principio P1).
+TicketNode no incorporará mecanismos de notificación externos tales como correo electrónico, SMS, servicios de mensajería o servicios de terceros: las notificaciones son siempre internas (decisión posterior; `docs/13_evolucion_post_mvp.md`, principio P1).
 
 ---
 
@@ -341,7 +341,7 @@ El MVP podrá considerarse exitoso cuando:
 
 ## 8. Criterios de calidad
 
-Los objetivos de calidad de WorkDesk deberán considerar la siguiente prioridad:
+Los objetivos de calidad de TicketNode deberán considerar la siguiente prioridad:
 
 ### 8.1. Trazabilidad — Prioridad estratégica
 
@@ -359,7 +359,7 @@ El sistema deberá mantener consistencia entre las acciones realizadas y la info
 
 ### 8.4. Mantenibilidad — Prioridad crítica
 
-La solución deberá favorecer una estructura comprensible y modificable, especialmente considerando que WorkDesk será desarrollado y evolucionará durante un período prolongado.
+La solución deberá favorecer una estructura comprensible y modificable, especialmente considerando que TicketNode será desarrollado y evolucionará durante un período prolongado.
 
 ### 8.5. Escalabilidad evolutiva — Prioridad crítica
 
@@ -385,7 +385,7 @@ No se considera objetivo del MVP proporcionar disponibilidad continua de nivel p
 
 ## 9. Criterios medibles iniciales
 
-Los objetivos de WorkDesk podrán apoyarse en indicadores medibles cuando resulte conveniente.
+Los objetivos de TicketNode podrán apoyarse en indicadores medibles cuando resulte conveniente.
 
 Para el MVP se consideran especialmente relevantes:
 
@@ -427,7 +427,7 @@ Para preservar el foco de la primera etapa, quedan fuera del MVP:
 
 Las exclusiones anteriores no representan necesariamente una prohibición permanente para futuras versiones, sino una delimitación del alcance inicial.
 
-**Excepción, por decisión posterior (`docs/13_evolucion_post_mvp.md`, principio P1):** la integración con correo electrónico, las integraciones con sistemas de terceros, los proveedores externos de autenticación (OAuth) y la infraestructura cloud **no se incorporarán**: WorkDesk es una aplicación 100 % local o de intranet. Siguen abiertas las capacidades que funcionan dentro de la propia organización, por ejemplo un directorio LDAP o Active Directory de la intranet, que se evaluarán cuando exista un caso real.
+**Excepción, por decisión posterior (`docs/13_evolucion_post_mvp.md`, principio P1):** la integración con correo electrónico, las integraciones con sistemas de terceros, los proveedores externos de autenticación (OAuth) y la infraestructura cloud **no se incorporarán**: TicketNode es una aplicación 100 % local o de intranet. Siguen abiertas las capacidades que funcionan dentro de la propia organización, por ejemplo un directorio LDAP o Active Directory de la intranet, que se evaluarán cuando exista un caso real.
 
 **Planificado después del MVP:** la gestión de proyectos, los diagramas de Gantt y los calendarios avanzados de esta lista se definen en `docs/13_evolucion_post_mvp.md` (ola 5) como un módulo de primer nivel, solo para el personal. Siguen fuera del MVP.
 
@@ -435,7 +435,7 @@ Las exclusiones anteriores no representan necesariamente una prohibición perman
 
 ## 11. Evolución futura
 
-La evolución de WorkDesk deberá realizarse progresivamente a partir de las capacidades consolidadas del MVP.
+La evolución de TicketNode deberá realizarse progresivamente a partir de las capacidades consolidadas del MVP.
 
 ### 11.1. Gestión de tareas
 
@@ -469,7 +469,7 @@ Evaluar posteriormente la incorporación de mecanismos de inteligencia artificia
 
 La incorporación de IA deberá estar sustentada en una necesidad real y no utilizarse únicamente para incrementar la complejidad del producto.
 
-**Decisión posterior (2026-12-05):** WorkDesk no incorporará inteligencia artificial ni aprendizaje automático, de forma permanente (`docs/13_evolucion_post_mvp.md`, principio P3).
+**Decisión posterior (2026-12-05):** TicketNode no incorporará inteligencia artificial ni aprendizaje automático, de forma permanente (`docs/13_evolucion_post_mvp.md`, principio P3).
 
 ### 11.7. Automatización
 
@@ -487,19 +487,19 @@ Evaluar posteriormente integraciones con servicios externos, herramientas corpor
 
 ### 11.10. Expansión a nuevos contextos
 
-Explorar la aplicación de WorkDesk en áreas distintas del soporte TI cuando se identifiquen escenarios donde sus capacidades de centralización, asignación, seguimiento y trazabilidad aporten valor.
+Explorar la aplicación de TicketNode en áreas distintas del soporte TI cuando se identifiquen escenarios donde sus capacidades de centralización, asignación, seguimiento y trazabilidad aporten valor.
 
 ---
 
 ## 12. Principios para priorizar nuevos objetivos
 
-Toda nueva capacidad propuesta para WorkDesk deberá evaluarse considerando:
+Toda nueva capacidad propuesta para TicketNode deberá evaluarse considerando:
 
 1. **Problema real:** ¿qué problema concreto resuelve?
 
 2. **Valor:** ¿qué beneficio aporta al usuario o a la organización?
 
-3. **Coherencia:** ¿está relacionada con el propósito de WorkDesk?
+3. **Coherencia:** ¿está relacionada con el propósito de TicketNode?
 
 4. **Prioridad:** ¿es más importante que otras necesidades pendientes?
 
@@ -534,13 +534,13 @@ Estas decisiones deberán resolverse durante las etapas posteriores de análisis
 
 > **Decisiones ya cerradas.** Las siguientes decisiones que este documento mencionaba como abiertas se resolvieron en documentos posteriores: roles y permisos (`03`), reglas de prioridad (`06`, RN-19 a RN-23), modelo de SLA (`06`, `09` y `10`), transiciones entre estados (`08`), escalamiento manual (`04`), grupos y colas (`04`, `06` y `09`) y profundidad de la auditoría (`09`).
 >
-> **Decisiones cerradas después (2026-11-15).** Integraciones externas: descartadas, porque WorkDesk es 100 % local o de intranet (`13`, P1). Automatizaciones: se orientan a reglas de enrutamiento y recordatorios con un catálogo cerrado de condiciones y acciones (`13`, EVO-07). Gestión de activos e inventario: se incorporan activos tecnológicos mínimos después del MVP y el control de stock queda a evaluar (`13`, EVO-17 a EVO-21). Modelo de relación entre tickets, tareas y proyectos: los tickets siguen siendo el núcleo, las tareas son una entidad única con un contenedor que es un ticket o un proyecto, y los proyectos son un módulo secundario, solo para el personal (`13`, ola 5). *El 2026-12-05 los proyectos pasaron a ser un módulo de primer nivel, que se enlaza con los tickets sin cambiarlos.*
+> **Decisiones cerradas después (2026-11-15).** Integraciones externas: descartadas, porque TicketNode es 100 % local o de intranet (`13`, P1). Automatizaciones: se orientan a reglas de enrutamiento y recordatorios con un catálogo cerrado de condiciones y acciones (`13`, EVO-07). Gestión de activos e inventario: se incorporan activos tecnológicos mínimos después del MVP y el control de stock queda a evaluar (`13`, EVO-17 a EVO-21). Modelo de relación entre tickets, tareas y proyectos: los tickets siguen siendo el núcleo, las tareas son una entidad única con un contenedor que es un ticket o un proyecto, y los proyectos son un módulo secundario, solo para el personal (`13`, ola 5). *El 2026-12-05 los proyectos pasaron a ser un módulo de primer nivel, que se enlaza con los tickets sin cambiarlos.*
 
 ---
 
 ## 14. Regla de control del alcance
 
-La amplitud de la visión futura de WorkDesk no deberá utilizarse como justificación para incorporar prematuramente nuevas funcionalidades al MVP.
+La amplitud de la visión futura de TicketNode no deberá utilizarse como justificación para incorporar prematuramente nuevas funcionalidades al MVP.
 
 La primera prioridad será consolidar un núcleo de gestión de tickets completo, coherente, trazable, usable y técnicamente sostenible.
 
@@ -556,7 +556,7 @@ Una funcionalidad futura podrá incorporarse cuando:
 
 ## 15. Definición de éxito del producto
 
-El éxito de WorkDesk no será determinado por la cantidad de módulos o funcionalidades implementadas.
+El éxito de TicketNode no será determinado por la cantidad de módulos o funcionalidades implementadas.
 
 Se considerará más importante que el sistema pueda responder de manera confiable preguntas como:
 
@@ -578,12 +578,12 @@ Se considerará más importante que el sistema pueda responder de manera confiab
 
 > ¿Dónde se concentra el trabajo?
 
-La respuesta a estas preguntas deberá encontrarse dentro de WorkDesk sin depender de información dispersa en diferentes canales.
+La respuesta a estas preguntas deberá encontrarse dentro de TicketNode sin depender de información dispersa en diferentes canales.
 
-En última instancia, el objetivo es que WorkDesk pueda convertirse en el punto central de referencia para la gestión del trabajo que administra, comenzando por las incidencias y requerimientos de soporte TI.
+En última instancia, el objetivo es que TicketNode pueda convertirse en el punto central de referencia para la gestión del trabajo que administra, comenzando por las incidencias y requerimientos de soporte TI.
 
 ---
 
 ## 16. Principio rector
 
-> **WorkDesk debe resolver un problema real mediante una solución coherente, útil, trazable y evolutiva; no convertirse en un conjunto de funcionalidades desarrolladas únicamente por su complejidad técnica.**
+> **TicketNode debe resolver un problema real mediante una solución coherente, útil, trazable y evolutiva; no convertirse en un conjunto de funcionalidades desarrolladas únicamente por su complejidad técnica.**

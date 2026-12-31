@@ -18,15 +18,15 @@ import pytest
 from sqlalchemy import delete, event
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import PeriodoSla, Ticket
-from src.workdesk.sla.evaluation import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import PeriodoSla, Ticket
+from src.ticketnode.sla.evaluation import (
     SlaStatus,
     evaluate_ticket_sla,
     evaluate_tickets_sla,
 )
-from src.workdesk.sla.periods import list_periods, warning_seconds
-from src.workdesk.sla.queries import (
+from src.ticketnode.sla.periods import list_periods, warning_seconds
+from src.ticketnode.sla.queries import (
     RISK_NEAR_DUE,
     RISK_OVERDUE,
     SLA_PARTITION,
@@ -36,9 +36,9 @@ from src.workdesk.sla.queries import (
     sla_risk,
     sla_urgency_order,
 )
-from src.workdesk.sla.rebuild import fill_missing_warning_dates
-from src.workdesk.sla.work_calendar import save_work_calendar
-from src.workdesk.worktime import Franja, parse_time
+from src.ticketnode.sla.rebuild import fill_missing_warning_dates
+from src.ticketnode.sla.work_calendar import save_work_calendar
+from src.ticketnode.worktime import Franja, parse_time
 from tests.sla_helpers import (
     at,
     close,

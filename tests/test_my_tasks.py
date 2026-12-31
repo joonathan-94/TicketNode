@@ -5,12 +5,12 @@ from datetime import timedelta
 
 import pytest
 
-from src.workdesk.formatting import local_day
-from src.workdesk.models import StateAction, TaskCategory
-from src.workdesk.projects.service import set_archived
-from src.workdesk.sla.periods import current_time
-from src.workdesk.tasks import mine
-from src.workdesk.tasks.queries import upcoming_milestones
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import StateAction, TaskCategory
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.sla.periods import current_time
+from src.ticketnode.tasks import mine
+from src.ticketnode.tasks.queries import upcoming_milestones
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.resolution_helpers import act, close_reason

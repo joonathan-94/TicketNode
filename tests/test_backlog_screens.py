@@ -6,18 +6,18 @@ from datetime import timedelta
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import SprintState
-from src.workdesk.projects.service import set_archived
-from src.workdesk.projects.sprints import (
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import SprintState
+from src.ticketnode.projects.service import set_archived
+from src.ticketnode.projects.sprints import (
     active_sprint,
     create_sprint,
     get_sprint,
     start_sprint,
 )
-from src.workdesk.sla.periods import current_time
-from src.workdesk.tasks.service import set_sprint
+from src.ticketnode.sla.periods import current_time
+from src.ticketnode.tasks.service import set_sprint
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.task_helpers import load_project, load_task, move, new_task
@@ -194,7 +194,7 @@ def test_what_is_done_stays_in_its_sprint_and_leaves_the_backlog(client, app, te
 
 
 def test_the_backlog_shows_the_first_ones_and_offers_the_rest(client, team, data, monkeypatch):
-    monkeypatch.setattr("src.workdesk.tasks.backlog.BACKLOG_SHOWN", 1)
+    monkeypatch.setattr("src.ticketnode.tasks.backlog.BACKLOG_SHOWN", 1)
     login(client, team["tec"])
     page = text(client.get(data["url"] + "/backlog"))
 

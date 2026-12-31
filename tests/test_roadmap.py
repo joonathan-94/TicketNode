@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.workdesk.projects.roadmap import MAX_BANDS, draw_roadmap
+from src.ticketnode.projects.roadmap import MAX_BANDS, draw_roadmap
 
 TODAY = date(2026, 12, 27)
 

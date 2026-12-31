@@ -5,16 +5,16 @@ from datetime import timedelta
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import Proyecto, TipoProyecto
-from src.workdesk.projects.service import (
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import Proyecto, TipoProyecto
+from src.ticketnode.projects.service import (
     ACTIONS,
     change_state,
     set_archived,
     set_favorite,
 )
-from src.workdesk.sla.periods import current_time
+from src.ticketnode.sla.periods import current_time
 from tests import group_helpers, project_helpers
 from tests.project_helpers import (
     member_of,

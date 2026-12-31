@@ -6,9 +6,9 @@ from html import unescape
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import TaskCategory
-from src.workdesk.projects.sprints import close_sprint
+from src.ticketnode.extensions import db
+from src.ticketnode.models import TaskCategory
+from src.ticketnode.projects.sprints import close_sprint
 from tests import group_helpers, project_helpers, test_backlog_screens
 from tests.project_helpers import new_project, who
 from tests.task_helpers import load_project, load_task, move
@@ -127,7 +127,7 @@ def test_no_name_of_a_person_is_in_the_metrics(client, app, team, data):
 
 @pytest.mark.parametrize("path", ["/metrics", "/sprints/1"])
 def test_the_page_costs_the_same_with_more_tasks(client, app, team, data, path):
-    from src.workdesk.tasks.service import create_task, set_sprint
+    from src.ticketnode.tasks.service import create_task, set_sprint
 
     login(client, team["tec"])
     client.get(data["url"] + path)

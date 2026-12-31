@@ -1,7 +1,7 @@
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Categoria,
     Prioridad,
     Ticket,
@@ -10,13 +10,13 @@ from src.workdesk.models import (
     Ubicacion,
     User,
 )
-from src.workdesk.tickets.editing import (
+from src.ticketnode.tickets.editing import (
     change_priority,
     update_ticket,
 )
-from src.workdesk.tickets.history import describe_history_changes
-from src.workdesk.tickets.service import TicketRuleError
-from src.workdesk.tickets.versioning import (
+from src.ticketnode.tickets.history import describe_history_changes
+from src.ticketnode.tickets.service import TicketRuleError
+from src.ticketnode.tickets.versioning import (
     TicketClosedError,
     TicketConflictError,
 )

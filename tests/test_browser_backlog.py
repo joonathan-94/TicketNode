@@ -3,9 +3,9 @@ los dos temas (docs/11, 41.1 quinquies)."""
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Proyecto, Sprint, Tarea
-from src.workdesk.seeds.demo_projects_data import INVENTORY
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Proyecto, Sprint, Tarea
+from src.ticketnode.seeds.demo_projects_data import INVENTORY
 from tests import test_browser, test_browser_gantt
 from tests.test_browser import (
     enter,
@@ -99,7 +99,7 @@ def test_dragging_orders_and_what_was_not_saved_goes_back(visitor):
 
     page.route("**/backlog", lambda route: route.abort("aborted") if route.request.method == "POST" else route.fallback())
     last.drag_to(waiting.locator(".backlog-row").first, target_position={"x": 300, "y": 4})
-    expect(page.locator(".wd-toast")).to_contain_text("No hay conexión con WorkDesk")
+    expect(page.locator(".wd-toast")).to_contain_text("No hay conexión con TicketNode")
     assert titles(waiting) == before
 
     page.unroute("**/backlog")

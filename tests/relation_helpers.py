@@ -8,9 +8,13 @@ cambiar ninguna aserción.
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import TicketEvent, TicketHistory, TicketRelation
-from src.workdesk.tickets.relations import add_relation, mark_duplicate, remove_relation
+from src.ticketnode.extensions import db
+from src.ticketnode.models import TicketEvent, TicketHistory, TicketRelation
+from src.ticketnode.tickets.relations import (
+    add_relation,
+    mark_duplicate,
+    remove_relation,
+)
 from tests.ticket_helpers import make_ticket, person, ticket_by_public_id
 
 

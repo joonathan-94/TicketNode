@@ -5,10 +5,10 @@ from datetime import timedelta
 
 import pytest
 
-from src.workdesk.audit import AuditAction
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import (
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import (
     Portafolio,
     PortafolioProyecto,
     ProjectHealth,
@@ -16,27 +16,27 @@ from src.workdesk.models import (
     TaskCategory,
     User,
 )
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.members import remove_member
-from src.workdesk.projects.portfolio_view import (
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.members import remove_member
+from src.ticketnode.projects.portfolio_view import (
     portfolios_of,
     summaries_of,
     visible_portfolios_condition,
 )
-from src.workdesk.projects.portfolios import (
+from src.ticketnode.projects.portfolios import (
     create_portfolio,
     project_options,
     set_portfolio_archived,
     update_portfolio,
 )
-from src.workdesk.projects.service import (
+from src.ticketnode.projects.service import (
     ACTIONS,
     change_state,
     delete_project,
     set_archived,
 )
-from src.workdesk.security import can_view_portfolio
-from src.workdesk.sla.periods import current_time
+from src.ticketnode.security import can_view_portfolio
+from src.ticketnode.sla.periods import current_time
 from tests import group_helpers, project_helpers
 from tests.project_helpers import member_of, new_project, team_project, who
 from tests.task_helpers import milestone_type, move, new_task

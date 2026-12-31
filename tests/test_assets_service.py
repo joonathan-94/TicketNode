@@ -5,8 +5,13 @@ import threading
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.assets.queries import AssetFilters, assets_of, get_asset, list_assets
-from src.workdesk.assets.service import (
+from src.ticketnode.assets.queries import (
+    AssetFilters,
+    assets_of,
+    get_asset,
+    list_assets,
+)
+from src.ticketnode.assets.service import (
     REASSIGNED_REASON,
     AssetConflictError,
     assign_asset,
@@ -16,15 +21,21 @@ from src.workdesk.assets.service import (
     return_asset,
     update_asset,
 )
-from src.workdesk.assets.validation import (
+from src.ticketnode.assets.validation import (
     FIELDS,
     AssetDataError,
     AssetRuleError,
     clean_asset_data,
 )
-from src.workdesk.extensions import db
-from src.workdesk.models import Activo, ActivoAsignacion, AdminAuditLog, Ubicacion, User
-from src.workdesk.models.activo import AssetAssignmentImmutableError
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
+    Activo,
+    ActivoAsignacion,
+    AdminAuditLog,
+    Ubicacion,
+    User,
+)
+from src.ticketnode.models.activo import AssetAssignmentImmutableError
 
 
 def raw(**overrides) -> dict:

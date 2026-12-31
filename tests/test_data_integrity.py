@@ -21,11 +21,11 @@ from pathlib import Path
 import pytest
 from sqlalchemy import inspect as sa_inspect
 
-from src.workdesk import models
-from src.workdesk.extensions import db
+from src.ticketnode import models
+from src.ticketnode.extensions import db
 
 EVENT_TIMESTAMP_COLUMN = "fecha_hora"
-SOURCE = Path(__file__).resolve().parent.parent / "src" / "workdesk"
+SOURCE = Path(__file__).resolve().parent.parent / "src" / "ticketnode"
 
 
 def _models_by_table():

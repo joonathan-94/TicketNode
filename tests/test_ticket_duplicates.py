@@ -10,18 +10,18 @@ import threading
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import StateAction, TicketHistory
-from src.workdesk.tickets.lifecycle import StateTransitionError, change_state
-from src.workdesk.tickets.relations import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import StateAction, TicketHistory
+from src.ticketnode.tickets.lifecycle import StateTransitionError, change_state
+from src.ticketnode.tickets.relations import (
     KIND_DUPLICATE_OF,
     KIND_PRINCIPAL_OF,
     duplicate_of,
     list_relations,
     mark_duplicate,
 )
-from src.workdesk.tickets.service import TicketRuleError
-from src.workdesk.tickets.versioning import TicketClosedError, TicketConflictError
+from src.ticketnode.tickets.service import TicketRuleError
+from src.ticketnode.tickets.versioning import TicketClosedError, TicketConflictError
 from tests import relation_helpers
 from tests.relation_helpers import all_relations, duplicate, relation_events, remove
 from tests.ticket_helpers import person, set_state, ticket_by_public_id

@@ -10,14 +10,14 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import update
 
-from src.workdesk import settings
-from src.workdesk.extensions import db
-from src.workdesk.models import CommentType, TicketEvent, TicketHistory, User
-from src.workdesk.tickets.assignment import assign_technician
-from src.workdesk.tickets.comments import add_comment
-from src.workdesk.tickets.queries import TAB_ALL, TicketFilters, list_tickets
-from src.workdesk.tickets.service import record_ticket_event
-from src.workdesk.workload.queries import workload_overview
+from src.ticketnode import settings
+from src.ticketnode.extensions import db
+from src.ticketnode.models import CommentType, TicketEvent, TicketHistory, User
+from src.ticketnode.tickets.assignment import assign_technician
+from src.ticketnode.tickets.comments import add_comment
+from src.ticketnode.tickets.queries import TAB_ALL, TicketFilters, list_tickets
+from src.ticketnode.tickets.service import record_ticket_event
+from src.ticketnode.workload.queries import workload_overview
 from tests.ticket_helpers import login, make_ticket, set_state, ticket_by_public_id
 
 AGO_30_DAYS = datetime.now(UTC) - timedelta(days=30)

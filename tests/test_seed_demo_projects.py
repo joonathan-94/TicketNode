@@ -5,9 +5,9 @@ from datetime import timedelta
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import (
     ActualizacionEstado,
     AdminAuditLog,
     Automatizacion,
@@ -36,14 +36,14 @@ from src.workdesk.models import (
     VersionProyecto,
     VistaGuardada,
 )
-from src.workdesk.projects.baselines import compare, list_baselines
-from src.workdesk.projects.portfolio_view import summaries_of
-from src.workdesk.projects.releases import list_releases, release_tasks, unfinished
-from src.workdesk.projects.service import ACTIONS, change_state
-from src.workdesk.projects.sprints import list_sprints, sprint_load
-from src.workdesk.projects.template_use import create_from_template
-from src.workdesk.projects.template_view import views_of
-from src.workdesk.seeds import (
+from src.ticketnode.projects.baselines import compare, list_baselines
+from src.ticketnode.projects.portfolio_view import summaries_of
+from src.ticketnode.projects.releases import list_releases, release_tasks, unfinished
+from src.ticketnode.projects.service import ACTIONS, change_state
+from src.ticketnode.projects.sprints import list_sprints, sprint_load
+from src.ticketnode.projects.template_use import create_from_template
+from src.ticketnode.projects.template_view import views_of
+from src.ticketnode.seeds import (
     DemoProjectsError,
     seed_demo_assets,
     seed_demo_groups,
@@ -52,12 +52,12 @@ from src.workdesk.seeds import (
     seed_demo_users,
     seed_roles,
 )
-from src.workdesk.seeds.demo_assets_data import DEMO_ASSETS
-from src.workdesk.seeds.demo_automation import DEMO_AUTOMATION
-from src.workdesk.seeds.demo_documents import DEMO_PAPERS
-from src.workdesk.seeds.demo_portfolios import DEMO_PORTFOLIOS
-from src.workdesk.seeds.demo_projects import _all_tasks
-from src.workdesk.seeds.demo_projects_data import (
+from src.ticketnode.seeds.demo_assets_data import DEMO_ASSETS
+from src.ticketnode.seeds.demo_automation import DEMO_AUTOMATION
+from src.ticketnode.seeds.demo_documents import DEMO_PAPERS
+from src.ticketnode.seeds.demo_portfolios import DEMO_PORTFOLIOS
+from src.ticketnode.seeds.demo_projects import _all_tasks
+from src.ticketnode.seeds.demo_projects_data import (
     CERTIFICATION,
     DEMO_PROJECTS,
     DEMO_TICKET_TASKS,
@@ -67,17 +67,17 @@ from src.workdesk.seeds.demo_projects_data import (
     PORTAL,
     RENEWAL,
 )
-from src.workdesk.seeds.demo_templates_data import DEMO_TEMPLATES
-from src.workdesk.seeds.demo_tickets_data import DEMO_TICKETS
-from src.workdesk.sla.work_calendar import resolve_work_calendar
-from src.workdesk.tasks.backlog import sprint_tasks
-from src.workdesk.tasks.dependencies import problem_of
-from src.workdesk.tasks.dependency_changes import remove_dependency
-from src.workdesk.tasks.progress import project_progress
-from src.workdesk.tasks.queries import top_level_tasks
-from src.workdesk.tasks.scheduling import load_schedule
-from src.workdesk.tasks.triage import pending_reports, reviewed_reports
-from src.workdesk.tasks.workdays import Workdays
+from src.ticketnode.seeds.demo_templates_data import DEMO_TEMPLATES
+from src.ticketnode.seeds.demo_tickets_data import DEMO_TICKETS
+from src.ticketnode.sla.work_calendar import resolve_work_calendar
+from src.ticketnode.tasks.backlog import sprint_tasks
+from src.ticketnode.tasks.dependencies import problem_of
+from src.ticketnode.tasks.dependency_changes import remove_dependency
+from src.ticketnode.tasks.progress import project_progress
+from src.ticketnode.tasks.queries import top_level_tasks
+from src.ticketnode.tasks.scheduling import load_schedule
+from src.ticketnode.tasks.triage import pending_reports, reviewed_reports
+from src.ticketnode.tasks.workdays import Workdays
 from tests.conftest import NOW
 from tests.task_helpers import update
 

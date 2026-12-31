@@ -9,7 +9,7 @@ si de verdad es pública, se añade a `PUBLIC_ENDPOINTS` de forma consciente.
 
 import pytest
 
-from src.workdesk.extensions import csrf
+from src.ticketnode.extensions import csrf
 
 # Rutas que pueden abrirse sin iniciar sesión, y por qué.
 PUBLIC_ENDPOINTS = {

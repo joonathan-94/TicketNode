@@ -8,10 +8,10 @@ una duración se entiende como la escribiría una persona.
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import PoliticaSla, Prioridad
-from src.workdesk.sla.policies import NO_POLICY_TOKEN, policy_token
-from src.workdesk.sla.policy_forms import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import PoliticaSla, Prioridad
+from src.ticketnode.sla.policies import NO_POLICY_TOKEN, policy_token
+from src.ticketnode.sla.policy_forms import (
     DEFAULT_WARNING_PERCENT,
     MAX_DURATION_TEXT_LENGTH,
     PolicyForm,

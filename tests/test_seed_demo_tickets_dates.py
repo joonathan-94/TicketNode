@@ -6,28 +6,28 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Ticket,
     TicketEvent,
 )
-from src.workdesk.seeds import (
+from src.ticketnode.seeds import (
     DemoTicketsError,
     seed_demo_tickets,
 )
-from src.workdesk.seeds.demo_tickets import validate_demo_tickets
-from src.workdesk.seeds.demo_tickets.common import LIMIT_MARGIN
-from src.workdesk.seeds.demo_tickets.loader import planned_times
-from src.workdesk.seeds.demo_tickets_data import (
+from src.ticketnode.seeds.demo_tickets import validate_demo_tickets
+from src.ticketnode.seeds.demo_tickets.common import LIMIT_MARGIN
+from src.ticketnode.seeds.demo_tickets.loader import planned_times
+from src.ticketnode.seeds.demo_tickets_data import (
     DEMO_TICKETS,
     DemoAdjustment,
 )
-from src.workdesk.sla.work_calendar import (
+from src.ticketnode.sla.work_calendar import (
     Holiday,
     resolve_work_calendar,
     save_work_calendar,
 )
-from src.workdesk.worktime import (
+from src.ticketnode.worktime import (
     DEMO_CALENDAR,
     BusinessClock,
     Franja,

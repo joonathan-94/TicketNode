@@ -2,14 +2,14 @@ import pytest
 from sqlalchemy import inspect
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.audit import (
+from src.ticketnode.audit import (
     AuditAction,
     AuditResult,
     record_admin_event,
 )
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, User
-from src.workdesk.models.admin_audit_log import AuditLogImmutableError
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, User
+from src.ticketnode.models.admin_audit_log import AuditLogImmutableError
 
 
 def load_user(user_data):

@@ -5,12 +5,12 @@ import re
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Automatizacion, NotificationEvent, TareaRecurrente
-from src.workdesk.notifications.events import notify_rule
-from src.workdesk.projects.service import ACTIONS, change_state
-from src.workdesk.security import can_edit_recurring
-from src.workdesk.tasks.recurring import create_due
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Automatizacion, NotificationEvent, TareaRecurrente
+from src.ticketnode.notifications.events import notify_rule
+from src.ticketnode.projects.service import ACTIONS, change_state
+from src.ticketnode.security import can_edit_recurring
+from src.ticketnode.tasks.recurring import create_due
 from tests import group_helpers, project_helpers
 from tests.automation_helpers import new_recurring, new_rule, runs, weekly
 from tests.project_helpers import new_project, team_project, who

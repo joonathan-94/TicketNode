@@ -4,7 +4,7 @@
 
 | Campo             | Valor                                                                          |
 | ----------------- | ------------------------------------------------------------------------------ |
-| Proyecto          | WorkDesk                                                                       |
+| Proyecto          | TicketNode                                                                       |
 | Documento         | Requisitos No Funcionales                                                      |
 | Archivo           | `05_requisitos_no_funcionales.md`                                              |
 | Versión           | 2.1                                                                            |
@@ -18,13 +18,13 @@
 
 # 2. Propósito
 
-El presente documento define los requisitos no funcionales de **WorkDesk**, estableciendo los atributos de calidad, restricciones técnicas, condiciones operativas y características transversales que deberán cumplirse durante el desarrollo del sistema.
+El presente documento define los requisitos no funcionales de **TicketNode**, estableciendo los atributos de calidad, restricciones técnicas, condiciones operativas y características transversales que deberán cumplirse durante el desarrollo del sistema.
 
-Mientras los requisitos funcionales establecen **qué debe hacer WorkDesk**, los requisitos no funcionales establecen **cómo debe comportarse**, bajo qué condiciones deberá operar y qué características de calidad deberá mantener.
+Mientras los requisitos funcionales establecen **qué debe hacer TicketNode**, los requisitos no funcionales establecen **cómo debe comportarse**, bajo qué condiciones deberá operar y qué características de calidad deberá mantener.
 
 Estos requisitos deberán ser considerados durante el análisis, diseño, implementación, pruebas y evolución del sistema.
 
-WorkDesk se concibe inicialmente como una aplicación web ejecutada localmente, orientada al desarrollo, demostración y validación de una plataforma de gestión de tickets de soporte TI.
+TicketNode se concibe inicialmente como una aplicación web ejecutada localmente, orientada al desarrollo, demostración y validación de una plataforma de gestión de tickets de soporte TI.
 
 Aunque el MVP tendrá un alcance controlado, la solución deberá evitar decisiones técnicas que dificulten innecesariamente su evolución futura.
 
@@ -32,7 +32,7 @@ Aunque el MVP tendrá un alcance controlado, la solución deberá evitar decisio
 
 # 3. Principios generales de calidad
 
-Los requisitos no funcionales de WorkDesk deberán orientarse por los siguientes principios:
+Los requisitos no funcionales de TicketNode deberán orientarse por los siguientes principios:
 
 1. **Seguridad e integridad de la información.**
 2. **Mantenibilidad y claridad técnica.**
@@ -52,7 +52,7 @@ El objetivo del MVP es construir una base sólida y profesional, evitando incorp
 
 ## RNF-001 — Tiempo de respuesta
 
-WorkDesk deberá proporcionar tiempos de respuesta adecuados para mantener una experiencia de utilización fluida.
+TicketNode deberá proporcionar tiempos de respuesta adecuados para mantener una experiencia de utilización fluida.
 
 En condiciones normales de operación local se establecen los siguientes objetivos:
 
@@ -128,7 +128,7 @@ Durante estos escenarios el sistema deberá mantener estabilidad y evitar fallos
 
 Un error no crítico no deberá provocar innecesariamente la caída completa de la aplicación.
 
-Cuando sea técnicamente posible, WorkDesk deberá:
+Cuando sea técnicamente posible, TicketNode deberá:
 
 1. Aislar el fallo.
 2. Informar al usuario.
@@ -167,7 +167,7 @@ La selección concreta del algoritmo será definida durante la arquitectura, man
 
 ## RNF-009 — Política de contraseñas
 
-WorkDesk deberá permitir establecer políticas mínimas de seguridad para las contraseñas.
+TicketNode deberá permitir establecer políticas mínimas de seguridad para las contraseñas.
 
 Como referencia inicial podrá establecerse:
 
@@ -193,7 +193,7 @@ Los parámetros deberán poder evolucionar hacia una configuración administrati
 
 ## RNF-010 — Control de acceso basado en roles
 
-WorkDesk deberá implementar control de acceso basado en roles (RBAC).
+TicketNode deberá implementar control de acceso basado en roles (RBAC).
 
 Los roles base son:
 
@@ -232,7 +232,7 @@ Las funcionalidades administrativas deberán mantenerse separadas de las operaci
 
 ## RNF-013 — Gestión segura de sesiones
 
-WorkDesk deberá utilizar mecanismos seguros para gestionar sesiones.
+TicketNode deberá utilizar mecanismos seguros para gestionar sesiones.
 
 Deberá considerar:
 
@@ -262,7 +262,7 @@ El cambio de contraseña deberá provocar la invalidación de las sesiones activ
 
 ## RNF-015 — Limitación de intentos de autenticación
 
-WorkDesk deberá contemplar protección frente a intentos reiterados de autenticación fallida.
+TicketNode deberá contemplar protección frente a intentos reiterados de autenticación fallida.
 
 Como referencia podrán utilizarse:
 
@@ -296,7 +296,7 @@ Los datos sensibles deberán permanecer protegidos en almacenamiento, transmisi�
 
 ## RNF-017 — Protección de información
 
-La información administrada por WorkDesk deberá tratarse como potencialmente sensible.
+La información administrada por TicketNode deberá tratarse como potencialmente sensible.
 
 La protección deberá considerar:
 
@@ -370,7 +370,7 @@ Los archivos deberán almacenarse fuera de directorios públicamente accesibles 
 
 ## RNF-022 — Registro de eventos relevantes
 
-WorkDesk deberá mantener información suficiente para reconstruir las operaciones relevantes realizadas sobre el sistema.
+TicketNode deberá mantener información suficiente para reconstruir las operaciones relevantes realizadas sobre el sistema.
 
 Los registros deberán poder identificar:
 
@@ -420,7 +420,7 @@ En el MVP el Administrador será el principal perfil con acceso a esta informaci
 
 ## RNF-026 — Operaciones concurrentes
 
-WorkDesk deberá manejar correctamente situaciones en las que múltiples usuarios interactúen simultáneamente con el mismo recurso.
+TicketNode deberá manejar correctamente situaciones en las que múltiples usuarios interactúen simultáneamente con el mismo recurso.
 
 Ejemplos:
 
@@ -447,7 +447,7 @@ Los mecanismos concretos de control serán definidos en el modelo de datos y arq
 
 ## RNF-028 — Control de edición concurrente
 
-Cuando un usuario esté modificando un ticket, WorkDesk deberá indicar a los demás usuarios que dicho recurso se encuentra temporalmente bloqueado para edición.
+Cuando un usuario esté modificando un ticket, TicketNode deberá indicar a los demás usuarios que dicho recurso se encuentra temporalmente bloqueado para edición.
 
 Mientras el bloqueo permanezca activo:
 
@@ -464,7 +464,7 @@ El bloqueo de edición no reemplaza los mecanismos de integridad y control de co
 
 ## RNF-029 — Indicador visual de edición
 
-Cuando un recurso se encuentre bloqueado para edición, WorkDesk deberá proporcionar una indicación visual a los usuarios que intenten modificarlo.
+Cuando un recurso se encuentre bloqueado para edición, TicketNode deberá proporcionar una indicación visual a los usuarios que intenten modificarlo.
 
 La indicación deberá permitir identificar, cuando corresponda, que otro usuario se encuentra editando el recurso.
 
@@ -498,7 +498,7 @@ Los errores internos y excepciones relevantes deberán registrarse en los logs c
 
 ## RNF-033 — Errores críticos
 
-Ante errores críticos, como pérdida de conexión con la base de datos, WorkDesk deberá proporcionar una respuesta controlada y evitar mostrar información interna de la infraestructura.
+Ante errores críticos, como pérdida de conexión con la base de datos, TicketNode deberá proporcionar una respuesta controlada y evitar mostrar información interna de la infraestructura.
 
 ---
 
@@ -506,7 +506,7 @@ Ante errores críticos, como pérdida de conexión con la base de datos, WorkDes
 
 ## RNF-034 — Logging técnico
 
-WorkDesk deberá generar registros técnicos útiles para diagnóstico.
+TicketNode deberá generar registros técnicos útiles para diagnóstico.
 
 Los niveles podrán contemplar:
 
@@ -548,7 +548,7 @@ La estrategia de retención deberá poder configurarse.
 
 ## RNF-037 — Health check
 
-WorkDesk deberá proporcionar mecanismos básicos para comprobar el estado de la aplicación y sus componentes principales.
+TicketNode deberá proporcionar mecanismos básicos para comprobar el estado de la aplicación y sus componentes principales.
 
 Como mínimo deberá poder verificarse:
 
@@ -562,7 +562,7 @@ Como mínimo deberá poder verificarse:
 
 ## RNF-038 — Respaldo de información
 
-WorkDesk deberá contemplar respaldo tanto de:
+TicketNode deberá contemplar respaldo tanto de:
 
 * Base de datos PostgreSQL.
 * Archivos adjuntos.
@@ -587,7 +587,7 @@ Los respaldos deberán mantenerse de forma que permitan comprobar su integridad 
 
 ## RNF-041 — Restauración
 
-WorkDesk deberá disponer de un procedimiento documentado para restaurar:
+TicketNode deberá disponer de un procedimiento documentado para restaurar:
 
 * Base de datos.
 * Archivos adjuntos.
@@ -619,7 +619,7 @@ Cuando sea posible, deberán mantenerse separados del almacenamiento principal d
 
 ## RNF-044 — Políticas de retención
 
-WorkDesk deberá permitir establecer políticas de retención para información relevante, incluyendo:
+TicketNode deberá permitir establecer políticas de retención para información relevante, incluyendo:
 
 * Tickets cerrados.
 * Historial.
@@ -672,7 +672,7 @@ Las políticas de retención no deberán generar referencias rotas ni inconsiste
 
 ## RNF-048 — Aplicación web
 
-WorkDesk deberá ser una aplicación web.
+TicketNode deberá ser una aplicación web.
 
 No será necesario desarrollar una aplicación móvil nativa para el MVP.
 
@@ -708,7 +708,7 @@ No será necesario soportar Internet Explorer ni navegadores obsoletos.
 
 ## RNF-051 — Facilidad de uso
 
-WorkDesk deberá ser comprensible para usuarios sin conocimientos técnicos avanzados.
+TicketNode deberá ser comprensible para usuarios sin conocimientos técnicos avanzados.
 
 ---
 
@@ -768,7 +768,7 @@ Las operaciones que puedan tardar más de unos segundos deberán proporcionar un
 
 ## RNF-057 — Accesibilidad inicial
 
-WorkDesk deberá incorporar buenas prácticas de accesibilidad desde su diseño.
+TicketNode deberá incorporar buenas prácticas de accesibilidad desde su diseño.
 
 Como objetivo general se buscará aproximar el sistema a un nivel **AA de WCAG** cuando resulte aplicable.
 
@@ -885,7 +885,7 @@ El proyecto deberá utilizar Git para control de versiones.
 
 ## RNF-071 — Versionado del producto
 
-WorkDesk deberá utilizar un esquema coherente de versionado.
+TicketNode deberá utilizar un esquema coherente de versionado.
 
 ---
 
@@ -907,7 +907,7 @@ Podrán incorporarse herramientas automáticas de formato, análisis y validaci�
 
 ## RNF-074 — Pruebas automatizadas
 
-WorkDesk deberá incorporar pruebas automatizadas para las funcionalidades críticas.
+TicketNode deberá incorporar pruebas automatizadas para las funcionalidades críticas.
 
 Se considerarán:
 
@@ -974,7 +974,7 @@ La internacionalización completa no constituye un requisito obligatorio del MVP
 
 **Nota de alcance (`v1.0.0`).** La interfaz está en español, con los textos escritos en las plantillas y sin un catálogo de traducción. Es el límite que el requisito admite (decisión 6 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
 
-**Decisión posterior (2026-12-05):** el multidioma queda descartado de forma permanente; WorkDesk es un producto en español (`13_evolucion_post_mvp.md`, sección 3).
+**Decisión posterior (2026-12-05):** el multidioma queda descartado de forma permanente; TicketNode es un producto en español (`13_evolucion_post_mvp.md`, sección 3).
 
 ---
 
@@ -995,7 +995,7 @@ La zona horaria inicial de referencia será la de Santiago de Chile.
 
 ## RNF-081 — Parametrización de elementos del dominio
 
-WorkDesk deberá permitir modificar determinados parámetros del sistema sin requerir cambios en el código fuente.
+TicketNode deberá permitir modificar determinados parámetros del sistema sin requerir cambios en el código fuente.
 
 Entre los principales elementos configurables podrán encontrarse:
 
@@ -1052,7 +1052,7 @@ No deberá depender obligatoriamente de:
 
 ## RNF-085 — Funcionamiento sin Internet
 
-WorkDesk no depende de Internet: sus funcionalidades, en el MVP y en las fases posteriores, deben operar sin conexión a Internet (decisión posterior; `docs/13_evolucion_post_mvp.md`, principio P1).
+TicketNode no depende de Internet: sus funcionalidades, en el MVP y en las fases posteriores, deben operar sin conexión a Internet (decisión posterior; `docs/13_evolucion_post_mvp.md`, principio P1).
 
 ---
 
@@ -1123,13 +1123,13 @@ La arquitectura deberá permitir evaluar posteriormente alternativas de almacena
 
 ## RNF-093 — Notificaciones internas
 
-Las notificaciones del MVP deberán funcionar dentro de WorkDesk.
+Las notificaciones del MVP deberán funcionar dentro de TicketNode.
 
 ---
 
 ## RNF-094 — Independencia de correo
 
-El funcionamiento de WorkDesk, en el MVP y después de él, no deberá depender de:
+El funcionamiento de TicketNode, en el MVP y después de él, no deberá depender de:
 
 * SMTP.
 * Correo electrónico.
@@ -1191,13 +1191,13 @@ Aunque el MVP funcionará bajo una única organización, el modelo técnico debe
 
 La implementación operativa multiempresa queda fuera del MVP.
 
-**Decisión posterior (2026-12-05):** la multiempresa queda descartada de forma permanente; WorkDesk sirve a una sola organización (`13_evolucion_post_mvp.md`, sección 3).
+**Decisión posterior (2026-12-05):** la multiempresa queda descartada de forma permanente; TicketNode sirve a una sola organización (`13_evolucion_post_mvp.md`, sección 3).
 
 ---
 
 ## RNF-098 — Comunicaciones internas
 
-Las notificaciones y comunicaciones de WorkDesk son internas a la aplicación, también después del MVP. La solución no incorporará canales externos como correo electrónico, SMS, mensajería o integraciones con servicios de terceros (decisión posterior; `docs/13_evolucion_post_mvp.md`, principio P1). La arquitectura de notificaciones debe poder crecer en tipos de evento y destinatarios sin depender de servicios externos.
+Las notificaciones y comunicaciones de TicketNode son internas a la aplicación, también después del MVP. La solución no incorporará canales externos como correo electrónico, SMS, mensajería o integraciones con servicios de terceros (decisión posterior; `docs/13_evolucion_post_mvp.md`, principio P1). La arquitectura de notificaciones debe poder crecer en tipos de evento y destinatarios sin depender de servicios externos.
 
 ---
 
@@ -1225,7 +1225,7 @@ El proyecto deberá disponer de mecanismos para generar datos de demostración s
 
 ## RNF-101 — Privacidad
 
-WorkDesk deberá incorporar principios generales de privacidad y protección de información desde su diseño.
+TicketNode deberá incorporar principios generales de privacidad y protección de información desde su diseño.
 
 ---
 
@@ -1243,7 +1243,7 @@ No obstante, la arquitectura deberá evitar decisiones que imposibiliten posteri
 
 # 30. Principios de calidad del MVP
 
-WorkDesk deberá mantener durante el desarrollo los siguientes principios:
+TicketNode deberá mantener durante el desarrollo los siguientes principios:
 
 1. La seguridad no deberá depender únicamente del entorno local.
 2. La integridad de la información deberá mantenerse durante todo el ciclo de vida.
@@ -1262,13 +1262,13 @@ WorkDesk deberá mantener durante el desarrollo los siguientes principios:
 
 # 31. Resumen
 
-Los requisitos no funcionales de WorkDesk establecen que el MVP deberá ser una aplicación web local, segura, estable, mantenible, usable y suficientemente rápida para el contexto inicial.
+Los requisitos no funcionales de TicketNode establecen que el MVP deberá ser una aplicación web local, segura, estable, mantenible, usable y suficientemente rápida para el contexto inicial.
 
 La solución deberá proteger adecuadamente la información, aplicar control de acceso basado en roles, mantener la integridad de la trazabilidad, manejar correctamente situaciones de concurrencia, proporcionar mecanismos de respaldo y recuperación y facilitar la adaptación mediante parametrización administrativa.
 
 El MVP priorizará un núcleo sólido de gestión de tickets por sobre la incorporación prematura de automatizaciones avanzadas, infraestructura distribuida o integraciones externas.
 
-Al mismo tiempo, el diseño deberá permitir que WorkDesk evolucione progresivamente hacia una plataforma más amplia de gestión y coordinación del trabajo.
+Al mismo tiempo, el diseño deberá permitir que TicketNode evolucione progresivamente hacia una plataforma más amplia de gestión y coordinación del trabajo.
 
 ---
 

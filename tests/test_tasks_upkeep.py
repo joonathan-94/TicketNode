@@ -2,14 +2,14 @@
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, TaskCategory
-from src.workdesk.projects.base import ProjectRuleError
-from src.workdesk.projects.history import describe, has_content
-from src.workdesk.projects.members import remove_member
-from src.workdesk.projects.service import delete_project, update_project
-from src.workdesk.projects.states import deactivate_state
-from src.workdesk.users.service import change_role
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, TaskCategory
+from src.ticketnode.projects.base import ProjectRuleError
+from src.ticketnode.projects.history import describe, has_content
+from src.ticketnode.projects.members import remove_member
+from src.ticketnode.projects.service import delete_project, update_project
+from src.ticketnode.projects.states import deactivate_state
+from src.ticketnode.users.service import change_role
 from tests import group_helpers, project_helpers
 from tests.project_helpers import member_of, new_project, raw, who
 from tests.task_helpers import (
@@ -105,7 +105,7 @@ def test_becoming_a_requester_leaves_the_tasks_without_an_assignee(ctx, project)
 def test_the_tasks_of_a_state_move_to_another_of_its_category(ctx, project):
     review, doing = state(project, "En revisión"), state(project, "En curso")
     task = new_task(ctx, project)
-    from src.workdesk.tasks import service
+    from src.ticketnode.tasks import service
 
     service.change_state(task, review.id, actor=who(ctx, "tec"))
     db.session.commit()
@@ -126,7 +126,7 @@ def test_the_tasks_of_a_state_move_to_another_of_its_category(ctx, project):
 
 def test_the_only_state_of_a_category_with_tasks_stays(ctx, project):
     pending = state(project, "Pendiente")
-    from src.workdesk.tasks import service
+    from src.ticketnode.tasks import service
 
     task = new_task(ctx, project)
     service.change_state(task, pending.id, actor=who(ctx, "tec"))

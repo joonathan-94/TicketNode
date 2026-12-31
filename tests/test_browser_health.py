@@ -3,10 +3,10 @@ Las reglas están en `test_project_health.py`, `test_project_status.py` y `test_
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Proyecto
-from src.workdesk.seeds import seed_demo_projects
-from src.workdesk.seeds.demo_projects_data import RENEWAL
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Proyecto
+from src.ticketnode.seeds import seed_demo_projects
+from src.ticketnode.seeds.demo_projects_data import RENEWAL
 from tests import test_browser
 from tests.test_browser import expect, horizontal_overflow, inspect
 
@@ -104,4 +104,4 @@ def test_downloading_what_the_list_shows(page, number):
     with page.expect_download() as download:
         page.get_by_role("link", name="CSV").click()
 
-    assert download.value.suggested_filename.startswith(f"workdesk-P-{number}-tareas-")
+    assert download.value.suggested_filename.startswith(f"ticketnode-P-{number}-tareas-")

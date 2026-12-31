@@ -18,11 +18,11 @@ from datetime import date
 import pytest
 from wtforms import Form
 
-from src.workdesk.catalogs.forms import OptionalIntegerField
-from src.workdesk.cleaning import BIGINT_MAX, INTEGER_MAX, parse_int
-from src.workdesk.extensions import db
-from src.workdesk.models import AuthEvent
-from src.workdesk.query_params import (
+from src.ticketnode.catalogs.forms import OptionalIntegerField
+from src.ticketnode.cleaning import BIGINT_MAX, INTEGER_MAX, parse_int
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AuthEvent
+from src.ticketnode.query_params import (
     FIRST_DATE,
     LAST_DATE,
     MAX_PAGE,
@@ -30,7 +30,7 @@ from src.workdesk.query_params import (
     int_arg,
     page_arg,
 )
-from src.workdesk.tickets.forms import IntegerListField
+from src.ticketnode.tickets.forms import IntegerListField
 from tests.ticket_helpers import login
 
 TOO_BIG = str(BIGINT_MAX + 1)

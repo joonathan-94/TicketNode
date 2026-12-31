@@ -18,24 +18,24 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from src.workdesk import settings
-from src.workdesk.configuration import save_setting
-from src.workdesk.extensions import db
-from src.workdesk.models import Categoria, Grupo, Prioridad, User
-from src.workdesk.reports.charts import (
+from src.ticketnode import settings
+from src.ticketnode.configuration import save_setting
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Categoria, Grupo, Prioridad, User
+from src.ticketnode.reports.charts import (
     bars,
     count_change,
     resolution_line,
     time_change,
 )
-from src.workdesk.reports.queries import (
+from src.ticketnode.reports.queries import (
     BreakdownRow,
     Comparison,
     Count,
     Duration,
     WeekRow,
 )
-from src.workdesk.tickets.queries import TicketFilters
+from src.ticketnode.tickets.queries import TicketFilters
 from tests.demo_data import DEMO_PASSWORD, SOLICITANTES
 from tests.ticket_helpers import login, make_ticket, person, text
 
@@ -134,7 +134,7 @@ def _check_every_figure(client, url):
 def demo_day(monkeypatch):
     """«Hoy» es el día de los tickets de demostración, que tienen fecha fija: con la fecha real,
     «los últimos 30 días» dejan de tener tickets al mes y la prueba caduca."""
-    monkeypatch.setattr("src.workdesk.reports.routes.local_today", lambda: date(2026, 11, 18))
+    monkeypatch.setattr("src.ticketnode.reports.routes.local_today", lambda: date(2026, 11, 18))
 
 
 @pytest.mark.parametrize(

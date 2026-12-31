@@ -12,14 +12,14 @@ import pytest
 from sqlalchemy import event
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Notificacion, NotificationEvent, Ticket
-from src.workdesk.models.notificacion import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Notificacion, NotificationEvent, Ticket
+from src.ticketnode.models.notificacion import (
     NOTIFICATION_EVENT_ICONS,
     NOTIFICATION_EVENT_LABELS,
     NotificationContentImmutableError,
 )
-from src.workdesk.notifications.service import (
+from src.ticketnode.notifications.service import (
     MAX_MESSAGE_LENGTH,
     MAX_TITLE_LENGTH,
     PAGE_SIZE,

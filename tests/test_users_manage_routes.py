@@ -2,9 +2,9 @@ import re
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import AdminAuditLog, User
-from src.workdesk.security import verify_password
+from src.ticketnode.extensions import db
+from src.ticketnode.models import AdminAuditLog, User
+from src.ticketnode.security import verify_password
 from tests.ticket_helpers import login, text
 
 NON_ADMIN_ROLES = ("SOLICITANTE", "TECNICO", "SUPERVISOR")
@@ -68,7 +68,7 @@ def profile_form(**overrides):
     data = {
         "nombre": "Silvio",
         "apellido": "Dante",
-        "email": "silvio.dante@workdesk.local",
+        "email": "silvio.dante@ticketnode.local",
         "telefono": "",
         "cargo": "",
         "departamento_area": "",
@@ -177,7 +177,7 @@ def test_detail_shows_the_data_and_the_actions(
     content = response.get_data(as_text=True)
 
     assert response.status_code == 200
-    assert "tecnico_test@workdesk.local" in content
+    assert "tecnico_test@ticketnode.local" in content
     assert f"/users/{target['id']}/edit" in content
     assert f"/users/{target['id']}/role" in content
     assert f"/users/{target['id']}/reset-password" in content
@@ -231,7 +231,7 @@ def test_edit_form_is_prefilled_and_username_is_read_only(
     content = client.get(f"/users/{target['id']}/edit").get_data(as_text=True)
 
     assert 'value="Tecnico"' in content
-    assert 'value="tecnico_test@workdesk.local"' in content
+    assert 'value="tecnico_test@ticketnode.local"' in content
     assert 'name="username"' not in content
     assert "no se puede cambiar" in " ".join(content.split())
 
@@ -271,7 +271,7 @@ def test_edit_without_changes_only_warns(
         data=profile_form(
             nombre="Tecnico",
             apellido="Pruebas",
-            email="tecnico_test@workdesk.local",
+            email="tecnico_test@ticketnode.local",
         ),
         follow_redirects=True,
     )
@@ -291,13 +291,13 @@ def test_edit_rejects_the_email_of_another_user(
 
     response = client.post(
         f"/users/{target['id']}/edit",
-        data=profile_form(email="administrador_test@workdesk.local"),
+        data=profile_form(email="administrador_test@ticketnode.local"),
     )
 
     assert response.status_code == 200
     assert "Ya existe un usuario con ese correo." in text(response)
-    assert state(app, target)["email"] == "tecnico_test@workdesk.local"
-    assert state(app, admin)["email"] == "administrador_test@workdesk.local"
+    assert state(app, target)["email"] == "tecnico_test@ticketnode.local"
+    assert state(app, admin)["email"] == "administrador_test@ticketnode.local"
     assert audit(app) == []
 
 
@@ -362,7 +362,7 @@ def test_admin_can_edit_the_own_data(
         data=profile_form(
             nombre="Vito",
             apellido="Corleone",
-            email="administrador_test@workdesk.local",
+            email="administrador_test@ticketnode.local",
         ),
     )
 
@@ -574,8 +574,8 @@ def test_deactivated_user_shows_in_the_inactive_filter(
     client.post(f"/users/{target['id']}/deactivate", data={})
     content = client.get("/users?estado=inactivo").get_data(as_text=True)
 
-    assert "tecnico_test@workdesk.local" in content
-    assert "administrador_test@workdesk.local" not in content
+    assert "tecnico_test@ticketnode.local" in content
+    assert "administrador_test@ticketnode.local" not in content
 
 
 def test_admin_cannot_deactivate_the_own_account(

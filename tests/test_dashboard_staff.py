@@ -14,17 +14,17 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
-from src.workdesk.dashboard.staff import (
+from src.ticketnode.dashboard.staff import (
     PRIORITY_TICKETS,
     RECENT_ACTIVITY,
     RESOLVED_WINDOW_DAYS,
     staff_dashboard,
 )
-from src.workdesk.extensions import db
-from src.workdesk.formatting import start_of_local_day
-from src.workdesk.models import Estado, Prioridad, Ticket, TicketHistory, User
-from src.workdesk.tickets.comments import add_comment
-from src.workdesk.tickets.queries import TAB_ALL, TAB_OPEN, list_tickets
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import start_of_local_day
+from src.ticketnode.models import Estado, Prioridad, Ticket, TicketHistory, User
+from src.ticketnode.tickets.comments import add_comment
+from src.ticketnode.tickets.queries import TAB_ALL, TAB_OPEN, list_tickets
 from tests.demo_data import DEMO_PASSWORD, NOW, SOLICITANTES
 from tests.test_workload_screen import KPI, filters_of
 from tests.ticket_helpers import login, make_ticket, text

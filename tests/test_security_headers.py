@@ -3,8 +3,8 @@ y la forma común de los errores JSON (`responses.py`)."""
 
 import pytest
 
-from src.workdesk.responses import json_error
-from src.workdesk.security.headers import CONTENT_SECURITY_POLICY, PERMISSIONS_POLICY
+from src.ticketnode.responses import json_error
+from src.ticketnode.security.headers import CONTENT_SECURITY_POLICY, PERMISSIONS_POLICY
 from tests.ticket_helpers import login
 
 SECURITY_HEADERS = {
@@ -74,7 +74,7 @@ def test_static_files_keep_their_own_caching(client):
     assert response.headers["X-Content-Type-Options"] == "nosniff"
 
 
-def test_the_policy_only_allows_what_workdesk_serves():
+def test_the_policy_only_allows_what_ticketnode_serves():
     directives = dict(
         part.split(" ", 1) for part in CONTENT_SECURITY_POLICY.split("; ")
     )

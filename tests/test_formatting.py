@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from src.workdesk.formatting import (
+from src.ticketnode.formatting import (
     format_duration,
     format_elapsed,
     format_size,

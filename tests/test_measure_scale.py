@@ -1,9 +1,9 @@
 """`scripts/measure_scale.py`: la medición de rendimiento se puede repetir y es segura.
 
-El script carga una instalación de demostración en un esquema desechable de `workdesk_test`,
+El script carga una instalación de demostración en un esquema desechable de `ticketnode_test`,
 multiplica los tickets y recorre las pantallas con un usuario de cada rol. Aquí se comprueba,
 con muy pocos datos, que funciona de punta a punta, que no deja nada en la base y que se
-niega a trabajar sobre cualquier base que no sea `workdesk_test`.
+niega a trabajar sobre cualquier base que no sea `ticketnode_test`.
 """
 
 import os
@@ -62,10 +62,10 @@ def test_the_measurement_runs_end_to_end_and_leaves_nothing_behind():
 def test_the_measurement_refuses_any_database_but_the_test_one():
     # La protección es la de las pruebas (`checked_database_url`): se detiene antes de
     # conectarse, así que no hace falta que la base exista.
-    other = make_url(checked_database_url()).set(database="workdesk_dev")
+    other = make_url(checked_database_url()).set(database="ticketnode_dev")
     url = other.render_as_string(hide_password=False)
 
     result = run_script("--tickets", "300", TEST_DATABASE_URL=url)
 
     assert result.returncode != 0
-    assert "workdesk_test" in result.stderr
+    assert "ticketnode_test" in result.stderr

@@ -1,17 +1,17 @@
 # 17. Calidad y pruebas
 
-Cómo se ejecutan y se organizan los tests de WorkDesk, cómo se aísla cada uno de la base de desarrollo y qué comprueba el análisis estático. El relato de cada prueba importante (qué defiende, qué error destapó y con qué mutaciones se validó) está en `14_historial_de_implementacion.md`; el estado de cada requisito y la prueba que lo defiende, en `15_trazabilidad_del_mvp.md`.
+Cómo se ejecutan y se organizan los tests de TicketNode, cómo se aísla cada uno de la base de desarrollo y qué comprueba el análisis estático. El relato de cada prueba importante (qué defiende, qué error destapó y con qué mutaciones se validó) está en `14_historial_de_implementacion.md`; el estado de cada requisito y la prueba que lo defiende, en `15_trazabilidad_del_mvp.md`.
 
 ---
 
 ## Tests
 
-WorkDesk utiliza `pytest`.
+TicketNode utiliza `pytest`.
 
 La suite dispone actualmente de:
 
 ```text
-7125 tests
+7135 tests
 ```
 
 Los tests cubren, por área (la tabla de más abajo las lista): autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida (con las carreras entre dos personas probadas con dos hilos); SLA, calendario laboral y planificador; notificaciones internas; los comandos que cargan datos de demostración; y la plataforma.
@@ -25,11 +25,11 @@ Hay siete redes de seguridad que no dependen de recordar nada al añadir código
 - **`tests/test_security_headers.py`** vigila las cabeceras de seguridad de todas las respuestas y la forma común de los errores JSON.
 - **`tests/test_data_integrity.py`** recorre el esquema: ninguna clave foránea borra en cascada y toda tabla de eventos (auditoría, historial y las que vengan) rechaza que se modifiquen o borren sus filas. Una tabla nueva queda cubierta sin tocar el test.
 - **`tests/test_browser_views.py`** hace lo mismo con la Lista, el Tablero y la Tabla: arrastrar, cambiar un dato en su lugar, deshacer y el panel lateral, también con el teclado y sin JavaScript. **`tests/test_browser_work.py`**, con «Mis tareas», las tareas de un ticket y los vínculos. **`tests/test_browser_productivity.py`**, con las vistas guardadas, la selección de varias tareas, los atajos y el aviso de novedades. **`tests/test_browser_gantt.py`**, con el Gantt: además de su uso, traza 39 cronogramas (`tests/gantt_routes_audit.js`) y falla si una flecha pasa por detrás de una barra ajena o entra por el lado equivocado. **`tests/test_browser_gantt_edit.py`** mueve, alarga y une barras con el mouse y el teclado, y compara lo que calcula el navegador con lo que calcula el servidor en 60 proyectos al azar. **`tests/test_browser_baselines.py`** guarda una línea base, la compara y reprograma tras un feriado nuevo, en los dos temas y en el celular. **`tests/test_browser_calendar.py`** comprueba que cada barra del calendario quede sobre sus días y sin tapar a otra, y que las capas se apliquen solas. **`tests/test_browser_templates.py`** recorre las plantillas, desde la galería hasta el Gantt del proyecto creado. **`tests/test_browser_backlog.py`** ordena y mueve tareas entre sprints, y **`tests/test_browser_metrics.py`** lee los gráficos con el mouse y el teclado. **`tests/test_browser_releases.py`** lleva un error desde el ticket hasta el backlog y publica una versión. **`tests/test_browser_flow.py`** lee las métricas de flujo, y **`tests/test_browser_absences.py`** registra y anula una ausencia. **`tests/test_browser_workload.py`** recorre la carga por semana en los dos temas y en tres anchos. **`tests/test_browser_health.py`** cuenta cómo va un proyecto, recorre el panel y comprueba que lo impreso salga claro y sin menús. **`tests/test_browser_portfolios.py`** arma un portafolio y comprueba que las barras, los meses y la línea de hoy de su hoja de ruta estén alineados, en los dos temas y en tres anchos. **`tests/test_browser_documents.py`** escribe un documento con los botones del formato, cierra un riesgo y registra el problema que dejó. **`tests/test_browser_automation.py`** crea una regla, la enciende y la quita, y programa una tarea que se repite sin JavaScript.
-- **`tests/test_browser.py`** abre WorkDesk en un navegador de verdad (Playwright, con el Edge del equipo): cada pantalla con cada rol, sin errores de JavaScript ni violaciones de la política de contenido, y una prueba por cada script propio. También comprueba el tema: cómo se aplica antes de pintar, que el modo oscuro de Bootstrap no aporta ningún color propio (los del tema oscuro son los tokens) y, desde `v1.1.0`, que cada pantalla y lo que se abre en ella (menús, modal, aviso, visor de imágenes) pasan la auditoría de accesibilidad en los dos temas. Así se descubrió que la casilla «marcar todos» de la reasignación nunca había funcionado.
+- **`tests/test_browser.py`** abre TicketNode en un navegador de verdad (Playwright, con el Edge del equipo): cada pantalla con cada rol, sin errores de JavaScript ni violaciones de la política de contenido, y una prueba por cada script propio. También comprueba el tema: cómo se aplica antes de pintar, que el modo oscuro de Bootstrap no aporta ningún color propio (los del tema oscuro son los tokens) y, desde `v1.1.0`, que cada pantalla y lo que se abre en ella (menús, modal, aviso, visor de imágenes) pasan la auditoría de accesibilidad en los dos temas. Así se descubrió que la casilla «marcar todos» de la reasignación nunca había funcionado.
 
 El detalle de qué cubre cada módulo y cuántos tests aportó cada entrega está en [`docs/14_historial_de_implementacion.md`](14_historial_de_implementacion.md).
 
-Para ejecutarlos hacen falta el entorno virtual activo, PostgreSQL en ejecución, la base `workdesk_test` creada y `TEST_DATABASE_URL` definida en `.env` (ver [Configuración de PostgreSQL](16_instalacion_y_operacion.md#configuración-de-postgresql) y [Variables de entorno](16_instalacion_y_operacion.md#variables-de-entorno)). No hace falta aplicar migraciones ni cargar datos: la suite crea sus propias tablas. `requirements-dev.txt` trae lo necesario, incluido `pytest-xdist` para ejecutarla en paralelo y Playwright para las pruebas en el navegador. Esas pruebas usan el **Microsoft Edge** que trae Windows, sin descargar navegadores; si no está, se saltan (como las de los respaldos sin `pg_dump`). Para usar otro: `WORKDESK_TEST_BROWSER=chrome`, o `chromium` después de `playwright install chromium`.
+Para ejecutarlos hacen falta el entorno virtual activo, PostgreSQL en ejecución, la base `ticketnode_test` creada y `TEST_DATABASE_URL` definida en `.env` (ver [Configuración de PostgreSQL](16_instalacion_y_operacion.md#configuración-de-postgresql) y [Variables de entorno](16_instalacion_y_operacion.md#variables-de-entorno)). No hace falta aplicar migraciones ni cargar datos: la suite crea sus propias tablas. `requirements-dev.txt` trae lo necesario, incluido `pytest-xdist` para ejecutarla en paralelo y Playwright para las pruebas en el navegador. Esas pruebas usan el **Microsoft Edge** que trae Windows, sin descargar navegadores; si no está, se saltan (como las de los respaldos sin `pg_dump`). Para usar otro: `TICKETNODE_TEST_BROWSER=chrome`, o `chromium` después de `playwright install chromium`.
 
 ### Ejecutar los tests
 
@@ -63,7 +63,7 @@ Cada test lleva el marcador de su **área** (la lista de módulos de cada una es
 | `sla` | Tiempo laboral, calendario, políticas y períodos de SLA |
 | `notifications` | Notificaciones internas y los avisos por eventos |
 | `seeds` | Los comandos que cargan datos de demostración |
-| `browser` | WorkDesk en un navegador de verdad: JavaScript, política de contenido y caché |
+| `browser` | TicketNode en un navegador de verdad: JavaScript, política de contenido y caché |
 | `unit` | Se asigna sola a los tests que no usan la base de datos |
 
 **Qué correr mientras desarrollas.** Las áreas se apoyan unas en otras (los servicios de tickets alimentan al SLA, a los avisos y a los datos de demostración), así que según lo que toques basta con:
@@ -109,10 +109,10 @@ Un módulo de tests nuevo debe añadirse a `tests/areas.py`: si no pertenece a n
 Los tests utilizan exclusivamente:
 
 ```text
-workdesk_test
+ticketnode_test
 ```
 
-La protección es `checked_database_url` (en `tests/database.py`): si la base de `TEST_DATABASE_URL` no se llama `workdesk_test`, la suite se niega a ejecutarse, y todo lo que crea o vacía tablas la llama antes de tocar nada. `tests/test_suite_infrastructure.py` comprueba que rechaza cualquier otra base (por ejemplo, `workdesk_dev`).
+La protección es `checked_database_url` (en `tests/database.py`): si la base de `TEST_DATABASE_URL` no se llama `ticketnode_test`, la suite se niega a ejecutarse, y todo lo que crea o vacía tablas la llama antes de tocar nada. `tests/test_suite_infrastructure.py` comprueba que rechaza cualquier otra base (por ejemplo, `ticketnode_dev`).
 
 Preparar una base limpia para cada uno de los miles de tests era lo que más tiempo consumía (el 83 % del total en una muestra medida), así que la suite trabaja así:
 
@@ -123,27 +123,27 @@ Preparar una base limpia para cada uno de los miles de tests era lo que más tie
 - **Los estados caros de construir se guardan en una instantánea** (`prepared`, `seeded` y `refreshed` en `conftest.py`, o `remember` para uno propio). Los 108 tickets de demostración se cargan una sola vez, aunque haya seis procesos, y cada test restaura una copia exacta en milisegundos. Las pruebas de esos datos cargan solo los tickets que miran.
 - **No se repite lo que no agrega nada.** Las pantallas de acción se abren con un ticket de cada clase (31 clases) y no con los 108, y en el navegador el Técnico y el Supervisor solo recorren las pantallas que para ellos son distintas.
 - **Lo que deja una ejecución interrumpida se borra** al empezar la siguiente.
-- **En paralelo, cada proceso trabaja en su propio esquema de PostgreSQL** (`wd_test_gw0`, `wd_test_gw1`...) dentro de la misma base `workdesk_test`: no hay que crear bases nuevas y la protección sigue valiendo.
+- **En paralelo, cada proceso trabaja en su propio esquema de PostgreSQL** (`wd_test_gw0`, `wd_test_gw1`...) dentro de la misma base `ticketnode_test`: no hay que crear bases nuevas y la protección sigue valiendo.
 - **Las conexiones a PostgreSQL se reutilizan entre tests.** Se toman de una reserva del proceso: en Windows, abrir una cuesta unos 54 ms (PostgreSQL crea un proceso por conexión). Al terminar el test, cada conexión vuelve a la reserva limpia: sin transacción abierta, con la configuración de sesión restablecida y sin bloqueos. Una prueba comprueba que el test siguiente la encuentra así.
 - **Argon2id barato, solo en la suite.** Los tests inician sesión miles de veces, y con los parámetros de producción (64 MiB, 3 pasadas y 4 hilos) en seis procesos a la vez los hilos competían por los núcleos. La suite usa Argon2id con parámetros mínimos: sigue siendo el mismo algoritmo y el mismo código de login, pero cuesta milisegundos. La producción no cambia: una prueba comprueba los parámetros reales (`build_password_hasher`) contra el mínimo de OWASP, y los comandos que las pruebas de migraciones lanzan en otro proceso usan los reales.
 - **El hash de la contraseña de prueba se calcula una sola vez** por proceso.
 
-Ejecuta **una sola suite a la vez**: todas comparten `workdesk_test` (y, en paralelo, los mismos nombres de esquema), de modo que dos ejecuciones simultáneas se estorban y fallan de forma aleatoria. Cierra también lo que use mucho procesador.
+Ejecuta **una sola suite a la vez**: todas comparten `ticketnode_test` (y, en paralelo, los mismos nombres de esquema), de modo que dos ejecuciones simultáneas se estorban y fallan de forma aleatoria. Cierra también lo que use mucho procesador.
 
 ---
 
 ## Calidad de código
 
-WorkDesk utiliza Ruff para análisis estático.
+TicketNode utiliza Ruff para análisis estático.
 
 Ejecutar:
 
 ```bash
-ruff check src/workdesk tests
+ruff check src/ticketnode tests
 ```
 
 El objetivo es mantener el código libre de errores básicos de estilo, imports innecesarios y determinados problemas detectables de forma automática.
 
-`ruff.toml` conserva las reglas por defecto de Ruff y añade un límite de complejidad para `src/workdesk`: ninguna función supera 12 de complejidad ciclomática, 12 ramas ni 50 sentencias. Si Ruff señala una función, la solución es partirla en piezas con nombre, no subir el límite.
+`ruff.toml` conserva las reglas por defecto de Ruff y añade un límite de complejidad para `src/ticketnode`: ninguna función supera 12 de complejidad ciclomática, 12 ramas ni 50 sentencias. Si Ruff señala una función, la solución es partirla en piezas con nombre, no subir el límite.
 
 Ruff complementa, pero no sustituye, la revisión lógica del código.

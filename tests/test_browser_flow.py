@@ -4,9 +4,9 @@ accesibilidad en los dos temas y en el celular (docs/11, 41.1 octies)."""
 import pytest
 from sqlalchemy import func
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Proyecto, Tarea
-from src.workdesk.seeds.demo_projects_data import NETWORK, PORTAL
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Proyecto, Tarea
+from src.ticketnode.seeds.demo_projects_data import NETWORK, PORTAL
 from tests import test_browser, test_browser_gantt
 from tests.test_browser import (
     enter,

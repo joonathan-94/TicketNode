@@ -1,4 +1,4 @@
-"""Mide cómo responde WorkDesk con muchos datos (RNF-001 a RNF-004).
+"""Mide cómo responde TicketNode con muchos datos (RNF-001 a RNF-004).
 
 Cualquiera puede repetir las cifras de rendimiento de la documentación con un comando:
 
@@ -7,8 +7,8 @@ Cualquiera puede repetir las cifras de rendimiento de la documentación con un c
 
 Qué hace:
 
-1. Crea un **esquema desechable** (`wd_scale`) dentro de `workdesk_test` y lo borra al
-   terminar (con `--keep` se conserva para mirarlo). Nunca toca `workdesk_dev` ni los datos
+1. Crea un **esquema desechable** (`wd_scale`) dentro de `ticketnode_test` y lo borra al
+   terminar (con `--keep` se conserva para mirarlo). Nunca toca `ticketnode_dev` ni los datos
    de nadie: la base sale de `TEST_DATABASE_URL`, pasada por la misma protección que usan
    las pruebas (`tests/database.py`, `checked_database_url`).
 2. Carga lo mismo que una instalación de demostración (roles, catálogos, el equipo, los
@@ -52,19 +52,19 @@ load_dotenv(ROOT / ".env")
 
 from sqlalchemy import create_engine, event, text
 
-from src.workdesk import create_app
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import Role, User
-from src.workdesk.projects.fields import add_field
-from src.workdesk.projects.labels import add_label
-from src.workdesk.projects.portfolios import create_portfolio
-from src.workdesk.projects.rules import add_rule, switch_rule
-from src.workdesk.projects.service import create_project
-from src.workdesk.projects.sprints import create_sprint, start_sprint
-from src.workdesk.scheduler import run_once
-from src.workdesk.security import hash_password
-from src.workdesk.seeds import (
+from src.ticketnode import create_app
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import Role, User
+from src.ticketnode.projects.fields import add_field
+from src.ticketnode.projects.labels import add_label
+from src.ticketnode.projects.portfolios import create_portfolio
+from src.ticketnode.projects.rules import add_rule, switch_rule
+from src.ticketnode.projects.service import create_project
+from src.ticketnode.projects.sprints import create_sprint, start_sprint
+from src.ticketnode.scheduler import run_once
+from src.ticketnode.security import hash_password
+from src.ticketnode.seeds import (
     seed_catalogs,
     seed_demo_assets,
     seed_demo_groups,
@@ -73,8 +73,8 @@ from src.workdesk.seeds import (
     seed_demo_users,
     seed_roles,
 )
-from src.workdesk.sla.periods import current_time
-from src.workdesk.tasks.recurring import add_recurring
+from src.ticketnode.sla.periods import current_time
+from src.ticketnode.tasks.recurring import add_recurring
 from tests.database import checked_database_url
 
 SCHEMA = "wd_scale"
@@ -148,7 +148,7 @@ def load_demo_data() -> int:
             nombre="Admin",
             apellido="Escala",
             username=ADMIN_USERNAME,
-            email="admin.escala@workdesk.local",
+            email="admin.escala@ticketnode.local",
             password_hash=hash_password(PASSWORD),
             rol_id=admin_role.id,
         )
@@ -882,7 +882,7 @@ def main() -> int:
         return 1 if errors or not all_times else 0
     finally:
         if args.keep:
-            print(f"Esquema conservado: {SCHEMA} en workdesk_test.")
+            print(f"Esquema conservado: {SCHEMA} en ticketnode_test.")
         else:
             with admin_engine.begin() as connection:
                 connection.execute(text(f'DROP SCHEMA IF EXISTS "{SCHEMA}" CASCADE'))

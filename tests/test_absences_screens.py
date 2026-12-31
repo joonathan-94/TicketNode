@@ -5,14 +5,14 @@ from datetime import timedelta
 
 import pytest
 
-from src.workdesk.absences.service import cancel_absence
-from src.workdesk.extensions import db
-from src.workdesk.formatting import format_number
-from src.workdesk.models import Ausencia, Notificacion
-from src.workdesk.projects.sprints import create_sprint
-from src.workdesk.tasks.service import set_sprint
-from src.workdesk.tasks.workdays import Workdays
-from src.workdesk.tickets.assignment import assign_technician
+from src.ticketnode.absences.service import cancel_absence
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import format_number
+from src.ticketnode.models import Ausencia, Notificacion
+from src.ticketnode.projects.sprints import create_sprint
+from src.ticketnode.tasks.service import set_sprint
+from src.ticketnode.tasks.workdays import Workdays
+from src.ticketnode.tickets.assignment import assign_technician
 from tests import group_helpers
 from tests.group_helpers import new_group, user, with_member, with_supervisor
 from tests.project_helpers import new_project

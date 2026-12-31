@@ -1,7 +1,7 @@
 """Cada línea del log dice a qué petición y a qué cuenta pertenece, y nada secreto llega a él.
 
 RNF-032 (las excepciones se registran) y RNF-035 (el contexto de los logs). El formato lo
-define `src/workdesk/logging_config.py`: `req=` es un identificador que se genera al empezar
+define `src/ticketnode/logging_config.py`: `req=` es un identificador que se genera al empezar
 cada petición y `user=` el número de la cuenta de la sesión, sin nombres ni correos.
 """
 
@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from src.workdesk.logging_config import (
+from src.ticketnode.logging_config import (
     APP_LOG_FILE,
     NO_CONTEXT,
     RequestContextFilter,
@@ -145,7 +145,7 @@ def test_no_secret_reaches_the_log(logged, client, make_user, tmp_path):
     # acceso denegado y un fallo del servidor con la contraseña en el cuerpo de la petición.
     login(client, user, password=secrets_sent["contraseña mala"])
     login(client, user)
-    cookie = client.get_cookie("workdesk_session").value
+    cookie = client.get_cookie("ticketnode_session").value
     client.post(
         "/account/password",
         data={
@@ -178,7 +178,7 @@ def test_the_filter_never_makes_a_log_call_fail(logged, monkeypatch):
     def broken():
         raise RuntimeError("la sesión no se pudo leer")
 
-    monkeypatch.setattr("src.workdesk.logging_config.session_user_id", broken)
+    monkeypatch.setattr("src.ticketnode.logging_config.session_user_id", broken)
     record = logging.LogRecord("x", logging.WARNING, __file__, 1, "mensaje", None, None)
 
     with logged.test_request_context("/"):

@@ -13,7 +13,7 @@
   scripts clásicos que declaraban el mismo nombre (`const toggle`) en la misma página hacían
   que el segundo no se ejecutara. Solo tres son clásicos, a propósito: el de Bootstrap (de
   terceros) y los dos que aplican antes de pintar la sidebar contraída y el tema.
-- **Nada de Internet:** WorkDesk funciona sin conexión, así que no hay recursos externos.
+- **Nada de Internet:** TicketNode funciona sin conexión, así que no hay recursos externos.
 - **Todo parcial incluido existe.**
 """
 
@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-PACKAGE = Path(__file__).resolve().parent.parent / "src" / "workdesk"
+PACKAGE = Path(__file__).resolve().parent.parent / "src" / "ticketnode"
 TEMPLATES = PACKAGE / "templates"
 STATIC = PACKAGE / "static"
 TOKENS_FILE = "app.css"
@@ -497,7 +497,7 @@ def test_the_size_classes_cover_every_percentage():
             assert f".wd-{axis}-{percent} {{ {prop}: {percent}%; }}" in sheet, (axis, percent)
 
 
-_BRAND_IMAGE = re.compile(r"<img\b[^>]*img/brand/(workdesk-[\w-]+)\.svg[^>]*>")
+_BRAND_IMAGE = re.compile(r"<img\b[^>]*img/brand/(ticketnode-[\w-]+)\.svg[^>]*>")
 
 
 def test_a_brand_image_on_a_surface_that_changes_with_the_theme_has_both_variants():
@@ -570,7 +570,7 @@ def test_the_collapsed_sidebar_is_applied_before_the_page_is_painted():
 def test_the_theme_is_applied_before_the_page_is_painted():
     """El script del tema va en el `<head>` del layout base (así también lo aplican el Login y
     las páginas de error), clásico y sin `defer`, antes de las hojas de estilo; y pone en
-    `<html>` los dos atributos: el de los tokens de WorkDesk y el del modo oscuro de Bootstrap."""
+    `<html>` los dos atributos: el de los tokens de TicketNode y el del modo oscuro de Bootstrap."""
     base = _read(TEMPLATES / "layouts" / "base.html")
     head = base[: base.index("{% block head %}")]
     (tag,) = [t for t in _SCRIPT_TAG.findall(head) if "theme-state.js" in t]

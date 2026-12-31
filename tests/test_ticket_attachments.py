@@ -17,10 +17,10 @@ from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from werkzeug.datastructures import FileStorage
 
-from src.workdesk import create_app
-from src.workdesk.attached_files import attachment_path, discard_files
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode import create_app
+from src.ticketnode.attached_files import attachment_path, discard_files
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Attachment,
     Comment,
     CommentType,
@@ -28,23 +28,23 @@ from src.workdesk.models import (
     TicketHistory,
     User,
 )
-from src.workdesk.models.ticket_history import (
+from src.ticketnode.models.ticket_history import (
     DEFAULT_EVENT_VISIBILITY,
     TICKET_EVENT_LABELS,
 )
-from src.workdesk.security import can_view_attachment
-from src.workdesk.tickets import storage
-from src.workdesk.tickets.attachments import (
+from src.ticketnode.security import can_view_attachment
+from src.ticketnode.tickets import storage
+from src.ticketnode.tickets.attachments import (
     add_attachments,
     delete_attachment,
     get_attachment,
     list_attachments,
     visible_attachments_condition,
 )
-from src.workdesk.tickets.comments import add_comment, delete_comment
-from src.workdesk.tickets.history import describe_history_changes
-from src.workdesk.tickets.service import TicketRuleError, list_ticket_history
-from src.workdesk.tickets.versioning import TicketClosedError
+from src.ticketnode.tickets.comments import add_comment, delete_comment
+from src.ticketnode.tickets.history import describe_history_changes
+from src.ticketnode.tickets.service import TicketRuleError, list_ticket_history
+from src.ticketnode.tickets.versioning import TicketClosedError
 from tests.ticket_helpers import (
     login,
     make_ticket,

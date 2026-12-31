@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Categoria,
     Notificacion,
     NotificationEvent,
@@ -14,21 +14,21 @@ from src.workdesk.models import (
     Ticket,
     User,
 )
-from src.workdesk.notifications.service import count_unread
-from src.workdesk.seeds import (
+from src.ticketnode.notifications.service import count_unread
+from src.ticketnode.seeds import (
     DemoNotificationsError,
     seed_catalogs,
     seed_demo_notifications,
     seed_demo_users,
     seed_roles,
 )
-from src.workdesk.seeds.demo_notifications import (
+from src.ticketnode.seeds.demo_notifications import (
     READ_AFTER,
     REQUESTER_SAMPLES,
     STAFF_SAMPLES,
 )
-from src.workdesk.tickets.queries import visible_tickets_condition
-from src.workdesk.tickets.service import create_ticket
+from src.ticketnode.tickets.queries import visible_tickets_condition
+from src.ticketnode.tickets.service import create_ticket
 from tests.ticket_helpers import login
 
 PASSWORD = "ClaveDemoSegura2026"

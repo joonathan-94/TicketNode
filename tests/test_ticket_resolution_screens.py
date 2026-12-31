@@ -8,9 +8,9 @@ Qué botones ve cada rol, qué muestra cada pantalla de confirmación y qué res
 
 from datetime import UTC, datetime, timedelta
 
-from src.workdesk.extensions import db
-from src.workdesk.security import CLOSED_STATE, RESOLVED_STATE
-from src.workdesk.tickets.state_actions import MAX_RESOLUTION_LENGTH
+from src.ticketnode.extensions import db
+from src.ticketnode.security import CLOSED_STATE, RESOLVED_STATE
+from src.ticketnode.tickets.state_actions import MAX_RESOLUTION_LENGTH
 from tests import resolution_helpers
 from tests.resolution_helpers import Action, _close_by_confirmation, act, close_reason
 from tests.ticket_helpers import login, plain_text, retire, text, ticket_by_public_id

@@ -10,9 +10,9 @@ dos personas que reasignan a la vez no se bloquean entre sí ni duplican nada.
 
 import pytest
 
-from src.workdesk.audit import AuditAction
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     Notificacion,
     PeriodoSla,
     Role,
@@ -20,11 +20,11 @@ from src.workdesk.models import (
     TicketTechnician,
     User,
 )
-from src.workdesk.tickets.assignment import assign_technician
-from src.workdesk.tickets.queries import TAB_ALL, TicketFilters, list_tickets
-from src.workdesk.tickets.reassignment import distribute, reassign_tickets
-from src.workdesk.tickets.service import TicketRuleError
-from src.workdesk.workload import workload_overview
+from src.ticketnode.tickets.assignment import assign_technician
+from src.ticketnode.tickets.queries import TAB_ALL, TicketFilters, list_tickets
+from src.ticketnode.tickets.reassignment import distribute, reassign_tickets
+from src.ticketnode.tickets.service import TicketRuleError
+from src.ticketnode.workload import workload_overview
 from tests.ticket_helpers import (
     audit_entries,
     login,

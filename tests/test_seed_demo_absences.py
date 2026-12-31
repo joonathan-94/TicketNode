@@ -4,18 +4,18 @@ from datetime import date, timedelta
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import Ausencia, Notificacion, User
-from src.workdesk.seeds import (
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import Ausencia, Notificacion, User
+from src.ticketnode.seeds import (
     DemoAbsencesError,
     seed_demo_absences,
     seed_demo_groups,
     seed_demo_users,
     seed_roles,
 )
-from src.workdesk.seeds.demo_absences import DEMO_ABSENCES, absence_dates
-from src.workdesk.tasks.workdays import Workdays
+from src.ticketnode.seeds.demo_absences import DEMO_ABSENCES, absence_dates
+from src.ticketnode.tasks.workdays import Workdays
 from tests.demo_data import DEMO_PASSWORD
 
 

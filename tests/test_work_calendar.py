@@ -13,15 +13,15 @@ import pytest
 from sqlalchemy import event
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.cleaning import MAX_REASON_LENGTH
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.cleaning import MAX_REASON_LENGTH
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     AdminAuditLog,
     CalendarioLaboral,
     Feriado,
     HorarioLaboral,
 )
-from src.workdesk.sla.forms import (
+from src.ticketnode.sla.forms import (
     MAX_REPORTED_PROBLEMS,
     HolidayErrors,
     format_day,
@@ -29,7 +29,7 @@ from src.workdesk.sla.forms import (
     parse_day,
     parse_holidays,
 )
-from src.workdesk.sla.work_calendar import (
+from src.ticketnode.sla.work_calendar import (
     MAX_HOLIDAY_NAME_LENGTH,
     CalendarConflictError,
     CalendarRuleError,
@@ -45,7 +45,7 @@ from src.workdesk.sla.work_calendar import (
     save_work_calendar,
     summarize,
 )
-from src.workdesk.worktime import Franja, parse_time
+from src.ticketnode.worktime import Franja, parse_time
 from tests.ticket_helpers import person
 
 ZONE = ZoneInfo("America/Santiago")

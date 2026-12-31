@@ -1,4 +1,4 @@
-"""La conexión con PostgreSQL (`src/workdesk/database.py`): ninguna espera es indefinida.
+"""La conexión con PostgreSQL (`src/ticketnode/database.py`): ninguna espera es indefinida.
 
 Cada conexión recibe tiempos máximos para una consulta, para esperar un bloqueo y para quedar
 en una transacción sin hacer nada; una petición que no consigue conexión también se rinde. En
@@ -14,9 +14,9 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, OperationalError
 
-from src.workdesk import create_app, settings
-from src.workdesk.extensions import db
-from src.workdesk.notifications import routes as notification_routes
+from src.ticketnode import create_app, settings
+from src.ticketnode.extensions import db
+from src.ticketnode.notifications import routes as notification_routes
 from tests.ticket_helpers import login
 
 LIMITS = ("statement_timeout", "lock_timeout", "idle_in_transaction_session_timeout")
@@ -92,7 +92,7 @@ def test_the_application_does_not_start_with_limits_that_make_no_sense(overrides
             {
                 "TESTING": True,
                 "SECRET_KEY": "test-secret-key",
-                "SQLALCHEMY_DATABASE_URI": "postgresql+psycopg://u:p@localhost/workdesk_test",
+                "SQLALCHEMY_DATABASE_URI": "postgresql+psycopg://u:p@localhost/ticketnode_test",
                 **overrides,
             }
         )

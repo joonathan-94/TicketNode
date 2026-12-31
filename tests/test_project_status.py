@@ -6,9 +6,9 @@ import pytest
 from sqlalchemy import text as sql
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import (
     ActualizacionEstado,
     ProjectHealth,
     ProjectState,
@@ -16,28 +16,28 @@ from src.workdesk.models import (
     ProyectoMiembro,
     TaskCategory,
 )
-from src.workdesk.models.actualizacion_estado import (
+from src.ticketnode.models.actualizacion_estado import (
     MAX_STATUS_TEXT_LENGTH,
     StatusUpdateImmutableError,
 )
-from src.workdesk.projects.base import ProjectDataError, ProjectRuleError
-from src.workdesk.projects.history import describe
-from src.workdesk.projects.service import (
+from src.ticketnode.projects.base import ProjectDataError, ProjectRuleError
+from src.ticketnode.projects.history import describe
+from src.ticketnode.projects.service import (
     ACTIONS,
     change_state,
     delete_project,
     set_archived,
     update_project,
 )
-from src.workdesk.projects.status_updates import (
+from src.ticketnode.projects.status_updates import (
     claim_status_pending,
     latest_update,
     latest_updates,
     publish_status,
     status_updates,
 )
-from src.workdesk.scheduler import run_once, run_status_reminders
-from src.workdesk.sla.periods import current_time
+from src.ticketnode.scheduler import run_once, run_status_reminders
+from src.ticketnode.sla.periods import current_time
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, raw, team_project, who
 from tests.task_helpers import (
@@ -474,7 +474,7 @@ def test_the_scheduler_includes_it_and_a_failure_does_not_stop_the_rest(ctx, mon
         raise RuntimeError("base caída")
 
     with monkeypatch.context() as patch:
-        patch.setattr("src.workdesk.scheduler.claim_status_pending", broken)
+        patch.setattr("src.ticketnode.scheduler.claim_status_pending", broken)
         result = run_once(now)
 
     assert (result.projects, result.failures) == (0, 1)

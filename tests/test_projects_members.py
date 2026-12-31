@@ -5,25 +5,29 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.workdesk.audit import AuditAction
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.audit import AuditAction
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     ProjectRole,
     ProjectVisibility,
     Proyecto,
     ProyectoMiembro,
 )
-from src.workdesk.projects.base import ProjectRuleError
-from src.workdesk.projects.members import add_member, change_member_role, remove_member
-from src.workdesk.projects.queries import visible_projects_condition
-from src.workdesk.projects.service import ACTIONS, change_state
-from src.workdesk.security import (
+from src.ticketnode.projects.base import ProjectRuleError
+from src.ticketnode.projects.members import (
+    add_member,
+    change_member_role,
+    remove_member,
+)
+from src.ticketnode.projects.queries import visible_projects_condition
+from src.ticketnode.projects.service import ACTIONS, change_state
+from src.ticketnode.security import (
     PROJECT_LEAD,
     TEAM_PROJECT,
     can_manage_project,
     can_view_project,
 )
-from src.workdesk.users.service import activate_user, change_role, deactivate_user
+from src.ticketnode.users.service import activate_user, change_role, deactivate_user
 from tests import group_helpers, project_helpers
 from tests.group_helpers import (
     new_group,

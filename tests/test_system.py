@@ -1,8 +1,8 @@
 import pytest
 from sqlalchemy.exc import SQLAlchemyError
 
-from src.workdesk import create_app
-from src.workdesk.extensions import db
+from src.ticketnode import create_app
+from src.ticketnode.extensions import db
 
 
 def test_bad_request_uses_custom_error_page(app):

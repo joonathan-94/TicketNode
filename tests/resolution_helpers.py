@@ -8,8 +8,8 @@ tema en `v1.0.0` (entrega 5) sin cambiar ninguna aserción.
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     MotivoCierre,
     StateAction,
     TicketEvent,
@@ -17,8 +17,8 @@ from src.workdesk.models import (
     User,
     Validation,
 )
-from src.workdesk.tickets.lifecycle import change_state
-from src.workdesk.tickets.service import CLOSED_STATE_CODE
+from src.ticketnode.tickets.lifecycle import change_state
+from src.ticketnode.tickets.service import CLOSED_STATE_CODE
 from tests.ticket_helpers import make_ticket, ticket_by_public_id
 
 Action = StateAction

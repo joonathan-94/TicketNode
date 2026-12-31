@@ -7,9 +7,9 @@ ninguna aserción.
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.groups.service import add_member, create_group, designate_supervisor
-from src.workdesk.models import AdminAuditLog, Grupo, User
+from src.ticketnode.extensions import db
+from src.ticketnode.groups.service import add_member, create_group, designate_supervisor
+from src.ticketnode.models import AdminAuditLog, Grupo, User
 from tests.ticket_helpers import audit_entries
 
 ALL_ROLES = ("SOLICITANTE", "TECNICO", "SUPERVISOR", "ADMINISTRADOR")

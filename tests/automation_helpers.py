@@ -1,9 +1,13 @@
 """Ayudantes que comparten los módulos de tests de las reglas y de las tareas que se repiten."""
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Automatizacion, EjecucionAutomatizacion, TareaRecurrente
-from src.workdesk.projects.rules import add_rule, switch_rule
-from src.workdesk.tasks.recurring import add_recurring
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
+    Automatizacion,
+    EjecucionAutomatizacion,
+    TareaRecurrente,
+)
+from src.ticketnode.projects.rules import add_rule, switch_rule
+from src.ticketnode.tasks.recurring import add_recurring
 from tests.project_helpers import who
 
 

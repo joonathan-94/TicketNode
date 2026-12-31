@@ -13,11 +13,11 @@ from pathlib import Path
 
 import pytest
 
-from src.workdesk.seeds.demo import DEMO_USERS
-from src.workdesk.seeds.demo_assets_data import DEMO_ASSETS
-from src.workdesk.seeds.demo_automation import DEMO_AUTOMATION
-from src.workdesk.seeds.demo_portfolios import DEMO_PORTFOLIOS
-from src.workdesk.seeds.demo_projects_data import (
+from src.ticketnode.seeds.demo import DEMO_USERS
+from src.ticketnode.seeds.demo_assets_data import DEMO_ASSETS
+from src.ticketnode.seeds.demo_automation import DEMO_AUTOMATION
+from src.ticketnode.seeds.demo_portfolios import DEMO_PORTFOLIOS
+from src.ticketnode.seeds.demo_projects_data import (
     DEMO_PROJECTS,
     INVENTORY,
     NETWORK,

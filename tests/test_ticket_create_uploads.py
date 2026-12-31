@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Attachment, Ticket, TicketEvent, TicketHistory
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Attachment, Ticket, TicketEvent, TicketHistory
 from tests.ticket_helpers import login, plain_text
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"fake-image-data" * 10

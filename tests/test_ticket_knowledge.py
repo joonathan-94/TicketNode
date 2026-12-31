@@ -3,13 +3,13 @@ docs/06, RN-174)."""
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.knowledge.service import (
+from src.ticketnode.extensions import db
+from src.ticketnode.knowledge.service import (
     create_article,
     deactivate_article,
     publish_article,
 )
-from src.workdesk.models import (
+from src.ticketnode.models import (
     Article,
     ArticleLinkType,
     ArticleVisibility,
@@ -19,13 +19,13 @@ from src.workdesk.models import (
     TicketEvent,
     User,
 )
-from src.workdesk.tickets.history import describe_history_changes
-from src.workdesk.tickets.knowledge_links import (
+from src.ticketnode.tickets.history import describe_history_changes
+from src.ticketnode.tickets.knowledge_links import (
     link_article,
     list_links,
     unlink_article,
 )
-from src.workdesk.tickets.service import TicketRuleError, list_ticket_history
+from src.ticketnode.tickets.service import TicketRuleError, list_ticket_history
 from tests.ticket_helpers import (
     login,
     make_ticket,

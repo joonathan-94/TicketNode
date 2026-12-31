@@ -1,15 +1,15 @@
 import pytest
 from sqlalchemy import event
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Role, User
-from src.workdesk.security import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Role, User
+from src.ticketnode.security import (
     PasswordPolicyError,
     hash_password,
     verify_password,
 )
-from src.workdesk.users import service
-from src.workdesk.users.service import (
+from src.ticketnode.users import service
+from src.ticketnode.users.service import (
     PAGE_SIZE,
     DuplicateUserError,
     InvalidUserDataError,
@@ -28,7 +28,7 @@ def default_data(**overrides):
         "nombre": "Ana",
         "apellido": "Pérez",
         "username": "ana.perez",
-        "email": "ana.perez@workdesk.local",
+        "email": "ana.perez@ticketnode.local",
         "role_code": "TECNICO",
         "temporary_password": TEMPORARY_PASSWORD,
     }
@@ -56,7 +56,7 @@ def add_users(count, *, role_code="SOLICITANTE", prefix="usuario", **extra):
                 nombre=f"Nombre{index:02d}",
                 apellido=f"Apellido{index:02d}",
                 username=f"{prefix}{index:02d}",
-                email=f"{prefix}{index:02d}@workdesk.local",
+                email=f"{prefix}{index:02d}@ticketnode.local",
                 password_hash=password_hash,
                 rol_id=role.id,
                 **extra,
@@ -93,7 +93,7 @@ def test_create_user_persists_the_expected_data(
         assert saved.nombre == "Ana"
         assert saved.apellido == "Pérez"
         assert saved.username == "ana.perez"
-        assert saved.email == "ana.perez@workdesk.local"
+        assert saved.email == "ana.perez@ticketnode.local"
         assert saved.telefono == "+56 9 1234 5678"
         assert saved.cargo == "Analista"
         assert saved.departamento_area == "Soporte"
@@ -120,14 +120,14 @@ def test_create_user_normalizes_and_cleans_the_input(
                 nombre="  Ana  ",
                 apellido=" Pérez ",
                 username="  Ana.Perez ",
-                email="  ANA.PEREZ@WorkDesk.local ",
+                email="  ANA.PEREZ@TicketNode.local ",
             ),
         )
 
         assert user.nombre == "Ana"
         assert user.apellido == "Pérez"
         assert user.username == "ana.perez"
-        assert user.email == "ana.perez@workdesk.local"
+        assert user.email == "ana.perez@ticketnode.local"
         assert user.telefono is None
         assert user.cargo is None
 
@@ -154,7 +154,7 @@ def test_create_user_is_audited_without_secrets(
         assert entry.entidad_id == user.id
         assert entry.valor_nuevo == {
             "username": "ana.perez",
-            "email": "ana.perez@workdesk.local",
+            "email": "ana.perez@ticketnode.local",
             "rol": "TECNICO",
             "activo": True,
             "cambio_obligatorio": True,
@@ -274,7 +274,7 @@ def test_create_user_recovers_from_a_unique_constraint_race(
             actor=admin,
             **default_data(
                 username="otra.persona",
-                email="otra@workdesk.local",
+                email="otra@ticketnode.local",
             ),
         )
         db.session.commit()
@@ -311,7 +311,7 @@ def test_list_users_orders_by_last_name_then_first_name(
         "apellido01",
         "Nombre01 Apellido01",
         "buscado01",
-        "buscado01@workdesk",
+        "buscado01@ticketnode",
     ],
 )
 def test_list_users_search_matches_every_visible_field(

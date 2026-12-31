@@ -5,13 +5,17 @@ import re
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Tarea
-from src.workdesk.projects.releases import create_release, get_release, publish_release
-from src.workdesk.projects.service import set_receives_errors
-from src.workdesk.tasks.links import link_ticket
-from src.workdesk.tasks.service import set_release
-from src.workdesk.tasks.triage import pending_reports, report_error, reviewed_reports
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Tarea
+from src.ticketnode.projects.releases import (
+    create_release,
+    get_release,
+    publish_release,
+)
+from src.ticketnode.projects.service import set_receives_errors
+from src.ticketnode.tasks.links import link_ticket
+from src.ticketnode.tasks.service import set_release
+from src.ticketnode.tasks.triage import pending_reports, report_error, reviewed_reports
 from tests import group_helpers, project_helpers
 from tests.project_helpers import new_project, who
 from tests.task_helpers import load_project, load_task, move, new_task

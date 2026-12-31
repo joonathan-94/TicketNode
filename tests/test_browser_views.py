@@ -12,19 +12,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.formatting import local_day
-from src.workdesk.models import FieldType, ProjectHistory, Tarea, TipoTarea, User
-from src.workdesk.projects.fields import add_field
-from src.workdesk.projects.labels import add_label
-from src.workdesk.projects.queries import list_staff
-from src.workdesk.projects.service import ACTIONS, create_project
-from src.workdesk.projects.service import change_state as change_project
-from src.workdesk.projects.states import update_state
-from src.workdesk.sla.periods import current_time
-from src.workdesk.tasks import service
-from src.workdesk.tasks.changes import current_raw
-from src.workdesk.tasks.comments import add_comment
+from src.ticketnode.extensions import db
+from src.ticketnode.formatting import local_day
+from src.ticketnode.models import FieldType, ProjectHistory, Tarea, TipoTarea, User
+from src.ticketnode.projects.fields import add_field
+from src.ticketnode.projects.labels import add_label
+from src.ticketnode.projects.queries import list_staff
+from src.ticketnode.projects.service import ACTIONS, create_project
+from src.ticketnode.projects.service import change_state as change_project
+from src.ticketnode.projects.states import update_state
+from src.ticketnode.sla.periods import current_time
+from src.ticketnode.tasks import service
+from src.ticketnode.tasks.changes import current_raw
+from src.ticketnode.tasks.comments import add_comment
 from tests import test_browser
 from tests.test_browser import (
     enter,
@@ -453,7 +453,7 @@ def test_a_card_that_could_not_be_saved_goes_back(app, project, visitor):
     page.route("**/fields/status", lambda route: route.abort("aborted"))
     page.locator(f"#tarea-{project.printer}").drag_to(column(page, "En revisión"))
 
-    expect(page.locator(".wd-toast")).to_contain_text("No hay conexión con WorkDesk")
+    expect(page.locator(".wd-toast")).to_contain_text("No hay conexión con TicketNode")
     expect(column(page, "Por hacer")).to_contain_text("Reemplazar la impresora")
     assert state_name(app, project.printer) == "Por hacer"
 

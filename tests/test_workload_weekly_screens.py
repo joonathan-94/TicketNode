@@ -5,10 +5,10 @@ import re
 
 import pytest
 
-from src.workdesk.extensions import db
-from src.workdesk.models import Grupo
-from src.workdesk.tickets.assignment import assign_technician
-from src.workdesk.workload import notices, weekly
+from src.ticketnode.extensions import db
+from src.ticketnode.models import Grupo
+from src.ticketnode.tickets.assignment import assign_technician
+from src.ticketnode.workload import notices, weekly
 from tests import group_helpers, project_helpers
 from tests.group_helpers import with_member
 from tests.project_helpers import new_project, team_project, who

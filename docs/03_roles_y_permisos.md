@@ -1,6 +1,6 @@
 # 03 — Roles y Permisos
 
-> **Proyecto:** WorkDesk
+> **Proyecto:** TicketNode
 > **Documento:** Roles y Permisos
 > **Versión:** 1.1
 > **Estado:** Definitivo para el MVP — sincronizado con `04` a `12`
@@ -12,7 +12,7 @@
 
 ## 1. Propósito
 
-Este documento define los roles de usuario y el modelo general de permisos de WorkDesk para su etapa inicial.
+Este documento define los roles de usuario y el modelo general de permisos de TicketNode para su etapa inicial.
 
 Su objetivo es establecer de manera clara:
 
@@ -31,7 +31,7 @@ La especificación detallada del comportamiento de las funcionalidades será des
 
 ## 2. Alcance
 
-El modelo de roles y permisos definido en este documento corresponde al MVP de WorkDesk.
+El modelo de roles y permisos definido en este documento corresponde al MVP de TicketNode.
 
 El MVP contempla inicialmente cuatro roles:
 
@@ -48,7 +48,7 @@ La estructura deberá permitir evolucionar posteriormente hacia modelos de autor
 
 ## 3. Principios de autorización
 
-El modelo de permisos de WorkDesk se regirá por los siguientes principios.
+El modelo de permisos de TicketNode se regirá por los siguientes principios.
 
 ### 3.1. Mínimo privilegio
 
@@ -80,7 +80,7 @@ La definición técnica de estos mecanismos será abordada posteriormente.
 
 ### 3.5. Trazabilidad
 
-Las acciones relevantes realizadas sobre información gestionada por WorkDesk deberán poder asociarse al usuario que las ejecutó.
+Las acciones relevantes realizadas sobre información gestionada por TicketNode deberán poder asociarse al usuario que las ejecutó.
 
 La autorización y la trazabilidad deberán considerarse conceptos complementarios: permitir una acción no elimina la necesidad de conocer quién la realizó.
 
@@ -92,7 +92,7 @@ La autorización y la trazabilidad deberán considerarse conceptos complementari
 
 ### Descripción
 
-El Solicitante es el usuario que utiliza WorkDesk principalmente para registrar solicitudes, incidencias o requerimientos y realizar seguimiento de ellos.
+El Solicitante es el usuario que utiliza TicketNode principalmente para registrar solicitudes, incidencias o requerimientos y realizar seguimiento de ellos.
 
 Representa al usuario que necesita asistencia o requiere que un trabajo sea gestionado por el equipo correspondiente.
 
@@ -199,7 +199,7 @@ Representa un nivel de responsabilidad superior al Técnico dentro de la operaci
 
 ### Alcance general
 
-El Supervisor tendrá una visión amplia sobre los tickets gestionados por WorkDesk y podrá intervenir sobre ellos de acuerdo con sus responsabilidades.
+El Supervisor tendrá una visión amplia sobre los tickets gestionados por TicketNode y podrá intervenir sobre ellos de acuerdo con sus responsabilidades.
 
 Su nivel de acceso será superior al de un Técnico, pero no incluirá las capacidades administrativas reservadas al Administrador.
 
@@ -219,7 +219,7 @@ El Supervisor no podrá:
 
 ### Descripción
 
-El Administrador es el rol con mayor nivel de privilegio dentro de WorkDesk.
+El Administrador es el rol con mayor nivel de privilegio dentro de TicketNode.
 
 Es responsable de la administración general de la plataforma y posee las capacidades necesarias para gestionar usuarios, configuración y funcionamiento administrativo del sistema.
 
@@ -244,7 +244,7 @@ Es responsable de la administración general de la plataforma y posee las capaci
 
 ### Alcance general
 
-El Administrador tendrá acceso global a WorkDesk y podrá realizar las operaciones necesarias para administrar la plataforma.
+El Administrador tendrá acceso global a TicketNode y podrá realizar las operaciones necesarias para administrar la plataforma.
 
 El hecho de que el Administrador posea privilegios superiores no elimina la necesidad de registrar sus acciones relevantes para mantener la trazabilidad del sistema.
 
@@ -258,7 +258,7 @@ El privilegio administrativo no deberá interpretarse como ausencia de controles
 
 # 5. Matriz general de permisos
 
-La siguiente matriz establece el modelo inicial de autorización para las principales acciones contempladas en WorkDesk.
+La siguiente matriz establece el modelo inicial de autorización para las principales acciones contempladas en TicketNode.
 
 | Acción                                    |   Solicitante  | Técnico | Supervisor | Administrador |
 | ----------------------------------------- | :------------: | :-----: | :--------: | :-----------: |
@@ -361,7 +361,7 @@ La siguiente matriz establece el modelo inicial de autorización para las princi
 
 # 6. Visibilidad de la información
 
-Los permisos de WorkDesk no deberán limitarse únicamente a determinar qué acciones puede ejecutar un usuario.
+Los permisos de TicketNode no deberán limitarse únicamente a determinar qué acciones puede ejecutar un usuario.
 
 También deberán considerar **qué información puede visualizar**.
 
@@ -401,7 +401,7 @@ El Administrador tendrá acceso global a la información necesaria para cumplir 
 
 # 7. Comentarios públicos y notas internas
 
-WorkDesk diferenciará dos tipos principales de comunicación asociada a los tickets.
+TicketNode diferenciará dos tipos principales de comunicación asociada a los tickets.
 
 ## 7.1. Comentario público
 
@@ -435,7 +435,7 @@ Las notas internas no deberán ser visibles para los Solicitantes.
 
 # 8. Asignación de múltiples técnicos
 
-WorkDesk permitirá que un mismo ticket pueda estar asociado a más de un Técnico.
+TicketNode permitirá que un mismo ticket pueda estar asociado a más de un Técnico.
 
 Esta decisión responde a la posibilidad de que determinados problemas requieran la participación coordinada de diferentes personas, conocimientos técnicos o áreas de especialización.
 
@@ -513,7 +513,7 @@ El Administrador podrá gestionar, como mínimo:
 * Desactivación de usuarios.
 * Asignación de roles.
 
-Un usuario desactivado no deberá poder utilizar WorkDesk como usuario activo.
+Un usuario desactivado no deberá poder utilizar TicketNode como usuario activo.
 
 El Administrador crea las cuentas y restablece las contraseñas; cada usuario puede cambiar la suya. Cuando se entrega una contraseña temporal, el usuario debe cambiarla en su primer inicio de sesión. No existe recuperación pública de contraseña en el MVP.
 
@@ -535,7 +535,7 @@ Las acciones administrativas relevantes deberán poder ser identificadas posteri
 
 # 13. Auditoría y trazabilidad
 
-La trazabilidad constituye un principio fundamental de WorkDesk.
+La trazabilidad constituye un principio fundamental de TicketNode.
 
 Las acciones relevantes relacionadas con la gestión de tickets deberán poder asociarse a un usuario y a un momento determinado.
 
@@ -576,7 +576,7 @@ La administración de este estado estará reservada al Administrador.
 
 # 15. Modelo de autorización del MVP
 
-Para el MVP, WorkDesk utilizará conceptualmente un modelo de autorización basado en roles.
+Para el MVP, TicketNode utilizará conceptualmente un modelo de autorización basado en roles.
 
 ```text
 Usuario
@@ -628,7 +628,7 @@ La incorporación de nuevos roles deberá realizarse evitando aumentar innecesar
 
 # 17. Evolución futura
 
-El modelo inicial deberá permitir que WorkDesk evolucione posteriormente hacia escenarios más complejos sin obligar a rediseñar completamente el concepto de autorización.
+El modelo inicial deberá permitir que TicketNode evolucione posteriormente hacia escenarios más complejos sin obligar a rediseñar completamente el concepto de autorización.
 
 Entre las posibilidades futuras podrían encontrarse:
 
@@ -645,7 +645,7 @@ Estas capacidades no forman parte del MVP.
 
 La evolución deberá realizarse únicamente cuando exista una necesidad real que justifique la complejidad adicional.
 
-Esto es consistente con la visión de WorkDesk como una plataforma que podrá evolucionar posteriormente hacia diferentes contextos organizacionales y eventualmente soportar escenarios multiempresa.
+Esto es consistente con la visión de TicketNode como una plataforma que podrá evolucionar posteriormente hacia diferentes contextos organizacionales y eventualmente soportar escenarios multiempresa.
 
 ---
 
@@ -829,7 +829,7 @@ Estos aspectos serán tratados en documentos posteriores cuando corresponda.
 
 # 19. Decisiones adoptadas
 
-Para el MVP de WorkDesk se establecen las siguientes decisiones:
+Para el MVP de TicketNode se establecen las siguientes decisiones:
 
 | #  | Decisión                                                                                      |
 | -- | --------------------------------------------------------------------------------------------- |
@@ -893,7 +893,7 @@ De esta manera se evita duplicar definiciones y se mantiene una separación clar
 
 ## 21. Estado del documento
 
-Este documento representa la definición inicial de roles y permisos para el MVP de WorkDesk.
+Este documento representa la definición inicial de roles y permisos para el MVP de TicketNode.
 
 Las modificaciones posteriores deberán registrarse cuando impliquen cambios relevantes en el modelo de autorización.
 
@@ -902,7 +902,7 @@ Las nuevas necesidades deberán evaluarse considerando:
 1. El valor que aportan al producto.
 2. La necesidad real que buscan resolver.
 3. El impacto sobre la simplicidad del modelo.
-4. La coherencia con la visión de WorkDesk.
+4. La coherencia con la visión de TicketNode.
 5. La posibilidad de evolución futura.
 
-El objetivo no es construir el sistema de permisos más complejo posible, sino establecer un modelo **claro, seguro, comprensible y suficiente para el MVP**, que pueda evolucionar junto con WorkDesk.
+El objetivo no es construir el sistema de permisos más complejo posible, sino establecer un modelo **claro, seguro, comprensible y suficiente para el MVP**, que pueda evolucionar junto con TicketNode.

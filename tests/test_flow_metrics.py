@@ -6,8 +6,8 @@ from datetime import date, timedelta
 import pytest
 from sqlalchemy import func, update
 
-from src.workdesk.extensions import db
-from src.workdesk.models import (
+from src.ticketnode.extensions import db
+from src.ticketnode.models import (
     EstadoTareaProyecto,
     ProjectEvent,
     ProjectHistory,
@@ -15,24 +15,24 @@ from src.workdesk.models import (
     TaskCategory,
     TipoTarea,
 )
-from src.workdesk.projects.flow_charts import (
+from src.ticketnode.projects.flow_charts import (
     cycle_chart,
     flow_chart,
     group_name,
     weekly,
 )
-from src.workdesk.projects.flow_metrics import (
+from src.ticketnode.projects.flow_metrics import (
     CYCLE_GROUPS,
     SHOWN_RUNNING,
     Durations,
     FlowDay,
     project_flow,
 )
-from src.workdesk.projects.sprint_charts import HEIGHT
-from src.workdesk.seeds import seed_demo_projects
-from src.workdesk.seeds.demo_projects_data import NETWORK, NETWORK_HISTORY, PORTAL
-from src.workdesk.tasks.views import TaskFilters, board_lanes
-from src.workdesk.tasks.workdays import Workdays
+from src.ticketnode.projects.sprint_charts import HEIGHT
+from src.ticketnode.seeds import seed_demo_projects
+from src.ticketnode.seeds.demo_projects_data import NETWORK, NETWORK_HISTORY, PORTAL
+from src.ticketnode.tasks.views import TaskFilters, board_lanes
+from src.ticketnode.tasks.workdays import Workdays
 from tests import group_helpers, project_helpers, test_seed_demo_projects
 from tests.conftest import NOW
 from tests.project_helpers import new_project, who
