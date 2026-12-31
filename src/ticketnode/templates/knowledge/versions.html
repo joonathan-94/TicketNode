@@ -1,0 +1,34 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+
+{% block title %}Historial · {{ article.titulo }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Base de conocimiento", url_for('knowledge.index')),
+        (article.titulo, url_for('knowledge.detail', article_id=article.id)),
+        ("Historial", None),
+    ]) }}
+
+    {{ page_header("Historial de versiones", article.titulo) }}
+
+    <ul class="list-group">
+        {% for version in versions %}
+            <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+                <div class="me-auto text-break">
+                    <a href="{{ url_for('knowledge.version_page', article_id=article.id, number=version.numero) }}">Versión {{ version.numero }}</a>
+                    {% if loop.first %}<span class="badge badge-soft badge-soft-success">Actual</span>{% endif %}
+                    <span class="d-block small text-secondary">
+                        {{ version.fecha_hora|local_datetime }} · {{ version.usuario.nombre }} {{ version.usuario.apellido }}
+                    </span>
+                    {% if version.motivo %}<span class="d-block small">{{ version.motivo }}</span>{% endif %}
+                </div>
+                {% if not loop.first %}
+                    <a class="btn btn-outline-secondary btn-sm" data-confirm-modal href="{{ url_for('knowledge.restore', article_id=article.id, number=version.numero) }}">
+                        Restaurar<span class="visually-hidden"> la versión {{ version.numero }}</span>
+                    </a>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}

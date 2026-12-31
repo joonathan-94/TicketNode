@@ -40,6 +40,7 @@
             <div class="d-flex flex-wrap gap-2 mb-3">
                 {% if can_edit %}
                     <a class="btn btn-primary btn-sm" href="{{ url_for('knowledge.edit_article', article_id=article.id) }}">Editar</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('knowledge.versions', article_id=article.id) }}">Historial</a>
                 {% endif %}
                 {% if can_publish and article.activo %}
                     {% if article.publicado %}

@@ -82,6 +82,16 @@ def checked_database_url() -> str:
     return test_database_url
 
 
+def _drop_schema(connection, schema: str) -> None:
+    """Borra un esquema de pruebas, de a un proceso por vez.
+
+    Borrarlo bloquea cada tabla, índice y secuencia hasta el fin de la transacción; varios a la
+    vez agotan la memoria de bloqueos de PostgreSQL (`max_locks_per_transaction`).
+    """
+    connection.execute(text("SELECT pg_advisory_xact_lock(hashtext('wd_test_drop_schema'))"))
+    connection.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
+
+
 def worker_schema() -> str | None:
     """El esquema propio de este proceso con `pytest-xdist`, o None sin paralelismo
     (entonces se usa el esquema por defecto, como siempre)."""
@@ -188,7 +198,7 @@ def create_schema() -> None:
         db.drop_all()
     else:
         with db.engine.begin() as connection:
-            connection.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
+            _drop_schema(connection, schema)
             connection.execute(text(f'CREATE SCHEMA "{schema}"'))
 
     _create_unlogged_tables()
@@ -233,7 +243,7 @@ def drop_schema() -> None:
             connection.exec_driver_sql(f"DROP FUNCTION IF EXISTS {_EMPTY_TABLES}()")
     else:
         with db.engine.begin() as connection:
-            connection.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
+            _drop_schema(connection, schema)
 
     db.engine.dispose()
     close_idle_connections()

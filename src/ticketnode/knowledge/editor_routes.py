@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
+from flask_wtf import FlaskForm
 
 from ..cleaning import INTEGER_MAX, MAX_REASON_LENGTH, parse_int
 from ..extensions import db
@@ -31,6 +32,7 @@ from ..tickets.service import (
 )
 from ..users.forms import ReasonForm
 from . import bp
+from .diff import compare
 from .forms import ArticleForm
 from .queries import (
     MANAGE_ALL,
@@ -44,9 +46,12 @@ from .service import (
     ArticleConflictError,
     ArticleRuleError,
     activate_article,
+    article_versions,
     create_article,
     deactivate_article,
+    get_version,
     publish_article,
+    restore_version,
     set_featured,
     unpublish_article,
     update_article,
@@ -247,6 +252,7 @@ def edit_article(article_id: int):
             content=form.contenido.data,
             category_id=form.categoria.data,
             visibility=form.visibilidad.data,
+            reason=form.motivo.data,
         )
 
         if publish:
@@ -427,4 +433,93 @@ def article_action(article_id: int, action: str):
         spec=spec,
         form=form,
         reason_max=MAX_REASON_LENGTH,
+    )
+
+
+# --- Versiones -------------------------------------------------------------------------------
+
+
+def _editable_or_403(article_id: int):
+    """El historial es de quien puede editar: una versión antigua puede decir algo que ya no
+    debe leer quien solo ve el artículo (RN-279)."""
+    article = article_or_404(article_id)
+
+    if not can_edit_article(current_user, article):
+        abort(403)
+
+    return article
+
+
+def _version_or_404(article, number: int):
+    version = get_version(article, number) if 0 < number <= INTEGER_MAX else None
+
+    if version is None:
+        abort(404)
+
+    return version
+
+
+@bp.get("/<int:article_id>/versions")
+@staff_only
+def versions(article_id: int):
+    article = _editable_or_403(article_id)
+
+    return render_template(
+        "knowledge/versions.html", article=article, versions=article_versions(article)
+    )
+
+
+@bp.get("/<int:article_id>/versions/<int:number>")
+@staff_only
+def version_page(article_id: int, number: int):
+    article = _editable_or_403(article_id)
+    version = _version_or_404(article, number)
+    previous = get_version(article, number - 1) if number > 1 else None
+
+    return render_template(
+        "knowledge/version.html",
+        article=article,
+        version=version,
+        previous=previous,
+        changes=compare(previous, version) if previous else None,
+    )
+
+
+@bp.route("/<int:article_id>/versions/<int:number>/restore", methods=["GET", "POST"])
+@staff_only
+def restore(article_id: int, number: int):
+    article = _editable_or_403(article_id)
+    version = _version_or_404(article, number)
+    form = FlaskForm()
+
+    if form.validate_on_submit():
+        try:
+            changed = restore_version(
+                article,
+                number,
+                actor=current_actor(),
+                expected_version=parse_int(request.form.get("version"), maximum=INTEGER_MAX),
+            )
+        except ArticleRuleError as error:
+            db.session.rollback()
+            flash(str(error), "warning")
+
+            return redirect(url_for("knowledge.versions", article_id=article.id))
+
+        db.session.commit()
+        flash(
+            f"El artículo vuelve a decir lo de la versión {number}."
+            if changed
+            else "El artículo ya dice lo mismo que esa versión.",
+            "success" if changed else "info",
+        )
+
+        return redirect(url_for("knowledge.detail", article_id=article.id))
+
+    return render_template(
+        "knowledge/restore.html",
+        article=article,
+        version=version,
+        form=form,
+        changes=compare(article, version),
     )

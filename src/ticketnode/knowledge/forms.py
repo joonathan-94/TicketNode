@@ -6,7 +6,7 @@ from wtforms import StringField, TextAreaField
 from wtforms.validators import DataRequired, Length, ValidationError
 
 from ..catalogs.forms import OptionalIntegerField
-from ..cleaning import normalize_newlines, strip_text
+from ..cleaning import MAX_REASON_LENGTH, normalize_newlines, strip_text
 from ..models.article import MAX_ARTICLE_CONTENT_LENGTH, MAX_ARTICLE_TITLE_LENGTH
 from ..models.article import ArticleVisibility as Visibility
 
@@ -43,6 +43,12 @@ class ArticleForm(FlaskForm):
     )
     categoria = OptionalIntegerField("Categoría")
     visibilidad = StringField("Visibilidad")
+    # Solo al editar: queda junto a la versión que se guarda.
+    motivo = StringField(
+        "Motivo del cambio",
+        filters=[strip_text],
+        validators=[Length(max=MAX_REASON_LENGTH, message=f"Máximo {MAX_REASON_LENGTH} caracteres.")],
+    )
     # Solo al editar: la versión con la que se abrió la pantalla.
     version = OptionalIntegerField("Versión")
 

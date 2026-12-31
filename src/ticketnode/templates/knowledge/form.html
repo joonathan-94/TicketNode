@@ -69,6 +69,9 @@
                 required=True,
                 counter=True,
             ) }}
+            {% if article %}
+                {{ text_field(form.motivo, maxlength=500, hint="Opcional. Queda en el historial de versiones.") }}
+            {% endif %}
 
             <div class="d-flex flex-wrap gap-2 mt-4">
                 <button class="btn btn-primary" type="submit">

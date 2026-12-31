@@ -6,6 +6,7 @@ from .actualizacion_estado import ProjectHealth as ProjectHealth
 from .admin_audit_log import AdminAuditLog as AdminAuditLog
 from .article import Article as Article
 from .article import ArticleLinkType as ArticleLinkType
+from .article import ArticleVersion as ArticleVersion
 from .article import ArticleVisibility as ArticleVisibility
 from .article import TicketArticle as TicketArticle
 from .attachment import Attachment as Attachment

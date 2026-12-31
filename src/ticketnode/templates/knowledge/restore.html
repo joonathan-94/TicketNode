@@ -1,0 +1,39 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "knowledge/_diff.html" import diff_list %}
+
+{% block title %}Restaurar la versión {{ version.numero }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/knowledge.css') }}">
+{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Base de conocimiento", url_for('knowledge.index')),
+        (article.titulo, url_for('knowledge.detail', article_id=article.id)),
+        ("Historial", url_for('knowledge.versions', article_id=article.id)),
+        ("Restaurar", None),
+    ]) }}
+
+    {{ page_header("Restaurar la versión " ~ version.numero, article.titulo) }}
+
+    <form
+        data-confirm
+        class="card form-card"
+        method="post"
+        action="{{ url_for('knowledge.restore', article_id=article.id, number=version.numero) }}"
+    >
+        <div class="card-body">
+            {{ form.csrf_token }}
+            <input type="hidden" name="version" value="{{ article.version }}">
+            <p>Se guarda como una versión nueva: las anteriores no cambian. Esto es lo que cambiaría respecto de lo que dice ahora:</p>
+            {{ diff_list(changes) }}
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary" type="submit">Restaurar</button>
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ url_for('knowledge.versions', article_id=article.id) }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

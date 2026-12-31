@@ -11,7 +11,7 @@ TicketNode utiliza `pytest`.
 La suite dispone actualmente de:
 
 ```text
-7305 tests
+7313 tests
 ```
 
 Los tests cubren, por área (la tabla de más abajo las lista): autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida (con las carreras entre dos personas probadas con dos hilos); SLA, calendario laboral y planificador; notificaciones internas; los comandos que cargan datos de demostración; y la plataforma.
@@ -123,7 +123,7 @@ Preparar una base limpia para cada uno de los miles de tests era lo que más tie
 - **Los estados caros de construir se guardan en una instantánea** (`prepared`, `seeded` y `refreshed` en `conftest.py`, o `remember` para uno propio). Los 108 tickets de demostración se cargan una sola vez, aunque haya seis procesos, y cada test restaura una copia exacta en milisegundos. Las pruebas de esos datos cargan solo los tickets que miran.
 - **No se repite lo que no agrega nada.** Las pantallas de acción se abren con un ticket de cada clase (31 clases) y no con los 108, y en el navegador el Técnico y el Supervisor solo recorren las pantallas que para ellos son distintas.
 - **Lo que deja una ejecución interrumpida se borra** al empezar la siguiente.
-- **En paralelo, cada proceso trabaja en su propio esquema de PostgreSQL** (`wd_test_gw0`, `wd_test_gw1`...) dentro de la misma base `ticketnode_test`: no hay que crear bases nuevas y la protección sigue valiendo.
+- **En paralelo, cada proceso trabaja en su propio esquema de PostgreSQL** (`wd_test_gw0`, `wd_test_gw1`...) dentro de la misma base `ticketnode_test`: no hay que crear bases nuevas y la protección sigue valiendo. Los esquemas se borran de a un proceso por vez: varios borrados a la vez agotan la memoria de bloqueos de PostgreSQL.
 - **Las conexiones a PostgreSQL se reutilizan entre tests.** Se toman de una reserva del proceso: en Windows, abrir una cuesta unos 54 ms (PostgreSQL crea un proceso por conexión). Al terminar el test, cada conexión vuelve a la reserva limpia: sin transacción abierta, con la configuración de sesión restablecida y sin bloqueos. Una prueba comprueba que el test siguiente la encuentra así.
 - **Argon2id barato, solo en la suite.** Los tests inician sesión miles de veces, y con los parámetros de producción (64 MiB, 3 pasadas y 4 hilos) en seis procesos a la vez los hilos competían por los núcleos. La suite usa Argon2id con parámetros mínimos: sigue siendo el mismo algoritmo y el mismo código de login, pero cuesta milisegundos. La producción no cambia: una prueba comprueba los parámetros reales (`build_password_hasher`) contra el mínimo de OWASP, y los comandos que las pruebas de migraciones lanzan en otro proceso usan los reales.
 - **El hash de la contraseña de prueba se calcula una sola vez** por proceso.

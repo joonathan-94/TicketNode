@@ -10,11 +10,12 @@ la ruta): un usuario sin permiso recibe `PermissionError`.
 """
 
 from sqlalchemy import func, update
+from sqlalchemy.orm import joinedload
 
 from ..audit import AuditAction, record_admin_event
 from ..cleaning import clean_optional_reason
 from ..extensions import db
-from ..models import Article, ArticleVisibility, Categoria
+from ..models import Article, ArticleVersion, ArticleVisibility, Categoria
 from ..models.article import MAX_ARTICLE_CONTENT_LENGTH, MAX_ARTICLE_TITLE_LENGTH
 from ..security import (
     can_create_article,
@@ -88,6 +89,67 @@ def _active_category(category_id: int, *, current: int | None = None) -> Categor
     return category
 
 
+# --- Versiones -------------------------------------------------------------------------------
+
+
+def article_versions(article: Article) -> list[ArticleVersion]:
+    """Las versiones guardadas, la más reciente primero."""
+    return list(
+        db.session.scalars(
+            db.select(ArticleVersion)
+            .options(joinedload(ArticleVersion.usuario))
+            .where(ArticleVersion.articulo_id == article.id)
+            .order_by(ArticleVersion.numero.desc())
+        )
+    )
+
+
+def get_version(article: Article, number: int) -> ArticleVersion | None:
+    return db.session.get(ArticleVersion, (article.id, number))
+
+
+def _keep_version(article: Article, actor, reason: str | None = None) -> None:
+    """Guarda cómo quedó el artículo. Quien llama ya tiene bloqueada su fila (la acaba de
+    escribir), así que el número no se repite."""
+    last = db.session.scalar(
+        db.select(func.max(ArticleVersion.numero)).where(ArticleVersion.articulo_id == article.id)
+    )
+    db.session.add(
+        ArticleVersion(
+            articulo_id=article.id,
+            numero=(last or 0) + 1,
+            titulo=article.titulo,
+            contenido=article.contenido,
+            visibilidad=article.visibilidad,
+            motivo=reason,
+            usuario_id=actor.id,
+        )
+    )
+    db.session.flush()
+
+
+def restore_version(
+    article: Article, number: int, *, actor, expected_version: int
+) -> bool:
+    """El artículo vuelve a decir lo de la versión `number`, como una versión nueva: ninguna se
+    reescribe. La categoría no cambia. `False` si ya decía eso."""
+    version = get_version(article, number)
+
+    if version is None:
+        raise ArticleRuleError("Esa versión no existe.")
+
+    return update_article(
+        article,
+        actor=actor,
+        expected_version=expected_version,
+        title=version.titulo,
+        content=version.contenido,
+        category_id=article.categoria_id,
+        visibility=version.visibilidad,
+        reason=f"Restaurada la versión {number}.",
+    )
+
+
 # --- Escritura -----------------------------------------------------------------------------
 
 
@@ -146,6 +208,7 @@ def create_article(
     )
     db.session.add(article)
     db.session.flush()
+    _keep_version(article, actor)
 
     _audit(
         AuditAction.ARTICULO_CREADO,
@@ -166,12 +229,14 @@ def update_article(
     content: str,
     category_id: int,
     visibility: str,
+    reason: str | None = None,
 ) -> bool:
     """Cambia el texto, la categoría o la visibilidad. `False` si nada cambió."""
     _require(can_edit_article(actor, article))
     title, content = _clean_title_and_content(title, content)
     visibility = _clean_visibility(visibility)
     category = _active_category(category_id, current=article.categoria_id)
+    reason = clean_optional_reason(reason, ArticleRuleError)
 
     old: dict = {}
     new: dict = {}
@@ -210,7 +275,14 @@ def update_article(
         return False
 
     _apply(article, actor, expected_version, changes)
-    _audit(AuditAction.ARTICULO_MODIFICADO, article, actor, old=old or None, new=new)
+
+    # Solo la categoría no es una versión nueva: el artículo dice lo mismo.
+    if changes.keys() - {"categoria_id"}:
+        _keep_version(article, actor, reason)
+
+    _audit(
+        AuditAction.ARTICULO_MODIFICADO, article, actor, old=old or None, new=new, reason=reason
+    )
 
     return True
 

@@ -143,6 +143,8 @@ La última entrega de cada versión es su cierre: revisión total, documentació
 
 **Dependencias.** Base de conocimiento. **Esfuerzo:** medio. Lo reutiliza EVO-06 para restaurar la ayuda original.
 
+**Estado:** hecho en `v2.5.0`, entrega 1 (RN-278 y RN-279). Las versiones no se depuran: acompañan al artículo, que nunca se borra.
+
 ### EVO-05 — Encuesta de satisfacción (CSAT)
 
 **Descartada el 2026-12-05,** por decisión del proyecto: no aporta lo suficiente en esta etapa. Se conserva la descripción por si se reabre.

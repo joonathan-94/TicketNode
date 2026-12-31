@@ -3847,6 +3847,12 @@ La hoja `static/css/touch.css` reúne lo común a todas las pantallas y distingu
 - **Atajos:** `?` abre su ayuda; en el listado, `j` y `k` mueven el foco entre los tickets.
 - **Imprimir:** botón en la cabecera del ticket. En papel, las tres pestañas van seguidas y siempre con el tema claro.
 
+## 41.1 quinvicies. Versiones de los artículos (`v2.5.0`)
+
+- **Historial:** botón en el artículo. Cada versión dice quién, cuándo y por qué; la primera de la lista es la actual.
+- **Diferencias:** línea a línea, con `+` y `−` además del color, y un texto para lectores de pantalla. El título y la visibilidad se comparan como líneas.
+- **Restaurar:** confirmación (en el modal o en su pantalla) que muestra lo que cambiaría.
+
 ---
 
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)
