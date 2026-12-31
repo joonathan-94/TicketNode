@@ -14,7 +14,7 @@ from flask_wtf import FlaskForm
 
 from ..cleaning import INTEGER_MAX, MAX_REASON_LENGTH, parse_int
 from ..extensions import db
-from ..models import ArticleLinkType
+from ..models import ArticleLinkType, ArticleType
 from ..query_params import page_arg
 from ..security import (
     STAFF_ROLES,
@@ -34,6 +34,7 @@ from ..users.forms import ReasonForm
 from . import bp
 from .diff import compare
 from .forms import ArticleForm
+from .markup import TEMPLATES
 from .queries import (
     MANAGE_ALL,
     MANAGE_DRAFTS,
@@ -111,6 +112,7 @@ def _render_editor(form, article=None, *, error: str | None = None, source=None)
         can_publish=can_publish_article(current_user)
         and (article is None or (article.activo and not article.publicado)),
         publish_button=PUBLISH_BUTTON,
+        templates=TEMPLATES,
     )
 
 
@@ -167,6 +169,13 @@ def new_article():
 
         if source is not None:
             _prefill(form, source)
+        else:
+            # `?tipo=` elige el tipo y trae su plantilla, también sin JavaScript.
+            kind = request.args.get("tipo", "").upper()
+
+            if kind in TEMPLATES:
+                form.tipo.data = kind
+                form.contenido.data = TEMPLATES[kind]
 
     if not form.validate_on_submit():
         return _render_editor(form, source=source)
@@ -180,6 +189,7 @@ def new_article():
             content=form.contenido.data,
             category_id=form.categoria.data,
             visibility=form.visibilidad.data,
+            kind=form.tipo.data or ArticleType.ARTICULO.value,
         )
 
         if publish:
@@ -229,6 +239,7 @@ def edit_article(article_id: int):
                 "contenido": article.contenido,
                 "categoria": article.categoria_id,
                 "visibilidad": article.visibilidad,
+                "tipo": article.tipo,
                 "version": article.version,
             },
         )
@@ -253,6 +264,7 @@ def edit_article(article_id: int):
             category_id=form.categoria.data,
             visibility=form.visibilidad.data,
             reason=form.motivo.data,
+            kind=form.tipo.data,
         )
 
         if publish:

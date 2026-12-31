@@ -42,6 +42,19 @@ class ArticleVisibility(StrEnum):
     PRIVADO = "PRIVADO"
 
 
+class ArticleType(StrEnum):
+    ARTICULO = "ARTICULO"
+    GUIA = "GUIA"
+    RUNBOOK = "RUNBOOK"
+
+
+ARTICLE_TYPE_LABELS = {
+    ArticleType.ARTICULO: "Artículo",
+    ArticleType.GUIA: "Guía paso a paso",
+    ArticleType.RUNBOOK: "Runbook de diagnóstico",
+}
+
+
 class ArticleLinkType(StrEnum):
     """Por qué un ticket está vinculado a un artículo (docs/09, 23.2)."""
 
@@ -73,6 +86,15 @@ class Article(db.Model):
         CheckConstraint(
             "visibilidad IN ('PUBLICO', 'PRIVADO')",
             name="ck_articulos_conocimiento_visibilidad",
+        ),
+        CheckConstraint(
+            "tipo IN ('ARTICULO', 'GUIA', 'RUNBOOK')",
+            name="ck_articulos_conocimiento_tipo",
+        ),
+        # Un runbook es solo del personal (RN-280).
+        CheckConstraint(
+            "tipo <> 'RUNBOOK' OR visibilidad = 'PRIVADO'",
+            name="ck_articulos_conocimiento_runbook_privado",
         ),
         CheckConstraint(
             "titulo ~ '\\S'",
@@ -118,6 +140,12 @@ class Article(db.Model):
         nullable=False,
     )
 
+    tipo: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+        default=ArticleType.ARTICULO.value,
+        server_default=ArticleType.ARTICULO.value,
+    )
     visibilidad: Mapped[str] = mapped_column(
         String(10),
         nullable=False,
@@ -170,6 +198,10 @@ class Article(db.Model):
 
     categoria = relationship("Categoria")
     autor = relationship("User", foreign_keys=[autor_usuario_id])
+
+    @property
+    def tipo_nombre(self) -> str:
+        return ARTICLE_TYPE_LABELS[ArticleType(self.tipo)]
 
     @property
     def es_privado(self) -> bool:

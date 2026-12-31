@@ -7,7 +7,12 @@ from wtforms.validators import DataRequired, Length, ValidationError
 
 from ..catalogs.forms import OptionalIntegerField
 from ..cleaning import MAX_REASON_LENGTH, normalize_newlines, strip_text
-from ..models.article import MAX_ARTICLE_CONTENT_LENGTH, MAX_ARTICLE_TITLE_LENGTH
+from ..models.article import (
+    ARTICLE_TYPE_LABELS,
+    MAX_ARTICLE_CONTENT_LENGTH,
+    MAX_ARTICLE_TITLE_LENGTH,
+    ArticleType,
+)
 from ..models.article import ArticleVisibility as Visibility
 
 VISIBILITY_CHOICES = (
@@ -43,6 +48,7 @@ class ArticleForm(FlaskForm):
     )
     categoria = OptionalIntegerField("Categoría")
     visibilidad = StringField("Visibilidad")
+    tipo = StringField("Tipo", default=ArticleType.ARTICULO.value)
     # Solo al editar: queda junto a la versión que se guarda.
     motivo = StringField(
         "Motivo del cambio",
@@ -56,6 +62,7 @@ class ArticleForm(FlaskForm):
         super().__init__(*args, **kwargs)
         self.category_choices = list(category_choices)
         self.visibility_choices = list(VISIBILITY_CHOICES)
+        self.type_choices = [(code.value, label) for code, label in ARTICLE_TYPE_LABELS.items()]
 
     def validate_categoria(self, field):
         if field.data not in {code for code, _label in self.category_choices}:
@@ -64,3 +71,7 @@ class ArticleForm(FlaskForm):
     def validate_visibilidad(self, field):
         if field.data not in {code for code, _label in self.visibility_choices}:
             raise ValidationError("Elige si el artículo es público o privado.")
+
+    def validate_tipo(self, field):
+        if field.data not in {code for code, _label in self.type_choices}:
+            raise ValidationError("Elige el tipo de artículo.")

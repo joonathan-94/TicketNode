@@ -92,10 +92,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/article-versions
+feature/article-guides
 ```
 
-`v2.5.0`, entrega 1: el historial de versiones de los artículos, con sus diferencias y restauración.
+`v2.5.0`, entrega 2: guías paso a paso y runbooks de diagnóstico. La entrega 1, el historial de versiones, ya está en `main` (PR #151).
 
 ## Identidad visual
 
@@ -701,7 +701,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente cincuenta y ocho migraciones:
+Existen actualmente cincuenta y nueve migraciones:
 
 ```text
 create_roles_table
@@ -762,6 +762,7 @@ add_category_description_guide
 add_ticket_search
 allow_saving_ticket_views
 create_article_versions
+add_article_type
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -1495,7 +1496,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-7313 tests (la última pasada entera con `-n 6` fue el 2026-12-31, con 7172 y el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los veinticuatro módulos `test_browser*`; varía con la carga del equipo)
+7320 tests (la última pasada entera con `-n 6` fue el 2026-12-31, con 7172 y el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los veinticuatro módulos `test_browser*`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

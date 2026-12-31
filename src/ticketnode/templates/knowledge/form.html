@@ -7,6 +7,10 @@
 
 {% block title %}{{ heading }}{% endblock %}
 
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/knowledge.css') }}">
+{% endblock %}
+
 {% block content %}
     {{ breadcrumb([
         ("Base de conocimiento", url_for('knowledge.index')),
@@ -58,17 +62,30 @@
             {# Al pulsar Enter en el título, el navegador usa el primer botón: guardar. #}
             <button class="visually-hidden" type="submit" tabindex="-1" aria-hidden="true">Guardar</button>
 
+            <div class="alert alert-warning" role="note">
+                <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+                No escribas contraseñas, claves ni tokens: un artículo lo leen otras personas y guarda todas sus versiones.
+            </div>
+
+            {{ select_field(form.tipo, form.type_choices, required=True) }}
             {{ text_field(form.titulo, required=True, maxlength=200) }}
             {{ select_field(form.categoria, form.category_choices, placeholder="Elige una categoría", required=True) }}
             {{ select_field(form.visibilidad, form.visibility_choices, required=True) }}
             {{ textarea_field(
                 form.contenido,
-                hint="Texto sin formato: los saltos de línea se conservan.",
+                hint="Los saltos de línea se conservan. «## » al empezar una línea hace un subtítulo y un bloque entre líneas ``` se muestra como código, con botón para copiar.",
                 maxlength=20000,
                 rows=14,
                 required=True,
                 counter=True,
             ) }}
+            <details class="mb-3">
+                <summary>Plantillas de guía y de runbook</summary>
+                {% for code, label in form.type_choices if code in templates %}
+                    <h2 class="h6 mt-3">{{ label }}</h2>
+                    <pre class="article-template" tabindex="0" data-template="{{ code }}">{{ templates[code] }}</pre>
+                {% endfor %}
+            </details>
             {% if article %}
                 {{ text_field(form.motivo, maxlength=500, hint="Opcional. Queda en el historial de versiones.") }}
             {% endif %}
@@ -93,4 +110,5 @@
 
 {% block scripts %}
     <script type="module" src="{{ url_for('static', filename='js/common/char-counter.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/knowledge/article-template.js') }}"></script>
 {% endblock %}

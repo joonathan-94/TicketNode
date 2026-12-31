@@ -23,6 +23,9 @@
             </span>
             <h1 class="page-title text-break mt-2">{{ article.titulo }}</h1>
             <p class="article-header__meta">
+                {% if article.tipo != 'ARTICULO' and not is_staff %}
+                    <span class="badge badge-soft badge-soft-neutral">{{ article.tipo_nombre }}</span>
+                {% endif %}
                 <span><i class="bi bi-clock" aria-hidden="true"></i> {{ article.contenido|reading_time }}</span>
                 {% if article.fecha_publicacion %}
                     · Publicado el {{ article.fecha_publicacion|local_datetime }}
@@ -62,7 +65,20 @@
 
         <div class="card mb-4">
             <div class="card-body article-body">
-                <p class="ticket-text">{{ article.contenido }}</p>
+                {% for kind, text in blocks %}
+                    {% if kind == 'heading' %}
+                        <h2 class="article-body__heading">{{ text }}</h2>
+                    {% elif kind == 'code' %}
+                        <div class="article-code">
+                            <pre tabindex="0"><code>{{ text }}</code></pre>
+                            <button class="btn btn-sm btn-outline-secondary article-code__copy" type="button" data-copy="{{ text }}" aria-label="Copiar" hidden>
+                                <i class="bi bi-copy" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    {% else %}
+                        <p class="ticket-text">{{ text }}</p>
+                    {% endif %}
+                {% endfor %}
             </div>
         </div>
 
@@ -100,4 +116,9 @@
             Volver a Base de conocimiento
         </a>
     </article>
+{% endblock %}
+
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/copy.js') }}"></script>
 {% endblock %}

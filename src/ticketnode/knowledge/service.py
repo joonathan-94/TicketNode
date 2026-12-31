@@ -15,7 +15,7 @@ from sqlalchemy.orm import joinedload
 from ..audit import AuditAction, record_admin_event
 from ..cleaning import clean_optional_reason
 from ..extensions import db
-from ..models import Article, ArticleVersion, ArticleVisibility, Categoria
+from ..models import Article, ArticleType, ArticleVersion, ArticleVisibility, Categoria
 from ..models.article import MAX_ARTICLE_CONTENT_LENGTH, MAX_ARTICLE_TITLE_LENGTH
 from ..security import (
     can_create_article,
@@ -77,6 +77,18 @@ def _clean_visibility(visibility: str) -> str:
         return ArticleVisibility(visibility).value
     except ValueError as error:
         raise ArticleRuleError("Elige si el artículo es público o privado.") from error
+
+
+def _clean_type(kind: str, visibility: str) -> str:
+    try:
+        kind = ArticleType(kind).value
+    except ValueError as error:
+        raise ArticleRuleError("Elige el tipo de artículo.") from error
+
+    if kind == ArticleType.RUNBOOK and visibility != ArticleVisibility.PRIVADO:
+        raise ArticleRuleError("Un runbook es siempre privado: solo lo lee el personal.")
+
+    return kind
 
 
 def _active_category(category_id: int, *, current: int | None = None) -> Categoria:
@@ -145,7 +157,12 @@ def restore_version(
         title=version.titulo,
         content=version.contenido,
         category_id=article.categoria_id,
-        visibility=version.visibilidad,
+        # Un artículo que ahora es runbook no vuelve a ser público.
+        visibility=(
+            ArticleVisibility.PRIVADO.value
+            if article.tipo == ArticleType.RUNBOOK
+            else version.visibilidad
+        ),
         reason=f"Restaurada la versión {number}.",
     )
 
@@ -192,11 +209,13 @@ def create_article(
     content: str,
     category_id: int,
     visibility: str = ArticleVisibility.PRIVADO.value,
+    kind: str = ArticleType.ARTICULO.value,
 ) -> Article:
     """Crea un artículo como borrador."""
     _require(can_create_article(actor))
     title, content = _clean_title_and_content(title, content)
     visibility = _clean_visibility(visibility)
+    kind = _clean_type(kind, visibility)
     category = _active_category(category_id)
 
     article = Article(
@@ -204,6 +223,7 @@ def create_article(
         contenido=content,
         categoria_id=category.id,
         visibilidad=visibility,
+        tipo=kind,
         autor_usuario_id=actor.id,
     )
     db.session.add(article)
@@ -214,7 +234,7 @@ def create_article(
         AuditAction.ARTICULO_CREADO,
         article,
         actor,
-        new={"visibilidad": visibility, "categoria": category.nombre},
+        new={"visibilidad": visibility, "categoria": category.nombre, "tipo": kind},
     )
 
     return article
@@ -230,11 +250,13 @@ def update_article(
     category_id: int,
     visibility: str,
     reason: str | None = None,
+    kind: str | None = None,
 ) -> bool:
     """Cambia el texto, la categoría o la visibilidad. `False` si nada cambió."""
     _require(can_edit_article(actor, article))
     title, content = _clean_title_and_content(title, content)
     visibility = _clean_visibility(visibility)
+    kind = _clean_type(kind or article.tipo, visibility)
     category = _active_category(category_id, current=article.categoria_id)
     reason = clean_optional_reason(reason, ArticleRuleError)
 
@@ -244,6 +266,7 @@ def update_article(
 
     for column, label, before, after, shown in (
         ("titulo", "titulo", article.titulo, title, (article.titulo, title)),
+        ("tipo", "tipo", article.tipo, kind, (article.tipo, kind)),
         (
             "categoria_id",
             "categoria",
@@ -276,8 +299,8 @@ def update_article(
 
     _apply(article, actor, expected_version, changes)
 
-    # Solo la categoría no es una versión nueva: el artículo dice lo mismo.
-    if changes.keys() - {"categoria_id"}:
+    # Solo la categoría o el tipo no son una versión nueva: el artículo dice lo mismo.
+    if changes.keys() - {"categoria_id", "tipo"}:
         _keep_version(article, actor, reason)
 
     _audit(

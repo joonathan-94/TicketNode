@@ -3853,6 +3853,12 @@ La hoja `static/css/touch.css` reúne lo común a todas las pantallas y distingu
 - **Diferencias:** línea a línea, con `+` y `−` además del color, y un texto para lectores de pantalla. El título y la visibilidad se comparan como líneas.
 - **Restaurar:** confirmación (en el modal o en su pantalla) que muestra lo que cambiaría.
 
+## 41.1 sexvicies. Guías y runbooks (`v2.5.0`)
+
+- **Editor:** el tipo, la advertencia sobre contraseñas y las plantillas plegadas. Elegir guía o runbook precarga la plantilla si no hay nada escrito.
+- **Lectura:** subtítulos y bloques de código con botón **Copiar**. El tipo aparece en el artículo y en los listados.
+- El botón necesita una página segura (HTTPS o el propio equipo); sin él, el código se selecciona y copia a mano.
+
 ---
 
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)

@@ -1409,6 +1409,12 @@ Se define en `src/ticketnode/navigation.py` (`MAIN_NAVIGATION` y `ACCOUNT_NAVIGA
 
 ---
 
+## Guías y runbooks
+
+`Article.tipo` (`ArticleType`); `_clean_type` rechaza un runbook público. `knowledge/markup.py` divide el contenido en subtítulos, código y texto (`blocks`), quita las marcas de los extractos (filtro `plain_article`) y guarda las plantillas; `js/knowledge/article-template.js` las precarga y `?tipo=` hace lo mismo sin JavaScript (RN-280 y RN-281).
+
+---
+
 ## Respuestas JSON y cabeceras de seguridad
 
 TicketNode no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /notifications/unread-count`, `POST /tickets/<n>/lock/renew` y `POST /tickets/<n>/lock/release`) y el `401` de la sesión expirada son consultas que hace su propio JavaScript. `docs/10` (secciones 33 y 34) preveía un prefijo `/api/v1/` para cuando formen una interfaz reutilizable; hoy no lo usan y no se renombraron.
