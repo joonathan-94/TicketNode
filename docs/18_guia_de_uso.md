@@ -32,6 +32,8 @@ Si cargas los [tickets de demostración](#tener-tickets-con-los-que-probar) no n
 
 El botón **?**, arriba a la derecha, explica la pantalla en la que estás, con lo que tu rol puede hacer en ella. Se abre a un lado: no pierdes lo que estabas escribiendo. **Ver toda la ayuda** reúne todos los temas y tiene un buscador.
 
+El Administrador cambia esos textos en **Administración → Textos de la ayuda**: reescribe un consejo, lo oculta, vuelve al original o agrega los propios de la organización, con quién los ve.
+
 En las vistas de un proyecto, **Atajos de teclado** muestra las teclas. Pulsa una con esa ventana abierta y se enciende, sin cambiar nada.
 
 ---

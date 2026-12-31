@@ -6,7 +6,7 @@ from ..extensions import db
 from ..help import topics_for
 from ..models import Estado
 from ..reports.charts import flow_chart, percent_delta, time_delta
-from ..security import RoleCode, current_actor, has_any_role
+from ..security import RoleCode, can_manage_help, current_actor, has_any_role
 from ..tickets.queries import MAX_SEARCH_LENGTH
 from . import bp
 from .global_search import search_everything
@@ -84,6 +84,7 @@ def help_page():
     return render_template(
         "main/help.html",
         chosen=chosen,
+        can_manage_help=can_manage_help(current_actor()),
         topics=[topic for topic in topics if topic is not chosen],
         states=db.session.scalars(db.select(Estado).order_by(Estado.orden)).all(),
     )

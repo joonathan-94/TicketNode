@@ -2873,6 +2873,23 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * Las listas de verificación son texto: no se marcan.
 * El editor advierte que no se escriban contraseñas, claves ni tokens. No lo comprueba.
 
+## RN-282 — Textos de la ayuda (`v2.5.0`)
+
+* Solo el Administrador los cambia. Puede reescribir un consejo de fábrica, ocultarlo, restaurar el original y agregar los suyos a un tema.
+* Mientras no se toque, un consejo muestra el texto de la versión instalada de TicketNode. Uno reescrito conserva lo escrito aunque cambie el de fábrica.
+* Los temas, su frase y las pantallas a las que pertenecen no se cambian.
+
+## RN-283 — Quién ve cada consejo (`v2.5.0`)
+
+* Reescribir un consejo de fábrica no cambia quién lo ve ni el módulo del que depende.
+* Uno agregado elige su audiencia: todas las personas, Solicitantes, el personal, Técnicos, Supervisores y Administradores, o Administradores. En un tema del personal no se ofrece a los Solicitantes.
+* Lo que no corresponde a la persona no llega al navegador.
+
+## RN-284 — La ayuda en la base de conocimiento (`v2.5.0`)
+
+* Se guarda como artículos de tipo Ayuda, con sus versiones (RN-278) y su auditoría. Restaurar el original es otra versión.
+* No aparece en la base de conocimiento, sus búsquedas ni sus sugerencias, y no se vincula a tickets.
+
 ---
 
 # 24. Auditoría administrativa

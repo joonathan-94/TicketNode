@@ -193,6 +193,8 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_browser_ticket_views",
         "test_browser_ticket_keys_print",
         "test_article_versions",
+        "test_help_texts",
+        "test_browser_help_texts",
         "test_article_guides",
         "test_browser_article_guides",
         "test_browser_article_versions",

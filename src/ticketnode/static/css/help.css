@@ -471,3 +471,45 @@
 
     translate: 0 2px;
 }
+
+/* --- Los textos que cambia el Administrador (admin/help_texts.html) --- */
+
+.help-edit {
+    display: grid;
+    gap: 12px;
+}
+
+.help-edit__tip {
+    flex-wrap: wrap;
+
+    padding-bottom: 16px;
+
+    border-bottom: 1px solid var(--wd-border);
+}
+
+.help-edit__body {
+    flex: 1 1 160px;
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.help-edit__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    margin: 6px 0 0;
+}
+
+.help-edit__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.help-edit__add {
+    margin: 16px 20px;
+}

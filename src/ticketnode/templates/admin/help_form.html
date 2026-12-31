@@ -1,0 +1,54 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+{% from "_form_macros.html" import text_field, textarea_field, select_field %}
+
+{% set heading = "Editar consejo" if item else "Nuevo consejo" %}
+{% set back = url_for('admin.help_texts', tema=topic.key, _anchor='tema-' ~ topic.key) %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Administración", url_for('admin.index')),
+        ("Textos de la ayuda", back),
+        (heading, None),
+    ]) }}
+
+    {{ page_header(heading, "En la ayuda de «" ~ topic.title ~ "».") }}
+
+    {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+            <input type="hidden" name="version" value="{{ version if version is not none else '' }}">
+
+            {{ text_field(form.titulo, required=True, maxlength=title_max) }}
+            {{ textarea_field(form.texto, required=True, maxlength=text_max, rows=4, counter=True, hint="Una o dos frases, sin formato.") }}
+
+            {% if item and item.factory %}
+                <p class="small text-secondary">Lo ven: {{ audience_label }}, si pueden abrir la pantalla.</p>
+                {% if item.changed %}
+                    <div class="alert alert-info">
+                        <strong>Texto original.</strong> {{ item.factory.title }}: {{ item.factory.text }}
+                    </div>
+                {% endif %}
+            {% else %}
+                {{ select_field(form.audiencia, audiences, required=True) }}
+            {% endif %}
+
+            {% if item %}
+                {{ text_field(form.motivo, maxlength=reason_max, hint="Opcional. Queda en el historial.") }}
+            {% endif %}
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">{{ "Guardar cambios" if item else "Agregar consejo" }}</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/char-counter.js') }}"></script>
+{% endblock %}

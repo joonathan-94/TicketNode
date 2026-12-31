@@ -2034,6 +2034,8 @@ UNIQUE (ticket_id, articulo_id)
 
 **Tipo (`v2.5.0`).** `articulos_conocimiento.tipo` es `ARTICULO` (por defecto), `GUIA` o `RUNBOOK`, con una restricción que impide un runbook público.
 
+**Ayuda (`v2.5.0`).** El tipo `AYUDA` guarda los consejos que cambia el Administrador (RN-282). `ayuda_tema` dice a qué tema de `help.py` pertenecen y, además, o `ayuda_clave` (el consejo de fábrica que reemplaza, uno solo por tema) o `ayuda_audiencia` (quién ve uno agregado). Publicado, rige su texto; sin publicar, el de fábrica; inactivo, está oculto. Una restricción impide estas columnas en los demás tipos.
+
 ## 23.3 `articulos_conocimiento_versiones` (`v2.5.0`)
 
 De solo añadir. Clave primaria (`articulo_id`, `numero`), con `titulo`, `contenido`, `visibilidad`, `motivo` (opcional), `fecha_hora` y `usuario_id`; sus claves foráneas, a `articulos_conocimiento` y `usuarios`, no borran en cascada. `numero` cuenta las versiones guardadas y no es `articulos_conocimiento.version`, que sube con cualquier cambio. La migración dio a cada artículo existente su versión 1 con lo que decía entonces.

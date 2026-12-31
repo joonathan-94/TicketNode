@@ -11,10 +11,18 @@
     ]) }}
 
     {% call page_header("Gestionar artículos", "Borradores y publicaciones que puedes ver.") %}
-        <a class="btn btn-primary" href="{{ url_for('knowledge.new_article') }}">
-            <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
-            Nuevo artículo
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            {% if can_manage_help %}
+                <a class="btn btn-outline-primary" href="{{ url_for('admin.help_texts') }}">
+                    <i class="bi bi-question-circle me-1" aria-hidden="true"></i>
+                    Textos de la ayuda
+                </a>
+            {% endif %}
+            <a class="btn btn-primary" href="{{ url_for('knowledge.new_article') }}">
+                <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+                Nuevo artículo
+            </a>
+        </div>
     {% endcall %}
 
     <ul class="nav nav-pills mb-3" aria-label="Filtrar por estado">

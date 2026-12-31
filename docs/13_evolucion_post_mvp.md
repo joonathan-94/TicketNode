@@ -187,6 +187,8 @@ Al llegar `v2.5.0` la ayuda cubre también los activos y los proyectos.
 
 **Adelantado después de `v2.3.0`:** el botón «?», el panel, `/help` y el contenido de fábrica por rol, en `help.py`, también para activos y proyectos. Queda para `v2.5.0` que el Administrador pueda editarlo desde la Base de Conocimiento.
 
+**Estado:** hecho en `v2.5.0`, entrega 3 (RN-282 a RN-284), con un cambio respecto del diseño: no hay un seed. El contenido de fábrica sigue en `help.py` y la base guarda solo lo que cambia el Administrador; así toda instalación tiene ayuda desde el primer arranque y los textos sin tocar se actualizan con cada versión.
+
 ---
 
 ## 5. Ola 2 — Automatización operativa y productividad

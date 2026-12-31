@@ -2782,6 +2782,15 @@ Todos los artículos eran iguales y un comando se copiaba a mano desde un párra
 - **Un formato mínimo propio** (`knowledge/markup.py`): subtítulos y bloques de código, sin dependencias ni HTML.
 - **El botón de copiar** es el que ya existía (`common/copy.js`).
 
+### `v2.5.0`, entrega 3: textos de la ayuda
+
+La ayuda de cada pantalla estaba en el código y solo se cambiaba con una versión nueva (EVO-06; RN-282 a RN-284). Migración `c5f8d3b0e926`.
+
+- **Se guarda solo la diferencia,** como en la configuración: copiar los 90 consejos a la base los habría congelado en la versión en que se instalaron.
+- **Un artículo por consejo,** no por tema: cada uno tiene sus roles, y mezclarlos en un texto dejaría la separación en manos de quien lo escribe.
+- **Los consejos de fábrica tienen una clave** que sale de su título. Una prueba comprueba que no se repita.
+- **Las consultas de la base de conocimiento excluyen la ayuda en un solo lugar** (`visible_articles_condition`).
+
 ### Ramas y Pull Requests de cada versión
 
 `v2.4.0` se construyó en 7 entregas (PR #144 a #150): las respuestas predefinidas (PR #144), la guía por categoría (PR #145), la búsqueda (PR #146), el aviso de novedades (PR #147), las vistas guardadas (PR #148), los atajos y la impresión (PR #149) y el cierre (PR #150). Antes entraron las mejoras de movimiento, ayuda, reportes, lectura y celular (PR #143).

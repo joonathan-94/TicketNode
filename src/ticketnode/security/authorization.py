@@ -70,8 +70,11 @@ def can_view_article(user, article) -> bool:
     - Solicitante: los publicados y públicos.
 
     `visible_articles_condition` es el equivalente en SQL y un test comprueba que
-    coinciden.
+    coinciden. La ayuda de las pantallas no se lee como artículo: tiene su propia pantalla.
     """
+    if article.tipo == HELP_ARTICLE:
+        return False
+
     if has_any_role(user, RoleCode.ADMINISTRADOR):
         return True
 
@@ -97,7 +100,11 @@ def can_create_article(user) -> bool:
 
 def can_edit_article(user, article) -> bool:
     """Un Técnico edita sus propios borradores; el Supervisor y el Administrador, cualquier
-    artículo activo (el Administrador también uno desactivado)."""
+    artículo activo (el Administrador también uno desactivado). La ayuda de las pantallas no
+    pasa por aquí (`can_manage_help`)."""
+    if article.tipo == HELP_ARTICLE:
+        return False
+
     if has_any_role(user, RoleCode.ADMINISTRADOR):
         return True
 
@@ -121,6 +128,11 @@ def can_publish_article(user) -> bool:
 
 def can_deactivate_article(user) -> bool:
     """Desactivar y reactivar un artículo: solo el Administrador."""
+    return has_any_role(user, RoleCode.ADMINISTRADOR)
+
+
+def can_manage_help(user) -> bool:
+    """Cambiar los textos de la ayuda de las pantallas: solo el Administrador (RN-282)."""
     return has_any_role(user, RoleCode.ADMINISTRADOR)
 
 
@@ -382,6 +394,8 @@ def can_change_state(user) -> bool:
 # El código de la visibilidad pública de un artículo (se repite para que este módulo no
 # dependa de los modelos; un test comprueba que coinciden).
 PUBLIC_ARTICLE = "PUBLICO"
+# El tipo de los consejos de la ayuda de las pantallas (`ArticleType.AYUDA`).
+HELP_ARTICLE = "AYUDA"
 
 CLOSED_STATE = "CERRADO"
 RESOLVED_STATE = "RESUELTO"

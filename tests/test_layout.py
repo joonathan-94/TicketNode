@@ -459,6 +459,7 @@ def test_hub_links_only_the_implemented_sections(
         "SLA",
         "Cierre y reapertura",
         "Notificaciones",
+        "Textos de la ayuda",
         "Archivos",
         "Carga y planificador",
         "Activos",

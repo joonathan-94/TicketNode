@@ -20,6 +20,7 @@ from ..security import (
     STAFF_ROLES,
     can_deactivate_article,
     can_edit_article,
+    can_manage_help,
     can_publish_article,
     can_view_ticket,
     current_actor,
@@ -85,6 +86,7 @@ def manage():
         views=views,
         view=view,
         can_edit=lambda article: can_edit_article(current_user, article),
+        can_manage_help=can_manage_help(current_user),
     )
 
 
