@@ -19,6 +19,7 @@ from .configuration import value_of
 from .help import topic_key
 from .notifications.service import count_unread
 from .security import STAFF_ROLES, RoleCode, current_actor, has_any_role
+from .tickets.saved_views import own_views, saved_view_url
 
 
 @dataclass(frozen=True)
@@ -289,9 +290,19 @@ def layout_context() -> dict:
         "user_initials": user_initials(current_user),
         # El tema que abre el botón «?» de la barra superior.
         "help_topic": topic_key(endpoint),
+        # Sus vistas del listado de tickets, bajo «Tickets» en la barra lateral.
+        "ticket_views": _ticket_views(),
         # El contador de la campana: se vuelve a calcular en cada página.
         "unread_notifications": count_unread(current_actor()),
     }
+
+
+def _ticket_views() -> list[tuple[str, str]]:
+    """El nombre y la dirección de cada vista guardada de tickets (solo el personal)."""
+    if not has_any_role(current_user, *STAFF_ROLES):
+        return []
+
+    return [(view.nombre, saved_view_url(view)) for view in own_views(current_actor())]
 
 
 def _switched_on(items: tuple[NavItem, ...]) -> tuple[NavItem, ...]:

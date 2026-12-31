@@ -136,6 +136,14 @@
                                             {{ link.label }}
                                         </span>
                                     </a>
+
+                                    {% if link.endpoint == 'tickets.list_tickets_page' and ticket_views %}
+                                        <ul class="sidebar-views" aria-label="Vistas guardadas">
+                                            {% for name, url in ticket_views %}
+                                                <li><a class="sidebar-views__link" href="{{ url }}">{{ name }}</a></li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
                                 </li>
                             {% endfor %}
                         </ul>

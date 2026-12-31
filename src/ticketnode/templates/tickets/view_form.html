@@ -1,0 +1,33 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import text_field %}
+
+{# Ponerle nombre a una vista o eliminarla. Con JavaScript se abre sin salir del listado
+   (common/confirm-modal.js). #}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([("Tickets", url_for('tickets.list_tickets_page')), (heading, None)]) }}
+
+    {{ page_header(heading, hint) }}
+
+    <form
+        data-confirm
+        class="card form-card"
+        method="post"
+        action="{{ request.full_path if request.query_string else request.path }}"
+        novalidate
+    >
+        <div class="card-body">
+            {{ form.csrf_token }}
+            {% if not delete %}{{ text_field(form.nombre, required=True, maxlength=max_name, autofocus=True) }}{% endif %}
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn {{ 'btn-danger' if delete else 'btn-primary' }}" type="submit">
+                    {{ 'Eliminar vista' if delete else 'Guardar' }}
+                </button>
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ back }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

@@ -2833,6 +2833,12 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * Con el detalle a la vista, cada 30 segundos se comprueba si hay un evento nuevo del historial que esa persona pueda ver. Una nota interna no avisa al Solicitante.
 * Solo avisa: la página no cambia hasta pulsar **Recargar**. No cuenta como actividad de la sesión.
 
+## RN-275 — Vistas guardadas de tickets (`v2.4.0`)
+
+* El personal guarda con un nombre la pestaña, los filtros y el orden del listado, ya validados. Hasta 30, con nombres que no se repiten.
+* Son personales: nadie más las ve ni las cambia. No quedan en el historial ni en la auditoría.
+* Abrir una es abrir su dirección: nunca muestra algo que la persona no pueda ver, y lo que ya no exista se ignora.
+
 ---
 
 # 24. Auditoría administrativa

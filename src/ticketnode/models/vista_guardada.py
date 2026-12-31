@@ -29,10 +29,13 @@ class ViewKind(StrEnum):
     TABLERO = "tablero"
     TABLA = "tabla"
     GANTT = "gantt"
+    # El listado de tickets (`v2.4.0`): no es de ningún proyecto.
+    TICKETS = "tickets"
 
 
 class VistaGuardada(db.Model):
-    """Una vista de un proyecto con sus filtros, su grupo, su orden y sus columnas (RN-197).
+    """Una vista de un proyecto (RN-197) o del listado de tickets (RN-275), con sus filtros y su
+    orden. La de tickets es siempre personal y no tiene proyecto.
 
     Es de quien la creó o, si está `compartida`, de todo el proyecto. Es una preferencia, no un
     dato del trabajo: se borra de verdad y no tiene historial.
@@ -47,6 +50,19 @@ class VistaGuardada(db.Model):
         ),
         CheckConstraint(
             "jsonb_typeof(parametros) = 'object'", name="ck_vistas_guardadas_parametros"
+        ),
+        CheckConstraint(
+            "(proyecto_id IS NULL) = (vista = 'tickets')", name="ck_vistas_guardadas_proyecto"
+        ),
+        CheckConstraint(
+            "proyecto_id IS NOT NULL OR NOT compartida", name="ck_vistas_guardadas_personal"
+        ),
+        Index(
+            "uq_vistas_guardadas_tickets",
+            "usuario_id",
+            text("lower(nombre)"),
+            unique=True,
+            postgresql_where=text("proyecto_id IS NULL"),
         ),
         # Dos con el mismo nombre no se distinguirían: ni entre las propias ni entre las
         # compartidas.
@@ -68,8 +84,8 @@ class VistaGuardada(db.Model):
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
-    proyecto_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("proyectos.id", ondelete="RESTRICT"), nullable=False
+    proyecto_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("proyectos.id", ondelete="RESTRICT")
     )
     # Quién la creó.
     usuario_id: Mapped[int] = mapped_column(

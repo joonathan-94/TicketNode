@@ -31,6 +31,9 @@
         name="vista"
         value="{{ tab }}"
     >
+    {% if saved_views and saved_views.current %}
+        <input type="hidden" name="guardada" value="{{ saved_views.current.id }}">
+    {% endif %}
 
     <div class="row g-3 align-items-end">
         <div class="col-12 col-lg-{{ 3 if is_staff else 4 }}">

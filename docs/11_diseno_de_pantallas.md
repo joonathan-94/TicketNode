@@ -3835,6 +3835,13 @@ La hoja `static/css/touch.css` reúne lo común a todas las pantallas y distingu
 
 ---
 
+## 41.1 tervicies. Vistas guardadas de tickets (`v2.4.0`)
+
+- **En el listado,** el botón «Vistas»: las propias, «Guardar como vista nueva» y, con una abierta, cambiar su nombre o eliminarla. Si los filtros ya no son los guardados dice «Con cambios» y ofrece guardarlos.
+- **En la barra lateral,** bajo «Tickets». Contraída, no se muestran.
+
+---
+
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)
 
 Una pasada sobre todo el sistema para que se sienta como un producto terminado: serio, sobrio y sutil. Sin fuentes nuevas (se mantiene la del sistema), sin librerías y sin nada externo: HTML, CSS, el Bootstrap que ya estaba y JavaScript propio, todo como mejora progresiva.

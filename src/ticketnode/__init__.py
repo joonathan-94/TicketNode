@@ -64,6 +64,7 @@ from .tasks.dependency_routes import bp as tasks_bp
 from .tasks.mine_routes import bp as my_tasks_bp
 from .tickets import bp as tickets_bp
 from .tickets.storage import MAX_FILES_PER_REQUEST
+from .tickets.view_routes import bp as ticket_views_bp
 from .users import bp as users_bp
 from .workload import bp as workload_bp
 
@@ -151,6 +152,7 @@ def create_app(
         system_bp,
         tasks_bp,
         tickets_bp,
+        ticket_views_bp,
         users_bp,
     ):
         app.register_blueprint(blueprint)

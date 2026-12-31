@@ -17,7 +17,7 @@ from ...catalogs.service import (
 from ...configuration import value_of
 from ...exports import Export, about_export, download
 from ...query_params import choice_arg, date_arg, int_arg, page_arg
-from ...security import STAFF_ROLES, has_any_role
+from ...security import STAFF_ROLES, current_actor, has_any_role
 from ...sla import periods as sla_periods
 from ...sla.evaluation import evaluate_tickets_sla
 from ...sla.queries import SLA_FILTER_LABELS, parse_filter
@@ -43,6 +43,7 @@ from ..queries import (
     list_tickets,
     listing_params,
 )
+from ..saved_views import CURRENT, load_menu, saved_view_url
 
 
 @bp.get("")
@@ -53,7 +54,7 @@ def list_tickets_page():
     La visibilidad la aplica la propia consulta (`list_tickets`). Los valores
     inválidos de la URL se ignoran en lugar de producir un error.
     """
-    listing = _read_listing()
+    listing = read_listing()
     is_staff, filters, tab, sort = listing.is_staff, listing.filters, listing.tab, listing.sort
     options = listing.options
 
@@ -81,6 +82,11 @@ def list_tickets_page():
     filter_params = listing_params(filters) | {
         "orden": None if sort == listing.default_sort else sort
     }
+    # Las vistas guardadas, solo del personal; la abierta viaja como `guardada`.
+    saved = load_menu(current_actor(), view_params(listing), int_arg(CURRENT)) if is_staff else None
+
+    if saved and saved.current:
+        filter_params[CURRENT] = saved.current.id
 
     return render_template(
         "tickets/list.html",
@@ -100,7 +106,7 @@ def list_tickets_page():
         is_filtered=any(
             value is not None
             for key, value in filter_params.items()
-            if key != "orden"
+            if key not in ("orden", CURRENT)
         ),
         # "Más filtros" se abre solo si alguno de sus campos está aplicado.
         more_filters_open=any(
@@ -121,6 +127,8 @@ def list_tickets_page():
                 filters.inactive or None,
             )
         ),
+        saved_views=saved,
+        saved_view_urls={view.id: saved_view_url(view) for view in saved.views} if saved else {},
         states=options["states"],
         priorities=options["priorities"],
         categories=options["categories"],
@@ -132,6 +140,16 @@ def list_tickets_page():
         # Con 0 días la marca está apagada y la casilla no se ofrece.
         inactive_days=value_of(settings.INACTIVE_TICKET_DAYS),
     )
+
+
+def view_params(listing) -> dict[str, list[str]]:
+    """Lo que se guarda de un listado, ya validado: sus filtros, su pestaña y su orden."""
+    params = listing_params(listing.filters) | {
+        "vista": listing.tab,
+        "orden": None if listing.sort == listing.default_sort else listing.sort,
+    }
+
+    return {key: [str(value)] for key, value in params.items() if value is not None}
 
 
 @dataclass(frozen=True)
@@ -148,7 +166,7 @@ class _ListingRequest:
     default_sort: str
 
 
-def _read_listing() -> _ListingRequest:
+def read_listing() -> _ListingRequest:
     is_staff = has_any_role(current_user, *STAFF_ROLES)
     options = {
         "states": list_states(),
@@ -191,7 +209,7 @@ def export_tickets():
     (RF-099 a RF-101). Cada exportación queda en la auditoría (RN-180)."""
 
     def build(_fmt, now):
-        listing = _read_listing()
+        listing = read_listing()
         now = now if listing.is_staff else None
 
         return Export(
