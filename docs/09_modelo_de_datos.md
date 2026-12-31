@@ -643,6 +643,7 @@ fecha_fin IS NULL OR fecha_fin >= fecha_inicio
 | `codigo` | VARCHAR | Sí | Código estable opcional. |
 | `nombre` | VARCHAR | No | Nombre visible. |
 | `descripcion` | TEXT | Sí | Descripción. |
+| `plantilla_descripcion` | TEXT | Sí | Guía que precarga la descripción de un ticket nuevo (`v2.4.0`, RN-269). |
 | `orden` | INTEGER | Sí | Orden de presentación. |
 | `activo` | BOOLEAN | No | Vigencia. |
 | `fecha_creacion` | TIMESTAMPTZ | No | Creación. |

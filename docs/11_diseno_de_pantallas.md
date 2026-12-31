@@ -3812,6 +3812,14 @@ La hoja `static/css/touch.css` reúne lo común a todas las pantallas y distingu
 
 ---
 
+## 41.1 vicies. Guía por categoría (`v2.4.0`)
+
+- **En la categoría:** el campo «Guía para la descripción», con contador.
+- **Al crear un ticket:** elegir la categoría escribe su guía en la descripción. Si ya había texto, la guía aparece debajo, en «¿Qué conviene contar?», sin tocarlo.
+- **Sin JavaScript** ese desplegable lista las guías de todas las categorías que tienen una.
+
+---
+
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)
 
 Una pasada sobre todo el sistema para que se sienta como un producto terminado: serio, sobrio y sutil. Sin fuentes nuevas (se mantiene la del sistema), sin librerías y sin nada externo: HTML, CSS, el Bootstrap que ya estaba y JavaScript propio, todo como mejora progresiva.

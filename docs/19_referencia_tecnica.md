@@ -1239,6 +1239,10 @@ Reglas en `docs/06` (RN-195 a RN-197) y tablas en `docs/09` (13 ter.2 y 13 ter.4
 
 `canned_replies/` (`v2.4.0`, `/replies`, tabla `respuestas_predefinidas`). Solo Supervisor y Administrador las gestionan. `filled_replies(ticket)` entrega las activas con `{ticket}` y `{solicitante}` sustituidos; `render_detail` solo las pide para el personal con el compositor a la vista. `static/js/tickets/canned-replies.js` inserta el texto en el editor; sin él, `?respuesta=<id>` lo precarga.
 
+### Guía por categoría
+
+`categorias.plantilla_descripcion` (`v2.4.0`). `GET, POST /tickets/new` entrega las guías de las categorías ofrecidas a `TicketForm` (que rechaza una sin completar) y a la plantilla. `static/js/tickets/category-guide.js` precarga la descripción; sin él, se consultan en un `<details>`.
+
 ### Mi cuenta
 
 `GET, POST /account` (`src/ticketnode/account/`), disponible para todos los roles (RN-150). Usa el layout principal y se enlaza desde la sidebar y desde el menú del avatar.

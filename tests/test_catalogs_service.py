@@ -102,6 +102,7 @@ def test_create_category_audits_the_creation(app, admin_id):
         assert entry.valor_nuevo == {
             "nombre": "Hardware",
             "descripcion": None,
+            "plantilla_descripcion": None,
             "orden": 2,
             "activo": True,
         }

@@ -45,6 +45,12 @@ class Categoria(CatalogAuditMixin, db.Model):
         nullable=True,
     )
 
+    # Guía que precarga la descripción de un ticket nuevo de esta categoría (RN-269).
+    plantilla_descripcion: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+
     orden: Mapped[int | None] = mapped_column(
         Integer,
         nullable=True,

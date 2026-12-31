@@ -2805,6 +2805,16 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 
 * Título único (sin distinguir mayúsculas) de hasta 100 caracteres y texto plano de hasta 2000.
 
+## RN-269 — Guía de una categoría (`v2.4.0`)
+
+* Opcional, de texto plano y hasta 1000 caracteres. La escribe el Administrador.
+* Al crear un ticket, la guía de la categoría elegida precarga la descripción solo si está vacía o conserva otra guía sin tocar. Nunca reemplaza lo escrito.
+* Solo orienta: no cambia tickets existentes ni se revisa al editarlos.
+
+## RN-270 — La guía sin completar (`v2.4.0`)
+
+* Un ticket nuevo no se crea si su descripción es la guía de su categoría tal cual (sin contar espacios ni saltos de línea).
+
 ---
 
 # 24. Auditoría administrativa

@@ -185,6 +185,8 @@ AREAS: dict[str, tuple[str, ...]] = {
     "catalogs": (
         "test_browser_replies",
         "test_canned_replies",
+        "test_browser_category_guides",
+        "test_category_guides",
         "test_catalogs",
         "test_catalogs_routes",
         "test_catalogs_service",

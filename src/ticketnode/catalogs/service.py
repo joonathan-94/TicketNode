@@ -138,6 +138,7 @@ def create_category(
     nombre: str,
     descripcion: str | None = None,
     orden: int | None = None,
+    plantilla_descripcion: str | None = None,
 ) -> Categoria:
     """Crea una categoría activa. No lleva código: ese valor es solo de las
     categorías del seed. Lanza `DuplicateNameError` si el nombre ya existe.
@@ -149,6 +150,7 @@ def create_category(
             "nombre": _clean_name(nombre),
             "descripcion": blank_to_none(descripcion),
             "orden": orden,
+            "plantilla_descripcion": blank_to_none(plantilla_descripcion),
         },
     )
 
@@ -160,6 +162,7 @@ def update_category(
     nombre: str,
     descripcion: str | None,
     orden: int | None,
+    plantilla_descripcion: str | None = None,
 ) -> bool:
     """Edita la categoría. Devuelve False, sin auditar, si nada cambió."""
     return _update_item(
@@ -169,6 +172,7 @@ def update_category(
             "nombre": _clean_name(nombre),
             "descripcion": blank_to_none(descripcion),
             "orden": orden,
+            "plantilla_descripcion": blank_to_none(plantilla_descripcion),
         },
     )
 

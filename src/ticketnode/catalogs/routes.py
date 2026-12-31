@@ -87,6 +87,7 @@ def category_new():
             nombre=form.nombre.data,
             descripcion=form.descripcion.data,
             orden=form.orden.data,
+            plantilla_descripcion=form.plantilla_descripcion.data,
         )
 
         return category.nombre, True
@@ -110,6 +111,7 @@ def category_edit(item_id: int):
             nombre=form.nombre.data,
             descripcion=form.descripcion.data,
             orden=form.orden.data,
+            plantilla_descripcion=form.plantilla_descripcion.data,
         )
 
         return category.nombre, changed
