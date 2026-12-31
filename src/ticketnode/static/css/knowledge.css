@@ -456,3 +456,49 @@
 
     text-decoration: line-through;
 }
+
+/* --- Guías y runbooks: subtítulos, código y plantillas (RN-281) ----------- */
+
+.article-body__heading {
+    margin: 20px 0 8px;
+
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.article-body__heading:first-child {
+    margin-top: 0;
+}
+
+.article-code {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.article-code pre,
+.article-template {
+    margin: 0;
+    padding: 12px;
+
+    color: inherit;
+    background: var(--wd-control-bg);
+    border: 1px solid var(--wd-border);
+    border-radius: var(--wd-radius-sm);
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.article-code pre {
+    flex: 1;
+
+    min-width: 0;
+}
+
+.article-code pre:focus-visible,
+.article-template:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 2px;
+}

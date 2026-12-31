@@ -30,13 +30,13 @@
                                 {% endif %}
                             </span>
                             <span class="article-item__meta">
-                                {{ article.categoria.nombre }}
+                                {% if article.tipo != 'ARTICULO' %}{{ article.tipo_nombre }} · {% endif %}{{ article.categoria.nombre }}
                                 {% if article.fecha_publicacion %}
                                     · {{ article.fecha_publicacion|local_datetime }}
                                 {% endif %}
                                 · {{ article.contenido|reading_time }}
                             </span>
-                            <span class="article-item__excerpt">{{ article.contenido|truncate(220) }}</span>
+                            <span class="article-item__excerpt">{{ article.contenido|plain_article|truncate(220) }}</span>
                         </span>
 
                         <i
@@ -68,7 +68,7 @@
                         {{ article.categoria.nombre }}
                     </span>
                     <span class="article-card__title">{{ article.titulo }}</span>
-                    <span class="article-card__excerpt">{{ article.contenido|truncate(180) }}</span>
+                    <span class="article-card__excerpt">{{ article.contenido|plain_article|truncate(180) }}</span>
                     <span class="article-card__more">
                         Leer la guía
                         <i class="bi bi-arrow-right" aria-hidden="true"></i>
@@ -80,6 +80,9 @@
 {% endmacro %}
 
 {% macro article_badges(article) %}
+    {% if article.tipo != 'ARTICULO' %}
+        <span class="badge badge-soft badge-soft-neutral">{{ article.tipo_nombre }}</span>
+    {% endif %}
     {% if not article.activo %}
         <span class="badge badge-soft badge-soft-neutral">Desactivado</span>
     {% elif article.publicado %}

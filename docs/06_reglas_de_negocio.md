@@ -2860,6 +2860,19 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * Ve el historial, y restaura, quien puede editar el artículo: el Técnico en sus borradores, el Supervisor en los activos y el Administrador en todos.
 * Quien solo puede leerlo ve su versión actual: una antigua puede decir algo que ya no le corresponde.
 
+## RN-280 — Tipos de artículo (`v2.5.0`)
+
+* Un artículo es **Artículo**, **Guía paso a paso** (para usuarios) o **Runbook de diagnóstico** (para técnicos). Los que ya existían son artículos.
+* Un runbook es siempre privado. Restaurarle una versión pública conserva la privacidad.
+* El tipo no crea versiones: se cambia al editar y queda en la auditoría.
+
+## RN-281 — Plantillas y código (`v2.5.0`)
+
+* Guías y runbooks parten de una plantilla con Síntomas, Precondiciones, Pasos, Verificación y Reversión, que no pisa lo escrito y no es obligatoria.
+* En cualquier artículo, «## » al empezar una línea hace un subtítulo y un bloque entre líneas ``` se muestra como código, con botón para copiar. Nada más se interpreta: no es Markdown ni admite HTML.
+* Las listas de verificación son texto: no se marcan.
+* El editor advierte que no se escriban contraseñas, claves ni tokens. No lo comprueba.
+
 ---
 
 # 24. Auditoría administrativa

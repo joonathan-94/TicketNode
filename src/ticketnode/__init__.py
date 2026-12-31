@@ -35,6 +35,7 @@ from .formatting import (
 )
 from .groups import bp as groups_bp
 from .knowledge import bp as knowledge_bp
+from .knowledge.markup import plain_article
 from .logging_config import assign_request_id, configure_logging
 from .main import bp as main_bp
 from .navigation import layout_context, user_initials
@@ -172,6 +173,7 @@ def _register_template_helpers(app: Flask) -> None:
     app.add_template_filter(format_size, "filesize")
     app.add_template_filter(format_number, "number")
     app.add_template_filter(reading_time, "reading_time")
+    app.add_template_filter(plain_article, "plain_article")
     # El largo de una barra como clase de `static/css/sizes.css` (sin estilos en línea).
     app.add_template_filter(percent_step, "pct")
     # Una línea de un documento, escapada y con sus negritas (`rich_text.py`).

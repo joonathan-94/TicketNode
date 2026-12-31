@@ -15,6 +15,7 @@ from ..security import (
     can_publish_article,
 )
 from . import bp
+from .markup import blocks
 from .queries import (
     MAX_QUERY_LENGTH,
     categories_with_articles,
@@ -93,6 +94,7 @@ def detail(article_id: int):
     return render_template(
         "knowledge/detail.html",
         article=article,
+        blocks=blocks(article.contenido),
         related=related_articles(current_user, article),
         # Solo decide qué botones se muestran; cada acción lo vuelve a comprobar.
         is_staff=can_create_article(current_user),

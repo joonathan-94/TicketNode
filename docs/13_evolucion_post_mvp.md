@@ -135,6 +135,8 @@ La última entrega de cada versión es su cierre: revisión total, documentació
 
 **Dependencias.** Base de conocimiento. **Esfuerzo:** bajo a medio.
 
+**Estado:** hecho en `v2.5.0`, entrega 2 (RN-280 y RN-281).
+
 ### EVO-04 — Historial de versiones de artículos
 
 **Qué es.** Cada guardado de un artículo crea una versión inmutable (título, contenido, visibilidad, autor, fecha y motivo opcional), con vista de diferencias y restauración.
