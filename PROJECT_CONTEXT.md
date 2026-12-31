@@ -77,7 +77,7 @@ La versión `v1.0.0`, el MVP completo, está:
 - comprobada en dos instalaciones limpias reales siguiendo el README;
 - mergeada en `main` (PR #87 a #96).
 
-Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad`, `v1.0.0`, `v1.1.0 — Tema oscuro`, `v1.2.0 — Activos`, `v2.0.0 — Proyectos I`, `v2.1.0 — Proyectos II` y `v2.2.0 — Proyectos III` están etiquetadas; `v2.3.0 — Proyectos IV` se etiqueta al integrar su cierre.
+Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad`, `v1.0.0`, `v1.1.0 — Tema oscuro`, `v1.2.0 — Activos`, `v2.0.0 — Proyectos I`, `v2.1.0 — Proyectos II`, `v2.2.0 — Proyectos III` y `v2.3.0 — Proyectos IV` están etiquetadas.
 
 ## Rama estable
 
@@ -90,10 +90,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/rebrand-ticketnode
+chore/rebrand-follow-up
 ```
 
-El cambio de nombre a TicketNode, con su nueva identidad visual (más abajo). Sin cambios de funcionamiento, migraciones ni dependencias. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+Los ajustes posteriores al cambio de nombre, que ya está en `main` (PR #141): esta documentación al día y una prueba del Gantt que dependía del día de la semana. Lo siguiente es `v2.4.0`. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual
 

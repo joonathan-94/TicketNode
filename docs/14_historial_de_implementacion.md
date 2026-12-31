@@ -2651,7 +2651,7 @@ Sin migraciones ni dependencias nuevas.
 
 ### Cambio de nombre e identidad (después de `v2.3.0`)
 
-El proyecto pasó a llamarse oficialmente **TicketNode**, con su repositorio en `https://github.com/joonathan-94/TicketNode`. Sin cambios de funcionamiento, migraciones ni dependencias, y sin cambiar la versión.
+El proyecto pasó a llamarse oficialmente **TicketNode**, con su repositorio en `https://github.com/joonathan-94/TicketNode`. Sin cambios de funcionamiento, migraciones ni dependencias, y sin cambiar la versión (PR #141).
 
 - **El nombre, en todas partes:** el paquete (`src/ticketnode`, `--app src.ticketnode`), los textos, los comentarios, la documentación y los nombres internos: la cookie de sesión, la cabecera de las peticiones del propio JavaScript, las claves del navegador, el archivo de log y los archivos que se descargan. También las bases y el rol de PostgreSQL. Este historial usa el nombre nuevo también en las entregas anteriores.
 - **Qué nota quien ya lo usaba:** hay que volver a iniciar sesión, porque la cookie cambió de nombre, y un respaldo hecho antes del cambio no se reconoce: conviene crear uno nuevo.
@@ -2659,6 +2659,7 @@ El proyecto pasó a llamarse oficialmente **TicketNode**, con su repositorio en 
 - **Los SVG de marca son trazados de verdad:** los anteriores llevaban el dibujo como un PNG incrustado y pesaban entre 320 y 615 KB cada uno; los nuevos, menos de 7. `test_brand_assets.py` se reescribió para vigilarlo.
 - **La imagen de portada se genera:** `scripts/capture_screenshots.py` la compone con el logotipo y el dashboard que acaba de fotografiar. Reemplaza a las dos anteriores, que eran un montaje hecho a mano y ya no existen; las entregas anteriores las nombran porque eran las de ese momento. Las 51 capturas también se regeneraron.
 - **Lo que se conserva:** el prefijo `wd-` de los tokens y clases de CSS y de los esquemas de prueba, que es interno y no se ve, y las maquetas y wireframes de `docs/assets/`, que son la historia del diseño y muestran la marca de entonces.
+- **Una prueba que dependía del día:** `test_stretching_a_task_with_one_date_gives_it_the_other` fallaba antes de este cambio cuando la tarea quedaba junto a un fin de semana. Arrastraba dos días de calendario y esperaba dos laborales; el Gantt hacía lo correcto. Se corrigió la prueba después de integrar el cambio de nombre.
 
 ### Ramas y Pull Requests de cada versión
 
