@@ -136,6 +136,12 @@ El personal tiene la opción **Ausencias** del menú (`/absences`): quién no es
 
 ---
 
+## Si alguien más cambia el ticket
+
+Con un ticket abierto aparece **Hay novedades** cuando otra persona lo comenta o lo cambia. Pulsa **Recargar** cuando quieras; si estás escribiendo, copia antes tu texto.
+
+---
+
 ## Buscar
 
 - **El buscador de arriba** encuentra tickets, artículos y, para el personal, tareas y equipos. Escribe un número como `#12` o algunas palabras.

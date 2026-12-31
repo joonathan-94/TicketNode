@@ -2828,6 +2828,11 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 
 * El buscador superior muestra por grupos tickets, artículos publicados, tareas de proyectos y activos, cada uno con la visibilidad de su módulo. Tareas y activos, solo para el personal.
 
+## RN-274 — Aviso de novedades en un ticket (`v2.4.0`)
+
+* Con el detalle a la vista, cada 30 segundos se comprueba si hay un evento nuevo del historial que esa persona pueda ver. Una nota interna no avisa al Solicitante.
+* Solo avisa: la página no cambia hasta pulsar **Recargar**. No cuenta como actividad de la sesión.
+
 ---
 
 # 24. Auditoría administrativa

@@ -73,7 +73,11 @@ if (area) {
             detail: { href: window.location.href, opener: region },
         });
 
-        if (document.dispatchEvent(asked)) window.location.reload();
+        if (!document.dispatchEvent(asked)) return;
+
+        // Tras un comentario rechazado, recargar volvería a enviarlo: se abre la página.
+        if (area.dataset.newsPage) window.location.assign(area.dataset.newsPage);
+        else window.location.reload();
     });
 
     document.addEventListener("wd:content", (event) => {

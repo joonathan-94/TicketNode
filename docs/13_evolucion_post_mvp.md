@@ -343,6 +343,8 @@ Salieron de revisar el código al planificar la evolución: cada una responde a 
 
 **Dependencias.** Notificaciones (`v0.5.0`). **Esfuerzo:** bajo a medio. **Versión:** `v2.0.0` en los proyectos y `v2.4.0` en los tickets.
 
+**Estado.** Hecha en los proyectos (`v2.0.0`) y en el detalle de los tickets (entrega 4 de `v2.4.0`; `06`, RN-274).
+
 ### EVO-42 — Vistas guardadas
 
 **Problema.** El personal repite cada día la misma combinación de filtros, que hoy solo vive en la URL.

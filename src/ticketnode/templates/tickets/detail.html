@@ -1,5 +1,6 @@
 {% extends "layouts/app.html" %}
 {% from "_ui_macros.html" import breadcrumb %}
+{% from "projects/_news.html" import news_latest, news_notice %}
 
 {% block title %}#{{ ticket.public_id }} {{ ticket.titulo }}{% endblock %}
 
@@ -24,6 +25,11 @@
     {# Cada parte de la pantalla vive en su propio parcial (tickets/detail/). Todos
        reciben el mismo contexto de la ruta; las rutas comprueban la autorización. #}
     {% include "tickets/detail/_header.html" %}
+
+    {# Otra persona cambió el ticket mientras se mira (projects/news.js). #}
+    {% set news_url = url_for('tickets.ticket_news', public_id=ticket.public_id) %}
+    {{ news_notice(news_url, url_for('tickets.detail', public_id=ticket.public_id)) }}
+    {{ news_latest(latest_event) }}
 
     <div class="row g-4">
         <div class="col-lg-8">
@@ -103,6 +109,7 @@
 {% endblock %}
 
 {% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/projects/news.js') }}"></script>
     <script
         type="module"
         src="{{ url_for('static', filename='js/common/char-counter.js') }}"

@@ -123,42 +123,6 @@
     flex: none;
 }
 
-/* Siempre a la vista, bajo la barra superior, sin mover lo que se está leyendo. */
-.news-region {
-    position: sticky;
-    top: 76px;
-    z-index: 1020;
-
-    height: 0;
-}
-
-.news-notice {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 4px 10px;
-
-    width: fit-content;
-    max-width: 100%;
-    margin: 0 auto;
-    padding: 6px 8px 6px 14px;
-
-    border: 1px solid var(--wd-primary);
-    border-radius: var(--wd-radius-lg);
-
-    background: var(--wd-surface);
-    color: var(--wd-text-primary);
-    box-shadow: var(--wd-shadow-lg);
-
-    font-size: 0.875rem;
-    font-weight: 500;
-}
-
-.news-notice[hidden] {
-    display: none;
-}
-
 /* --- Seleccionar varias tareas -------------------------------------------- */
 
 .task-table__cell {

@@ -34,6 +34,7 @@ from tests.ticket_helpers import login, make_ticket
 # exclusivas del personal.
 REQUESTER_ENDPOINTS = {
     "tickets.detail": "ve el ticket y su historial público",
+    "tickets.ticket_news": "sabe si hay algo nuevo que pueda ver",
     "tickets.add_ticket_comment": "escribe comentarios públicos (RN-159)",
     "tickets.edit_ticket_comment": "edita sus comentarios dentro del plazo",
     "tickets.delete_ticket_comment": "elimina sus comentarios dentro del plazo",
