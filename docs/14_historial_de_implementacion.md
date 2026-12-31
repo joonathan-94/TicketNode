@@ -2861,3 +2861,7 @@ La carga alta ya se veía en los dashboards; ahora además se avisa al llegar (R
 ### `v2.6.0`, entrega 5: tickets programados
 
 `/recurring-tickets` programa mantenciones que se repiten (RN-290) y el planificador crea cada ticket una vez, antes de contar las cargas. Reutiliza la cadencia, los días laborales y el formulario de las tareas que se repiten. Una migración crea `tickets_recurrentes` y dos columnas en `tickets`. Seis pruebas en `tests/test_recurring_tickets.py`.
+
+### `v2.6.0`, entrega 6: acciones masivas
+
+Se marcan tickets en el listado y se les cambia el grupo, el técnico o la prioridad (RN-291), cada uno en su punto de guardado, con un resultado que dice lo omitido. Sin migración. Cuatro pruebas en `tests/test_bulk_tickets.py`.

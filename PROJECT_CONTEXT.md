@@ -94,10 +94,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/recurring-tickets
+feature/bulk-ticket-actions
 ```
 
-La entrega 5 de `v2.6.0`: tickets programados. Las entregas 1 a 4 ya están en `main` (PR #155 a #158).
+La entrega 6 de `v2.6.0`: acciones masivas. Las entregas 1 a 5 ya están en `main` (PR #155 a #159).
 
 ## Identidad visual
 
@@ -1268,6 +1268,8 @@ POST       /tickets/<public_id>/assignment/technicians/<assignment_id>/remove
 POST       /tickets/<public_id>/assignment/group
 GET, POST  /tickets/<public_id>/escalate
 POST       /tickets/<public_id>/follow
+POST       /tickets/bulk
+POST       /tickets/bulk/apply
 GET        /tickets/<public_id>/requesters
 POST       /tickets/<public_id>/requesters/add
 GET, POST  /tickets/<public_id>/requesters/<participation_id>/remove

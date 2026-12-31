@@ -403,6 +403,8 @@ Salieron de revisar el código al planificar la evolución: cada una responde a 
 
 **Dependencias.** Reasignación (`v0.6.0`). **Esfuerzo:** medio. **Versión:** `v2.6.0`.
 
+**Estado.** Hecha en la entrega 6 de `v2.6.0` (RN-291). El técnico se añade, no reemplaza a los que hay (para eso está la reasignación masiva), y se marca dentro de la página visible del listado.
+
 ### EVO-47 — Observadores de un ticket
 
 **Problema.** Un Supervisor quiere seguir un ticket sin estar asignado y hoy no recibe sus avisos.

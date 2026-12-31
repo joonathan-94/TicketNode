@@ -17,7 +17,12 @@ from ...catalogs.service import (
 from ...configuration import value_of
 from ...exports import Export, about_export, download
 from ...query_params import choice_arg, date_arg, int_arg, page_arg
-from ...security import STAFF_ROLES, current_actor, has_any_role
+from ...security import (
+    STAFF_ROLES,
+    can_manage_assignments,
+    current_actor,
+    has_any_role,
+)
 from ...sla import periods as sla_periods
 from ...sla.evaluation import evaluate_tickets_sla
 from ...sla.queries import SLA_FILTER_LABELS, parse_filter
@@ -137,6 +142,7 @@ def list_tickets_page():
         groups=options["groups"],
         unassigned_value=UNASSIGNED_VALUE,
         is_staff=is_staff,
+        can_change_many=can_manage_assignments(current_user),
         # Con 0 días la marca está apagada y la casilla no se ofrece.
         inactive_days=value_of(settings.INACTIVE_TICKET_DAYS),
     )

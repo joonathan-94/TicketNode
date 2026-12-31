@@ -1246,3 +1246,22 @@
         break-inside: avoid;
     }
 }
+
+/* Casilla para marcar tickets y cambiarlos juntos: 24 px de blanco al menos. */
+.ticket-select {
+    display: inline-flex;
+    flex: 0 0 auto;
+    justify-content: center;
+    align-items: center;
+
+    min-width: 24px;
+    min-height: 24px;
+}
+
+.ticket-select .form-check-input {
+    margin: 0;
+}
+
+.ticket-select-cell {
+    width: 1%;
+}

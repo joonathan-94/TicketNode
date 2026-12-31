@@ -1,0 +1,38 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+
+{% block title %}Resultado del cambio{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([("Tickets", url_for('tickets.list_tickets_page')), ("Resultado", None)]) }}
+
+    {{ page_header("Resultado del cambio", "%d cambiados, %d omitidos." % (result.changed|length, result.skipped|length)) }}
+
+    {% if result.changed %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h6">Cambiados</h2>
+                <ul class="list-unstyled mb-0">
+                    {% for ticket in result.changed %}
+                        <li><a href="{{ url_for('tickets.detail', public_id=ticket.public_id) }}">#{{ ticket.public_id }} {{ ticket.titulo }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if result.skipped %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h6">Omitidos</h2>
+                <ul class="list-unstyled mb-0">
+                    {% for skipped in result.skipped %}
+                        <li><a href="{{ url_for('tickets.detail', public_id=skipped.number) }}">#{{ skipped.number }}</a>: {{ skipped.reason }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    {% endif %}
+
+    <a class="btn btn-primary" href="{{ url_for('tickets.list_tickets_page') }}">Volver al listado</a>
+{% endblock %}

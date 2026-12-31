@@ -1,0 +1,63 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header, state_badge, priority_badge %}
+
+{% block title %}Cambiar varios tickets{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([("Tickets", url_for('tickets.list_tickets_page')), ("Cambiar varios", None)]) }}
+
+    {{ page_header("Cambiar varios tickets", "Lo que dejes en «Sin cambios» no se toca.") }}
+
+    <form class="card form-card" method="post" action="{{ url_for('tickets.bulk_apply') }}" novalidate>
+        <div class="card-body">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <h2 class="h6">{{ tickets|length }} {{ 'ticket elegido' if tickets|length == 1 else 'tickets elegidos' }}</h2>
+            <ul class="list-unstyled small mb-3">
+                {% for ticket in tickets %}
+                    <li class="mb-1">
+                        <input type="hidden" name="tickets" value="{{ ticket.id }}">
+                        <span class="text-secondary">#{{ ticket.public_id }}</span>
+                        <span class="text-break">{{ ticket.titulo }}</span>
+                        {{ state_badge(ticket.estado) }}
+                        {{ priority_badge(ticket.prioridad) }}
+                    </li>
+                {% endfor %}
+            </ul>
+
+            {% macro pick(name, label, options) %}
+                <div class="mb-3">
+                    <label class="form-label" for="bulk-{{ name }}">{{ label }}</label>
+                    <select class="form-select" id="bulk-{{ name }}" name="{{ name }}">
+                        <option value="">Sin cambios</option>
+                        {% for value, text in options %}
+                            <option value="{{ value }}" {% if chosen.get(name) == value|string %}selected{% endif %}>{{ text }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% endmacro %}
+
+            {% set group_options = [] %}
+            {% for group in groups %}{% set _ = group_options.append((group.id, group.nombre)) %}{% endfor %}
+            {% set technician_options = [] %}
+            {% for user in technicians %}{% set _ = technician_options.append((user.id, user.nombre ~ ' ' ~ user.apellido)) %}{% endfor %}
+            {% set priority_options = [] %}
+            {% for priority in priorities %}{% set _ = priority_options.append((priority.id, priority.nombre)) %}{% endfor %}
+
+            {{ pick("grupo", "Grupo", group_options) }}
+            {{ pick("tecnico", "Añadir técnico", technician_options) }}
+            {{ pick("prioridad", "Prioridad", priority_options) }}
+
+            <div class="mb-3">
+                <label class="form-label" for="bulk-motivo">Motivo</label>
+                <textarea class="form-control" id="bulk-motivo" name="motivo" rows="2" maxlength="{{ max_reason }}" aria-describedby="bulk-motivo-hint">{{ chosen.get('motivo', '') }}</textarea>
+                <div class="form-text" id="bulk-motivo-hint">Obligatorio si cambias la prioridad.</div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit">Aplicar</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('tickets.list_tickets_page') }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

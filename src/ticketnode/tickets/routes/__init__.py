@@ -9,6 +9,7 @@ archivo no cambió ninguna URL ni ningún `url_for`. Lo que comparten está en
 from . import assets as assets
 from . import assignment as assignment
 from . import attachments as attachments
+from . import bulk as bulk
 from . import comments as comments
 from . import common as common
 from . import creation as creation

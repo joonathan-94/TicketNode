@@ -1,6 +1,10 @@
 {% from "_ui_macros.html" import state_badge, priority_badge, sla_badge %}
 {% from "tickets/list/_macros.html" import requesters_summary, technicians_summary %}
 
+{% macro select_box(ticket) %}
+    <label class="ticket-select"><input class="form-check-input" type="checkbox" form="bulk-tickets" name="tickets" value="{{ ticket.id }}" aria-label="Marcar el ticket #{{ ticket.public_id }}" autocomplete="off"></label>
+{% endmacro %}
+
 {# Tabla en pantallas medianas y grandes. La primera columna reúne lo que identifica al
    ticket (número, título y categoría) para que el título tenga sitio; una barra fina del
    color de su prioridad marca cada fila. #}
@@ -9,6 +13,11 @@
         <table class="table table-hover align-middle mb-0 ticket-table">
             <thead>
                 <tr>
+                    {% if can_change_many %}
+                        <th scope="col" class="ticket-select-cell">
+                            <label class="ticket-select"><input class="form-check-input" type="checkbox" data-select-all aria-label="Marcar todos los tickets de la página" autocomplete="off" hidden></label>
+                        </th>
+                    {% endif %}
                     <th scope="col">Ticket</th>
                     <th scope="col">Estado</th>
                     <th scope="col">Prioridad</th>
@@ -26,6 +35,9 @@
             <tbody>
                 {% for ticket in pagination.items %}
                     <tr class="ticket-row ticket-row--{{ ticket.prioridad.tono }}">
+                        {% if can_change_many %}
+                            <td class="ticket-select-cell">{{ select_box(ticket) }}</td>
+                        {% endif %}
                         <td class="ticket-row__main">
                             <a
                                 class="ticket-row__link"
@@ -67,8 +79,10 @@
 {# Tarjetas en pantallas pequeñas (docs/11, UI-003). #}
 <div class="d-md-none d-flex flex-column gap-2">
     {% for ticket in pagination.items %}
+        <div class="d-flex align-items-start gap-2">
+        {% if can_change_many %}{{ select_box(ticket) }}{% endif %}
         <a
-            class="card card-body text-decoration-none text-reset ticket-card ticket-row--{{ ticket.prioridad.tono }}"
+            class="card card-body flex-grow-1 text-decoration-none text-reset ticket-card ticket-row--{{ ticket.prioridad.tono }}"
             data-row-link
             href="{{ url_for('tickets.detail', public_id=ticket.public_id) }}"
         >
@@ -97,5 +111,6 @@
                 · {{ ticket.fecha_actualizacion|local_datetime }}
             </span>
         </a>
+        </div>
     {% endfor %}
 </div>
