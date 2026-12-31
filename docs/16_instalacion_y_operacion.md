@@ -524,6 +524,12 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
+Al pasar de `v2.5.0` a `v2.6.0` conviene saber que:
+
+- **Cinco migraciones:** el paso 2 las aplica. Sin ellas la aplicación no funciona.
+- **El planificador hace más:** el respaldo automático, los avisos de primera respuesta vencida y de sobrecarga y los tickets programados necesitan `run-scheduler` corriendo.
+- **El respaldo automático** se ajusta en Administración; revisa ahí si está encendido y a qué hora.
+
 Al pasar de `v2.4.0` a `v2.5.0` conviene saber que:
 
 - **Tres migraciones** (`create_article_versions`, `add_article_type` y `add_help_articles`): el paso 2 las aplica. Sin ellas la base de conocimiento y la ayuda no funcionan.

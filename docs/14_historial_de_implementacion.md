@@ -957,6 +957,19 @@ La base de conocimiento, en cuatro entregas: saber qué decía antes cada artíc
 - **Entrega 3:** los textos de la ayuda, editables por el Administrador.
 - **Entrega 4, el cierre:** la demostración, las capturas y la versión `2.5.0`. No se ejecutó la suite completa ni se volvió a medir la escala.
 
+## Hito completado: v2.6.0
+
+```text
+v2.6.0 — Operación y colaboración
+```
+
+Ocho entregas para el día a día del equipo: que las cosas pasen solas y que no se pierdan. El detalle de cada una está en la sección 5.
+
+- **Entregas 1 a 3:** respaldo automático y avisos de primera respuesta vencida y de sobrecarga.
+- **Entrega 4:** menciones en notas internas y observadores.
+- **Entregas 5 a 7:** tickets programados, acciones masivas y registro de tiempo.
+- **Entrega 8, el cierre:** la demostración, las capturas y la versión `2.6.0`. No se ejecutó la suite completa ni se volvió a medir la escala.
+
 ---
 
 # 3. Revisión final de la fase de v0.4.0 (entrega 12)
@@ -2818,6 +2831,8 @@ La ayuda de cada pantalla estaba en el código y solo se cambiaba con una versi�
 
 `v2.5.0` se construyó en 4 entregas (PR #151 a #154): las versiones de los artículos (PR #151), las guías y runbooks (PR #152), los textos de la ayuda (PR #153) y el cierre (PR #154).
 
+`v2.6.0` se construyó en 8 entregas: el respaldo automático (PR #155), la primera respuesta vencida (PR #156), la sobrecarga (PR #157), las menciones y observadores (PR #158), los tickets programados (PR #159), las acciones masivas (PR #160), el registro de tiempo (PR #161) y el cierre. **Cinco migraciones** (en las entregas 2, 3, 4, 5 y 7) y ninguna dependencia nueva.
+
 `v2.3.0` se construyó en 7 entregas (PR #134 a #140): las ausencias (PR #134), la carga por semana (PR #135), la salud y los informes (PR #136), los portafolios (PR #137), los documentos y el registro (PR #138), las reglas y las tareas que se repiten (PR #139) y el cierre (PR #140). **Cinco migraciones** (en las entregas 1, 3, 4, 5 y 6) y ninguna dependencia nueva.
 
 `v2.2.0` se construyó en 5 entregas (PR #129 a #133): el backlog y los sprints (PR #129), las métricas del sprint (PR #130), las versiones y los errores escalados (PR #131), las métricas de flujo (PR #132) y el cierre (PR #133). **Dos migraciones** (en las entregas 1 y 3) y ninguna dependencia nueva.
@@ -2869,3 +2884,10 @@ Se marcan tickets en el listado y se les cambia el grupo, el técnico o la prior
 ### `v2.6.0`, entrega 7: registro de tiempo
 
 Cada ticket tiene su pantalla de tiempo dedicado, solo del personal (RN-292), con registros de solo añadir; el total se ve en el detalle, por técnico en los reportes y por ticket en la exportación. Una migración crea `registros_tiempo`. Siete pruebas en `tests/test_time_entries.py`.
+
+### `v2.6.0`, entrega 8: el cierre
+
+- **Demostración:** `seed-demo-tickets` suma dos tickets programados y tiempo anotado en los tickets sin cerrar.
+- **Capturas:** las 53 rehechas y tres nuevas (tickets programados, cambiar varios y tiempo dedicado), con la imagen de portada.
+- **Pruebas:** el límite por prueba sube de 2 a 4 minutos, porque la auditoría en navegador ya tarda más de uno sola.
+- **Sin suite completa ni medición de escala:** quedan para el final de `v2.8.0`.

@@ -1007,6 +1007,7 @@ Todas existen desde `v2.3.0` y están en `09_modelo_de_datos.md`, sección 13 te
 | 2026-12-28 | `v2.3.0` cerrada en siete entregas. El módulo de proyectos queda completo, y `v2.4.0` vuelve a los tickets. |
 | 2026-12-31 | `v2.4.0` cerrada en siete entregas. |
 | 2026-12-31 | `v2.5.0` cerrada en cuatro entregas. |
+| 2026-12-31 | `v2.6.0` cerrada en ocho entregas. |
 
 ---
 
