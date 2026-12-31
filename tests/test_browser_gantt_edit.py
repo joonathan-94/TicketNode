@@ -455,9 +455,11 @@ def test_stretching_a_task_with_one_date_gives_it_the_other(plan, visitor, app):
     expect(page.locator("[data-toast]")).to_contain_text("Deshacer")
     assert dates_of(app, bases) == (later(start, 1), None)
 
-    drag(page, bases, 2, edge="end")
+    # El arrastre cuenta días de calendario: si hay un fin de semana en medio, son más de dos.
+    begins, ends = later(start, 1), later(start, 3)
+    drag(page, bases, (ends - begins).days, edge="end")
     expect(row(page, bases).locator(".gantt__days")).to_have_text("3")
-    assert dates_of(app, bases) == (later(start, 1), later(start, 3))
+    assert dates_of(app, bases) == (begins, ends)
 
 
 # --- Lo que no se mueve -----------------------------------------------------------------------
