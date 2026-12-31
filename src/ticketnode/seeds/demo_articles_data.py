@@ -20,9 +20,46 @@ class DemoArticle:
     featured: bool = False
     # La clave de un ticket de demostración al que se vincula, si está cargado.
     ticket_key: str | None = None
+    # ARTICULO, GUIA o RUNBOOK (un runbook nunca es público).
+    kind: str = "ARTICULO"
 
 
 DEMO_ARTICLES = (
+    DemoArticle(
+        title="Guía: agregar la impresora de tu piso",
+        category="Impresoras",
+        author="felipe.araya",
+        published_days_ago=1,
+        kind="GUIA",
+        content=(
+            "## Síntomas\nTu impresora no aparece en la lista al imprimir.\n\n"
+            "## Precondiciones\nEstás conectado a la red de la oficina.\n\n"
+            "## Pasos\n1. Abre Configuración y entra en Impresoras.\n"
+            "2. Elige Agregar dispositivo y espera la lista.\n"
+            "3. Selecciona la impresora de tu piso.\n\n"
+            "## Verificación\nImprime una página de prueba.\n\n"
+            "## Reversión\nQuítala desde la misma pantalla."
+        ),
+    ),
+    DemoArticle(
+        title="Runbook: un puesto sin acceso a la red",
+        category="Redes",
+        author="valentina.pizarro",
+        published_days_ago=4,
+        public=False,
+        kind="RUNBOOK",
+        content=(
+            "## Síntomas\nEl equipo no navega y otros puestos sí.\n\n"
+            "## Precondiciones\nAcceso al equipo y a la consola del switch.\n\n"
+            "## Pasos\nRevisa la dirección que recibió el equipo:\n"
+            "```\nipconfig /all\n```\n"
+            "Si empieza por 169.254, pide una nueva:\n"
+            "```\nipconfig /release\nipconfig /renew\n```\n\n"
+            "## Verificación\nComprueba la puerta de enlace:\n"
+            "```\nping 192.168.1.1\n```\n\n"
+            "## Reversión\nSi nada cambia, deja el cable como estaba y anota el puerto en el ticket."
+        ),
+    ),
     DemoArticle(
         title="La impresora no imprime: qué revisar antes de pedir ayuda",
         ticket_key="impresora-no-imprime",

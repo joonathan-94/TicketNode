@@ -523,6 +523,12 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
+Al pasar de `v2.4.0` a `v2.5.0` conviene saber que:
+
+- **Tres migraciones** (`create_article_versions`, `add_article_type` y `add_help_articles`): el paso 2 las aplica. Sin ellas la base de conocimiento y la ayuda no funcionan.
+- **Cada artículo que ya existía** queda con su versión 1 y como «Artículo».
+- **El Administrador gana «Textos de la ayuda»** en Administración. La ayuda no cambia mientras no se edite.
+
 Al pasar de `v2.3.0` a `v2.4.0` conviene saber que:
 
 - **Cinco migraciones** (`add_reading_preferences_to_users`, `create_canned_replies`, `add_category_description_guide`, `add_ticket_search` y `allow_saving_ticket_views`): el paso 2 las aplica. Sin ellas la aplicación no funciona. `add_ticket_search` reescribe la tabla de tickets.

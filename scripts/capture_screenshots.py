@@ -432,6 +432,13 @@ def capture_technician(cap: Capture, password: str, shots: dict[str, Path]) -> N
     shots["history"] = cap.take(technician, "history")
 
 
+def capture_runbook(cap: Capture, password: str, shots: dict[str, Path]) -> None:
+    technician = cap.login(TECHNICIAN, password)
+    technician.goto(f"{cap.base}/knowledge?q=acceso+a+la+red")
+    technician.get_by_role("link", name="Runbook: un puesto sin acceso").click()
+    shots["runbook"] = cap.take(technician, "runbook")
+
+
 def capture_assets(cap: Capture, password: str, shots: dict[str, Path]) -> None:
     """Los activos (`v1.2.0`): el inventario y la ficha de un equipo que falla seguido."""
     technician = cap.login(TECHNICIAN, password)
@@ -621,6 +628,9 @@ def capture_admin(cap: Capture, username: str, password: str, shots: dict[str, P
     admin.goto(f"{base}/admin/audit")
     shots["audit"] = cap.take(admin, "audit")
 
+    admin.goto(f"{base}/admin/help?tema=tickets")
+    shots["help_texts"] = cap.take(admin, "help-texts")
+
 
 def capture_phone(cap: Capture, password: str, shots: dict[str, Path]) -> None:
     phone = cap.login(REQUESTER, password, PHONE, mobile=True)
@@ -656,6 +666,7 @@ def capture(cap: Capture, args) -> dict[str, Path]:
     capture_requester(cap, args.demo_password, shots)
     capture_technician(cap, args.demo_password, shots)
     capture_assets(cap, args.demo_password, shots)
+    capture_runbook(cap, args.demo_password, shots)
     capture_projects(cap, args.demo_password, shots)
     capture_planning(cap, args.demo_password, shots)
     capture_agile(cap, args.demo_password, shots)
@@ -713,6 +724,8 @@ FRAMED = (
     ("48-documento", "document", "/projects/1/documents/1"),
     ("49-regla", "rule", "/projects/2/rules/1"),
     ("50-hoja-de-ruta-oscuro", "dark_portfolio", "/projects/portfolios/1"),
+    ("52-runbook", "runbook", "/knowledge"),
+    ("53-textos-de-la-ayuda", "help_texts", "/admin/help"),
 )
 
 
