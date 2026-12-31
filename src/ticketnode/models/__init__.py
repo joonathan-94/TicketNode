@@ -97,6 +97,7 @@ from .ticket import Ticket as Ticket
 from .ticket_history import HistoryVisibility as HistoryVisibility
 from .ticket_history import TicketEvent as TicketEvent
 from .ticket_history import TicketHistory as TicketHistory
+from .ticket_recurrente import TicketRecurrente as TicketRecurrente
 from .ticket_relation import TicketRelation as TicketRelation
 from .ticket_requester import TicketRequester as TicketRequester
 from .ticket_technician import TicketTechnician as TicketTechnician

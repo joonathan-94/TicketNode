@@ -2857,3 +2857,7 @@ La carga alta ya se veía en los dashboards; ahora además se avisa al llegar (R
 ### `v2.6.0`, entrega 4: menciones y observadores
 
 `@usuario` en una nota interna avisa al personal (RN-288), y «Seguir» deja recibir los avisos de un ticket sin estar asignado (RN-289). Reutiliza la tabla de menciones y el script de las tareas; una migración crea `tickets_observadores`. Cinco pruebas en `tests/test_ticket_watchers.py`.
+
+### `v2.6.0`, entrega 5: tickets programados
+
+`/recurring-tickets` programa mantenciones que se repiten (RN-290) y el planificador crea cada ticket una vez, antes de contar las cargas. Reutiliza la cadencia, los días laborales y el formulario de las tareas que se repiten. Una migración crea `tickets_recurrentes` y dos columnas en `tickets`. Seis pruebas en `tests/test_recurring_tickets.py`.

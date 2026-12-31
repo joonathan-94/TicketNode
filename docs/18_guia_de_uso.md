@@ -178,6 +178,10 @@ Con un ticket abierto aparece **Hay novedades** cuando otra persona lo comenta o
 - **Para crearlas** (Supervisor y Administrador): **Respuestas** en el menú, o **Administración → Respuestas predefinidas**. `{solicitante}` y `{ticket}` se completan solos.
 - **Para retirar una,** desactívala: deja de ofrecerse y lo publicado no cambia.
 
+## Los tickets programados
+
+Para las mantenciones que se repiten (probar una restauración, revisar el tóner). El Supervisor entra por **Programados** en el menú y el Administrador, por **Administración → Tickets programados**: título, descripción, categoría, prioridad y cada cuánto. El planificador crea el ticket en cada fecha (tiene que estar corriendo, `run-scheduler`). **Pausar** lo detiene; **Quitar** lo borra de la lista y conserva sus tickets.
+
 ## Los reportes
 
 El personal tiene la opción **Reportes** del menú (`/reports`), con tres pestañas. Un Solicitante no tiene acceso (error 403).

@@ -3376,3 +3376,7 @@ Esta versión incorpora de forma consolidada la auditoría final del modelo en o
 ## `tickets_observadores` (`v2.6.0`, RN-289)
 
 Quién sigue un ticket: `ticket_id` y `usuario_id`, que forman la clave, sin historia. Las menciones de las notas internas (RN-288) usan la tabla `menciones` de las tareas, porque los comentarios son los mismos.
+
+## `tickets_recurrentes` (`v2.6.0`, RN-290)
+
+Un ticket programado: `titulo`, `descripcion`, `categoria_id`, `prioridad_id`, `ubicacion_id` y `grupo_id` (opcionales), la cadencia (`frecuencia`, `cada`, `dias_semana`, `dia_mes`, `fecha_inicio`, `fecha_fin`, como en `tareas_recurrentes`), `proxima_fecha`, `en_marcha` y `activo` (quitado). `tickets.recurrente_id` y `tickets.fecha_ocurrencia` dicen de cuál salió cada ticket, con un índice único parcial sobre ambas: una vez por fecha.

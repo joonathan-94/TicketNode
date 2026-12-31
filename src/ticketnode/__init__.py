@@ -43,6 +43,7 @@ from .notifications import bp as notifications_bp
 from .projects import bp as projects_bp
 from .query_params import IdConverter
 from .reassignment import bp as reassignment_bp
+from .recurring_tickets import bp as recurring_tickets_bp
 from .reports import bp as reports_bp
 from .responses import register_fetch_redirects
 from .rich_text import with_bold
@@ -141,6 +142,7 @@ def create_app(
         catalogs_bp,
         groups_bp,
         replies_bp,
+        recurring_tickets_bp,
         knowledge_bp,
         workload_bp,
         reassignment_bp,

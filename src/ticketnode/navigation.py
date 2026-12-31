@@ -212,11 +212,18 @@ MAIN_NAVIGATION = (
         active_prefixes=("replies.",),
     ),
     NavItem(
+        label="Programados",
+        endpoint="recurring_tickets.list_page",
+        icon="arrow-repeat",
+        roles=(RoleCode.SUPERVISOR,),
+        active_prefixes=("recurring_tickets.",),
+    ),
+    NavItem(
         label="Administración",
         endpoint="admin.index",
         icon="gear",
         roles=(RoleCode.ADMINISTRADOR,),
-        active_prefixes=("admin.", "users.", "catalogs.", "groups.", "sla.", "replies."),
+        active_prefixes=("admin.", "users.", "catalogs.", "groups.", "sla.", "replies.", "recurring_tickets."),
     ),
 )
 

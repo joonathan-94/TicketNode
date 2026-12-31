@@ -1,0 +1,21 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+
+{% block title %}Quitar ticket programado{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([("Tickets programados", url_for('recurring_tickets.list_page')), ("Quitar", None)]) }}
+
+    {{ page_header("Quitar ticket programado", item.titulo) }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}">
+        <div class="card-body">
+            {{ form.csrf_token }}
+            <p>Dejará de crear tickets. Los que ya creó se conservan.</p>
+            <div class="d-flex gap-2">
+                <button class="btn btn-danger" type="submit">Quitar</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('recurring_tickets.list_page') }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

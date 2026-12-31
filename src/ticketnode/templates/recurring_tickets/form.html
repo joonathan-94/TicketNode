@@ -1,0 +1,76 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import date_field, field_errors, select_field, text_field, textarea_field %}
+
+{% set heading = "Editar ticket programado" if item else "Programar un ticket" %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% macro small_number(field, label, maximum, hint) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ field.id }}">{{ label }}</label>
+        <input class="form-control{% if field.errors %} is-invalid{% endif %}" id="{{ field.id }}" name="{{ field.name }}" type="number" inputmode="numeric" min="1" max="{{ maximum }}" value="{{ field.data if field.data is not none else '' }}" aria-describedby="{{ field.id }}-hint">
+        <div class="form-text" id="{{ field.id }}-hint">{{ hint }}</div>
+        {{ field_errors(field) }}
+    </div>
+{% endmacro %}
+
+{% block content %}
+    {{ breadcrumb([("Tickets programados", url_for('recurring_tickets.list_page')), (heading, None)]) }}
+
+    {{ page_header(heading, "Lo que cambies vale para los próximos: los que ya creó no se tocan." if item else None) }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate data-recurring-form>
+        <div class="card-body">
+            {{ form.csrf_token }}
+
+            {{ text_field(form.titulo, required=True, maxlength=200, autofocus=True) }}
+            {{ textarea_field(form.descripcion, required=True, rows=4, hint="Los pasos de la mantención.") }}
+            <div class="row">
+                <div class="col-sm-6">{{ select_field(form.categoria_id, categories, placeholder="Elige", required=True) }}</div>
+                <div class="col-sm-6">{{ select_field(form.prioridad_id, priorities, placeholder="Elige", required=True) }}</div>
+                <div class="col-sm-6">{{ select_field(form.ubicacion_id, locations, placeholder="Sin ubicación") }}</div>
+                <div class="col-sm-6">{{ select_field(form.grupo_id, groups, placeholder="Sin grupo") }}</div>
+            </div>
+
+            <h2 class="h6 border-top pt-3 mb-3">Cuándo</h2>
+            {{ select_field(form.frecuencia, frequencies, placeholder="Elige", required=True) }}
+
+            <div class="row">
+                <div class="col-sm-6" data-shown-for="SEMANAL MENSUAL">
+                    {{ small_number(form.cada, "Cada cuántas semanas o meses", max_every, "Con 1, todas las semanas o todos los meses.") }}
+                </div>
+                <div class="col-sm-6" data-shown-for="MENSUAL">
+                    {{ small_number(form.dia_mes, "Qué día del mes", 31, "Con 31, el último de cada mes.") }}
+                </div>
+            </div>
+
+            <fieldset class="mb-3" data-shown-for="SEMANAL">
+                <legend class="form-label fs-6">Qué días de la semana</legend>
+                <div class="d-flex flex-wrap gap-3">
+                    {% for number, name in weekdays %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dias_semana-{{ number }}" name="dias_semana" value="{{ number }}" {% if number in (form.dias_semana.data or []) %}checked{% endif %}>
+                            <label class="form-check-label" for="dias_semana-{{ number }}">{{ name }}</label>
+                        </div>
+                    {% endfor %}
+                </div>
+                {{ field_errors(form.dias_semana) }}
+            </fieldset>
+
+            <div class="row">
+                <div class="col-sm-6">{{ date_field(form.fecha_inicio) }}</div>
+                <div class="col-sm-6">{{ date_field(form.fecha_fin, hint="Opcional.") }}</div>
+            </div>
+            <p class="small text-secondary">Si la fecha cae en un día no laboral, se crea el siguiente que lo sea. Se crea aunque el anterior siga abierto.</p>
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if item else 'Programar' }}</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('recurring_tickets.list_page') }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/projects/recurring-form.js') }}"></script>
+{% endblock %}

@@ -7,7 +7,7 @@ tareas de esta fase son consultas a la base de datos que se pueden repetir sin r
 o en un bucle simple que se deja en un proceso aparte, con el mismo código que la
 aplicación web y la misma base de datos.
 
-Hay once tareas:
+Hay doce tareas:
 
 - **Avisos de SLA** (`run_sla_notices`): cuando un período de SLA en marcha alcanza su
   umbral de aviso o vence, avisa **una sola vez** a quien corresponde
@@ -16,6 +16,8 @@ Hay once tareas:
   período (`fecha_aviso_umbral_enviado` y `fecha_aviso_vencimiento_enviado`).
 - **Primera respuesta vencida** (`run_response_notices`, RN-286): avisa una sola vez de un
   ticket sin respuesta cuyo plazo pasó, y lo deja en el historial (`RESPUESTA_VENCIDA`).
+- **Tickets programados** (`run_recurring_tickets`, RN-290): crea los que tocan hoy, cada uno
+  en su transacción.
 - **Carga alta** (`run_overload_notices`, RN-287): avisa a quien acaba de llegar al umbral de
   tickets activos y a sus Supervisores; no vuelve a avisar hasta que haya bajado.
 - **Cierre automático** (`run_auto_close`): cierra los tickets `Resuelto` que nadie
@@ -85,6 +87,7 @@ from .notifications.events import (
 )
 from .projects.raid import claim_raid_reviews
 from .projects.status_updates import claim_status_pending
+from .recurring_tickets.service import create_due_ticket, due_tickets
 from .retention import run_retention
 from .security.authorization import RESOLVED_STATE
 from .sla.periods import current_time, has_staff_reply, sla_enabled
@@ -118,6 +121,8 @@ class SchedulerResult:
     closed: int = 0
     # Tickets avisados porque venció su primera respuesta.
     responses: int = 0
+    # Tickets creados por estar programados.
+    scheduled_tickets: int = 0
     # Personas avisadas por su carga alta.
     overloaded: int = 0
     failures: int = 0
@@ -351,6 +356,29 @@ def run_response_notices(now: datetime | None = None) -> tuple[int, int]:
         sent += done
 
     return sent, failures
+
+
+# --- Tickets programados ------------------------------------------------------
+
+
+def run_recurring_tickets(now: datetime | None = None) -> tuple[int, int]:
+    """Crea los tickets programados que tocan hoy. Devuelve cuántos y cuántos fallaron."""
+    today = local_day(now or current_time())
+    created = failures = 0
+
+    for item_id in due_tickets(today):
+        try:
+            ticket = create_due_ticket(item_id, today)
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            failures += 1
+            logger.exception("No se pudo crear el ticket programado %s.", item_id)
+            continue
+
+        created += ticket is not None
+
+    return created, failures
 
 
 # --- Carga alta ---------------------------------------------------------------
@@ -610,6 +638,8 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
     now = now or current_time()
     notices, notice_failures = run_sla_notices(now)
     responses, response_failures = run_response_notices(now)
+    # Antes de los avisos: un ticket nuevo ya cuenta en la carga.
+    scheduled_tickets, ticket_failures = run_recurring_tickets(now)
     overloaded, overload_failures = run_overload_notices(now)
     closed, close_failures = run_auto_close(now)
     assets, asset_failures = run_asset_notices(now)
@@ -627,11 +657,13 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
         closed=closed,
         responses=responses,
         overloaded=overloaded,
+        scheduled_tickets=scheduled_tickets,
         failures=sum(
             (
                 notice_failures,
                 response_failures,
                 overload_failures,
+                ticket_failures,
                 close_failures,
                 asset_failures,
                 task_failures,
