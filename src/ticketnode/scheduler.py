@@ -7,13 +7,15 @@ tareas de esta fase son consultas a la base de datos que se pueden repetir sin r
 o en un bucle simple que se deja en un proceso aparte, con el mismo código que la
 aplicación web y la misma base de datos.
 
-Hay nueve tareas:
+Hay diez tareas:
 
 - **Avisos de SLA** (`run_sla_notices`): cuando un período de SLA en marcha alcanza su
   umbral de aviso o vence, avisa **una sola vez** a quien corresponde
   (`notifications/events.py`) y, al vencer, deja el incumplimiento registrado en el
   historial del ticket (`SLA_VENCIDO`, RN-91). La marca de «ya avisado» está en el propio
   período (`fecha_aviso_umbral_enviado` y `fecha_aviso_vencimiento_enviado`).
+- **Primera respuesta vencida** (`run_response_notices`, RN-286): avisa una sola vez de un
+  ticket sin respuesta cuyo plazo pasó, y lo deja en el historial (`RESPUESTA_VENCIDA`).
 - **Cierre automático** (`run_auto_close`): cierra los tickets `Resuelto` que nadie
   validó en `AUTO_CLOSE_HOURS` horas (`tickets/lifecycle.py`, `close_automatically`).
 - **Avisos de activos** (`run_asset_notices`): la vida útil cumplida y la garantía por vencer
@@ -72,6 +74,7 @@ from .notifications.events import (
     notify_assets_warranty_due,
     notify_backup_failed,
     notify_raid_reviews,
+    notify_response_overdue,
     notify_sla_breach,
     notify_sla_warning,
     notify_status_pending,
@@ -81,7 +84,7 @@ from .projects.raid import claim_raid_reviews
 from .projects.status_updates import claim_status_pending
 from .retention import run_retention
 from .security.authorization import RESOLVED_STATE
-from .sla.periods import current_time, sla_enabled
+from .sla.periods import current_time, has_staff_reply, sla_enabled
 from .system.heartbeat import record_heartbeat
 from .tasks import automation
 from .tasks.due import claim_due_soon, claim_overdue
@@ -109,6 +112,8 @@ class SchedulerResult:
     warnings: int = 0
     breaches: int = 0
     closed: int = 0
+    # Tickets avisados porque venció su primera respuesta.
+    responses: int = 0
     failures: int = 0
     # Activos avisados por su vida útil o su garantía.
     assets: int = 0
@@ -262,6 +267,84 @@ def run_sla_notices(now: datetime | None = None) -> tuple[SlaNoticeResult, int]:
             warnings += 1
 
     return SlaNoticeResult(warnings, breaches), failures
+
+
+# --- Primera respuesta vencida ------------------------------------------------
+
+
+def _response_due(now: datetime) -> tuple:
+    return (
+        PeriodoSla.fecha_fin.is_(None),
+        PeriodoSla.fecha_vencimiento_respuesta <= now,
+        PeriodoSla.fecha_aviso_respuesta_enviado.is_(None),
+        ~has_staff_reply(PeriodoSla.ticket_id),
+    )
+
+
+def _send_response_notice(period_id: int, now: datetime) -> bool:
+    """Avisa si el ticket sigue sin respuesta. No hace commit."""
+    ticket_id = db.session.scalar(
+        db.select(PeriodoSla.ticket_id).where(PeriodoSla.id == period_id)
+    )
+
+    if ticket_id is None:
+        return False
+
+    ticket = db.session.get(Ticket, ticket_id)
+    # El ticket primero, como en los demás avisos de SLA (ver `_send_notice`).
+    lock_ticket(ticket)
+    period = db.session.scalar(
+        db.select(PeriodoSla)
+        .where(PeriodoSla.id == period_id, *_response_due(now))
+        .execution_options(populate_existing=True)
+    )
+
+    if period is None:
+        return False
+
+    notify_response_overdue(ticket)
+    record_ticket_event(
+        ticket,
+        TicketEvent.RESPUESTA_VENCIDA,
+        actor=None,
+        detail="Venció el plazo de la primera respuesta.",
+        context={
+            "periodo_id": period.id,
+            "objetivo_minutos": period.tiempo_objetivo_respuesta_minutos,
+            "vencimiento": period.fecha_vencimiento_respuesta.isoformat(),
+        },
+    )
+    period.fecha_aviso_respuesta_enviado = now
+
+    return True
+
+
+def run_response_notices(now: datetime | None = None) -> tuple[int, int]:
+    """Avisa de las primeras respuestas vencidas. Devuelve cuántas y cuántas fallaron."""
+    if not sla_enabled():
+        return 0, 0
+
+    now = now or current_time()
+    pending = list(
+        db.session.scalars(
+            db.select(PeriodoSla.id).where(*_response_due(now)).order_by(PeriodoSla.id)
+        )
+    )
+    sent = failures = 0
+
+    for period_id in pending:
+        try:
+            done = _send_response_notice(period_id, now)
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            failures += 1
+            logger.exception("No se pudo avisar de la primera respuesta del período %s.", period_id)
+            continue
+
+        sent += done
+
+    return sent, failures
 
 
 # --- Cierre automático ----------------------------------------------------------
@@ -500,6 +583,7 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
     forget_cached_settings()
     now = now or current_time()
     notices, notice_failures = run_sla_notices(now)
+    responses, response_failures = run_response_notices(now)
     closed, close_failures = run_auto_close(now)
     assets, asset_failures = run_asset_notices(now)
     tasks, task_failures = run_task_notices(now)
@@ -514,9 +598,11 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
         warnings=notices.warnings,
         breaches=notices.breaches,
         closed=closed,
+        responses=responses,
         failures=sum(
             (
                 notice_failures,
+                response_failures,
                 close_failures,
                 asset_failures,
                 task_failures,

@@ -75,6 +75,9 @@ def _report(result: SchedulerResult) -> None:
         f"Errores: {result.failures}."
     )
 
+    if result.responses:
+        click.echo(f"Primeras respuestas vencidas: {result.responses}.")
+
     if result.assets:
         click.echo(f"Avisos de activos: {result.assets}.")
 

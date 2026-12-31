@@ -112,6 +112,8 @@ RULES: tuple[NotificationRule, ...] = (
     ),
     NotificationRule(E.SLA_VENCIDO, T, "El SLA de un ticket asignado vence."),
     NotificationRule(E.SLA_VENCIDO, V, "El SLA de un ticket de su grupo vence."),
+    NotificationRule(E.SLA_RESPUESTA_VENCIDA, T, "Un ticket asignado sigue sin primera respuesta."),
+    NotificationRule(E.SLA_RESPUESTA_VENCIDA, V, "Un ticket de su grupo sigue sin primera respuesta."),
     NotificationRule(
         E.SLA_PRIORIDAD_BAJADA, V, "Se baja la prioridad de un ticket con el SLA en riesgo."
     ),

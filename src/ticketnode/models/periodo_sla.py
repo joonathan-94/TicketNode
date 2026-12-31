@@ -190,6 +190,12 @@ class PeriodoSla(db.Model):
         nullable=True,
     )
 
+    # Lo mismo con la primera respuesta vencida (RN-286).
+    fecha_aviso_respuesta_enviado: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
     # Quién provocó el cambio que abrió este período (el que cambió la prioridad
     # o el estado) y por qué. NULL en el período que abre la creación del ticket.
     usuario_cambio_id: Mapped[int | None] = mapped_column(

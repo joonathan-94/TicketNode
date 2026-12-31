@@ -81,6 +81,10 @@ class SlaMode(StrEnum):
     STOPPED = "detenido"
 
 
+# Cuándo se envió cada aviso: umbral, vencimiento y primera respuesta.
+_Notified = tuple[datetime | None, datetime | None, datetime | None]
+
+
 @dataclass(frozen=True)
 class _Terms:
     """Las condiciones que se copian a un período nuevo."""
@@ -162,18 +166,33 @@ def first_response_at(ticket_id: int) -> datetime | None:
     return first_responses([ticket_id]).get(ticket_id)
 
 
+def _is_staff_reply():
+    """Qué comentarios cuentan como respuesta (con su autor y su rol unidos)."""
+    return (
+        Comment.tipo == CommentType.PUBLICO.value,
+        Comment.activo.is_(True),
+        Role.codigo.in_([role.value for role in STAFF_ROLES]),
+    )
+
+
+def has_staff_reply(ticket_id):
+    """La condición SQL «este ticket ya tiene su primera respuesta»."""
+    return (
+        db.select(Comment.id)
+        .join(User, User.id == Comment.autor_usuario_id)
+        .join(Role, Role.id == User.rol_id)
+        .where(Comment.ticket_id == ticket_id, *_is_staff_reply())
+        .exists()
+    )
+
+
 def first_responses(ticket_ids: Iterable[int]) -> dict[int, datetime]:
     """La primera respuesta de cada ticket que ya la tiene, en una sola consulta."""
     rows = db.session.execute(
         db.select(Comment.ticket_id, func.min(Comment.fecha_creacion))
         .join(User, User.id == Comment.autor_usuario_id)
         .join(Role, Role.id == User.rol_id)
-        .where(
-            Comment.ticket_id.in_(list(ticket_ids)),
-            Comment.tipo == CommentType.PUBLICO.value,
-            Comment.activo.is_(True),
-            Role.codigo.in_([role.value for role in STAFF_ROLES]),
-        )
+        .where(Comment.ticket_id.in_(list(ticket_ids)), *_is_staff_reply())
         .group_by(Comment.ticket_id)
     ).all()
 
@@ -235,12 +254,16 @@ def reconcile(
     open_period = _open_period(ticket_id)
     last = open_period or _last_period(ticket_id)
 
-    notified: tuple[datetime | None, datetime | None] = (None, None)
+    notified: _Notified = (None, None, None)
 
     if last is not None and last.prioridad_id == priority_id:
         # Misma prioridad: las condiciones no cambian, ni lo ya avisado.
         terms = _Terms.of_period(last)
-        notified = (last.fecha_aviso_umbral_enviado, last.fecha_aviso_vencimiento_enviado)
+        notified = (
+            last.fecha_aviso_umbral_enviado,
+            last.fecha_aviso_vencimiento_enviado,
+            last.fecha_aviso_respuesta_enviado,
+        )
     else:
         policy = _active_policy(priority_id)
         terms = None if policy is None else _Terms.of_policy(policy)
@@ -285,12 +308,12 @@ def _open(
     now: datetime,
     actor_id: int | None,
     reason: str | None,
-    notified: tuple[datetime | None, datetime | None] = (None, None),
+    notified: _Notified = (None, None, None),
 ) -> PeriodoSla:
     """Abre un período con lo que le queda al ticket de sus objetivos.
 
-    `notified` son los avisos de umbral y de vencimiento que el planificador ya
-    envió con las mismas condiciones (ver `PeriodoSla.fecha_aviso_umbral_enviado`).
+    `notified` son los avisos de umbral, de vencimiento y de primera respuesta que el
+    planificador ya envió con las mismas condiciones (ver `PeriodoSla.fecha_aviso_umbral_enviado`).
     """
     resolved = resolve_work_calendar()
     consumed = accumulated_seconds(ticket_id)
@@ -330,6 +353,7 @@ def _open(
         fecha_umbral_aviso=warning_due,
         fecha_aviso_umbral_enviado=notified[0],
         fecha_aviso_vencimiento_enviado=notified[1],
+        fecha_aviso_respuesta_enviado=notified[2],
         usuario_cambio_id=actor_id,
         motivo_cambio=reason,
     )

@@ -1865,7 +1865,7 @@ Aplica RN-58, RN-59 y RN-91 en la implementación de `v0.5.0` (entrega 8). Lo ej
 * **A quién se avisa del cierre.** A los solicitantes vigentes y a los técnicos asignados («Ticket cerrado automáticamente»), sin nombrar a nadie ni el motivo interno.
 * **Configuración.** `AUTO_CLOSE_HOURS` y `SCHEDULER_INTERVAL_SECONDS` son variables de entorno (enteros mayores que cero; la aplicación no arranca con otro valor) hasta que la configuración administrable de `v0.7.0` (RN-58) las reemplace.
 
-**Fuera de esta entrega:** las excepciones de SLA (RF-083) y los avisos de la *primera respuesta* vencida. Ambas cosas quedaron **fuera del MVP** (decisiones 5 y 2 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)): las excepciones de SLA pasan a EVO-33 y los avisos de la primera respuesta vencida no tienen destino previsto.
+**Fuera de esta entrega:** las excepciones de SLA (RF-083) y los avisos de la *primera respuesta* vencida. Ambas cosas quedaron **fuera del MVP** (decisiones 5 y 2 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)): las excepciones de SLA pasan a EVO-33 y los avisos de la primera respuesta vencida no tenían destino previsto; llegaron en `v2.6.0` (RN-286).
 
 ---
 
@@ -2896,6 +2896,14 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * Lo crea el planificador, **uno al día**. Toca cuando, desde la última vez que dio esa hora, no hubo ni un respaldo (de cualquier origen) ni un intento automático: si el planificador no estaba en marcha, respalda al arrancar.
 * Un intento fallido no se repite hasta el día siguiente. Avisa a los Administradores y «Estado del sistema» lo muestra hasta que haya un respaldo posterior.
 * Queda en la auditoría como cualquier respaldo, marcado como automático. La retención de respaldos (RN-183) es la de siempre.
+
+## RN-286 — Primera respuesta vencida (`v2.6.0`)
+
+* El planificador avisa **una sola vez** de un ticket en trabajo cuyo plazo de primera respuesta pasó y que no tiene respuesta (un comentario público visible del personal). Uno respondido, aunque tarde, no se avisa.
+* Lo reciben los técnicos asignados y los Supervisores del grupo (o todos), como el SLA vencido. Cada uno de los dos avisos se puede apagar. El Solicitante nunca.
+* Queda en el historial del ticket, solo para el personal.
+* La marca se hereda entre períodos de la misma prioridad; un cambio de prioridad es un plazo nuevo. Con el SLA apagado no se avisa.
+* Al actualizar, lo que ya estaba vencido no se avisa.
 
 ---
 
