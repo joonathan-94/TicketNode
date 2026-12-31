@@ -210,6 +210,7 @@ Solo `SECRET_KEY` y `DATABASE_URL` son obligatorias para arrancar la aplicación
 | `RETENTION_DELETED_FILES_ENABLED` y `RETENTION_DELETED_FILES_DAYS` | `false` y `90` | Si se borra del disco el archivo de un adjunto eliminado, y cuántos días después. |
 | `RETENTION_ABSENCES_ENABLED` y `RETENTION_ABSENCES_DAYS` | `false` y `365` | Si se eliminan las ausencias del personal que ya terminaron o se anularon, y cuántos días después (al menos 30). |
 | `RETENTION_BACKUPS_ENABLED` y `RETENTION_BACKUPS_KEEP` | `false` y `14` | Si se eliminan los respaldos más antiguos, y cuántos de los más recientes se conservan. |
+| `BACKUP_AUTO_ENABLED` y `BACKUP_AUTO_HOUR` | `false` y `2` | Si el planificador crea un respaldo cada día, y desde qué hora (0 a 23, en `APP_TIMEZONE`). Se puede cambiar desde Administración → Carga y planificador. |
 | `SCHEDULER_HEARTBEAT_FILE` | `instance/scheduler-heartbeat.json` | Dónde deja el planificador la hora de su última pasada, que muestra **Estado del sistema**. |
 | `LOG_DIR` | `instance/logs` | Carpeta de los archivos de log. |
 | `COMMENT_EDIT_WINDOW_MINUTES` | `30` | Minutos durante los que el autor de un comentario puede editarlo o eliminarlo (el Supervisor y el Administrador pueden siempre). Debe ser mayor que cero. |
@@ -411,7 +412,7 @@ Abre esa dirección en el navegador e inicia sesión con el Administrador que cr
 
 ## Ejecutar el planificador
 
-Los avisos de SLA («próximo a vencer» y «vencido»), el cierre automático de los tickets Resueltos que nadie valida, los avisos de los activos (vida útil cumplida y garantía por vencer), los de las tareas de un proyecto (por vencer y vencidas), los de lo que toca revisar en el registro de un proyecto, el recordatorio semanal de contar cómo va cada proyecto de equipo, las tareas que se repiten y las reglas de lo que vence los hace un proceso aparte, `run-scheduler`: **la aplicación web no los hace sola**. Es un comando de TicketNode, sin instalar nada más. Ábrelo en **otra terminal**, con el entorno virtual activado y desde la raíz del proyecto, y déjalo abierto mientras uses TicketNode:
+Los avisos de SLA («próximo a vencer» y «vencido»), el cierre automático de los tickets Resueltos que nadie valida, los avisos de los activos (vida útil cumplida y garantía por vencer), los de las tareas de un proyecto (por vencer y vencidas), los de lo que toca revisar en el registro de un proyecto, el recordatorio semanal de contar cómo va cada proyecto de equipo, las tareas que se repiten, las reglas de lo que vence y el respaldo automático los hace un proceso aparte, `run-scheduler`: **la aplicación web no los hace sola**. Es un comando de TicketNode, sin instalar nada más. Ábrelo en **otra terminal**, con el entorno virtual activado y desde la raíz del proyecto, y déjalo abierto mientras uses TicketNode:
 
 ```bash
 python -m flask --app src.ticketnode run-scheduler

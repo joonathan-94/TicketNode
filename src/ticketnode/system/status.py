@@ -23,6 +23,7 @@ from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
 from .. import settings
 from ..backups.package import Signature, list_backups
+from ..backups.scheduled import last_failure
 from ..configuration import initial_value, value_of
 from ..extensions import db
 from ..formatting import format_size, local_datetime
@@ -233,16 +234,45 @@ def _storage() -> Component:
     return Component("Almacenamiento", Health.BIEN, "Hay espacio en disco.", details)
 
 
+def _automatic_backup(latest_created: datetime | None) -> tuple[str, str | None]:
+    """Cómo está el respaldo automático: el texto del dato y, si su último intento falló y no
+    hubo después ningún respaldo, el aviso. Sin base de datos solo se dice que no se sabe."""
+    try:
+        if not value_of(settings.BACKUP_AUTO_ENABLED):
+            return "Desactivado", None
+
+        schedule = f"Cada día desde las {value_of(settings.BACKUP_AUTO_HOUR):02d}:00"
+        failure = last_failure()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return "No se pudo consultar", None
+
+    if failure is None or (latest_created is not None and latest_created >= failure.fecha_hora):
+        return schedule, None
+
+    return schedule, f"El respaldo automático falló el {local_datetime(failure.fecha_hora)}."
+
+
 def _backups(now: datetime) -> Component:
     config = current_app.config
     backups = list_backups(Path(config["BACKUPS_DIR"]), config["SECRET_KEY"])
+    latest = backups[0] if backups else None
+    automatic, failure = _automatic_backup(latest.created_at if latest else None)
 
-    if not backups:
-        return Component("Respaldos", Health.ATENCION, "Todavía no hay respaldos: crea uno con «backup-create».")
+    if latest is None:
+        summary = failure or "Todavía no hay respaldos: crea uno con «backup-create»."
+        return Component("Respaldos", Health.ATENCION, summary, [("Automático", automatic)])
 
-    latest = backups[0]
     created = latest.created_at
-    details = [("Último", latest.name), ("Tamaño", format_size(latest.size)), ("Respaldos guardados", str(len(backups)))]
+    details = [
+        ("Último", latest.name),
+        ("Tamaño", format_size(latest.size)),
+        ("Respaldos guardados", str(len(backups))),
+        ("Automático", automatic),
+    ]
+
+    if failure is not None:
+        return Component("Respaldos", Health.ATENCION, failure, details)
 
     if latest.manifest is None or created is None:
         return Component("Respaldos", Health.ATENCION, "El último respaldo no se puede leer.", details)

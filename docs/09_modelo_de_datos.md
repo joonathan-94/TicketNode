@@ -2280,6 +2280,8 @@ La definición de cada parámetro numérico (su clave, su variable de entorno, s
 | `retencion.ausencias_dias` | `RETENTION_ABSENCES_DAYS` | 365 | 30 a 3650 |
 | `retencion.respaldos_habilitada` | `RETENTION_BACKUPS_ENABLED` | `false` | `true` o `false` |
 | `retencion.respaldos_conservados` | `RETENTION_BACKUPS_KEEP` | 14 | 1 a 1000 |
+| `respaldos.automatico` | `BACKUP_AUTO_ENABLED` | `false` | `true` o `false` |
+| `respaldos.hora` | `BACKUP_AUTO_HOUR` | 2 | 0 a 23 |
 
 Las unidades son las del código (el período de reapertura es en días y el cierre automático en horas corridas), no las que sugería el diseño inicial (`reapertura.periodo_horas`, `cierre.validacion_horas`).
 

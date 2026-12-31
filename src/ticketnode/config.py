@@ -111,6 +111,8 @@ class Config:
     RETENTION_ABSENCES_DAYS = settings.RETENTION_ABSENCES_DAYS.from_environment()
     RETENTION_BACKUPS_ENABLED = settings.RETENTION_BACKUPS_ENABLED.from_environment()
     RETENTION_BACKUPS_KEEP = settings.RETENTION_BACKUPS_KEEP.from_environment()
+    BACKUP_AUTO_ENABLED = settings.BACKUP_AUTO_ENABLED.from_environment()
+    BACKUP_AUTO_HOUR = settings.BACKUP_AUTO_HOUR.from_environment()
 
     # Raíz del almacenamiento de adjuntos. Si no se define, `instance/uploads`.
     UPLOADS_DIR = os.getenv("UPLOADS_DIR")

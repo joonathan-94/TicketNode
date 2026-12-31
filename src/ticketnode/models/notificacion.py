@@ -59,6 +59,7 @@ class NotificationEvent(StrEnum):
     RAID_ASIGNADO = "RAID_ASIGNADO"
     RAID_POR_REVISAR = "RAID_POR_REVISAR"
     AVISO_DE_REGLA = "AVISO_DE_REGLA"
+    RESPALDO_FALLIDO = "RESPALDO_FALLIDO"
 
 
 NOTIFICATION_EVENT_LABELS = {
@@ -92,6 +93,7 @@ NOTIFICATION_EVENT_LABELS = {
     NotificationEvent.RAID_ASIGNADO: "Riesgo o decisión a cargo",
     NotificationEvent.RAID_POR_REVISAR: "Riesgo o decisión por revisar",
     NotificationEvent.AVISO_DE_REGLA: "Aviso de una regla",
+    NotificationEvent.RESPALDO_FALLIDO: "Respaldo automático fallido",
 }
 
 # Icono de Bootstrap Icons de cada evento (docs/11, sección 12).
@@ -126,6 +128,7 @@ NOTIFICATION_EVENT_ICONS = {
     NotificationEvent.RAID_ASIGNADO: "shield-exclamation",
     NotificationEvent.RAID_POR_REVISAR: "calendar-event",
     NotificationEvent.AVISO_DE_REGLA: "lightning",
+    NotificationEvent.RESPALDO_FALLIDO: "database-exclamation",
 }
 
 # Los avisos de activos: sin un activo concreto, son de varios a la vez.

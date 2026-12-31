@@ -282,6 +282,11 @@ RETENTION_BACKUPS_KEEP = IntSetting(
     "RETENTION_BACKUPS_KEEP", "retencion.respaldos_conservados", 14, maximum=1000
 )
 
+# El respaldo automático del planificador (`backups/scheduled.py`, RN-285): nace apagado, y la
+# hora es la de `APP_TIMEZONE`.
+BACKUP_AUTO_ENABLED = BoolSetting("BACKUP_AUTO_ENABLED", "respaldos.automatico", False)
+BACKUP_AUTO_HOUR = IntSetting("BACKUP_AUTO_HOUR", "respaldos.hora", 2, minimum=0, maximum=23)
+
 # Conexión con PostgreSQL (`database.py`). No son administrables: el motor de la base se crea
 # una sola vez al iniciar, así que solo se leen del entorno (no tienen clave en la tabla ni
 # pantalla) y cambiarlos pide reiniciar.
@@ -331,6 +336,7 @@ BOOL_SETTINGS: tuple[BoolSetting, ...] = (
     RETENTION_DELETED_FILES_ENABLED,
     RETENTION_ABSENCES_ENABLED,
     RETENTION_BACKUPS_ENABLED,
+    BACKUP_AUTO_ENABLED,
 )
 
 INT_SETTINGS: tuple[IntSetting, ...] = (
@@ -365,6 +371,7 @@ INT_SETTINGS: tuple[IntSetting, ...] = (
     RETENTION_DELETED_FILES_DAYS,
     RETENTION_ABSENCES_DAYS,
     RETENTION_BACKUPS_KEEP,
+    BACKUP_AUTO_HOUR,
 )
 
 

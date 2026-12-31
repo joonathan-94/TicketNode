@@ -94,10 +94,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/v250-closing
+feature/automatic-backup
 ```
 
-El cierre de `v2.5.0`: la versión, las 53 capturas y la documentación. Las tres entregas anteriores ya están en `main` (PR #151 a #153).
+La entrega 1 de `v2.6.0`: el respaldo automático.
 
 ## Identidad visual
 
@@ -568,7 +568,7 @@ No deben versionarse:
 
 La configuración utiliza variables de entorno cargadas mediante `python-dotenv`.
 
-Los 25 parámetros numéricos (sesión, autenticación, comentarios, reapertura, cierre automático, bloqueo de edición, planificador, carga de trabajo, adjuntos, duplicados y activos) y los 4 interruptores (SLA, cierre automático, ubicación obligatoria y proyectos) se definen una sola vez en `src/ticketnode/settings.py` (nombre, clave de la tabla `configuracion`, valor por defecto y rango) y `create_app` los valida todos al iniciar. Las variables de entorno son su valor inicial: rigen mientras el Administrador no elija otro valor en la tabla `configuracion` (`v0.7.0`, entrega 2), y el código siempre lee con `value_of` (ver «Configuración administrable» en `docs/14_historial_de_implementacion.md`, sección 5).
+Los 32 parámetros numéricos (sesión, autenticación, comentarios, reapertura, cierre automático, bloqueo de edición, planificador, carga de trabajo, adjuntos, duplicados, activos, proyectos, retención y respaldos) y los 10 interruptores (SLA, cierre automático, ubicación obligatoria, proyectos, las cinco políticas de retención y el respaldo automático) se definen una sola vez en `src/ticketnode/settings.py` (nombre, clave de la tabla `configuracion`, valor por defecto y rango) y `create_app` los valida todos al iniciar. Las variables de entorno son su valor inicial: rigen mientras el Administrador no elija otro valor en la tabla `configuracion` (`v0.7.0`, entrega 2), y el código siempre lee con `value_of` (ver «Configuración administrable» en `docs/14_historial_de_implementacion.md`, sección 5).
 
 Variables principales:
 
@@ -609,6 +609,8 @@ RETENTION_ABSENCES_ENABLED
 RETENTION_ABSENCES_DAYS
 RETENTION_BACKUPS_ENABLED
 RETENTION_BACKUPS_KEEP
+BACKUP_AUTO_ENABLED
+BACKUP_AUTO_HOUR
 DUPLICATE_WINDOW_DAYS
 DUPLICATE_MIN_WORDS
 ASSET_REVIEW_TICKETS

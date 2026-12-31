@@ -12,6 +12,7 @@ from pathlib import Path
 from flask import abort, current_app, render_template
 from sqlalchemy import select
 
+from .. import settings
 from ..audit import AuditAction
 from ..audit.labels import action_label
 from ..backups.package import (
@@ -20,6 +21,7 @@ from ..backups.package import (
     leftover_temporaries,
     list_backups,
 )
+from ..configuration import value_of
 from ..extensions import db
 from ..models import AdminAuditLog
 from ..security import admin_only, can_view_system, current_actor
@@ -77,6 +79,8 @@ def backups():
         folder=folder,
         leftovers=leftover_temporaries(folder),
         events=_recent_backup_events(),
+        automatic=value_of(settings.BACKUP_AUTO_ENABLED),
+        automatic_hour=value_of(settings.BACKUP_AUTO_HOUR),
         now=datetime.now(UTC),
         ago=ago,
         action_label=action_label,

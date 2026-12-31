@@ -326,13 +326,14 @@ def record_backup_event(action: AuditAction, result: AuditResult, detail: str, v
     return True
 
 
-def create_backup(*, now: datetime | None = None) -> BackupResult:
+def create_backup(*, now: datetime | None = None, automatic: bool = False) -> BackupResult:
     """Crea un respaldo en `BACKUPS_DIR` y lo registra en la auditoría.
 
     Lanza `BackupError` si no se pudo; el intento fallido también queda en la auditoría.
     """
     moment = (now or datetime.now(UTC)).astimezone(UTC).replace(microsecond=0)
     name = backup_name(moment)
+    origin = {"automatico": True} if automatic else {}
 
     try:
         result = _create(moment)
@@ -347,7 +348,7 @@ def create_backup(*, now: datetime | None = None) -> BackupResult:
             current_app.logger.exception("Fallo de la base de datos al crear un respaldo.")
             message = "No se pudo leer la base de datos (el detalle está en el log)."
 
-        record_backup_event(AuditAction.RESPALDO_CREADO, AuditResult.FALLIDO, name, {"archivo": name, "error": message[:MAX_ERROR_LENGTH]})
+        record_backup_event(AuditAction.RESPALDO_CREADO, AuditResult.FALLIDO, name, {"archivo": name, "error": message[:MAX_ERROR_LENGTH], **origin})
         raise BackupError(message) from error
 
     content = result.manifest["contenido"]
@@ -364,6 +365,7 @@ def create_backup(*, now: datetime | None = None) -> BackupResult:
             "adjuntos": content["adjuntos_copiados"],
             "adjuntos_faltantes": len(notices["adjuntos_faltantes"]),
             "adjuntos_alterados": len(notices["adjuntos_alterados"]),
+            **origin,
         },
     )
     current_app.logger.info("Respaldo creado: %s (%s bytes).", result.path, result.size)

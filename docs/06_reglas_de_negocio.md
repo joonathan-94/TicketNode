@@ -2890,6 +2890,13 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * Se guarda como artículos de tipo Ayuda, con sus versiones (RN-278) y su auditoría. Restaurar el original es otra versión.
 * No aparece en la base de conocimiento, sus búsquedas ni sus sugerencias, y no se vincula a tickets.
 
+## RN-285 — Respaldo automático (`v2.6.0`)
+
+* Nace desactivado. El Administrador lo enciende y elige la hora (0 a 23, en la zona de la aplicación).
+* Lo crea el planificador, **uno al día**. Toca cuando, desde la última vez que dio esa hora, no hubo ni un respaldo (de cualquier origen) ni un intento automático: si el planificador no estaba en marcha, respalda al arrancar.
+* Un intento fallido no se repite hasta el día siguiente. Avisa a los Administradores y «Estado del sistema» lo muestra hasta que haya un respaldo posterior.
+* Queda en la auditoría como cualquier respaldo, marcado como automático. La retención de respaldos (RN-183) es la de siempre.
+
 ---
 
 # 24. Auditoría administrativa

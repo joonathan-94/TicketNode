@@ -180,7 +180,7 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_exports",
     ),
     # Los respaldos, la restauración, el estado del sistema y la retención (v0.8.0).
-    "backups": ("test_backups", "test_restore", "test_system_status", "test_retention"),
+    "backups": ("test_automatic_backup", "test_backups", "test_restore", "test_system_status", "test_retention"),
     # Catálogos de tickets, motivos de espera, estados y transiciones.
     "catalogs": (
         "test_browser_replies",

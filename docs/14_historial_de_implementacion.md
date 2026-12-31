@@ -2841,3 +2841,7 @@ Ya integradas en `main`: la sincronización documental (PR #4), la base RBAC (PR
 De `v0.8.0` ya están integradas la revisión previa (PR #66), la velocidad de la suite (PR #67), los eventos de autenticación (PR #68), la pantalla de auditoría (PR #69), las consultas de los reportes (PR #70), su pantalla (PR #71), la exportación a CSV y XLSX (PR #72), los respaldos (PR #73), la restauración con el estado del sistema (PR #74), la retención (PR #75), los tickets «sin actividad reciente» (PR #76) y el cierre (PR #77).
 
 `v0.9.0` se construyó en 8 entregas y una mejora fuera del plan (PR #78 a #86): la revisión previa (PR #78), los tokens (PR #79), el color de los estados (PR #80), la barra lateral (PR #81), la accesibilidad (PR #82), el responsive y los estados vacíos (PR #83), el rediseño con los archivos y las sugerencias, que absorbió las pestañas de la antigua entrega 7 (PR #84), los modales (PR #85) y el cierre (PR #86).
+
+### `v2.6.0`, entrega 1: respaldo automático
+
+El planificador crea un respaldo al día (`backups/scheduled.py`, RN-285) a la hora que elija el Administrador, antes de la retención. No guarda estado propio: sabe si toca por los nombres de la carpeta de respaldos y por el último intento de la auditoría, y un bloqueo consultivo evita que dos planificadores respalden a la vez. Sin migración: un aviso nuevo (`RESPALDO_FALLIDO`, a los Administradores) y dos ajustes. «Estado del sistema» y «Respaldos» dicen cómo está. Nueve pruebas en `tests/test_automatic_backup.py`.

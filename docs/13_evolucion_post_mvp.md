@@ -379,6 +379,8 @@ Salieron de revisar el código al planificar la evolución: cada una responde a 
 
 **Dependencias.** Respaldos y retención (`v0.8.0`), planificador (`v0.5.0`). **Esfuerzo:** bajo a medio. **Versión:** `v2.6.0`.
 
+**Estado.** Hecha en la entrega 1 de `v2.6.0` (reglas en `06`, RN-285). Lo que estaba sin decidir: nace desactivado, hace un intento al día, recupera el que se perdió con el equipo apagado y un respaldo manual posterior a la hora ya cuenta.
+
 ### EVO-45 — Tickets recurrentes
 
 **Problema.** Las mantenciones periódicas (revisar los respaldos, cambiar el tóner) no quedan registradas como trabajo.

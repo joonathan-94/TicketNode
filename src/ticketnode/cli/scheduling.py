@@ -28,7 +28,8 @@ def register(app: Flask) -> None:
         """Avisa de los SLA próximos a vencer o vencidos, cierra los tickets Resueltos que
         nadie validó y avisa de los activos con la vida útil cumplida o la garantía por vencer
         y de las tareas que vencen, recuerda contar cómo van los proyectos de equipo, crea las
-        tareas que se repiten y aplica las reglas a las tareas que vencieron.
+        tareas que se repiten y aplica las reglas a las tareas que vencieron. Si el respaldo
+        automático está encendido, lo crea a su hora.
 
         Sin opciones se queda en marcha y repite las tareas cada pocos segundos (se
         detiene con Ctrl+C). Con --once las ejecuta una vez. Las tareas se pueden
@@ -91,6 +92,9 @@ def _report(result: SchedulerResult) -> None:
 
     if result.rules:
         click.echo(f"Reglas aplicadas a tareas vencidas: {result.rules}.")
+
+    if result.backups:
+        click.echo("Respaldo automático creado.")
 
     if result.retained:
         noun = "elemento eliminado" if result.retained == 1 else "elementos eliminados"

@@ -110,6 +110,9 @@ def _target(notification: Notificacion) -> str | None:
     if notification.tipo_evento in TASK_NOTIFICATION_EVENTS:
         return url_for("projects.index")
 
+    if notification.tipo_evento == NotificationEvent.RESPALDO_FALLIDO:
+        return url_for("admin.backups")
+
     if notification.tipo_evento == NotificationEvent.AUSENCIA:
         return url_for("absences.index")
 

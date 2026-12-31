@@ -2197,6 +2197,19 @@ El cumplimiento del SLA en porcentaje, que era de esta versión, se hizo antes (
 
 Al cerrar hay 7335 pruebas (la suite completa no se ejecutó), 78 tablas y 60 migraciones; la escala no se volvió a medir.
 
+### Operación y colaboración (`v2.6.0`)
+
+| Entrega | Qué deja |
+| --- | --- |
+| 1. Respaldo automático ✓ | El planificador respalda cada día a la hora elegida y avisa si falla |
+| 2. Primera respuesta vencida | El aviso que faltaba del SLA (RF-082) |
+| 3. Aviso de sobrecarga | Al técnico y a sus Supervisores (EVO-34) |
+| 4. Menciones y observadores | En los tickets (EVO-35 y EVO-47) |
+| 5. Tickets recurrentes | EVO-45 |
+| 6. Acciones masivas | EVO-46 |
+| 7. Registro de tiempo | EVO-37 |
+| 8. Cierre | Demostración, capturas y la versión `2.6.0` |
+
 ### Tiempo real: evaluación posterior al MVP
 
 El MVP no utiliza WebSockets (RNF-095 y ARQ-022): las notificaciones se actualizan por polling cada 30 segundos y al navegar entre páginas. Después de `v1.0.0` conviene evaluar si hace falta empujar eventos al navegador (comentarios, cambios de estado, avisos) y con qué mecanismo:
