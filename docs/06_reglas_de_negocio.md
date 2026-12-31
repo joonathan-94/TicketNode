@@ -2936,6 +2936,13 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * Cada ticket se procesa por separado: el cerrado, el que otra persona está editando (para grupo y prioridad) o el que ya estaba así se omite y se muestra por qué.
 * El técnico recibe un solo aviso; los solicitantes, el de su ticket. Queda una entrada de auditoría por operación y el historial de cada ticket.
 
+## RN-292 — Registro de tiempo (`v2.6.0`)
+
+* El personal anota en un ticket los minutos que le dedicó, el día (entre su creación y hoy) y una nota opcional. El Solicitante no lo ve.
+* Los registros no se borran: corregir o anular crea otro que reemplaza al anterior. Cada persona puede con los suyos dentro del plazo de edición de comentarios; el Supervisor y el Administrador, con cualquiera. En un ticket cerrado no se anota ni se corrige.
+* No cambia el ticket, su historial ni el SLA.
+* Los reportes lo muestran bajo cada técnico, por apellido y sin ranking; un Técnico solo ve el suyo. La exportación del listado incluye los minutos de cada ticket.
+
 ---
 
 # 24. Auditoría administrativa

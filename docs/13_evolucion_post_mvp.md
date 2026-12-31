@@ -311,6 +311,8 @@ Las tres siguientes se propusieron al planificar el rediseño de `v0.9.0` (entre
 
 **Dependencias.** Reportes y exportación (`v0.8.0`). **Esfuerzo:** medio.
 
+**Estado.** Hecha en la entrega 7 de `v2.6.0` (RN-292). En los reportes va bajo el nombre de cada técnico; la exportación lleva los minutos por ticket. Las tareas de un ticket no acumulan tiempo propio.
+
 ### Propuestas del 2026-12-05 (EVO-38 a EVO-47 y EVO-49)
 
 Salieron de revisar el código al planificar la evolución: cada una responde a un problema concreto del sistema actual y ninguna usa servicios externos. EVO-48 está en la ola 4.

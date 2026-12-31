@@ -58,6 +58,7 @@ from ..models import (
     Estado,
     Grupo,
     Prioridad,
+    RegistroTiempo,
     Role,
     Ticket,
     TicketTechnician,
@@ -79,6 +80,7 @@ from ..tickets.queries import (
     listing_params,
     local_days_conditions,
 )
+from ..tickets.time_entries import is_current as current_time_entry
 
 DEFAULT_PERIOD_DAYS = 30
 MAX_PERIOD_DAYS = 366
@@ -279,6 +281,8 @@ class TechnicianRow:
     # None con el SLA apagado.
     breached: Count | None
     compliance: Compliance | None = None
+    # Los minutos que anotó en el período, en los tickets que el reporte cuenta (RN-292).
+    minutes: int = 0
 
 
 @dataclass(frozen=True)
@@ -730,6 +734,24 @@ def _weeks(user, filters: ReportFilters, now, enabled: bool) -> list[WeekRow]:
     return weeks
 
 
+def _logged_minutes(user, base: TicketFilters, period: Period, now) -> dict[int, int]:
+    """El tiempo anotado por persona en los días del período. Cuenta aunque el ticket sea
+    anterior: es trabajo del período."""
+    return dict(
+        db.session.execute(
+            select(RegistroTiempo.usuario_id, func.sum(RegistroTiempo.minutos))
+            .join(Ticket, Ticket.id == RegistroTiempo.ticket_id)
+            .join(Estado, Estado.id == Ticket.estado_id)
+            .where(
+                RegistroTiempo.fecha.between(period.first, period.last),
+                current_time_entry(),
+                *listing_conditions(user, base, now),
+            )
+            .group_by(RegistroTiempo.usuario_id)
+        ).all()
+    )
+
+
 def _technicians(user, filters: ReportFilters, now, enabled: bool, every: bool):
     """Una fila por técnico, en una sola consulta, por apellido y nombre.
 
@@ -798,9 +820,12 @@ def _technicians(user, filters: ReportFilters, now, enabled: bool, every: bool):
     if only is not None:
         statement = statement.where(User.id == only)
 
+    minutes = _logged_minutes(user, base, period, now)
+
     return [
         TechnicianRow(
             user=row.User,
+            minutes=minutes.get(row.User.id, 0),
             handled=Count(row.handled, filters.created(technician_id=row.User.id)),
             in_work=Count(
                 row.in_work, filters.created(technician_id=row.User.id, active_only=True)

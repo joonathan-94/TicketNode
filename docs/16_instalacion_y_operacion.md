@@ -1068,6 +1068,9 @@ GET POST  /tickets/<public_id>/escalate
 POST      /tickets/<public_id>/follow
 POST      /tickets/bulk
 POST      /tickets/bulk/apply
+GET       /tickets/<public_id>/time
+POST      /tickets/<public_id>/time/add
+POST      /tickets/<public_id>/time/<id>/void
 GET       /tickets/<public_id>/requesters
 POST      /tickets/<public_id>/requesters/add
 GET POST  /tickets/<public_id>/requesters/<participation_id>/remove

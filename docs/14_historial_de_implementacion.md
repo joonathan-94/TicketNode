@@ -2865,3 +2865,7 @@ La carga alta ya se veía en los dashboards; ahora además se avisa al llegar (R
 ### `v2.6.0`, entrega 6: acciones masivas
 
 Se marcan tickets en el listado y se les cambia el grupo, el técnico o la prioridad (RN-291), cada uno en su punto de guardado, con un resultado que dice lo omitido. Sin migración. Cuatro pruebas en `tests/test_bulk_tickets.py`.
+
+### `v2.6.0`, entrega 7: registro de tiempo
+
+Cada ticket tiene su pantalla de tiempo dedicado, solo del personal (RN-292), con registros de solo añadir; el total se ve en el detalle, por técnico en los reportes y por ticket en la exportación. Una migración crea `registros_tiempo`. Siete pruebas en `tests/test_time_entries.py`.

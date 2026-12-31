@@ -66,6 +66,7 @@ from ..storage import (
     file_kinds,
 )
 from ..tasks import list_ticket_tasks
+from ..time_entries import can_log_time, total_minutes
 from .common import my_assignment, ticket_is_closed, visible_ticket_or_404
 
 
@@ -209,6 +210,7 @@ def render_detail(ticket, comment_form, chosen_reply=""):
         suggested_assets=suggested_assets(ticket, asset_links) if show_assets else [],
         # Sus tareas y las de proyectos vinculadas: solo el personal.
         show_tasks=show_tasks,
+        time_total=total_minutes(ticket) if can_log_time(current_user) else None,
         tasks=list_ticket_tasks(ticket) if show_tasks else [],
         can_change_tasks=can_resolve,
         project_links=project_links,
