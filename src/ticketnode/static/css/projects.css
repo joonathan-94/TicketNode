@@ -801,26 +801,6 @@ button.my-task__check:focus-visible {
     flex: 1 1 260px;
 }
 
-/* --- Menciones ------------------------------------------------------------ */
-
-.mention {
-    color: var(--wd-primary);
-
-    font-weight: 600;
-}
-
-.mention-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-
-    margin-bottom: 12px;
-}
-
-.mention-options[hidden] {
-    display: none;
-}
-
 /* --- Texto con formato: documentos y notas de una versión ------------------ */
 
 .rich-text {

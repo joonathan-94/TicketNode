@@ -2911,6 +2911,18 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * Se avisa **una vez**: no se repite hasta que baje del umbral y vuelva a llegar. Con el umbral en 0 no se avisa.
 * Nunca impide asignar (RN-26). Cada uno de los dos avisos se puede apagar. El aviso abre la carga de trabajo.
 
+## RN-288 — Menciones en notas internas (`v2.6.0`)
+
+* `@usuario` en una nota interna avisa a esa persona si es personal activo. En un comentario público no avisa a nadie.
+* El aviso no copia el texto, no asigna el ticket ni da permisos. Al editar la nota solo se avisa a quien no estaba.
+* Quien recibe la mención no recibe además el aviso de la nota.
+
+## RN-289 — Observadores de un ticket (`v2.6.0`)
+
+* El personal puede **seguir** un ticket y dejar de hacerlo, también si está cerrado. No es un cambio del ticket: no va al historial ni sube su versión.
+* Quien lo sigue recibe los avisos que reciben los técnicos asignados (con los mismos interruptores), sin contar como asignado.
+* Quien deja de ser personal o está inactivo no recibe nada.
+
 ---
 
 # 24. Auditoría administrativa

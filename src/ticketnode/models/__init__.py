@@ -100,6 +100,7 @@ from .ticket_history import TicketHistory as TicketHistory
 from .ticket_relation import TicketRelation as TicketRelation
 from .ticket_requester import TicketRequester as TicketRequester
 from .ticket_technician import TicketTechnician as TicketTechnician
+from .ticket_watcher import TicketObservador as TicketObservador
 from .tipo_proyecto import TipoProyecto as TipoProyecto
 from .tipo_relacion import RelationType as RelationType
 from .tipo_relacion import TipoRelacionTicket as TipoRelacionTicket

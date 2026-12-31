@@ -92,6 +92,7 @@ TICKET_ROUTES = {
     "tickets.delete_ticket_attachment": EVERYONE,
     "tickets.delete_ticket_comment": EVERYONE,
     "tickets.detail": EVERYONE,
+    "tickets.follow_ticket": STAFF,
     "tickets.ticket_news": EVERYONE,
     "tickets.download_ticket_archive": EVERYONE,
     "tickets.download_ticket_attachment": EVERYONE,

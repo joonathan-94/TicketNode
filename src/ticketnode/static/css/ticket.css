@@ -462,11 +462,13 @@
     background: var(--wd-surface);
 }
 
-.composer__files {
+.composer__files,
+.composer__mentions {
     margin-bottom: 12px;
 }
 
-.composer__files > summary {
+.composer__files > summary,
+.composer__mentions > summary {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -480,11 +482,19 @@
     list-style: none;
 }
 
+/* Dos plegables seguidos: cada uno con el alto mínimo que se puede tocar (WCAG 2.5.8). */
+.composer__files > summary,
+.composer__mentions > summary {
+    min-height: 24px;
+}
+
+.composer__mentions > summary::-webkit-details-marker,
 .composer__files > summary::-webkit-details-marker {
     display: none;
 }
 
-.composer__files[open] > summary {
+.composer__files[open] > summary,
+.composer__mentions[open] > summary {
     margin-bottom: 10px;
 }
 

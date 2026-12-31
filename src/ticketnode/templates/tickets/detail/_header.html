@@ -48,6 +48,18 @@
             <i class="bi bi-printer" aria-hidden="true"></i>
             Imprimir
         </button>
+
+        {# Seguir: recibir sus avisos sin estar asignado. #}
+        {% if is_staff %}
+            <form method="post" action="{{ url_for('tickets.follow_ticket', public_id=ticket.public_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="seguir" value="{{ '0' if watching else '1' }}">
+                <button class="btn btn-outline-secondary" type="submit">
+                    <i class="bi bi-eye{{ '-slash' if watching }}" aria-hidden="true"></i>
+                    {{ 'Dejar de seguir' if watching else 'Seguir' }}
+                </button>
+            </form>
+        {% endif %}
     {% if show_edit or show_priority or state_actions or can_self_assign or show_assignment %}
             {% for option in primary_actions %}
                 <a

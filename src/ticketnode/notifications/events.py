@@ -51,6 +51,7 @@ from ..security import (
     is_responsible_supervisor,
 )
 from ..system_actor import SystemActor
+from ..tickets.watchers import watchers_of
 from .preferences import Audience, is_enabled
 from .service import MAX_MESSAGE_LENGTH, notify_many
 
@@ -140,7 +141,7 @@ def notify_state_change(
     for (audience, people), (event, title, message) in zip(
         (
             (Audience.SOLICITANTES, _requesters(ticket)),
-            (Audience.TECNICOS, _technicians(ticket)),
+            (Audience.TECNICOS, _followers(ticket)),
         ),
         notices,
         strict=True,
@@ -291,7 +292,7 @@ def notify_sla_warning(ticket: Ticket) -> None:
     # Los Supervisores reciben el aviso solo de un ticket sin técnico: apagar el de los
     # técnicos no lo desvía a ellos.
     audience, people = (
-        (Audience.TECNICOS, technicians)
+        (Audience.TECNICOS, _followers(ticket))
         if technicians
         else (Audience.SUPERVISORES, _supervisors_of(ticket))
     )
@@ -304,12 +305,23 @@ def notify_sla_warning(ticket: Ticket) -> None:
         ticket=ticket,
     )
 
+    # Quien lo sigue se entera también cuando el aviso fue a los Supervisores.
+    if not technicians:
+        _send(
+            Audience.TECNICOS,
+            E.SLA_PROXIMO_A_VENCER,
+            [p for p in watchers_of(ticket) if p not in people],
+            title="SLA próximo a vencer",
+            message=f"El ticket {_label(ticket)} está próximo a vencer su SLA.",
+            ticket=ticket,
+        )
+
 
 def notify_sla_breach(ticket: Ticket) -> None:
     """Avisa de que el ticket venció su SLA (RN-91): a los técnicos asignados y a los
     Supervisores responsables del grupo (o a todos si no hay ninguno)."""
     for audience, people in (
-        (Audience.TECNICOS, _technicians(ticket)),
+        (Audience.TECNICOS, _followers(ticket)),
         (Audience.SUPERVISORES, _supervisors_of(ticket)),
     ):
         _send(
@@ -326,7 +338,7 @@ def notify_response_overdue(ticket: Ticket) -> None:
     """Avisa de que el ticket sigue sin respuesta pasado su plazo (RN-286): a los mismos que
     el SLA vencido."""
     for audience, people in (
-        (Audience.TECNICOS, _technicians(ticket)),
+        (Audience.TECNICOS, _followers(ticket)),
         (Audience.SUPERVISORES, _supervisors_of(ticket)),
     ):
         _send(
@@ -339,7 +351,29 @@ def notify_response_overdue(ticket: Ticket) -> None:
         )
 
 
-def notify_comment(ticket: Ticket, actor: User, *, internal: bool) -> None:
+def notify_ticket_mention(ticket: Ticket, actor: User, people: list[User]) -> list[User]:
+    """Avisa a quien nombra una nota interna (RN-288), sin copiar su texto. Devuelve a quiénes
+    se avisó, para no avisarles además de la nota."""
+    people = _others(people, actor)
+
+    if not is_enabled(E.TICKET_MENCION, Audience.PROYECTO):
+        return []
+
+    _send(
+        Audience.PROYECTO,
+        E.TICKET_MENCION,
+        people,
+        title="Te mencionaron",
+        message=f"{_name(actor)} te mencionó en el ticket {_label(ticket)}.",
+        ticket=ticket,
+    )
+
+    return people
+
+
+def notify_comment(
+    ticket: Ticket, actor: User, *, internal: bool, mentioned: list[User] = ()
+) -> None:
     """Avisa de un comentario nuevo (RF-068), sin copiar su texto.
 
     - Nota interna: solo a los técnicos asignados.
@@ -352,7 +386,7 @@ def notify_comment(ticket: Ticket, actor: User, *, internal: bool) -> None:
         _send(
             Audience.TECNICOS,
             E.NOTA_INTERNA,
-            _others(_technicians(ticket), actor),
+            [p for p in _others(_followers(ticket), actor) if p not in mentioned],
             title="Nota interna",
             message=f"{_name(actor)} escribió una nota interna en el ticket {label}.",
             ticket=ticket,
@@ -370,7 +404,7 @@ def notify_comment(ticket: Ticket, actor: User, *, internal: bool) -> None:
         _send(
             Audience.TECNICOS,
             E.COMENTARIO_PUBLICO,
-            _others(_technicians(ticket), actor),
+            _others(_followers(ticket), actor),
             title="Respuesta del solicitante",
             message=f"{_name(actor)} comentó en el ticket {label}.",
             ticket=ticket,
@@ -817,7 +851,7 @@ def notify_fix_released(tickets: list[Ticket], actor: User) -> None:
             _send(
                 Audience.TECNICOS,
                 E.VERSION_PUBLICADA,
-                _others(_technicians(ticket), actor),
+                _others(_followers(ticket), actor),
                 title="Corrección publicada",
                 message=(
                     f"Ya se publicó lo que se hizo por el ticket {_label(ticket)}: revisa si se "
@@ -847,6 +881,13 @@ def _requesters(ticket: Ticket) -> list[User]:
 
 def _technicians(ticket: Ticket) -> list[User]:
     return [assignment.tecnico for assignment in ticket.tecnicos_vigentes]
+
+
+def _followers(ticket: Ticket) -> list[User]:
+    """Los técnicos asignados y quienes siguen el ticket (RN-289): reciben lo mismo."""
+    technicians = _technicians(ticket)
+
+    return technicians + [p for p in watchers_of(ticket) if p not in technicians]
 
 
 def _supervisors_of(ticket: Ticket) -> list[User]:

@@ -40,8 +40,9 @@ from ..models import (
     User,
 )
 from ..models.comment import MAX_COMMENT_LENGTH
-from ..notifications.events import notify_comment
+from ..notifications.events import notify_comment, notify_ticket_mention
 from ..security import RoleCode, can_view_internal_activity, has_any_role
+from ..tasks.mentions import mentioned_staff, save_mentions
 from .service import TicketRuleError, record_ticket_event
 from .versioning import begin_ticket_operation
 
@@ -155,7 +156,9 @@ def add_comment(
         visibility=_event_visibility(kind),
     )
 
-    notify_comment(ticket, actor, internal=kind is CommentType.INTERNO)
+    internal = kind is CommentType.INTERNO
+    mentioned = _announce_mentions(ticket, comment, actor) if internal else []
+    notify_comment(ticket, actor, internal=internal, mentioned=mentioned)
 
     return comment
 
@@ -202,6 +205,9 @@ def edit_comment(
         visibility=_event_visibility(kind),
     )
 
+    if kind is CommentType.INTERNO:
+        _announce_mentions(ticket, comment, actor)
+
     return True
 
 
@@ -242,6 +248,13 @@ def clean_comment_content(content: str | None) -> str:
 
 
 # --- Piezas comunes ---------------------------------------------------
+
+
+def _announce_mentions(ticket: Ticket, comment: Comment, actor: User) -> list[User]:
+    """Anota a quién nombra la nota y avisa a quien no estaba. Devuelve a quienes avisó."""
+    added = save_mentions(comment, mentioned_staff(comment.contenido))
+
+    return notify_ticket_mention(ticket, actor, added)
 
 
 def _get_active_comment(ticket: Ticket, comment_id: int) -> Comment:

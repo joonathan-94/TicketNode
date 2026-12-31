@@ -469,8 +469,8 @@ def test_the_number_of_queries_does_not_grow_with_the_tasks(client, app, team, p
     after = count()
     assert after == before
     # Una de ellas es la del aviso de novedades; otra, la de las dependencias para la holgura; y
-    # otra, la de la última línea base.
-    assert max(after) <= 27, after
+    # otra, la de la última línea base; y otra, la de quién sigue el ticket.
+    assert max(after) <= 28, after
 
 
 def test_the_page_has_no_repeated_ids(client, team, task):

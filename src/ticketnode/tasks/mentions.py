@@ -7,7 +7,7 @@ from markupsafe import Markup, escape
 
 from ..extensions import db
 from ..models import Mencion, User
-from ..security import can_view_project
+from ..security import STAFF_ROLES, can_view_project, has_any_role
 
 # Un correo («ana@empresa.cl») no es una mención: antes de la @ no puede haber una letra, un
 # número ni un punto.
@@ -26,18 +26,29 @@ def _candidates(text: str) -> set[str]:
     return found
 
 
+def mentioned_staff(text: str) -> list[User]:
+    """El personal activo que nombra el texto: puede ver cualquier ticket (RN-288)."""
+    return [user for user in _named(text) if has_any_role(user, *STAFF_ROLES)]
+
+
 def mentioned_people(text: str, project) -> list[User]:
     """Las personas que nombra el texto y pueden ver el proyecto."""
+    return [user for user in _named(text) if can_view_project(user, project)]
+
+
+def _named(text: str) -> list[User]:
     names = _candidates(text)
 
     if not names:
         return []
 
-    people = db.session.scalars(
-        db.select(User).where(User.username.in_(names), User.activo.is_(True)).order_by(User.id)
+    return list(
+        db.session.scalars(
+            db.select(User)
+            .where(User.username.in_(names), User.activo.is_(True))
+            .order_by(User.id)
+        )
     )
-
-    return [user for user in people if can_view_project(user, project)]
 
 
 def save_mentions(comment, people: list[User]) -> list[User]:
