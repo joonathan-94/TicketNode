@@ -58,7 +58,7 @@
                             {% endif %}
                         </div>
 
-                        <p class="ticket-text">{{ comment.contenido }}</p>
+                        <p class="ticket-text">{{ row.text }}</p>
 
                         {{ file_list(files_by_comment.get(comment.id, [])) }}
 
@@ -193,6 +193,19 @@
                             {% endfor %}
                         </ul>
                         <p class="replies__empty" data-replies-empty hidden>Ninguna respuesta coincide.</p>
+                    </div>
+                </details>
+            {% endif %}
+
+            {# Con JavaScript (tasks/mentions.js), un botón por persona escribe su @usuario. Solo
+               se muestra al escribir una nota interna. #}
+            {% if mentionable %}
+                <details class="composer__mentions" data-mentions="{{ comment_form.contenido.id }}" hidden>
+                    <summary><i class="bi bi-at" aria-hidden="true"></i> Mencionar a alguien</summary>
+                    <div class="mention-options" role="group" aria-label="Mencionar a">
+                        {% for person in mentionable %}
+                            <button class="chip" type="button" data-username="{{ person.username }}" title="{{ person.nombre }} {{ person.apellido }}">@{{ person.username }}</button>
+                        {% endfor %}
                     </div>
                 </details>
             {% endif %}

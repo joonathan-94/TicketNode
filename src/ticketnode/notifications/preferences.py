@@ -102,6 +102,7 @@ RULES: tuple[NotificationRule, ...] = (
     NotificationRule(E.COMENTARIO_PUBLICO, S, "El equipo responde en su ticket."),
     NotificationRule(E.COMENTARIO_PUBLICO, T, "Un solicitante comenta en su ticket."),
     NotificationRule(E.NOTA_INTERNA, T, "Otra persona escribe una nota interna."),
+    NotificationRule(E.TICKET_MENCION, P, "Alguien la nombra en una nota interna."),
     NotificationRule(
         E.SLA_PROXIMO_A_VENCER, T, "Un ticket asignado está próximo a vencer su SLA."
     ),

@@ -15,8 +15,9 @@ from ...attached_files import shown_file
 from ...canned_replies.service import filled_replies
 from ...catalogs.service import list_priorities
 from ...configuration import value_of
+from ...extensions import db
 from ...formatting import local_day
-from ...models import StateAction
+from ...models import Role, StateAction, TicketObservador, User
 from ...models.comment import MAX_COMMENT_LENGTH
 from ...security import (
     CLOSED_STATE,
@@ -44,6 +45,7 @@ from ...security import (
 from ...sla.evaluation import evaluate_ticket_sla
 from ...sla.periods import list_periods
 from ...tasks.links import tasks_of_ticket
+from ...tasks.mentions import highlight, mentioned_names
 from ...tasks.progress import progress_of
 from ...tasks.triage import receiving_projects, released_fix, reports_of_ticket
 from .. import bp
@@ -133,6 +135,20 @@ def render_detail(ticket, comment_form, chosen_reply=""):
         if str(reply["id"]) == chosen_reply:
             comment_form.contenido.data = reply["text"]
 
+    # Sin una @ no hay nada que buscar.
+    mention_names = mentioned_names(
+        row["comment"].id
+        for row in comments
+        if row["comment"].tipo == "INTERNO" and "@" in row["comment"].contenido
+    )
+    watching, mentionable = _follow_data(ticket) if is_staff else (False, [])
+
+    for row in comments:
+        names = mention_names.get(row["comment"].id)
+        row["text"] = (
+            highlight(row["comment"].contenido, names) if names else row["comment"].contenido
+        )
+
     return render_template(
         "tickets/detail.html",
         ticket=ticket,
@@ -178,6 +194,9 @@ def render_detail(ticket, comment_form, chosen_reply=""):
         show_composer=show_composer,
         replies=replies,
         can_write_note=can_write_internal_note(current_user),
+        # Seguir y mencionar son solo del personal.
+        watching=watching,
+        mentionable=mentionable if show_composer else [],
         max_comment=MAX_COMMENT_LENGTH,
         # El SLA es solo del personal: el Solicitante no recibe ni la consulta.
         sla=evaluate_ticket_sla(ticket.id) if is_staff else None,
@@ -218,6 +237,27 @@ def _sla_period_rows(ticket) -> list[dict]:
         {"period": period, "priority": names.get(period.prioridad_id, "—")}
         for period in list_periods(ticket.id)
     ]
+
+
+def _follow_data(ticket) -> tuple[bool, list]:
+    """Si esta persona sigue el ticket y a quién puede mencionar, en una sola consulta: el
+    personal activo, con su marca de observador."""
+    rows = db.session.execute(
+        db.select(User, TicketObservador.usuario_id)
+        .join(Role, Role.id == User.rol_id)
+        .outerjoin(
+            TicketObservador,
+            db.and_(
+                TicketObservador.usuario_id == User.id,
+                TicketObservador.ticket_id == ticket.id,
+            ),
+        )
+        .where(Role.codigo.in_([role.value for role in STAFF_ROLES]), User.activo.is_(True))
+        .order_by(User.username)
+    ).all()
+    watching = any(person.id == current_user.id and mark for person, mark in rows)
+
+    return bool(watching), [person for person, _ in rows if person.id != current_user.id]
 
 
 def _comment_rows(ticket, now) -> list[dict]:

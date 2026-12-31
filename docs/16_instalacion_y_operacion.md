@@ -1060,6 +1060,7 @@ POST      /tickets/<public_id>/assignment/technicians/add
 POST      /tickets/<public_id>/assignment/technicians/<assignment_id>/remove
 POST      /tickets/<public_id>/assignment/group
 GET POST  /tickets/<public_id>/escalate
+POST      /tickets/<public_id>/follow
 GET       /tickets/<public_id>/requesters
 POST      /tickets/<public_id>/requesters/add
 GET POST  /tickets/<public_id>/requesters/<participation_id>/remove

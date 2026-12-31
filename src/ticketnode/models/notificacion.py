@@ -42,6 +42,7 @@ class NotificationEvent(StrEnum):
     TICKET_REABIERTO = "TICKET_REABIERTO"
     SLA_PROXIMO_A_VENCER = "SLA_PROXIMO_A_VENCER"
     SLA_VENCIDO = "SLA_VENCIDO"
+    TICKET_MENCION = "TICKET_MENCION"
     CARGA_ALTA = "CARGA_ALTA"
     SLA_RESPUESTA_VENCIDA = "SLA_RESPUESTA_VENCIDA"
     SLA_PRIORIDAD_BAJADA = "SLA_PRIORIDAD_BAJADA"
@@ -78,6 +79,7 @@ NOTIFICATION_EVENT_LABELS = {
     NotificationEvent.TICKET_REABIERTO: "Ticket reabierto",
     NotificationEvent.SLA_PROXIMO_A_VENCER: "SLA próximo a vencer",
     NotificationEvent.SLA_VENCIDO: "SLA vencido",
+    NotificationEvent.TICKET_MENCION: "Mención en un ticket",
     NotificationEvent.CARGA_ALTA: "Carga alta",
     NotificationEvent.SLA_RESPUESTA_VENCIDA: "Primera respuesta vencida",
     NotificationEvent.SLA_PRIORIDAD_BAJADA: "Prioridad bajada con el SLA en riesgo",
@@ -115,6 +117,7 @@ NOTIFICATION_EVENT_ICONS = {
     NotificationEvent.TICKET_REABIERTO: "arrow-counterclockwise",
     NotificationEvent.SLA_PROXIMO_A_VENCER: "hourglass-split",
     NotificationEvent.SLA_VENCIDO: "exclamation-triangle",
+    NotificationEvent.TICKET_MENCION: "at",
     NotificationEvent.CARGA_ALTA: "speedometer2",
     NotificationEvent.SLA_RESPUESTA_VENCIDA: "reply",
     NotificationEvent.SLA_PRIORIDAD_BAJADA: "arrow-down-circle",

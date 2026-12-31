@@ -2853,3 +2853,7 @@ El objetivo de primera respuesta ya se calculaba y se mostraba; ahora el planifi
 ### `v2.6.0`, entrega 3: aviso de sobrecarga
 
 La carga alta ya se veía en los dashboards; ahora además se avisa al llegar (RN-287), una sola vez hasta que baje. Una migración añade `usuarios.fecha_aviso_sobrecarga`. Tres pruebas en `tests/test_overload_notices.py`.
+
+### `v2.6.0`, entrega 4: menciones y observadores
+
+`@usuario` en una nota interna avisa al personal (RN-288), y «Seguir» deja recibir los avisos de un ticket sin estar asignado (RN-289). Reutiliza la tabla de menciones y el script de las tareas; una migración crea `tickets_observadores`. Cinco pruebas en `tests/test_ticket_watchers.py`.

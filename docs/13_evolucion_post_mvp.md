@@ -285,6 +285,8 @@ Las tres siguientes se propusieron al planificar el rediseño de `v0.9.0` (entre
 
 **Dependencias.** Comentarios y notas internas (`v0.4.0`), notificaciones (`v0.5.0`). **Esfuerzo:** medio.
 
+**Estado.** Hecha en la entrega 4 de `v2.6.0` (reglas en `06`, RN-288).
+
 ### EVO-36 — Respuestas predefinidas
 
 **Qué es.** Textos que el personal inserta en el compositor con un clic («Reinicia el equipo y vuelve a intentarlo...»), con marcadores simples como el nombre del solicitante o el número del ticket.
@@ -406,6 +408,8 @@ Salieron de revisar el código al planificar la evolución: cada una responde a 
 **Qué es.** «Seguir» y «Dejar de seguir» en el ticket, solo para el personal que puede verlo: recibe los mismos avisos que los asignados. Reutiliza los observadores de las tareas (EVO-23) y se coordina con las menciones (EVO-35).
 
 **Dependencias.** Notificaciones (`v0.5.0`). **Esfuerzo:** bajo a medio. **Versión:** `v2.6.0`.
+
+**Estado.** Hecha en la entrega 4 de `v2.6.0` (reglas en `06`, RN-289).
 
 ### EVO-49 — Vista imprimible del ticket
 

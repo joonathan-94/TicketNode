@@ -13,6 +13,7 @@ from ...security import (
     can_comment_publicly,
     can_delete_comment,
     can_edit_comment,
+    can_view_internal_activity,
     can_write_internal_note,
     current_actor,
 )
@@ -22,6 +23,7 @@ from ..comments import add_comment, delete_comment, edit_comment, get_comment
 from ..forms import CommentEditForm, CommentForm
 from ..service import TicketRuleError
 from ..versioning import TicketClosedError
+from ..watchers import set_watching
 from .common import (
     CLOSED_MODIFY_MESSAGE,
     closed_redirect,
@@ -29,6 +31,28 @@ from .common import (
     visible_ticket_or_404,
 )
 from .detail import render_detail
+
+
+@bp.post("/<public_id>/follow")
+@login_required
+def follow_ticket(public_id: str):
+    """«Seguir» y «Dejar de seguir» (RN-289), solo del personal."""
+    ticket = visible_ticket_or_404(public_id)
+
+    if not can_view_internal_activity(current_user):
+        abort(403)
+
+    watching = request.form.get("seguir") == "1"
+    set_watching(ticket, watching, user=current_actor())
+    db.session.commit()
+    flash(
+        "Sigues el ticket: recibirás sus avisos."
+        if watching
+        else "Dejaste de seguir el ticket.",
+        "success",
+    )
+
+    return redirect(url_for("tickets.detail", public_id=public_id))
 
 
 @bp.post("/<public_id>/comments")

@@ -586,3 +586,28 @@ body {
         animation: none !important;
     }
 }
+
+/* --- Menciones ------------------------------------------------------------ */
+
+.mention {
+    color: var(--wd-primary);
+
+    font-weight: 600;
+}
+
+.mention-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    margin-bottom: 12px;
+}
+
+.mention-options[hidden] {
+    display: none;
+}
+
+/* Las menciones solo avisan desde una nota interna. */
+.composer:not(:has(#tipo-interno:checked)) .composer__mentions {
+    display: none;
+}

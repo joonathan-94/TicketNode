@@ -94,10 +94,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/overload-notice
+feature/ticket-mentions-watchers
 ```
 
-La entrega 3 de `v2.6.0`: el aviso de sobrecarga. Las entregas 1 y 2 ya están en `main` (PR #155 y #156).
+La entrega 4 de `v2.6.0`: menciones y observadores. Las entregas 1 a 3 ya están en `main` (PR #155 a #157).
 
 ## Identidad visual
 
@@ -717,7 +717,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente sesenta y dos migraciones:
+Existen actualmente sesenta y tres migraciones:
 
 ```text
 create_roles_table
@@ -782,6 +782,7 @@ add_article_type
 add_help_articles
 add_first_response_notice_mark
 add_overload_notice_mark
+add_ticket_watchers
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -1257,6 +1258,7 @@ POST       /tickets/<public_id>/assignment/technicians/add
 POST       /tickets/<public_id>/assignment/technicians/<assignment_id>/remove
 POST       /tickets/<public_id>/assignment/group
 GET, POST  /tickets/<public_id>/escalate
+POST       /tickets/<public_id>/follow
 GET        /tickets/<public_id>/requesters
 POST       /tickets/<public_id>/requesters/add
 GET, POST  /tickets/<public_id>/requesters/<participation_id>/remove
