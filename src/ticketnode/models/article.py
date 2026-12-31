@@ -46,13 +46,30 @@ class ArticleType(StrEnum):
     ARTICULO = "ARTICULO"
     GUIA = "GUIA"
     RUNBOOK = "RUNBOOK"
+    # Un consejo de la ayuda de las pantallas (RN-282). No es un artículo que se lea o se busque.
+    AYUDA = "AYUDA"
 
 
 ARTICLE_TYPE_LABELS = {
     ArticleType.ARTICULO: "Artículo",
     ArticleType.GUIA: "Guía paso a paso",
     ArticleType.RUNBOOK: "Runbook de diagnóstico",
+    ArticleType.AYUDA: "Ayuda",
 }
+
+
+class HelpAudience(StrEnum):
+    """Quién ve un consejo que agregó el Administrador (los roles están en `help.py`)."""
+
+    TODOS = "TODOS"
+    SOLICITANTE = "SOLICITANTE"
+    PERSONAL = "PERSONAL"
+    TECNICO = "TECNICO"
+    SUPERVISION = "SUPERVISION"
+    ADMINISTRADOR = "ADMINISTRADOR"
+
+
+_AUDIENCES = ", ".join(f"'{code.value}'" for code in HelpAudience)
 
 
 class ArticleLinkType(StrEnum):
@@ -88,13 +105,27 @@ class Article(db.Model):
             name="ck_articulos_conocimiento_visibilidad",
         ),
         CheckConstraint(
-            "tipo IN ('ARTICULO', 'GUIA', 'RUNBOOK')",
+            "tipo IN ('ARTICULO', 'GUIA', 'RUNBOOK', 'AYUDA')",
             name="ck_articulos_conocimiento_tipo",
         ),
         # Un runbook es solo del personal (RN-280).
         CheckConstraint(
             "tipo <> 'RUNBOOK' OR visibilidad = 'PRIVADO'",
             name="ck_articulos_conocimiento_runbook_privado",
+        ),
+        # Un consejo pertenece a un tema y, o reemplaza a uno de fábrica (`ayuda_clave`), o lo
+        # agregó el Administrador (`ayuda_audiencia`).
+        CheckConstraint(
+            "(tipo = 'AYUDA') = (ayuda_tema IS NOT NULL) AND "
+            "num_nonnulls(ayuda_clave, ayuda_audiencia) = (tipo = 'AYUDA')::int",
+            name="ck_articulos_conocimiento_ayuda",
+        ),
+        CheckConstraint(
+            f"ayuda_audiencia IN ({_AUDIENCES})",
+            name="ck_articulos_conocimiento_ayuda_audiencia",
+        ),
+        UniqueConstraint(
+            "ayuda_tema", "ayuda_clave", name="uq_articulos_conocimiento_ayuda_clave"
         ),
         CheckConstraint(
             "titulo ~ '\\S'",
@@ -146,6 +177,9 @@ class Article(db.Model):
         default=ArticleType.ARTICULO.value,
         server_default=ArticleType.ARTICULO.value,
     )
+    ayuda_tema: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    ayuda_clave: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    ayuda_audiencia: Mapped[str | None] = mapped_column(String(15), nullable=True)
     visibilidad: Mapped[str] = mapped_column(
         String(10),
         nullable=False,

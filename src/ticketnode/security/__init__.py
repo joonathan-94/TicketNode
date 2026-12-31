@@ -1,4 +1,5 @@
 from .authorization import CLOSED_STATE as CLOSED_STATE
+from .authorization import HELP_ARTICLE as HELP_ARTICLE
 from .authorization import PROJECT_LEAD as PROJECT_LEAD
 from .authorization import PUBLIC_ARTICLE as PUBLIC_ARTICLE
 from .authorization import RESOLVED_STATE as RESOLVED_STATE
@@ -38,6 +39,7 @@ from .authorization import can_manage_assets as can_manage_assets
 from .authorization import can_manage_assignments as can_manage_assignments
 from .authorization import can_manage_group_members as can_manage_group_members
 from .authorization import can_manage_groups as can_manage_groups
+from .authorization import can_manage_help as can_manage_help
 from .authorization import can_manage_portfolios as can_manage_portfolios
 from .authorization import can_manage_project as can_manage_project
 from .authorization import can_manage_relations as can_manage_relations

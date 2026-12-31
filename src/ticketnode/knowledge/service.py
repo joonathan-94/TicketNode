@@ -85,6 +85,10 @@ def _clean_type(kind: str, visibility: str) -> str:
     except ValueError as error:
         raise ArticleRuleError("Elige el tipo de artículo.") from error
 
+    if kind == ArticleType.AYUDA:
+        # La ayuda de las pantallas se escribe solo desde `help_service.py`.
+        raise ArticleRuleError("Elige el tipo de artículo.")
+
     if kind == ArticleType.RUNBOOK and visibility != ArticleVisibility.PRIVADO:
         raise ArticleRuleError("Un runbook es siempre privado: solo lo lee el personal.")
 
@@ -120,7 +124,7 @@ def get_version(article: Article, number: int) -> ArticleVersion | None:
     return db.session.get(ArticleVersion, (article.id, number))
 
 
-def _keep_version(article: Article, actor, reason: str | None = None) -> None:
+def keep_version(article: Article, actor, reason: str | None = None) -> None:
     """Guarda cómo quedó el artículo. Quien llama ya tiene bloqueada su fila (la acaba de
     escribir), así que el número no se repite."""
     last = db.session.scalar(
@@ -170,7 +174,7 @@ def restore_version(
 # --- Escritura -----------------------------------------------------------------------------
 
 
-def _apply(article: Article, actor, expected_version: int, changes: dict) -> None:
+def apply_changes(article: Article, actor, expected_version: int, changes: dict) -> None:
     """Aplica `changes` solo si la versión sigue siendo la esperada."""
     result = db.session.execute(
         update(Article)
@@ -228,7 +232,7 @@ def create_article(
     )
     db.session.add(article)
     db.session.flush()
-    _keep_version(article, actor)
+    keep_version(article, actor)
 
     _audit(
         AuditAction.ARTICULO_CREADO,
@@ -297,11 +301,11 @@ def update_article(
 
         return False
 
-    _apply(article, actor, expected_version, changes)
+    apply_changes(article, actor, expected_version, changes)
 
     # Solo la categoría o el tipo no son una versión nueva: el artículo dice lo mismo.
     if changes.keys() - {"categoria_id", "tipo"}:
-        _keep_version(article, actor, reason)
+        keep_version(article, actor, reason)
 
     _audit(
         AuditAction.ARTICULO_MODIFICADO, article, actor, old=old or None, new=new, reason=reason
@@ -323,7 +327,7 @@ def publish_article(
     if article.publicado:
         return False
 
-    _apply(
+    apply_changes(
         article,
         actor,
         expected_version,
@@ -344,7 +348,7 @@ def unpublish_article(
     if not article.publicado:
         return False
 
-    _apply(
+    apply_changes(
         article,
         actor,
         expected_version,
@@ -367,7 +371,7 @@ def set_featured(
     if featured and not (article.publicado and article.activo):
         raise ArticleRuleError("Solo se puede destacar un artículo publicado.")
 
-    _apply(article, actor, expected_version, {"destacado": featured})
+    apply_changes(article, actor, expected_version, {"destacado": featured})
     _audit(
         AuditAction.ARTICULO_DESTACADO,
         article,
@@ -389,7 +393,7 @@ def deactivate_article(
     if not article.activo:
         return False
 
-    _apply(
+    apply_changes(
         article,
         actor,
         expected_version,
@@ -415,7 +419,7 @@ def activate_article(
     if article.activo:
         return False
 
-    _apply(
+    apply_changes(
         article,
         actor,
         expected_version,

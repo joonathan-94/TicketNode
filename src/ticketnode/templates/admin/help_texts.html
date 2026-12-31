@@ -1,0 +1,72 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+
+{% block title %}Textos de la ayuda{% endblock %}
+
+{% macro action(topic, item, name, label) %}
+    <form method="post" action="{{ url_for('admin.change_help_tip', topic=topic.key, item=item.ref, action=name) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="version" value="{{ item.version }}">
+        <button class="btn btn-outline-secondary btn-sm" type="submit">
+            {{ label }}<span class="visually-hidden">: {{ item.tip.title }}</span>
+        </button>
+    </form>
+{% endmacro %}
+
+{% block content %}
+    {{ breadcrumb([("Administración", url_for('admin.index')), ("Textos de la ayuda", None)]) }}
+
+    {{ page_header("Textos de la ayuda", "Lo que muestra el botón «?» de cada pantalla. Lo que no cambies se actualiza solo con cada versión de TicketNode.") }}
+
+    <div class="help-edit">
+        {% for topic, items in topics %}
+            <details class="card help-topic" id="tema-{{ topic.key }}"{% if topic.key == open_key %} open{% endif %}>
+                <summary class="help-topic__summary">
+                    <i class="bi bi-{{ topic.icon }} help-topic__icon" aria-hidden="true"></i>
+                    <span>
+                        <span class="help-topic__title">{{ topic.title }}</span>
+                        <span class="help-topic__intro">{{ topic.intro }}</span>
+                    </span>
+                    <i class="bi bi-chevron-down help-topic__chevron" aria-hidden="true"></i>
+                </summary>
+
+                <ul class="help-tips">
+                    {% for item in items %}
+                        <li class="help-tip help-edit__tip">
+                            <i class="bi bi-{{ item.tip.icon }} help-tip__icon" aria-hidden="true"></i>
+                            <div class="help-edit__body">
+                                <p class="help-tip__title">{{ item.tip.title }}</p>
+                                <p class="help-tip__text">{{ item.tip.text }}</p>
+                                <p class="help-edit__badges">
+                                    <span class="badge badge-soft badge-soft-neutral">{{ role_labels[item.tip.roles or topic.roles] }}</span>
+                                    {% if item.changed %}<span class="badge badge-soft badge-soft-success">Texto propio</span>{% endif %}
+                                    {% if not item.factory %}<span class="badge badge-soft badge-soft-success">Agregado</span>{% endif %}
+                                    {% if item.hidden %}<span class="badge badge-soft badge-soft-warning">Oculto</span>{% endif %}
+                                </p>
+                            </div>
+                            <div class="help-edit__actions">
+                                <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.edit_help_tip', topic=topic.key, item=item.ref) }}">
+                                    Editar<span class="visually-hidden">: {{ item.tip.title }}</span>
+                                </a>
+                                {{ action(topic, item, 'show', 'Mostrar') if item.hidden else action(topic, item, 'hide', 'Ocultar') }}
+                                {% if item.changed %}{{ action(topic, item, 'reset', 'Restaurar original') }}{% endif %}
+                                {% if item.article %}
+                                    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin.help_tip_versions', topic=topic.key, item=item.ref) }}">
+                                        Historial<span class="visually-hidden">: {{ item.tip.title }}</span>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <p class="help-edit__add">
+                    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.new_help_tip', topic=topic.key) }}">
+                        <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                        Agregar un consejo<span class="visually-hidden"> a {{ topic.title }}</span>
+                    </a>
+                </p>
+            </details>
+        {% endfor %}
+    </div>
+{% endblock %}

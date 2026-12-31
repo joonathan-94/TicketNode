@@ -92,10 +92,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/article-guides
+feature/editable-help
 ```
 
-`v2.5.0`, entrega 2: guías paso a paso y runbooks de diagnóstico. La entrega 1, el historial de versiones, ya está en `main` (PR #151).
+`v2.5.0`, entrega 3: los textos de la ayuda, que el Administrador cambia desde la web. Las entregas 1 y 2, el historial de versiones y las guías y runbooks, ya están en `main` (PR #151 y #152).
 
 ## Identidad visual
 
@@ -397,7 +397,7 @@ Cada área es un paquete de `src/ticketnode/` con sus rutas, formularios y servi
 | `projects` | Proyectos: ficha, personas, estados de sus tareas, etiquetas y campos personalizados, vistas Lista, Tablero, Tabla y Gantt (`v2.1.0`), vistas guardadas, historial y ciclo de vida (`v2.0.0`); plantillas (`v2.1.0`); sprints y sus métricas, versiones, errores escalados y métricas de flujo (`v2.2.0`); salud, panel, descargas, informe, portafolios con su hoja de ruta, documentos con sus versiones, registro de riesgos, supuestos, problemas y decisiones, y reglas (`v2.3.0`) |
 | `tasks` | Las tareas: avance, conversación, menciones, archivos, vencimientos, vínculos con tickets y activos, y «Mis tareas» (`v2.0.0`); el calendario de los proyectos (`v2.1.0`); el orden del backlog (`v2.2.0`) |
 | `attached_files.py` | Lo común a los archivos de tickets, tareas y proyectos |
-| `help.py` | La ayuda de cada pantalla, según el rol: el botón «?» y `/help` |
+| `help.py` | La ayuda de cada pantalla, según el rol: el botón «?» y `/help`, con los textos que cambió el Administrador (`v2.5.0`) |
 | `brand.py` | La marca escrita en la página, para animarla en el inicio de sesión |
 | `knowledge` | Base de conocimiento, vínculos con tickets y sugerencias |
 | `audit`, `backups`, `system`, `admin` | Auditoría, respaldos y restauración, estado del sistema, hub y configuración |
@@ -701,7 +701,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente cincuenta y nueve migraciones:
+Existen actualmente sesenta migraciones:
 
 ```text
 create_roles_table
@@ -763,6 +763,7 @@ add_ticket_search
 allow_saving_ticket_views
 create_article_versions
 add_article_type
+add_help_articles
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -1012,6 +1013,12 @@ GET, POST  /admin/sla/deactivate
 GET, POST  /admin/settings/<grupo>
 POST       /admin/settings/<grupo>/reset/<variable>
 GET, POST  /admin/notifications
+GET        /admin/help
+GET, POST  /admin/help/<topic>/new
+GET, POST  /admin/help/<topic>/<item>/edit
+POST       /admin/help/<topic>/<item>/<accion>
+GET        /admin/help/<topic>/<item>/versions
+POST       /admin/help/<topic>/<item>/versions/<version>/restore
 GET        /admin/audit
 GET        /absences
 GET, POST  /absences/new
@@ -1496,7 +1503,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-7320 tests (la última pasada entera con `-n 6` fue el 2026-12-31, con 7172 y el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los veinticuatro módulos `test_browser*`; varía con la carga del equipo)
+7335 tests (la última pasada entera con `-n 6` fue el 2026-12-31, con 7172 y el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los veinticuatro módulos `test_browser*`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

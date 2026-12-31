@@ -13,7 +13,7 @@ from sqlalchemy.orm import joinedload
 from ..extensions import db
 from ..models import Article, Categoria
 from ..search import text_search_query
-from ..security import PUBLIC_ARTICLE, RoleCode, has_any_role
+from ..security import HELP_ARTICLE, PUBLIC_ARTICLE, RoleCode, has_any_role
 
 ARTICLES_PER_PAGE = 20
 MAX_QUERY_LENGTH = 100
@@ -34,6 +34,10 @@ MANAGE_INACTIVE = "desactivados"
 
 def visible_articles_condition(user):
     """Condición SQL con los artículos que `user` puede leer (ver `can_view_article`)."""
+    return (Article.tipo != HELP_ARTICLE) & _visible_to(user)
+
+
+def _visible_to(user):
     if has_any_role(user, RoleCode.ADMINISTRADOR):
         return true()
 

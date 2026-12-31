@@ -9,6 +9,7 @@ from .article import ArticleLinkType as ArticleLinkType
 from .article import ArticleType as ArticleType
 from .article import ArticleVersion as ArticleVersion
 from .article import ArticleVisibility as ArticleVisibility
+from .article import HelpAudience as HelpAudience
 from .article import TicketArticle as TicketArticle
 from .attachment import Attachment as Attachment
 from .ausencia import AbsenceReason as AbsenceReason

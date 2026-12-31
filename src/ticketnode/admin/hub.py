@@ -126,6 +126,12 @@ HUB_SECTIONS = (
                 endpoint="admin.notification_settings",
             ),
             HubCard(
+                title="Textos de la ayuda",
+                description="Los consejos del botón «?» en cada pantalla.",
+                icon="question-circle",
+                endpoint="admin.help_texts",
+            ),
+            HubCard(
                 title="Archivos",
                 description="Tamaño y tipos permitidos.",
                 icon="paperclip",

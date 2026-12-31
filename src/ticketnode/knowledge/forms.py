@@ -62,7 +62,7 @@ class ArticleForm(FlaskForm):
         super().__init__(*args, **kwargs)
         self.category_choices = list(category_choices)
         self.visibility_choices = list(VISIBILITY_CHOICES)
-        self.type_choices = [(code.value, label) for code, label in ARTICLE_TYPE_LABELS.items()]
+        self.type_choices = [(code.value, label) for code, label in ARTICLE_TYPE_LABELS.items() if code != ArticleType.AYUDA]
 
     def validate_categoria(self, field):
         if field.data not in {code for code, _label in self.category_choices}:

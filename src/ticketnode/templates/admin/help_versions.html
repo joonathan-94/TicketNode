@@ -1,0 +1,39 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+
+{% block title %}Historial · {{ item.tip.title }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Administración", url_for('admin.index')),
+        ("Textos de la ayuda", url_for('admin.help_texts', tema=topic.key, _anchor='tema-' ~ topic.key)),
+        ("Historial", None),
+    ]) }}
+
+    {{ page_header("Historial del consejo", item.tip.title) }}
+
+    <ul class="list-group">
+        {% for version in versions %}
+            <li class="list-group-item d-flex flex-wrap align-items-start gap-2">
+                <div class="me-auto text-break">
+                    <strong>{{ version.titulo }}</strong>
+                    {% if loop.first %}<span class="badge badge-soft badge-soft-success">Actual</span>{% endif %}
+                    <span class="d-block">{{ version.contenido }}</span>
+                    <span class="d-block small text-secondary">
+                        {{ version.fecha_hora|local_datetime }} · {{ version.usuario.nombre }} {{ version.usuario.apellido }}
+                        {% if version.motivo %}· {{ version.motivo }}{% endif %}
+                    </span>
+                </div>
+                {% if not loop.first %}
+                    <form method="post" action="{{ url_for('admin.restore_help_tip', topic=topic.key, item=item.ref, number=version.numero) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="version" value="{{ item.version }}">
+                        <button class="btn btn-outline-secondary btn-sm" type="submit">
+                            Restaurar<span class="visually-hidden"> la versión {{ version.numero }}</span>
+                        </button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}

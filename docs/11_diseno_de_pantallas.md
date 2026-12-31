@@ -3859,6 +3859,12 @@ La hoja `static/css/touch.css` reúne lo común a todas las pantallas y distingu
 - **Lectura:** subtítulos y bloques de código con botón **Copiar**. El tipo aparece en el artículo y en los listados.
 - El botón necesita una página segura (HTTPS o el propio equipo); sin él, el código se selecciona y copia a mano.
 
+## 41.1 septvicies. Textos de la ayuda (`v2.5.0`)
+
+- **`/admin/help`,** en Administración, también desde «Gestionar artículos» y desde `/help`. Los temas van plegados, como en `/help`, y al guardar se vuelve al que se estaba editando.
+- **Cada consejo** dice quién lo ve y si tiene texto propio, se agregó o está oculto. Sus botones: **Editar**, **Ocultar** o **Mostrar**, **Restaurar original** e **Historial**.
+- **El editor** muestra el texto original cuando hay uno propio.
+
 ---
 
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)

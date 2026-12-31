@@ -5,7 +5,14 @@
 {% block title %}Ayuda{% endblock %}
 
 {% block content %}
-    {{ page_header("Ayuda", "Lo esencial de cada pantalla, según lo que puedes hacer en TicketNode.") }}
+    {% call page_header("Ayuda", "Lo esencial de cada pantalla, según lo que puedes hacer en TicketNode.") %}
+        {% if can_manage_help %}
+            <a class="btn btn-outline-primary" href="{{ url_for('admin.help_texts', tema=chosen.key if chosen else None) }}">
+                <i class="bi bi-pencil" aria-hidden="true"></i>
+                Editar los textos
+            </a>
+        {% endif %}
+    {% endcall %}
 
     {# El tema de la pantalla desde la que se pidió: common/help.js muestra esta misma sección en
        el panel lateral. #}

@@ -5,17 +5,42 @@ que son de otro rol, o de un módulo apagado, no llegan al navegador, igual que 
 textos no nombran los estados de un ticket ni los plazos, porque el Administrador los cambia.
 
 Para añadir ayuda a una pantalla basta con un `Topic`: el botón «?» y `/help` lo muestran solos.
+
+Estos son los textos de fábrica. El Administrador puede cambiar, ocultar o agregar consejos: lo
+suyo se guarda como artículos de tipo `AYUDA` (`knowledge/help_service.py`) y aquí se junta con lo
+de fábrica. Lo que no tocó sigue saliendo de este archivo, también cuando cambia de versión.
 """
 
+import re
+import unicodedata
+from collections import defaultdict
 from dataclasses import dataclass, replace
 
 from . import settings
 from .configuration import value_of
+from .extensions import db
+from .models import Article, ArticleType, HelpAudience
 from .security import STAFF_ROLES, RoleCode, has_any_role
 
 SUPERVISION = (RoleCode.SUPERVISOR, RoleCode.ADMINISTRADOR)
 ADMIN = (RoleCode.ADMINISTRADOR,)
 REQUESTER = (RoleCode.SOLICITANTE,)
+
+AUDIENCES = {
+    HelpAudience.TODOS: ("Todas las personas", None),
+    HelpAudience.SOLICITANTE: ("Solicitantes", REQUESTER),
+    HelpAudience.PERSONAL: ("Todo el personal", STAFF_ROLES),
+    HelpAudience.TECNICO: ("Técnicos", (RoleCode.TECNICO,)),
+    HelpAudience.SUPERVISION: ("Supervisores y Administradores", SUPERVISION),
+    HelpAudience.ADMINISTRADOR: ("Administradores", ADMIN),
+}
+ADDED_ICON = "lightbulb"
+
+
+def _slug(title: str) -> str:
+    plain = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode().lower()
+
+    return re.sub(r"[^a-z0-9]+", "-", plain).strip("-")
 
 
 @dataclass(frozen=True)
@@ -27,6 +52,13 @@ class Tip:
     text: str
     roles: tuple[RoleCode, ...] | None = None
     switch: settings.BoolSetting | None = None
+    # Con qué se reconoce el texto propio del Administrador. Sale del título: si un día cambia el
+    # título de un consejo, aquí va su clave anterior para no perder lo que se escribió sobre él.
+    key: str = ""
+
+    def __post_init__(self):
+        if not self.key:
+            object.__setattr__(self, "key", _slug(self.title))
 
 
 @dataclass(frozen=True)
@@ -409,13 +441,99 @@ TOPICS = (
 )
 
 
+@dataclass(frozen=True)
+class HelpItem:
+    """Un consejo como está ahora. `article` es lo que guardó el Administrador, si lo hay, y
+    `factory`, el texto original, si no lo agregó él."""
+
+    tip: Tip
+    factory: Tip | None = None
+    article: Article | None = None
+
+    @property
+    def ref(self) -> str:
+        """Cómo se nombra en una dirección: la clave de fábrica o el número de lo agregado."""
+        return self.factory.key if self.factory else str(self.article.id)
+
+    @property
+    def hidden(self) -> bool:
+        return self.article is not None and not self.article.activo
+
+    @property
+    def changed(self) -> bool:
+        """Un consejo de fábrica con texto propio."""
+        return self.factory is not None and self.article is not None and self.article.publicado
+
+    @property
+    def version(self) -> int:
+        return self.article.version if self.article else 0
+
+
+def topic_items(topic: Topic, articles: list[Article]) -> list[HelpItem]:
+    """Todos los consejos de un tema, también los ocultos: los de fábrica y después los
+    agregados."""
+    own = {article.ayuda_clave: article for article in articles if article.ayuda_clave}
+    items = []
+
+    for tip in topic.tips:
+        article = own.get(tip.key)
+        # Sin publicar rige el texto de fábrica: el artículo solo conserva sus versiones.
+        shown = (
+            replace(tip, title=article.titulo, text=article.contenido)
+            if article is not None and article.publicado
+            else tip
+        )
+        items.append(HelpItem(shown, tip, article))
+
+    return items + [
+        HelpItem(
+            Tip(
+                ADDED_ICON,
+                article.titulo,
+                article.contenido,
+                AUDIENCES[HelpAudience(article.ayuda_audiencia)][1],
+            ),
+            article=article,
+        )
+        for article in articles
+        if not article.ayuda_clave
+    ]
+
+
+def help_articles(topic: str | None = None) -> dict[str, list[Article]]:
+    """Lo que el Administrador cambió o agregó, por tema. Una sola consulta."""
+    query = db.select(Article).where(Article.tipo == ArticleType.AYUDA.value).order_by(Article.id)
+
+    if topic is not None:
+        query = query.where(Article.ayuda_tema == topic)
+
+    found = defaultdict(list)
+
+    for article in db.session.scalars(query):
+        found[article.ayuda_tema].append(article)
+
+    return found
+
+
 def topics_for(user) -> list[Topic]:
     """Los temas de `user`, cada uno solo con sus consejos."""
-    return [
-        replace(topic, tips=tuple(tip for tip in topic.tips if _applies(user, tip)))
-        for topic in TOPICS
-        if _applies(user, topic)
-    ]
+    own = help_articles()
+    topics = []
+
+    for topic in TOPICS:
+        if not _applies(user, topic):
+            continue
+
+        tips = tuple(
+            item.tip
+            for item in topic_items(topic, own[topic.key])
+            if not item.hidden and _applies(user, item.tip)
+        )
+
+        if tips or topic.states:
+            topics.append(replace(topic, tips=tips))
+
+    return topics
 
 
 def topic_key(endpoint: str | None) -> str | None:

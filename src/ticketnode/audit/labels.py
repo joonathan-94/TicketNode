@@ -98,6 +98,7 @@ ENTITY_LABELS: dict[str, str] = {
     "politica_sla": "Política de SLA",
     "configuracion": "Configuración",
     "articulo_conocimiento": "Artículo",
+    "ayuda": "Ayuda",
     "activo": "Activo",
     "proyecto": "Proyecto",
     "plantilla_proyecto": "Plantilla de proyecto",

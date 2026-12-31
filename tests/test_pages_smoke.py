@@ -146,6 +146,8 @@ ADMIN_PAGES = [
     "/admin/settings/activos",
     "/admin/settings/retencion",
     "/admin/notifications",
+    "/admin/help",
+    "/admin/help/tickets/new",
     "/admin/audit",
     "/admin/audit?vista=accesos",
     "/admin/audit?vista=tickets",

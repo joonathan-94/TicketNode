@@ -827,6 +827,12 @@ GET POST  /admin/sla/deactivate
 GET POST  /admin/settings/<grupo>
 POST      /admin/settings/<grupo>/reset/<variable>
 GET POST  /admin/notifications
+GET       /admin/help
+GET POST  /admin/help/<topic>/new
+GET POST  /admin/help/<topic>/<item>/edit
+POST      /admin/help/<topic>/<item>/<accion>
+GET       /admin/help/<topic>/<item>/versions
+POST      /admin/help/<topic>/<item>/versions/<version>/restore
 GET       /admin/audit
 GET       /absences
 GET POST  /absences/new

@@ -1354,6 +1354,8 @@ Esto permite invalidar sesiones anteriores sin mantener una tabla persistente de
 
 - **`GET /help`** (`main/routes.py`, cualquier persona con sesión) muestra todos los temas; con `?tema=`, ese primero. Un tema ajeno o inventado se ignora.
 - **`static/js/common/help.js`** pide esa misma página al acercar el puntero o el foco, toma el tema elegido (`data-help-content`) y lo muestra en un `<dialog>`. Si falla, abre el enlace. `help-search.js` es el buscador de la página.
+- **Los textos del Administrador** son artículos `AYUDA`. `topic_items` los junta con los de fábrica (una consulta por petición de `/help`) y `knowledge/help_service.py` los escribe; las pantallas están en `admin/help_routes.py`.
+- **Cambiar el título de un consejo de fábrica** cambia su clave (`Tip.key`) y deja sin efecto lo que se escribió sobre él: al hacerlo, se declara la clave anterior.
 - **Una pantalla nueva necesita un tema:** `tests/test_help.py` recorre las de cada rol y falla si una no lo tiene o si ese rol no lo ve.
 
 ## Layout y navegación
