@@ -611,4 +611,4 @@ def test_the_number_of_queries_does_not_depend_on_the_size_of_the_team(
     after = count_queries(app, lambda: staff_report(period=last_days(365)))
 
     assert after == before
-    assert before <= 15
+    assert before <= 16

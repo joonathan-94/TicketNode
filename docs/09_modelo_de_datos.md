@@ -3380,3 +3380,7 @@ Quién sigue un ticket: `ticket_id` y `usuario_id`, que forman la clave, sin his
 ## `tickets_recurrentes` (`v2.6.0`, RN-290)
 
 Un ticket programado: `titulo`, `descripcion`, `categoria_id`, `prioridad_id`, `ubicacion_id` y `grupo_id` (opcionales), la cadencia (`frecuencia`, `cada`, `dias_semana`, `dia_mes`, `fecha_inicio`, `fecha_fin`, como en `tareas_recurrentes`), `proxima_fecha`, `en_marcha` y `activo` (quitado). `tickets.recurrente_id` y `tickets.fecha_ocurrencia` dicen de cuál salió cada ticket, con un índice único parcial sobre ambas: una vez por fecha.
+
+## `registros_tiempo` (`v2.6.0`, RN-292)
+
+De solo añadir: `ticket_id`, `usuario_id` (de quién es el tiempo), `registrado_por_usuario_id`, `minutos` (0 a 1440; 0 solo para anular), `fecha`, `nota`, `reemplaza_id` (único: un registro se reemplaza una sola vez) y `fecha_registro`. Vale lo que nadie reemplazó.

@@ -49,7 +49,7 @@ ROLE_USERS = {
 # Techos de consultas por petición (ver el docstring del módulo).
 BUDGET_PAGE = 20
 # Desde `v2.6.0`, una más: quién sigue el ticket y a quién se puede mencionar.
-BUDGET_DETAIL_STAFF = 33
+BUDGET_DETAIL_STAFF = 34
 BUDGET_DETAIL_REQUESTER = 18
 BUDGET_SCREEN = 30
 # El reporte de tickets junta las cifras, los desgloses y las tendencias: una consulta por bloque.

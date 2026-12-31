@@ -94,10 +94,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/bulk-ticket-actions
+feature/time-tracking
 ```
 
-La entrega 6 de `v2.6.0`: acciones masivas. Las entregas 1 a 5 ya están en `main` (PR #155 a #159).
+La entrega 7 de `v2.6.0`: registro de tiempo. Las entregas 1 a 6 ya están en `main` (PR #155 a #160).
 
 ## Identidad visual
 
@@ -720,7 +720,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente sesenta y cuatro migraciones:
+Existen actualmente sesenta y cinco migraciones:
 
 ```text
 create_roles_table
@@ -787,6 +787,7 @@ add_first_response_notice_mark
 add_overload_notice_mark
 add_ticket_watchers
 create_recurring_tickets
+create_time_entries
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -1270,6 +1271,9 @@ GET, POST  /tickets/<public_id>/escalate
 POST       /tickets/<public_id>/follow
 POST       /tickets/bulk
 POST       /tickets/bulk/apply
+GET        /tickets/<public_id>/time
+POST       /tickets/<public_id>/time/add
+POST       /tickets/<public_id>/time/<entry_id>/void
 GET        /tickets/<public_id>/requesters
 POST       /tickets/<public_id>/requesters/add
 GET, POST  /tickets/<public_id>/requesters/<participation_id>/remove

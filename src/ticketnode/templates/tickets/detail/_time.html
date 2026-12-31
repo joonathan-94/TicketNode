@@ -1,0 +1,10 @@
+{# Tiempo dedicado: solo el total; se anota en su pantalla (RN-292). Solo llega al personal. #}
+<section class="card mb-4" aria-labelledby="ticket-time-title">
+    <div class="card-header d-flex align-items-center justify-content-between gap-2">
+        <h2 class="section-title" id="ticket-time-title">Tiempo dedicado</h2>
+        <a class="small" href="{{ url_for('tickets.time_page', public_id=ticket.public_id) }}">Anotar</a>
+    </div>
+    <div class="card-body">
+        <p class="mb-0">{{ time_total|duration if time_total else 'Sin registros.' }}</p>
+    </div>
+</section>

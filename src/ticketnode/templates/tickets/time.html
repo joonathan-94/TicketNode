@@ -1,0 +1,67 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header, empty_state %}
+
+{% block title %}Tiempo dedicado{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([("Tickets", url_for('tickets.list_tickets_page')), ("#" ~ ticket.public_id, url_for('tickets.detail', public_id=ticket.public_id)), ("Tiempo dedicado", None)]) }}
+
+    {{ page_header("Tiempo dedicado", "%s. Total: %s. Solo lo ve el equipo." % (ticket.titulo, total|duration)) }}
+
+    {% if not is_closed %}
+        <form class="card form-card mb-3" method="post" action="{{ url_for('tickets.add_time', public_id=ticket.public_id) }}">
+            <div class="card-body">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% if correcting %}<input type="hidden" name="corrige" value="{{ correcting.id }}">{% endif %}
+
+                <h2 class="h6">{{ 'Corregir un registro' if correcting else 'Anotar tiempo' }}</h2>
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label class="form-label" for="time-minutes">Minutos</label>
+                        <input class="form-control" id="time-minutes" name="minutos" type="number" inputmode="numeric" min="1" max="{{ max_minutes }}" value="{{ correcting.minutos if correcting else '' }}" required>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label class="form-label" for="time-day">Día</label>
+                        <input class="form-control" id="time-day" name="fecha" type="date" min="{{ first_day.isoformat() }}" max="{{ today.isoformat() }}" value="{{ (correcting.fecha if correcting else today).isoformat() }}" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="time-note">Qué hiciste</label>
+                    <input class="form-control" id="time-note" name="nota" maxlength="{{ max_note }}" value="{{ (correcting.nota or '') if correcting else '' }}">
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" type="submit">{{ 'Guardar corrección' if correcting else 'Anotar' }}</button>
+                    {% if correcting %}
+                        <a class="btn btn-outline-secondary" href="{{ url_for('tickets.time_page', public_id=ticket.public_id) }}">Cancelar</a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    {% endif %}
+
+    {% if entries %}
+        <ul class="list-group">
+            {% for entry in entries %}
+                <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <span class="fw-semibold">{{ entry.minutos|duration }}</span>
+                        · {{ entry.usuario.nombre }} {{ entry.usuario.apellido }}
+                        <span class="text-secondary">· {{ entry.fecha.strftime('%d-%m-%Y') }}</span>
+                        {% if entry.nota %}<div class="small text-secondary text-break">{{ entry.nota }}</div>{% endif %}
+                    </div>
+                    {% if entry.id in editable %}
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('tickets.time_page', public_id=ticket.public_id, corregir=entry.id) }}">Corregir</a>
+                            <form method="post" action="{{ url_for('tickets.void_time_entry', public_id=ticket.public_id, entry_id=entry.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Anular</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        {{ empty_state("Todavía no se anotó tiempo.", icon="stopwatch", boxed=True) }}
+    {% endif %}
+{% endblock %}

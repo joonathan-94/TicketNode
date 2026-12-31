@@ -186,6 +186,10 @@ Para las mantenciones que se repiten (probar una restauración, revisar el tóne
 
 El Supervisor y el Administrador marcan las casillas del listado (la de la cabecera marca la página) y pulsan **Cambiar los marcados**: grupo, técnico que se añade y prioridad, con motivo si cambia. Al final se ve qué se cambió y qué no, y por qué.
 
+## El tiempo dedicado
+
+En el detalle de un ticket, **Tiempo dedicado → Anotar**: minutos, día y qué hiciste. **Corregir** y **Anular** están en tus registros mientras dure el plazo de edición de comentarios. El Solicitante no ve nada de esto.
+
 ## Los reportes
 
 El personal tiene la opción **Reportes** del menú (`/reports`), con tres pestañas. Un Solicitante no tiene acceso (error 403).

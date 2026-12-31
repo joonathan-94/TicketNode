@@ -125,6 +125,7 @@ def _technician_rows(report: Report) -> list[list]:
             row.resolution.resolved.value,
             hours(row.resolution.mean_seconds),
             hours(row.resolution.median_seconds),
+            round(row.minutes / 60, 2),
         ]
 
         return values + ([row.breached.value, _percent(row.compliance)] if report.sla_enabled else [])
@@ -147,7 +148,7 @@ def _breakdown(title: str, header: str, rows) -> Table:
 
 
 def ticket_tables(report: Report, trends: Trends) -> list[Table]:
-    technicians = ["Técnico", "Gestionados", "En trabajo", "Resueltos", "Tiempo medio (horas)", "Mediana (horas)"]
+    technicians = ["Técnico", "Gestionados", "En trabajo", "Resueltos", "Tiempo medio (horas)", "Mediana (horas)", "Tiempo anotado (horas)"]
     weeks = ["Semana", "Resueltos", "Tiempo medio (horas)", "Mediana (horas)"]
 
     if report.sla_enabled:

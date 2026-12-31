@@ -243,6 +243,7 @@
                                     <span class="report-avatar" aria-hidden="true">{{ row.user|initials }}</span>
                                     {{ row.user.nombre }} {{ row.user.apellido }}
                                     {% if not row.user.activo %}<span class="badge badge-soft badge-soft-neutral">Inactivo</span>{% endif %}
+                                    {% if row.minutes %}<span class="d-block small text-secondary">Anotó {{ row.minutes|duration }}</span>{% endif %}
                                 {% else %}
                                     <span class="text-secondary">Sin asignar</span>
                                 {% endif %}

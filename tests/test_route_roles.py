@@ -89,6 +89,9 @@ TICKET_ROUTES = {
     # Todos los que ven el ticket; cada una vuelve a comprobar su caso.
     "tickets.add_ticket_attachments": EVERYONE,
     "tickets.add_ticket_comment": EVERYONE,
+    "tickets.add_time": STAFF,
+    "tickets.time_page": STAFF,
+    "tickets.void_time_entry": STAFF,
     "tickets.bulk_apply": SUPERVISION,
     "tickets.bulk_review": SUPERVISION,
     "tickets.change_ticket_state": EVERYONE,

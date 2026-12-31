@@ -34,6 +34,7 @@ from .queries import (
     listing_statement,
     tab_conditions,
 )
+from .time_entries import minutes_by_ticket
 
 CHUNK = 500
 
@@ -47,6 +48,7 @@ _ANALYSIS_HEADERS = (
     "Horas hasta la resolución",
     "Días abierto",
     "Equipos",
+    "Minutos registrados",
 )
 
 COLUMN_NOTES = (
@@ -57,6 +59,7 @@ COLUMN_NOTES = (
     ),
     ("Días abierto", "Desde que se creó hasta que se resolvió o se cerró; si sigue en trabajo, hasta hoy."),
     ("Equipos", "Los códigos de los activos unidos al ticket."),
+    ("Minutos registrados", "El tiempo que el personal anotó en el ticket."),
 )
 
 _MARKS = {
@@ -109,12 +112,14 @@ def _rows(statement, staff: bool, show_sla: bool, slas: dict[int, str], now):
         ids = [ticket.id for ticket in tickets]
         responses = sla_periods.first_responses(ids) if staff else {}
         assets = _asset_codes(ids) if staff else {}
+        minutes = minutes_by_ticket(ids) if staff else {}
 
         for ticket in tickets:
             row = _row(ticket, staff, show_sla, slas)
 
             if staff:
                 row += _analysis(ticket, responses.get(ticket.id), assets.get(ticket.id), now)
+                row.append(minutes.get(ticket.id))
 
             yield row
 

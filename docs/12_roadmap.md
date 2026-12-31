@@ -2207,7 +2207,7 @@ Al cerrar hay 7335 pruebas (la suite completa no se ejecutó), 78 tablas y 60 mi
 | 4. Menciones y observadores ✓ | En los tickets (EVO-35 y EVO-47) |
 | 5. Tickets recurrentes ✓ | EVO-45 |
 | 6. Acciones masivas ✓ | EVO-46 |
-| 7. Registro de tiempo | EVO-37 |
+| 7. Registro de tiempo ✓ | EVO-37 |
 | 8. Cierre | Demostración, capturas y la versión `2.6.0` |
 
 ### Tiempo real: evaluación posterior al MVP
