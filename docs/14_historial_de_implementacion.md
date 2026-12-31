@@ -2742,6 +2742,14 @@ El personal repetía cada día los mismos filtros. Ahora los guarda con un nombr
 - **La dirección lleva la vista en `guardada`,** porque `vista` ya es la pestaña.
 - **La barra lateral agrega una consulta** por página para el personal.
 
+### `v2.4.0`, entrega 6: atajos e impresión de los tickets
+
+Los atajos solo existían en los proyectos y no había estilos de impresión (EVO-43 y EVO-49; RN-276 y RN-277), sin migración.
+
+- **`n` crea un ticket** (en los proyectos, `c` crea una tarea); las vistas de proyecto conservan los suyos.
+- **La preferencia es la misma** que la de los proyectos.
+- **El tema claro y las pestañas se preparan al imprimir** (`beforeprint`), también desde el menú del navegador.
+
 ### Ramas y Pull Requests de cada versión
 
 `v2.3.0` se construyó en 7 entregas (PR #134 a #140): las ausencias (PR #134), la carga por semana (PR #135), la salud y los informes (PR #136), los portafolios (PR #137), los documentos y el registro (PR #138), las reglas y las tareas que se repiten (PR #139) y el cierre (PR #140). **Cinco migraciones** (en las entregas 1, 3, 4, 5 y 6) y ninguna dependencia nueva.

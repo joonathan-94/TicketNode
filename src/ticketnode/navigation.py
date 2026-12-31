@@ -292,6 +292,8 @@ def layout_context() -> dict:
         "help_topic": topic_key(endpoint),
         # Sus vistas del listado de tickets, bajo «Tickets» en la barra lateral.
         "ticket_views": _ticket_views(),
+        # Los atajos de teclado, para el personal que no los desactivó (RN-276).
+        "app_shortcuts": current_user.atajos_teclado and has_any_role(current_user, *STAFF_ROLES),
         # El contador de la campana: se vuelve a calcular en cada página.
         "unread_notifications": count_unread(current_actor()),
     }

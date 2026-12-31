@@ -363,6 +363,8 @@ Salieron de revisar el código al planificar la evolución: cada una responde a 
 
 **Esfuerzo:** bajo. **Versión:** `v2.0.0` en los proyectos y `v2.4.0` en los tickets.
 
+**Estado.** Hecha en los proyectos (`v2.0.0`) y en los tickets (entrega 6 de `v2.4.0`; `06`, RN-276).
+
 ### EVO-44 — Respaldo automático programado
 
 **Problema.** Sin nube, el respaldo depende de que alguien ejecute `backup-create`; «Estado del sistema» solo avisa cuando el último tiene más de siete días.
@@ -402,6 +404,8 @@ Salieron de revisar el código al planificar la evolución: cada una responde a 
 **Qué es.** Una hoja de impresión del detalle del ticket, sin barra lateral ni botones, con lo que la persona puede ver.
 
 **Esfuerzo:** bajo. **Versión:** `v2.4.0`.
+
+**Estado.** Hecha en la entrega 6 de `v2.4.0` (`06`, RN-277).
 
 ---
 

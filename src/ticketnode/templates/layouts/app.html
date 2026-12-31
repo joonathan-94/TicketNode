@@ -595,6 +595,10 @@
         src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"
     ></script>
 
+    {% if app_shortcuts %}
+        {% include "layouts/shortcuts.html" %}
+        <script type="module" src="{{ url_for('static', filename='js/common/shortcuts.js') }}"></script>
+    {% endif %}
     <script
         type="module"
         src="{{ url_for('static', filename='js/common/layout.js') }}"

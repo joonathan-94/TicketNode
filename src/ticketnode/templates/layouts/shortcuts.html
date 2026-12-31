@@ -1,0 +1,29 @@
+{# Los atajos de teclado fuera de las vistas de un proyecto (docs/06, RN-276) y la ayuda que abre
+   «?». Los mueve common/shortcuts.js. #}
+<dialog class="help-modal" data-app-shortcuts data-new="{{ url_for('tickets.new_ticket') }}" aria-labelledby="app-shortcuts-title">
+    <div class="confirm-modal__header">
+        <div class="confirm-modal__heading">
+            <h2 class="confirm-modal__title" id="app-shortcuts-title">Atajos de teclado</h2>
+        </div>
+        <button class="btn-close" type="button" aria-label="Cerrar" data-shortcuts-close autofocus></button>
+    </div>
+    <div class="confirm-modal__body">
+        <dl class="shortcuts">
+            {% for keys, text in [
+                (['/'], 'Buscar'),
+                (['n'], 'Crear un ticket'),
+                (['j'], 'Ir al ticket siguiente de la lista'),
+                (['k'], 'Ir al anterior'),
+                (['Enter'], 'Abrirlo'),
+                (['?'], 'Ver estos atajos'),
+                (['Esc'], 'Cerrar lo que esté abierto'),
+            ] %}
+                <div>
+                    <dt>{% for key in keys %}<span class="shortcuts__keys"><kbd>{{ key }}</kbd></span>{% endfor %}</dt>
+                    <dd>{{ text }}</dd>
+                </div>
+            {% endfor %}
+        </dl>
+        <p class="small text-secondary mb-0">No funcionan mientras escribes en un campo. Se pueden desactivar en <a href="{{ url_for('account.index') }}#atajos">Mi cuenta</a>.</p>
+    </div>
+</dialog>

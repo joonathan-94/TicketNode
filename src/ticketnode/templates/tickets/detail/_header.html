@@ -42,8 +42,13 @@
     {% set primary_actions = primary_actions or state_actions %}
     {% set other_actions = state_actions|reject('in', primary_actions)|list %}
 
+    <div class="ticket-header__actions">
+        {# La hoja del ticket: lo muestra common/print.js (RN-277). #}
+        <button class="btn btn-outline-secondary" type="button" data-print hidden>
+            <i class="bi bi-printer" aria-hidden="true"></i>
+            Imprimir
+        </button>
     {% if show_edit or show_priority or state_actions or can_self_assign or show_assignment %}
-        <div class="ticket-header__actions">
             {% for option in primary_actions %}
                 <a
                     class="btn {{ 'btn-primary' if option.info.primary else 'btn-outline-secondary' }}"
@@ -156,8 +161,8 @@
                     </ul>
                 </details>
             {% endif %}
-        </div>
-    {% endif %}
+        {% endif %}
+    </div>
 </header>
 
 {% if is_staff and is_closed %}

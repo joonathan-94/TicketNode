@@ -1239,6 +1239,10 @@ Reglas en `docs/06` (RN-195 a RN-197) y tablas en `docs/09` (13 ter.2 y 13 ter.4
 
 `canned_replies/` (`v2.4.0`, `/replies`, tabla `respuestas_predefinidas`). Solo Supervisor y Administrador las gestionan. `filled_replies(ticket)` entrega las activas con `{ticket}` y `{solicitante}` sustituidos; `render_detail` solo las pide para el personal con el compositor a la vista. `static/js/tickets/canned-replies.js` inserta el texto en el editor; sin él, `?respuesta=<id>` lo precarga.
 
+### Atajos e impresión
+
+`static/js/common/shortcuts.js` y `layouts/shortcuts.html` (variable `app_shortcuts`); no actúa en las vistas de proyecto. La hoja del ticket son las reglas `@media print` de `ticket.css`; `common/print.js` quita el tema oscuro y `tickets/detail-tabs.js` muestra las tres secciones mientras se imprime.
+
 ### Vistas guardadas de tickets
 
 `tickets/saved_views.py` y el blueprint `ticket_views` (`tickets/view_routes.py`, solo el personal). Comparten `vistas_guardadas` con los proyectos. Los filtros se leen de la dirección con `read_listing`, la misma función del listado. `navigation.py` las pone en la barra lateral.
