@@ -1,6 +1,6 @@
 from flask_login import current_user
 
-from ..models import ThemePreference, User
+from ..models import ContrastPreference, TextSize, ThemePreference, User
 from ..users.service import update_profile
 
 
@@ -41,25 +41,40 @@ THEME_CHOICES = {
     ThemePreference.CLARO.value: "light",
     ThemePreference.OSCURO.value: "dark",
 }
+TEXT_CHOICES = {
+    TextSize.NORMAL.value: "normal",
+    TextSize.GRANDE.value: "large",
+    TextSize.MUY_GRANDE.value: "xlarge",
+}
+CONTRAST_CHOICES = {
+    ContrastPreference.NORMAL.value: "normal",
+    ContrastPreference.ALTO.value: "high",
+}
+
+_APPEARANCE = {
+    "preferencia_tema": ThemePreference,
+    "tamano_texto": TextSize,
+    "contraste": ContrastPreference,
+}
 
 
-def set_theme_preference(user: User, preference: str) -> bool:
-    """Guarda el tema que eligió la persona. Devuelve False si ya era ese.
+def set_appearance(user: User, **choices: str) -> bool:
+    """Guarda el tema, el tamaño del texto o el contraste que eligió la persona (RN-264): solo lo
+    que llega. Devuelve False si ya estaba así.
 
-    Es una preferencia propia, como el idioma de un programa: no pasa por la auditoría ni
-    cambia la fecha de modificación del usuario, que registran lo que administra el
-    Administrador. Un valor fuera de las tres opciones es un `ValueError`.
+    Son preferencias propias, como el idioma de un programa: no pasan por la auditoría ni
+    cambian la fecha de modificación del usuario, que registran lo que administra el
+    Administrador. Un valor desconocido es un `ValueError`.
 
     No hace commit.
     """
-    preference = ThemePreference(preference)
+    values = {name: _APPEARANCE[name](value).value for name, value in choices.items()}
+    changed = {name: value for name, value in values.items() if getattr(user, name) != value}
 
-    if user.preferencia_tema == preference:
-        return False
+    for name, value in changed.items():
+        setattr(user, name, value)
 
-    user.preferencia_tema = preference.value
-
-    return True
+    return bool(changed)
 
 
 def set_shortcuts(user: User, enabled: bool) -> bool:
@@ -73,8 +88,8 @@ def set_shortcuts(user: User, enabled: bool) -> bool:
     return True
 
 
-def theme_context() -> dict:
-    """La elección de quien tiene sesión, para el `<html>` del layout base (`theme_choice`).
+def appearance_context() -> dict:
+    """La elección de quien tiene sesión, para el `<html>` del layout base.
 
     Sin sesión no hay nada: el navegador usa la que guardó (`static/js/common/theme-state.js`).
     Las páginas de error se dibujan sin procesadores de contexto y hacen lo mismo.
@@ -82,4 +97,8 @@ def theme_context() -> dict:
     if not current_user.is_authenticated:
         return {}
 
-    return {"theme_choice": THEME_CHOICES[current_user.preferencia_tema]}
+    return {
+        "theme_choice": THEME_CHOICES[current_user.preferencia_tema],
+        "text_choice": TEXT_CHOICES[current_user.tamano_texto],
+        "contrast_choice": CONTRAST_CHOICES[current_user.contraste],
+    }

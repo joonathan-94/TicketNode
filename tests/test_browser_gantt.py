@@ -533,6 +533,7 @@ def test_dragging_the_background_moves_the_chart(plan, visitor):
 def test_a_bar_opens_its_task_and_a_change_redraws_it(plan, visitor):
     page = visitor()
     option(page, "Semanas").click()
+    settled(page)
     number = plan.of("Comprar los notebooks")
     width = bar(page, number).locator(".gantt-bar__box").bounding_box()["width"]
     left = page.locator(".gantt__scroll").evaluate("(scroll) => scroll.scrollLeft")
@@ -550,6 +551,7 @@ def test_a_bar_opens_its_task_and_a_change_redraws_it(plan, visitor):
         expect(row(page, number)).to_have_attribute("data-end", start)
         expect(page.locator(".gantt__canvas")).to_be_attached()
 
+    settled(page)
     # Un solo día: más angosta, y se sigue mirando el mismo lugar.
     assert bar(page, number).locator(".gantt-bar__box").bounding_box()["width"] < width / 3
     now = page.locator(".gantt__scroll").evaluate("(scroll) => scroll.scrollLeft")

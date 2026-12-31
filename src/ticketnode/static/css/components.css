@@ -147,7 +147,7 @@
 
     .table-stack.is-labelled > tbody > tr > [data-label] {
         min-height: 1.8em;
-        padding-left: 42%;
+        padding-left: 36%;
     }
 
     .table-stack.is-labelled > tbody > tr > [data-label]::before {
@@ -156,7 +156,7 @@
         position: absolute;
         left: 0;
 
-        width: 40%;
+        width: 34%;
 
         color: var(--wd-text-muted);
 
@@ -221,6 +221,17 @@
     font-weight: 500;
 
     animation: wd-toast-in var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+/* Al irse baja un poco, por donde entró (Bootstrap quita `show` y espera a que termine). */
+.wd-toast.fade {
+    transition:
+        opacity var(--wd-duration-normal) ease,
+        translate var(--wd-duration-normal) ease;
+}
+
+.wd-toast.fade:not(.show) {
+    translate: 0 8px;
 }
 
 .wd-toast .btn-close {
@@ -373,9 +384,14 @@
     display: none;
 }
 
-/* El menú se abre sin animar su alto (el `<details>` general sí lo hace). */
+/* El menú no anima su alto (el `<details>` general sí lo hace): aparece y se desvanece. */
 .action-menu::details-content {
-    transition: none;
+    transition: content-visibility var(--wd-duration-fast) allow-discrete;
+}
+
+.action-menu:not([open]) > .action-menu__list {
+    opacity: 0;
+    pointer-events: none;
 }
 
 .action-menu__list {
@@ -397,6 +413,7 @@
     list-style: none;
 
     animation: wd-menu-in var(--wd-duration-enter) var(--wd-ease-out);
+    transition: opacity var(--wd-duration-fast) ease;
 }
 
 .action-menu__item {
@@ -525,18 +542,50 @@ button.action-menu__item {
     box-shadow: var(--wd-shadow-lg);
 
     overflow: auto;
+
+    /* Al cerrarse se desvanece: `allow-discrete` lo mantiene a la vista mientras dura. */
+    opacity: 0;
+    scale: 0.98;
+    pointer-events: none;
+
+    transition:
+        opacity var(--wd-duration-fast) ease,
+        scale var(--wd-duration-fast) ease,
+        overlay var(--wd-duration-fast) allow-discrete,
+        display var(--wd-duration-fast) allow-discrete;
 }
 
 .confirm-modal[open],
 .help-modal[open] {
+    opacity: 1;
+    scale: 1;
+    pointer-events: auto;
+
     animation: confirm-modal-in var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+/* Ya guardó: el botón «Procesando…» no sigue girando mientras el cuadro se va. */
+.confirm-modal:not([open]) .spinner-border {
+    animation: none;
 }
 
 .confirm-modal::backdrop,
 .help-modal::backdrop {
     background: var(--wd-backdrop);
 
+    opacity: 0;
+
+    transition:
+        opacity var(--wd-duration-fast) ease,
+        overlay var(--wd-duration-fast) allow-discrete,
+        display var(--wd-duration-fast) allow-discrete;
+}
+
+.confirm-modal[open]::backdrop,
+.help-modal[open]::backdrop {
     opacity: 0.5;
+
+    animation: wd-fade-in var(--wd-duration-enter) var(--wd-ease-out);
 }
 
 @keyframes confirm-modal-in {
@@ -631,7 +680,7 @@ button.action-menu__item {
         margin: 0;
     }
 
-    .confirm-modal--near::backdrop {
+    .confirm-modal--near[open]::backdrop {
         opacity: 0;
     }
 }

@@ -50,7 +50,18 @@ class AssetFilters:
 def list_assets(
     filters: AssetFilters, page: int = 1, *, today: date | None = None, per_page: int = PAGE_SIZE
 ):
-    """Una página de activos con quién los tiene y dónde están, en una sola consulta.
+    """Una página de activos con quién los tiene y dónde están, en una sola consulta."""
+    return db.paginate(
+        assets_statement(filters, today=today),
+        page=page,
+        per_page=per_page,
+        max_per_page=per_page,
+        error_out=False,
+    )
+
+
+def assets_statement(filters: AssetFilters, *, today: date | None = None):
+    """Los activos que cumplen los filtros, por código: la comparten la pantalla y la exportación.
 
     `today` decide el filtro del ciclo de vida: la pantalla pasa el mismo que usa para las
     insignias."""
@@ -108,9 +119,7 @@ def list_assets(
     elif filters.status == STATUS_INACTIVE:
         statement = statement.where(Activo.activo.is_(False))
 
-    return db.paginate(
-        statement, page=page, per_page=per_page, max_per_page=per_page, error_out=False
-    )
+    return statement
 
 
 def get_asset(asset_id: int) -> Activo | None:

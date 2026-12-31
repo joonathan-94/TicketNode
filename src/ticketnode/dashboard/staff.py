@@ -2,7 +2,8 @@
 
 Lo ven Técnico, Supervisor y Administrador. Reúne lo que necesita quien atiende: cuántos
 tickets hay abiertos, sin asignar, críticos, fuera de SLA, próximos a vencer y en espera; los
-tickets abiertos más prioritarios; una carga de trabajo compacta; y la actividad reciente. El
+tickets abiertos más prioritarios; cómo viene el último mes (con las cifras de los reportes); una
+carga de trabajo compacta; los activos que piden atención; y la actividad reciente. El
 Técnico suma «Mi trabajo» y el Administrador un bloque de administración.
 
 **Cada contador coincide con el total del listado al que enlaza** (igual que en la carga de
@@ -28,6 +29,9 @@ from ..models import (
 )
 from ..models.estado import ON_HOLD_STATE_CODE
 from ..models.ticket_history import TicketEvent
+from ..reports.assets import AssetCount, asset_alerts
+from ..reports.queries import default_filters
+from ..reports.trends import Flow, Service, build_flow, build_service
 from ..security import RoleCode, can_view_workload
 from ..sla import periods as sla_periods
 from ..sla.evaluation import SlaSnapshot, evaluate_tickets_sla
@@ -91,6 +95,11 @@ class StaffDashboard:
     slas: dict[int, SlaSnapshot | None]
     top_technicians: list[TechnicianLoad]
     activity: list[ActivityItem]
+    # Los últimos 30 días, con las cifras de los reportes.
+    flow: Flow
+    service: Service
+    assets_to_review: AssetCount
+    warranties_due: AssetCount
     my_work: MyWork | None = None
     admin: AdminBlock | None = None
     now: datetime = field(default=None)  # type: ignore[assignment]
@@ -125,7 +134,14 @@ def staff_dashboard(user, now: datetime | None = None) -> StaffDashboard:
         (p.id for p in overview.priorities if p.codigo == "CRITICA"), None
     )
 
+    month = default_filters(now)
+    to_review, warranties = asset_alerts(local_today(now))
+
     return StaffDashboard(
+        flow=build_flow(user, month, now),
+        service=build_service(user, month, now),
+        assets_to_review=to_review,
+        warranties_due=warranties,
         open=open_count,
         overview=overview,
         in_progress_state_id=state_ids.get("EN_PROGRESO"),

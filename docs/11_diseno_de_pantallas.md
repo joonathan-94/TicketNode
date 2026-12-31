@@ -604,17 +604,17 @@ Evitar:
 ## 9.2. Colores principales
 
 ```text
-Primary                #1D4ED8
-Sidebar                #111827
-Background app         #F1F5F9
-Surface / Cards        #FCFCFD
-Text primary           #111827
-Text secondary         #64748B
-Border                 #DDE3EA
-Success                #16A34A
-Warning                #F59E0B
-Danger                 #EF4444
-Assigned / Purple      #7C3AED
+Primary                #2A55B0
+Sidebar                #1C2533
+Background app         #EEF0ED
+Surface / Cards        #F8F8F5
+Text primary           #262D38
+Text secondary         #586273
+Border                 #D9DCDE
+Success                #2F8F57
+Warning                #D9922E
+Danger                 #D25252
+Assigned / Purple      #7350C0
 ```
 
 ---
@@ -622,12 +622,12 @@ Assigned / Purple      #7C3AED
 ## 9.3. Fondos semánticos
 
 ```text
-Azul suave             #EFF6FF
-Verde suave            #F0FDF4
-Ámbar suave            #FFFBEB
-Rojo suave             #FEF2F2
-Morado suave           #F5F3FF
-Gris suave             #F8FAFC
+Azul suave             #E9EEF7
+Verde suave            #EEF6F0
+Ámbar suave            #FBF6E6
+Rojo suave             #FAF0EF
+Morado suave           #F1EEF7
+Gris suave             #F2F3F2
 ```
 
 Los colores intensos deben concentrarse en:
@@ -790,7 +790,7 @@ La futura carga de fotografía puede incorporarse desde `Mi cuenta`.
 
 ## 14.1. Primario
 
-- fondo `#1D4ED8`;
+- fondo `#2A55B0`;
 - texto blanco;
 - radio 6 px;
 - visualmente compacto;
@@ -1430,6 +1430,7 @@ xxl   1400 px
 **Implementación (`v0.9.0`, entrega 5).** Se comprueba en un navegador cada pantalla a 375, 768 y 992 px: ni la página ni una tabla se desplazan de lado.
 
 - **Móvil:** las tablas son una lista de tarjetas; cada celda lleva delante el nombre de su columna (`table-stack`; sin JavaScript, la tabla se desplaza dentro de su recuadro). El listado de tickets tiene sus propias tarjetas.
+- **Después de `v2.3.0`:** filtros plegados, gestos y zonas de toque (sección 41.1 octodecies).
 - **Búsqueda:** un botón de lupa en la barra superior abre el buscador bajo ella.
 - **Entre 768 y 1199 px:** las celdas van más apretadas y las columnas secundarias se ocultan (categoría y grupo en el listado, pausa en las políticas de SLA, técnicos y fecha en los dashboards, la barra de distribución en la carga de trabajo).
 
@@ -1495,6 +1496,18 @@ offcanvas    300 ms
 ```
 
 **Implementación (`v0.9.0`, entrega 4).** Las duraciones son tokens (`--wd-duration-fast`, 150 ms; `--wd-duration-normal`, 200 ms; la barra lateral, `--wd-duration-sidebar`, 240 ms, y su curva, `--wd-ease-standard`). Con «reducir movimiento» activado en el sistema no hay ninguna transición ni animación: todo cambia en el acto (`app.css`). Un `<details>` se abre y se cierra suave, sin JavaScript (`interpolate-size`); un navegador que no lo sepa hacer lo abre de golpe.
+
+**Lo que cambia, sale y se mueve (después de `v2.3.0`).**
+
+- **El tema** se abre en un círculo desde el botón que lo eligió (`--wd-duration-theme`, 420 ms, y `--wd-ease-theme`), con toda la página a la vez, también la barra lateral y la superior. Si lo cambia el sistema operativo, se funde.
+- **Lo que se cierra se desvanece** en 150 ms, con su contenido: los modales y su velo, el visor de imágenes, el panel de una tarea, el menú del usuario y «Más acciones». Mientras dura ya no recibe clics, y el foco vuelve enseguida a quien lo abrió. Un aviso baja por donde entró.
+- **Una tarjeta del Tablero o una fila del backlog** que cambió de lugar se desliza hasta el nuevo: se ve qué se movió y adónde.
+
+Un navegador que no sepa hacerlo, o «reducir movimiento», cambia todo en el acto, como antes. `tests/test_browser_motion.py` lo comprueba.
+
+**El logo del inicio de sesión** es la única animación de adorno, pedida de forma explícita. Cuenta la marca: el ticket entra, se le une el talón, la N se escribe y termina en ✓, aparece el nombre, pasa un destello y el nodo da una señal. Dura menos de 2 s y ocurre una vez; al pasar el ratón, el talón se asoma por la línea de corte. En reposo es exactamente el archivo oficial: `brand.py` lo escribe en la página y `auth.css` mueve sus grupos.
+
+**El Gantt** entra en orden (la marca de hoy, las barras, su avance, los nombres y las flechas, que se dibujan hacia la tarea que espera). Al cambiar de escala, plegar o aplicar un cambio, cada barra va hasta su lugar y su largo nuevos (`--wd-duration-gantt`, 420 ms); lo que no estaba, aparece. El resalte de la fila se desliza y la ruta crítica se recorre al encenderla.
 
 Evitar:
 
@@ -1567,7 +1580,7 @@ Iniciar sesión
 
 ### Diseño
 
-- fondo `#F1F5F9`;
+- fondo `#EEF0ED`;
 - card central de 400–440 px;
 - composición oficial `ticketnode-login-brand.svg` centrada sobre la card;
 - botón primario full-width;
@@ -1624,7 +1637,7 @@ No mostrar:
 
 **Implementación del Solicitante (`v0.6.0`, entrega 4).** Cuatro tarjetas-enlace (abiertos, en progreso, requieren tu revisión —teñida de ámbar si hay alguna— y cerrados en los últimos 7 días), el aviso de revisión con su botón, «Mis tickets recientes» (5, con «Atendido por» y la marca «Requiere tu revisión») y «Notificaciones recientes». No hay mini gráficos ni «respecto de ayer»: solo cifras que se pueden calcular exactamente. Las tarjetas usan los tokens `--wd-*` (nuevos: `--wd-success-soft`, `--wd-warning-soft` y `--wd-danger-soft`).
 
-**Implementación del personal (`v0.6.0`, entrega 7).** Seis tarjetas-enlace (abiertos, sin asignar, críticos, fuera de SLA, próximos a vencer y en espera) y un aviso si hay críticos sin asignar; «Tickets abiertos prioritarios» (8, por prioridad y vencimiento, con su SLA), una carga de trabajo compacta y la actividad reciente (solo qué pasó, nunca el texto de un comentario). El Técnico añade «Mi trabajo» y el Administrador un bloque con usuarios por rol, calendario y políticas de SLA. Como en el dashboard del Solicitante, no hay mini gráficos ni comparaciones con ayer: solo cifras exactas.
+**Implementación del personal (`v0.6.0`, entrega 7).** Seis tarjetas-enlace (abiertos, sin asignar, críticos, fuera de SLA, próximos a vencer y en espera) y un aviso si hay críticos sin asignar; «Tickets abiertos prioritarios» (8, por prioridad y vencimiento, con su SLA), una carga de trabajo compacta y la actividad reciente (solo qué pasó, nunca el texto de un comentario). El Técnico añade «Mi trabajo» y el Administrador un bloque con usuarios por rol, calendario y políticas de SLA. Como en el dashboard del Solicitante, no hay mini gráficos ni comparaciones con ayer: solo cifras exactas. Desde después de `v2.3.0` suma la tendencia del último mes, con las cifras de los reportes (sección 41.1 sexdecies).
 
 ### Técnico / Supervisor
 
@@ -2317,6 +2330,8 @@ Los gráficos son complementarios y deben disponer de equivalentes accesibles o 
 - **Tabla por técnico:** gestionados, en trabajo, resueltos, tiempo medio, mediana y fuera de SLA, por apellido, más «Sin asignar». Un Técnico ve solo su fila.
 - **Cada cifra con tickets enlaza con su listado** y lleva un `aria-label` que dice qué cuenta.
 - **Exportar** (entrega 7): en lugar del menú desplegable del mockup, dos botones, **CSV** y **Excel**. Son enlaces normales, sin JavaScript, y los tienen también el listado de tickets y la auditoría. Se omitieron los mini gráficos de las tarjetas: la evolución ya está en el gráfico semanal.
+
+**Hoy** (después de `v2.3.0`) la pantalla es la de la sección 41.1 sexdecies, que cambia varias de estas decisiones: seis tarjetas con su variación y su tendencia, más gráficos, y dos reportes nuevos.
 
 ---
 
@@ -3324,7 +3339,7 @@ El tema oscuro llega en `v1.1.0` (`docs/12`, sección 32) y se preparó desde `v
 
 1. **Todo color es un token.** Los colores se expresan con las variables `--wd-*` (o con las variables de Bootstrap que `theme.css` ya mapea a ellas). Fuera de `app.css` no se escribe ningún color: ni hexadecimales, ni `rgb()`, ni los tres números que pide Bootstrap (`29, 78, 216`), ni nombres de color (`white`), en CSS, plantillas o scripts.
 2. **Un color nuevo es un token nuevo.** Se añade en `static/css/app.css` con su valor del tema claro y un nombre por su función, no por su aspecto (`--wd-warning` o `--wd-sidebar-bg`, no `--wd-amber` o `--wd-gray-900`). La excepción son los **tonos** de las insignias y los avisos (`--wd-tone-red-bg`), que sí se nombran por su color: un estado o una prioridad elige un tono, y el tono es lo que el tema oscuro redefine.
-3. **El tema claro actual es la referencia y no cambia sin una decisión explícita:** azul principal `#1D4ED8`, fondo `#F1F5F9`, superficies `#FFFFFF` (eran `#FCFCFD` hasta el rediseño de `v0.9.0`, entrega 6, sección 41.2), texto `#111827` y `#64748B`, bordes `#DDE3EA`, verde `#16A34A`, ámbar `#F59E0B`, rojo `#EF4444`, morado `#7C3AED` y sidebar `#111827`. El tema oscuro se deriva de ella conservando la jerarquía y el significado de cada color (el rojo sigue siendo destructivo, el ámbar advertencia...).
+3. **El tema claro es la referencia y no cambia sin una decisión explícita.** Su paleta es la de la sección 9.2, renovada después de `v2.3.0` para cansar menos la vista (sección 41.1 septendecies). El tema oscuro conserva la jerarquía y el significado de cada color (el rojo sigue siendo destructivo, el ámbar advertencia...).
 4. **Marca:** variante principal sobre fondos claros y variante inversa sobre oscuros (las inversas ya existen).
 5. **Colores guardados en la base de datos:** los estados y las prioridades guardan un **tono** de una paleta cerrada, no un hexadecimal (`v0.9.0`, entrega 3; sección 27.2). Cada tono es un trío de tokens que el tema oscuro redefine.
 6. **Sin estilos en línea.** La política de contenido no admite `style=` (revisión previa a `v0.9.0`): el largo de una barra dibujada en el servidor es una clase de `static/css/sizes.css` (`wd-w-42`, `wd-h-42`) y el color de una prioridad se muestra con su insignia.
@@ -3404,7 +3419,7 @@ Y la propia auditoría (`tests/accessibility_audit.js`) mejoró en tres cosas. U
 - **Cómo cambia.** Con JavaScript (`common/theme-switch.js`), al instante y sin recargar: el tema se aplica en la página y se guarda en segundo plano; «Mi cuenta» lo anuncia a los lectores de pantalla («Tema guardado: Oscuro.»). Sin JavaScript, el formulario de «Mi cuenta» guarda y vuelve con el aviso de siempre. Si la sesión terminó o la cuenta debe cambiar su contraseña, se navega adonde mande el servidor.
 - **Sin parpadeo y sin sesión.** Con sesión, el layout escribe la elección en `<html>`; «Claro» y «Oscuro» ya llegan puestos desde el servidor (también sin JavaScript) y «Según el sistema» lo resuelve `theme-state.js` antes de pintar, que además sigue al sistema operativo si cambia con la página abierta. El script copia la elección al navegador, y de esa copia la toman el Login y las páginas de error: después de cerrar la sesión, el Login se ve con el tema de quien acaba de salir.
 
-**Los componentes de Bootstrap también siguen a los tokens** (`v0.9.0`, entrega 4). Bootstrap escribe en su hoja los colores de algunos componentes (su azul es `#0d6efd`, no el `#1d4ed8` de TicketNode). `theme.css` traduce los de los avisos, los botones con borde, el verde de confirmar, las pestañas, la paginación, las casillas, la barra de progreso, `table-light`, `text-bg-light`, `<code>` y el gris secundario. La cruz de cerrar es una máscara con el color de un token. El ensayo del tema oscuro ya no tiene excepciones.
+**Los componentes de Bootstrap también siguen a los tokens** (`v0.9.0`, entrega 4). Bootstrap escribe en su hoja los colores de algunos componentes (su azul es `#0d6efd`, no el de TicketNode). `theme.css` traduce los de los avisos, los botones con borde, el verde de confirmar, las pestañas, la paginación, las casillas, la barra de progreso, `table-light`, `text-bg-light`, `<code>` y el gris secundario. La cruz de cerrar es una máscara con el color de un token. El ensayo del tema oscuro ya no tiene excepciones.
 
 ---
 
@@ -3576,7 +3591,7 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 - **«Ruta crítica»** se enciende y apaga, y en **«Línea base»** se elige con cuál comparar. La línea base se dibuja como una franja gris bajo la barra actual.
 - **Mover** una barra, **alargarla** por un borde o **unir** dos desde los círculos que aparecen al señalarla. Las que se desplazarían se ven con borde punteado mientras se arrastra, y la vista previa dice cuántas son y cómo cambia el término del proyecto, con «Aplicar» y «Cancelar».
 - **Con el teclado:** Tab pasa de una tarea a otra, las flechas la mueven un día y con Mayúsculas la alargan. Unir se hace en la tarjeta «Dependencias» de la tarea.
-- **Movimiento:** las barras aparecen de izquierda a derecha al abrir; al cambiar de escala, plegar o aplicar un cambio, se deslizan a su nuevo lugar; y en la cadena resaltada unos destellos recorren las flechas en el sentido del trabajo. Con «reducir movimiento» no hay nada de esto.
+- **Movimiento:** al abrir, las barras crecen de izquierda a derecha, se llena su avance y las flechas se dibujan hacia la tarea que espera; al cambiar de escala, plegar o aplicar un cambio, cada barra va hasta su lugar y su largo nuevos; el resalte de la fila se desliza, la ruta crítica se recorre al encenderla y en la cadena resaltada unos destellos recorren las flechas en el sentido del trabajo. Con «reducir movimiento» no hay nada de esto.
 - **La tarea** suma la tarjeta «Dependencias» (qué va antes y qué va después, con frases) y «Planificación», con la duración, la holgura y la línea base.
 - **Calendario** (`/calendar`): una opción del menú del personal, por mes o semana, con las capas a la derecha.
 - **Plantillas** (`/projects/templates`): una galería con una miniatura del cronograma. Se llega desde «Crear proyecto».
@@ -3728,6 +3743,63 @@ El nombre de una tarea va dentro de su barra si cabe; si no, al lado que ninguna
 - **El formulario de una tarea que se repite** muestra solo lo que pide la frecuencia elegida: los días para las semanas y el día del mes para los meses. Sin JavaScript se ve todo y cada dato dice cuándo hace falta.
 - **Quien provoca una regla lo sabe en el momento,** en el mismo aviso de abajo: «La regla «Avisar lo urgente» actuó en T-12: avisó a Marcela Rojas». Si fueron más de tres veces, un solo aviso las resume.
 - **Una tarea que se repite** lo dice en sus datos («Se repite: Cada lunes»), con un enlace, y figura creada por Sistema.
+
+---
+
+## 41.1 quindecies. La ayuda (después de `v2.3.0`)
+
+- **El botón «?»** está en la barra superior de todas las pantallas. Abre a un lado la ayuda de esa pantalla, sin salir de ella ni perder lo escrito. En el celular ocupa el ancho y la barra deja solo el isotipo para hacerle lugar.
+- **Un tema** es una frase y de dos a seis consejos cortos: un icono, qué se puede hacer y cómo. Los de tickets suman «El camino de un ticket», con los nombres, los colores y las descripciones que puso el Administrador.
+- **Según el rol:** los consejos de otro rol o de un módulo apagado no llegan al navegador.
+- **`/help`** reúne todos los temas, con un buscador que no distingue tildes. Es también a donde lleva el botón sin JavaScript.
+- **Los atajos de teclado** van en grupos, con teclas que parecen teclas. Con la ventana abierta, pulsar una la enciende: se prueban sin cambiar nada.
+- **Movimiento:** el panel entra desde su orilla, los consejos llegan uno tras otro y el velo es más suave que el de un modal, para seguir viendo lo que se explica. Se cierra con Escape, con su botón o pulsando fuera, y el foco vuelve al «?».
+- **Los textos** tutean, dicen qué hacer y no nombran estados ni plazos, que son configurables.
+
+---
+
+## 41.1 sexdecies. Dashboards y reportes (después de `v2.3.0`)
+
+Un reporte contesta en este orden: cómo vamos, qué conviene mirar, desde cuándo y por qué.
+
+- **Tres pestañas:** Tickets, Activos y Proyectos (esta, solo Supervisión y Administración). El período se conserva al cambiar.
+- **El período** se elige con un clic. Las fechas a elección y los demás filtros van plegados, y los que están puestos se ven y se quitan de a uno.
+- **Tarjetas de a tres,** para que ninguna quede sola. La cifra, cuánto cambió (`delta`, con flecha y color según RN-261) y, si aporta, la forma de la tendencia.
+- **Lo que conviene mirar:** hasta cuatro frases con su icono y, si lo hay, el enlace al listado.
+- **Gráficos** dibujados en el servidor, los mismos de los sprints: se leen al pasar el puntero o con las flechas del teclado, y cada uno tiene su tabla. Dos series son azul y verde azulado (`--wd-chart-second`), distinguibles con cualquier tipo de daltonismo, siempre con leyenda. Nunca dos escalas en un gráfico.
+- **Barras horizontales** con la cantidad, su parte del total y cuánto cambió. Un solo color, salvo estados y prioridades, que usan el de su insignia.
+- **Horas de llegada:** una cuadrícula de día por hora en la que el color se intensifica con la cantidad. La cifra siempre está escrita.
+- **Al imprimir** quedan las cifras y los gráficos, sin menús, filtros ni tablas plegadas.
+- **El dashboard del personal** suma «Los últimos 30 días» (creados y resueltos por día, lo pendiente, el tiempo de resolución y el cumplimiento del SLA) y «Activos que piden atención», con las cifras de los reportes.
+- **El archivo de Excel** abre con una portada (quién, cuándo, filtros, lo que conviene mirar y qué significa cada cifra). Cada hoja tiene filtros y encabezados siempre a la vista, lo urgente en color y, donde ayuda, un gráfico propio de Excel que se puede editar.
+
+---
+
+## 41.1 septendecies. Lectura cómoda (después de `v2.3.0`)
+
+El tema claro se rehízo para pasar horas delante de la pantalla, y cada persona puede ajustar cómo lee (`06`, RN-264).
+
+- **Menos brillo.** Ninguna superficie grande es blanca: las tarjetas son `#F8F8F5` y el fondo, `#EEF0ED`. El blanco puro queda para el texto de los botones.
+- **Grises neutros, apenas cálidos,** en lugar de los azulados de antes.
+- **Texto gris muy oscuro** (`#262D38`, 13:1 sobre una tarjeta), no casi negro: se lee igual de bien con menos resplandor.
+- **Acentos con menos saturación.** Conservan su significado y su contraste AA. La marca y los archivos de Excel mantienen el azul del logotipo.
+- **Tamaño del texto:** normal, grande (112,5 %) o muy grande (125 %). Cambia la letra de la raíz y todo mide en `rem`, también los rótulos de los gráficos y del Gantt. Por eso un tamaño de letra nuevo se escribe siempre en `rem`, nunca en píxeles.
+- **Contraste alto:** redefine solo los tokens de texto, bordes y foco, en los dos temas. Además subraya los enlaces de tablas y tarjetas, bordea las insignias y engrosa el anillo de foco.
+- **Dónde se elige:** en el menú del usuario y en «Mi cuenta», junto al tema y con el mismo formulario. El navegador lo recuerda para el inicio de sesión.
+
+---
+
+## 41.1 octodecies. En el celular y con el dedo (después de `v2.3.0`)
+
+La hoja `static/css/touch.css` reúne lo común a todas las pantallas y distingue dos preguntas: si la pantalla es angosta (`max-width`) y si se usa con el dedo (`pointer: coarse`, también una tablet).
+
+- **Filtros plegados** (menos de 768 px): queda el buscador y un botón «Filtros» con el número de los que están puestos. Un listado nuevo lo consigue con `data-filter-fold` en el formulario y la macro `filter_toggle()` después del buscador, que va primero. Sin JavaScript se ven todos.
+- **Indicadores de a dos** (menos de 576 px), con el icono en la esquina; de a uno con la letra muy grande.
+- **Zonas de toque:** botones de 42 px (38 los pequeños) y, en los iconos, una zona mayor que el dibujo. Los campos miden al menos 16 px de letra: con menos, el iPhone acerca la página al entrar en ellos.
+- **Pestañas en una línea** que se desliza, con el borde desvanecido hacia donde hay más.
+- **Ventanas desde abajo** (menos de 576 px): las confirmaciones ocupan el ancho, suben desde el borde inferior y se cierran arrastrando su encabezado. El menú lateral se cierra deslizándolo a la izquierda (`common/swipe.js`). Son atajos: la cruz, el velo y Escape siguen igual.
+- **Respuesta al toque:** lo que se pulsa se hunde un poco, y ningún efecto del ratón se queda puesto. Con «reducir movimiento» no hay ninguna de estas animaciones, pero los gestos funcionan.
+- **Tablet** (768 a 1199 px): en las vistas de un proyecto los filtros ocupan su propia línea y la Lista cabe entera; antes quedaba recortada y «Avance» no se podía ver.
 
 ---
 

@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header, breadcrumb, status_badges, empty_state %}
+{% from "_ui_macros.html" import breadcrumb, empty_state, page_header, status_badges, filter_toggle %}
 
 {% block title %}Usuarios{% endblock %}
 
@@ -31,6 +31,7 @@
         method="get"
         action="{{ url_for('users.list_users_page') }}"
         role="search"
+        data-filter-fold
     >
         <div class="row g-3 align-items-end">
             <div class="col-md-5">
@@ -51,6 +52,8 @@
                     placeholder="Nombre, usuario o correo"
                 >
             </div>
+
+            {{ filter_toggle() }}
 
             <div class="col-sm-6 col-md-3">
                 <label

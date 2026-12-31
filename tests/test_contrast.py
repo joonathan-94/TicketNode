@@ -20,6 +20,8 @@ APP_CSS = Path(__file__).resolve().parent.parent / "src" / "ticketnode" / "stati
 
 TEXT = 4.5
 NON_TEXT = 3.0
+# Con contraste alto, todo texto llega al nivel AAA.
+HIGH_TEXT = 7.0
 
 # (color, fondo, mínimo, qué es)
 PAIRS = [
@@ -77,11 +79,15 @@ PAIRS += [(f"--wd-tone-{t}-text", f"--wd-tone-{t}-bg", TEXT, f"una insignia {t}"
 
 # Dónde empieza cada tema en `app.css`.
 THEMES = {"claro": ":root {", "oscuro": ':root[data-wd-theme="dark"] {'}
+HIGH = {
+    "claro": ':root[data-wd-contrast="high"]:not([data-wd-theme="dark"]) {',
+    "oscuro": ':root[data-wd-theme="dark"][data-wd-contrast="high"] {',
+}
 
 
-def _tokens(theme: str) -> dict[str, str]:
+def _tokens(theme: str, blocks: dict = THEMES) -> dict[str, str]:
     css = re.sub(r"/\*.*?\*/", "", APP_CSS.read_text(encoding="utf-8"), flags=re.DOTALL)
-    start = css.index(THEMES[theme])
+    start = css.index(blocks[theme])
     block = css[start : css.index("\n}", start)]
 
     return {name: value.strip() for name, value in re.findall(r"^\s*(--wd-[\w-]+)\s*:\s*([^;]+);", block, re.MULTILINE)}
@@ -108,9 +114,22 @@ def test_the_colours_the_design_combines_reach_aa(theme, color, background, mini
     assert ratio >= minimum, f"{what} ({theme}): {tokens[color]} sobre {tokens[background]} da {ratio:.2f}:1"
 
 
+@pytest.mark.parametrize("theme", HIGH)
+def test_high_contrast_reaches_aaa(theme):
+    """Solo redefine algunos tokens: los demás son los del tema."""
+    tokens = _tokens(theme) | _tokens(theme, HIGH)
+    short = [
+        f"{what}: {_contrast(tokens[color], tokens[background]):.2f}:1"
+        for color, background, minimum, what in PAIRS
+        if _contrast(tokens[color], tokens[background]) < (HIGH_TEXT if minimum == TEXT else NON_TEXT)
+    ]
+
+    assert short == []
+
+
 def test_each_theme_is_read_from_its_own_block():
-    assert _tokens("claro")["--wd-surface"] == "#ffffff"
-    assert _tokens("oscuro")["--wd-surface"] != "#ffffff"
+    assert _tokens("claro")["--wd-surface"] == "#f8f8f5"
+    assert _tokens("oscuro")["--wd-surface"] == "#1e293b"
 
 
 def test_the_contrast_formula_is_the_one_of_wcag():

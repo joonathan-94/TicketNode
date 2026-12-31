@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import empty_state, page_header, pagination_nav %}
+{% from "_ui_macros.html" import empty_state, page_header, pagination_nav, filter_toggle %}
 {% from "_form_macros.html" import filter_select %}
 {% from "workload/_macros.html" import how_it_counts, week_cell, week_name, workload_pages %}
 
@@ -21,7 +21,7 @@
     {{ workload_pages('semanas') }}
 
     {% if can_filter %}
-        <form class="card card-body mb-3" method="get" action="{{ url_for('workload.weekly_page') }}" role="search">
+        <form class="card card-body mb-3" method="get" action="{{ url_for('workload.weekly_page') }}" role="search" data-filter-fold>
             {% if filters.project %}
                 <input type="hidden" name="proyecto" value="{{ filters.project.public_id }}">
                 <p class="mb-3">
@@ -34,6 +34,8 @@
                     <label class="form-label" for="q">Persona</label>
                     <input class="form-control" id="q" name="q" type="search" value="{{ filters.text }}" maxlength="100" placeholder="Nombre o usuario">
                 </div>
+
+                {{ filter_toggle() }}
                 {{ filter_select("grupo", "Grupo", groups, filters.group_id) }}
                 <div class="col-12 d-flex flex-wrap gap-2">
                     <button class="btn btn-primary" type="submit">Filtrar</button>

@@ -156,7 +156,7 @@ def test_an_unknown_format_or_too_many_rows(client, app, team, project, monkeypa
         assert client.get(url).status_code == 404
         assert client.get(f"{url}?formato=pdf").status_code == 404
 
-    monkeypatch.setattr("src.ticketnode.projects.export_routes.MAX_EXPORT_ROWS", 0)
+    monkeypatch.setattr("src.ticketnode.exports.MAX_EXPORT_ROWS", 0)
     back = client.get(f"/projects/{project}/export?formato=csv&q=medir")
     assert back.status_code == 302
     # Vuelve a la vista con los filtros puestos, para acotarlos.

@@ -62,7 +62,7 @@ Las **olas** agrupan las ideas por tema y por dependencias. La **hoja de ruta**,
 | 3 | `v2.1.0` | Proyectos II: planificación | EVO-25, EVO-26 y EVO-28 | 9 |
 | 3 | `v2.2.0` | Proyectos III: ágil y software | EVO-52, EVO-53 y EVO-54 | 5 |
 | 3 | `v2.3.0` | Proyectos IV: portafolio, recursos y automatización | EVO-08, EVO-27, EVO-29, EVO-55, EVO-56 y EVO-57 | 7 |
-| 4 | `v2.4.0` | Productividad y reportes de tickets | EVO-36, EVO-38, EVO-39, EVO-40 (en tickets y en el buscador global), EVO-41, EVO-42, EVO-43 y EVO-49 | 7 |
+| 4 | `v2.4.0` | Productividad y reportes de tickets | EVO-36, EVO-38, EVO-39 (hecho), EVO-40 (en tickets y en el buscador global), EVO-41, EVO-42, EVO-43 y EVO-49 | 7 |
 | 5 | `v2.5.0` | Base de conocimiento | EVO-04, EVO-03 y EVO-06 | 4 |
 | 6 | `v2.6.0` | Operación y colaboración | EVO-44, el aviso de la primera respuesta vencida (RF-082), EVO-34, EVO-35, EVO-47, EVO-45, EVO-46 y EVO-37 | 8 |
 | 7 | `v2.7.0` | Automatización de tickets | EVO-07, EVO-09 y, solo si hay guardias reales, EVO-11 | 4 o 5 |
@@ -180,6 +180,8 @@ La última entrega de cada versión es su cierre: revisión total, documentació
 Al llegar `v2.5.0` la ayuda cubre también los activos y los proyectos.
 
 **Dependencias.** Base de conocimiento (`v0.7.0`); EVO-04 recomendado. **Esfuerzo:** medio, sobre todo por la redacción del contenido.
+
+**Adelantado después de `v2.3.0`:** el botón «?», el panel, `/help` y el contenido de fábrica por rol, en `help.py`, también para activos y proyectos. Queda para `v2.5.0` que el Administrador pueda editarlo desde la Base de Conocimiento.
 
 ---
 
@@ -310,6 +312,8 @@ Salieron de revisar el código al planificar la evolución: cada una responde a 
 **Dependencias.** Catálogos (`v0.3.0`). **Esfuerzo:** bajo. **Versión:** `v2.4.0`.
 
 ### EVO-39 — Cumplimiento del SLA en porcentaje
+
+**Hecho** antes de `v2.4.0`, con la mejora de los dashboards y los reportes (`06`, RN-258 a RN-263). La primera respuesta se mide para todo el equipo, no por grupo ni por técnico.
 
 **Problema.** Los reportes dicen «Fuera de SLA: N», pero no responden «¿cumplimos el SLA este mes?» ni por equipo, y no miden la primera respuesta.
 

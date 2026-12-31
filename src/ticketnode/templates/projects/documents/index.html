@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import empty_state, pagination_nav %}
+{% from "_ui_macros.html" import empty_state, pagination_nav, filter_toggle %}
 {% from "_form_macros.html" import filter_select %}
 
 {# Las páginas escritas de un proyecto (docs/11, 41.1 terdecies). #}
@@ -30,13 +30,15 @@
     </div>
 
     {% if counts[not archived] %}
-        <form class="card card-body mb-3" method="get" action="{{ url_for('projects.documents_page', public_id=project.public_id) }}">
+        <form class="card card-body mb-3" method="get" action="{{ url_for('projects.documents_page', public_id=project.public_id) }}" data-filter-fold>
             {% if archived %}<input type="hidden" name="vista" value="archivados">{% endif %}
             <div class="row g-3 align-items-end">
                 <div class="col-sm-6 col-lg-5">
                     <label class="form-label" for="q">Buscar</label>
                     <input class="form-control" id="q" name="q" type="search" maxlength="100" value="{{ text }}" placeholder="En el título y en el texto">
                 </div>
+
+                {{ filter_toggle() }}
                 {{ filter_select("tipo", "Qué es", types, kind) }}
                 <div class="col-sm-6 col-lg-auto d-flex gap-2">
                     <button class="btn btn-primary" type="submit">Buscar</button>

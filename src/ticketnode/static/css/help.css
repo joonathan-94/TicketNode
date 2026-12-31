@@ -1,0 +1,473 @@
+/* La ayuda (docs/11, sección 41.1 quindecies): el botón «?», el panel lateral, la página `/help` y la
+   ventana de los atajos. */
+
+/* --- El botón -------------------------------------------------------- */
+
+.topbar-help > .bi {
+    transition:
+        rotate var(--wd-duration-enter) var(--wd-ease-out),
+        color var(--wd-duration-fast) ease;
+}
+
+.topbar-help:hover > .bi {
+    rotate: 12deg;
+}
+
+.topbar-help.is-open {
+    background: var(--wd-primary-soft);
+    color: var(--wd-primary);
+}
+
+/* --- El panel --------------------------------------------------------- */
+
+.help-panel {
+    position: fixed;
+    inset: 0 0 0 auto;
+
+    width: min(420px, 100vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+    border-left: 1px solid var(--wd-border);
+
+    background: var(--wd-surface);
+    color: var(--wd-text-primary);
+    box-shadow: var(--wd-shadow-lg);
+
+    overflow: hidden;
+
+    /* Se va por donde entró. */
+    opacity: 0;
+    translate: 32px 0;
+    pointer-events: none;
+
+    transition:
+        opacity var(--wd-duration-fast) ease,
+        translate var(--wd-duration-fast) ease,
+        overlay var(--wd-duration-fast) allow-discrete,
+        display var(--wd-duration-fast) allow-discrete;
+}
+
+.help-panel[open] {
+    display: flex;
+    flex-direction: column;
+
+    opacity: 1;
+    translate: none;
+    pointer-events: auto;
+
+    animation: help-panel-in var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+.help-panel::backdrop {
+    background: var(--wd-backdrop);
+
+    opacity: 0;
+
+    transition:
+        opacity var(--wd-duration-fast) ease,
+        overlay var(--wd-duration-fast) allow-discrete,
+        display var(--wd-duration-fast) allow-discrete;
+}
+
+/* Más suave que el de un modal: la pantalla que se explica sigue a la vista. */
+.help-panel[open]::backdrop {
+    opacity: 0.25;
+
+    animation: wd-fade-in var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+@keyframes help-panel-in {
+    from {
+        opacity: 0;
+        translate: 32px 0;
+    }
+}
+
+.help-panel__close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 1;
+
+    width: 1rem;
+    height: 1rem;
+    padding: 0.3125rem;
+}
+
+.help-panel__body {
+    flex: 1 1 auto;
+
+    min-height: 0;
+    padding: 24px;
+
+    overflow-y: auto;
+}
+
+.help-panel__body:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: -2px;
+}
+
+.help-panel__body .help-chosen__header {
+    padding-right: 32px;
+}
+
+.help-panel__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+
+    padding: 12px 24px;
+
+    border-top: 1px solid var(--wd-border);
+}
+
+.help-panel[open] :is(.help-tip, .help-state) {
+    animation: help-rise var(--wd-duration-enter) var(--wd-ease-out) backwards;
+    animation-delay: calc(60ms + var(--order, 0) * 35ms);
+}
+
+@keyframes help-rise {
+    from {
+        opacity: 0;
+        translate: 0 8px;
+    }
+}
+
+/* --- Un tema ---------------------------------------------------------- */
+
+.help-chosen {
+    max-width: 760px;
+    margin-bottom: 24px;
+    padding: 24px;
+}
+
+.help-chosen__header {
+    display: flex;
+    gap: 14px;
+
+    margin-bottom: 20px;
+}
+
+.help-chosen__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+
+    width: 44px;
+    height: 44px;
+
+    border-radius: var(--wd-radius-lg);
+
+    background: var(--wd-primary-soft);
+    color: var(--wd-primary);
+
+    font-size: 1.25rem;
+}
+
+.help-chosen__title {
+    margin: 0;
+
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.35;
+}
+
+.help-chosen__intro {
+    margin: 2px 0 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+}
+
+.help-tips {
+    display: grid;
+    gap: 16px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.help-tip {
+    display: flex;
+    gap: 14px;
+}
+
+.help-tip__icon {
+    flex: 0 0 44px;
+
+    color: var(--wd-primary);
+
+    font-size: 1.125rem;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.help-tip__title {
+    margin: 0;
+
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.help-tip__text {
+    margin: 2px 0 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+}
+
+/* --- El camino de un ticket ------------------------------------------- */
+
+.help-states__title {
+    margin: 24px 0 12px;
+    padding-top: 20px;
+
+    border-top: 1px solid var(--wd-border);
+
+    font-size: 0.875rem;
+    font-weight: 650;
+}
+
+.help-states {
+    margin: 0;
+    padding: 0 0 0 16px;
+
+    list-style: none;
+}
+
+/* Cada parada, con el color de su estado, sobre la línea que las une. */
+.help-state {
+    --stop: var(--wd-tone-gray-strong);
+
+    position: relative;
+
+    padding: 0 0 14px 22px;
+
+    border-left: 2px solid var(--wd-border);
+}
+
+.help-state:last-child {
+    padding-bottom: 0;
+
+    border-left-color: transparent;
+}
+
+.help-state::before {
+    position: absolute;
+    top: 6px;
+    left: -7px;
+
+    width: 12px;
+    height: 12px;
+
+    border: 2px solid var(--wd-surface);
+    border-radius: 50%;
+
+    background: var(--stop);
+
+    content: "";
+}
+
+.help-state--slate { --stop: var(--wd-tone-slate-strong); }
+.help-state--blue { --stop: var(--wd-tone-blue-strong); }
+.help-state--purple { --stop: var(--wd-tone-purple-strong); }
+.help-state--amber { --stop: var(--wd-tone-amber-strong); }
+.help-state--orange { --stop: var(--wd-tone-orange-strong); }
+.help-state--green { --stop: var(--wd-tone-green-strong); }
+.help-state--red { --stop: var(--wd-tone-red-strong); }
+
+.help-state__text {
+    margin: 4px 0 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+}
+
+/* --- La página -------------------------------------------------------- */
+
+.help-search {
+    max-width: 440px;
+    margin-bottom: 20px;
+}
+
+.help-topics {
+    display: grid;
+    align-items: start;
+    gap: 12px;
+}
+
+@media (min-width: 992px) {
+    .help-topics {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.help-topic {
+    transition:
+        border-color var(--wd-duration-fast) ease,
+        box-shadow var(--wd-duration-fast) ease;
+}
+
+.help-topic:hover {
+    border-color: var(--wd-border-hover);
+
+    box-shadow: var(--wd-shadow-sm);
+}
+
+.help-topic > :is(.help-tips, .help-states__title, .help-states) {
+    margin-right: 20px;
+    margin-left: 20px;
+}
+
+.help-topic > :last-child:not(summary) {
+    margin-bottom: 20px;
+}
+
+.help-topic__summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 16px 20px;
+
+    border-radius: inherit;
+
+    cursor: pointer;
+    list-style: none;
+}
+
+.help-topic__summary::-webkit-details-marker {
+    display: none;
+}
+
+.help-topic__summary > span {
+    flex: 1 1 auto;
+
+    min-width: 0;
+}
+
+.help-topic__icon {
+    flex: 0 0 44px;
+
+    color: var(--wd-primary);
+
+    font-size: 1.25rem;
+    text-align: center;
+}
+
+.help-topic__title,
+.help-topic__intro {
+    display: block;
+}
+
+.help-topic__title {
+    font-weight: 600;
+}
+
+.help-topic__intro {
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+}
+
+.help-topic__chevron {
+    color: var(--wd-text-muted);
+
+    transition: rotate var(--wd-duration-normal) var(--wd-ease-out);
+}
+
+.help-topic[open] .help-topic__chevron {
+    rotate: 180deg;
+}
+
+.help-more {
+    margin: 24px 0 0;
+
+    color: var(--wd-text-muted);
+}
+
+/* --- Los atajos de teclado (projects/_shortcuts.html) ----------------- */
+
+.shortcuts-group {
+    margin: 0 0 6px;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.shortcuts {
+    margin-bottom: 16px;
+}
+
+.shortcuts > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 7px 0;
+
+    border-bottom: 1px solid var(--wd-border);
+}
+
+.shortcuts dt {
+    display: flex;
+    flex: none;
+    gap: 10px;
+
+    order: 1;
+}
+
+.shortcuts dd {
+    margin: 0;
+}
+
+.shortcuts__keys {
+    display: inline-flex;
+    gap: 4px;
+}
+
+/* Una tecla de verdad: con su canto, que se hunde al pulsarla. */
+.shortcuts kbd {
+    min-width: 28px;
+    padding: 3px 7px;
+
+    border: 1px solid var(--wd-border-strong);
+    border-bottom-width: 3px;
+    border-radius: var(--wd-radius-sm);
+
+    background: var(--wd-surface);
+    color: var(--wd-text-primary);
+
+    font-size: 0.8125rem;
+    text-align: center;
+
+    transition:
+        translate var(--wd-duration-fast) ease,
+        background-color var(--wd-duration-normal) ease,
+        border-color var(--wd-duration-normal) ease,
+        color var(--wd-duration-normal) ease;
+}
+
+.shortcuts .is-pressed kbd {
+    border-color: var(--wd-primary);
+
+    background: var(--wd-primary);
+    color: var(--wd-on-primary);
+
+    translate: 0 2px;
+}

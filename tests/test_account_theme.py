@@ -7,7 +7,7 @@ import re
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from src.ticketnode.account.service import set_theme_preference
+from src.ticketnode.account.service import set_appearance
 from src.ticketnode.extensions import db
 from src.ticketnode.models import AdminAuditLog, ThemePreference, User
 from tests.ticket_helpers import login
@@ -51,11 +51,11 @@ def test_saving_the_same_choice_reports_no_change_and_an_unknown_one_fails(app, 
     with app.app_context():
         user = db.session.get(User, user_data["id"])
 
-        assert set_theme_preference(user, "OSCURO") is True
-        assert set_theme_preference(user, "OSCURO") is False
+        assert set_appearance(user, preferencia_tema="OSCURO") is True
+        assert set_appearance(user, preferencia_tema="OSCURO") is False
 
         with pytest.raises(ValueError):
-            set_theme_preference(user, "AZUL")
+            set_appearance(user, preferencia_tema="AZUL")
 
 
 # --- La ruta --------------------------------------------------------------------------------
@@ -81,7 +81,7 @@ def test_anyone_saves_their_own_theme_and_returns_to_my_account(app, client, mak
 
     page = client.get("/account").get_data(as_text=True)
 
-    assert "Tu tema se guardó." in page
+    assert "Tu apariencia se guardó." in page
 
 
 def test_the_switch_of_the_page_gets_an_empty_answer_and_no_notice(app, client, make_user):
@@ -94,7 +94,7 @@ def test_the_switch_of_the_page_gets_an_empty_answer_and_no_notice(app, client, 
 
     assert response.status_code == 204
     assert preference(app, user) == "CLARO"
-    assert "Tu tema se guardó." not in client.get("/account").get_data(as_text=True)
+    assert "Tu apariencia se guardó." not in client.get("/account").get_data(as_text=True)
 
 
 @pytest.mark.parametrize("data", [{}, {"preferencia_tema": "AZUL"}, {"preferencia_tema": ""}])
@@ -209,5 +209,32 @@ def test_the_user_menu_marks_the_current_choice(app, client, make_user):
     page = client.get("/dashboard").get_data(as_text=True)
     pressed = re.findall(r'value="(\w+)"\s+aria-pressed="true"', page)
 
-    assert pressed == ["OSCURO"]
+    assert pressed == ["OSCURO", "NORMAL", "NORMAL"]
     assert page.count('name="preferencia_tema"') == 3
+
+
+# --- El tamaño del texto y el contraste (RN-264) ---------------------------------------------
+
+
+def test_text_size_and_contrast_are_saved_without_touching_the_theme(app, client, make_user):
+    """El menú envía solo la elección del botón que se pulsó."""
+    user = make_user("SOLICITANTE")
+    login(client, user)
+    client.post("/account/theme", data={"preferencia_tema": "OSCURO"})
+
+    for data in ({"tamano_texto": "MUY_GRANDE"}, {"contraste": "ALTO"}):
+        assert client.post("/account/theme", data=data, headers=FETCH).status_code == 204
+
+    tag = html_tag(client.get("/dashboard"))
+
+    assert 'data-wd-text="xlarge"' in tag
+    assert 'data-wd-contrast="high"' in tag
+    assert 'data-wd-theme="dark"' in tag
+
+
+@pytest.mark.parametrize("data", [{"tamano_texto": "ENORME"}, {"contraste": "AZUL", "tamano_texto": "GRANDE"}])
+def test_an_unknown_size_or_contrast_changes_nothing(app, client, make_user, data):
+    login(client, make_user("TECNICO"))
+
+    assert client.post("/account/theme", data=data).status_code == 400
+    assert 'data-wd-text="normal" data-wd-contrast="normal"' in html_tag(client.get("/account"))

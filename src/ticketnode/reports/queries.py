@@ -40,9 +40,12 @@ test comprueba los totales y que cada enlace, leído por la ruta del listado, re
 exactamente esos filtros.
 
 Todo se calcula con un número fijo de consultas, sin una por técnico ni por semana.
+
+El cumplimiento del SLA, la primera respuesta, lo pendiente y las horas de llegada están en
+`trends.py`, con sus definiciones.
 """
 
-from dataclasses import dataclass, fields, replace
+from dataclasses import dataclass, field, fields, replace
 from datetime import date, datetime, timedelta
 
 from sqlalchemy import Date, and_, cast, func, or_, select
@@ -50,7 +53,17 @@ from sqlalchemy import Date, and_, cast, func, or_, select
 from ..dashboard.requester import local_today
 from ..extensions import db
 from ..formatting import app_zone
-from ..models import Categoria, Estado, Prioridad, Role, Ticket, TicketTechnician, User
+from ..models import (
+    Categoria,
+    Estado,
+    Grupo,
+    Prioridad,
+    Role,
+    Ticket,
+    TicketTechnician,
+    Ubicacion,
+    User,
+)
 from ..security import (
     RoleCode,
     can_view_every_technician_report,
@@ -153,14 +166,15 @@ def report_listing_params(listing: TicketFilters) -> dict:
 
 @dataclass(frozen=True)
 class Count:
-    """Una cifra y el listado que la explica (su total es `value`)."""
+    """Una cifra y el listado que la explica (su total es `value`). `listing` es None si el
+    listado no tiene ese filtro (los tickets sin grupo o sin ubicación)."""
 
     value: int
-    listing: TicketFilters
+    listing: TicketFilters | None
 
     @property
-    def params(self) -> dict:
-        return report_listing_params(self.listing)
+    def params(self) -> dict | None:
+        return None if self.listing is None else report_listing_params(self.listing)
 
 
 @dataclass(frozen=True)
@@ -200,11 +214,47 @@ class DurationComparison:
 
 @dataclass(frozen=True)
 class BreakdownRow:
-    """Una barra de un desglose: el estado, la categoría o la prioridad y su cifra."""
+    """Una barra de un desglose: el estado, la categoría, la prioridad, el grupo o la ubicación
+    (None si el ticket no tiene) y su cifra, con la del período anterior."""
 
-    item: Estado | Categoria | Prioridad
+    item: Estado | Categoria | Prioridad | Grupo | Ubicacion | None
     label: str
     count: Count
+    previous: int = 0
+
+    @property
+    def change(self) -> int:
+        return self.count.value - self.previous
+
+
+@dataclass(frozen=True)
+class Compliance:
+    """De unos resueltos que tenían SLA, cuántos se resolvieron dentro de plazo y cuántos no.
+    Los dos enlazan con su listado."""
+
+    met: Count
+    missed: Count
+
+    @property
+    def total(self) -> int:
+        return self.met.value + self.missed.value
+
+    @property
+    def percent(self) -> int | None:
+        """El porcentaje cumplido; None si ninguno tenía SLA. Solo dice 100 si cumplieron todos
+        y 0 si no cumplió ninguno."""
+        if self.total == 0:
+            return None
+
+        exact = self.met.value * 100 / self.total
+
+        return min(99, max(1, round(exact))) if 0 < exact < 100 else int(exact)
+
+
+@dataclass(frozen=True)
+class ComplianceRow:
+    label: str
+    compliance: Compliance
 
 
 @dataclass(frozen=True)
@@ -214,6 +264,8 @@ class WeekRow:
     first: date
     last: date
     resolution: Duration
+    # None con el SLA apagado.
+    compliance: Compliance | None = None
 
 
 @dataclass(frozen=True)
@@ -226,6 +278,7 @@ class TechnicianRow:
     resolution: Duration
     # None con el SLA apagado.
     breached: Count | None
+    compliance: Compliance | None = None
 
 
 @dataclass(frozen=True)
@@ -241,6 +294,8 @@ class Report:
     by_state: list[BreakdownRow]
     by_category: list[BreakdownRow]
     by_priority: list[BreakdownRow]
+    by_group: list[BreakdownRow]
+    by_location: list[BreakdownRow]
     weeks: list[WeekRow]
     technicians: list[TechnicianRow]
     # Los tickets sin técnico; None si se filtra por un técnico o quien consulta solo ve
@@ -248,6 +303,11 @@ class Report:
     unassigned: TechnicianRow | None
     # Si quien consulta ve a todos los técnicos o solo su propia fila.
     every_technician: bool
+    # Los resueltos dentro de plazo, en el período y en el anterior; None con el SLA apagado.
+    compliance: Compliance | None = None
+    compliance_before: Compliance | None = None
+    compliance_by_priority: list[ComplianceRow] = field(default_factory=list)
+    compliance_by_group: list[ComplianceRow] = field(default_factory=list)
 
 
 def default_filters(now: datetime | None = None) -> ReportFilters:
@@ -287,10 +347,13 @@ def build_report(user, filters: ReportFilters, now: datetime | None = None) -> R
             Comparison(totals["breached"], totals["breached_before"]) if enabled else None
         ),
         **_breakdowns(user, filters, now),
-        weeks=_weeks(user, filters, now),
+        weeks=_weeks(user, filters, now, enabled),
         technicians=_technicians(user, filters, now, enabled, every),
         unassigned=totals.get("unassigned"),
         every_technician=every,
+        compliance=totals.get("compliance"),
+        compliance_before=totals.get("compliance_before"),
+        **(_compliance_rows(user, filters, now) if enabled else {}),
     )
 
 
@@ -355,6 +418,16 @@ class _Columns:
             .label(f"{name}_median"),
         ]
 
+    def compliance(self, name: str, filters: ReportFilters, period=None, **who) -> None:
+        """Los resueltos dentro de plazo y los que no, de los que tenían SLA."""
+        self.count(f"{name}_met", filters.resolved(period, sla=SlaFilter.DENTRO, **who))
+        self.count(f"{name}_missed", filters.resolved(period, sla=SlaFilter.VENCIDO, **who))
+
+    def read_compliance(self, row, name: str) -> Compliance:
+        return Compliance(
+            self.read_count(row, f"{name}_met"), self.read_count(row, f"{name}_missed")
+        )
+
     def read_count(self, row, name: str) -> Count:
         return Count(getattr(row, name), self.listings[name])
 
@@ -384,6 +457,8 @@ def _totals(user, filters: ReportFilters, now, enabled: bool, include_unassigned
     if enabled:
         columns.count("breached", filters.created(sla=SlaFilter.VENCIDO))
         columns.count("breached_before", filters.created(before, sla=SlaFilter.VENCIDO))
+        columns.compliance("compliance", filters)
+        columns.compliance("compliance_before", filters, before)
 
     if include_unassigned:
         _row_columns(columns, "unassigned", filters, enabled, unassigned=True)
@@ -405,6 +480,8 @@ def _totals(user, filters: ReportFilters, now, enabled: bool, include_unassigned
     if enabled:
         totals["breached"] = columns.read_count(row, "breached")
         totals["breached_before"] = columns.read_count(row, "breached_before")
+        totals["compliance"] = columns.read_compliance(row, "compliance")
+        totals["compliance_before"] = columns.read_compliance(row, "compliance_before")
 
     if include_unassigned:
         totals["unassigned"] = _read_row(columns, row, "unassigned", None, enabled)
@@ -430,6 +507,7 @@ def _row_columns(columns: _Columns, prefix: str, filters: ReportFilters, enabled
 
     if enabled:
         columns.count(f"{prefix}_breached", filters.created(sla=SlaFilter.VENCIDO, **who))
+        columns.compliance(f"{prefix}_compliance", filters, **who)
 
 
 def _read_row(columns: _Columns, row, prefix: str, user, enabled) -> TechnicianRow:
@@ -439,47 +517,77 @@ def _read_row(columns: _Columns, row, prefix: str, user, enabled) -> TechnicianR
         in_work=columns.read_count(row, f"{prefix}_in_work"),
         resolution=columns.read_duration(row, f"{prefix}_resolution"),
         breached=columns.read_count(row, f"{prefix}_breached") if enabled else None,
+        compliance=columns.read_compliance(row, f"{prefix}_compliance") if enabled else None,
     )
 
 
+# Las columnas por las que se reparten los creados, en el orden de las agrupaciones.
+_DIMENSIONS = {
+    "estado": Ticket.estado_id,
+    "categoria": Ticket.categoria_id,
+    "prioridad": Ticket.prioridad_id,
+    "grupo": Ticket.grupo_id,
+    "ubicacion": Ticket.ubicacion_id,
+}
+
+
 def _breakdowns(user, filters: ReportFilters, now) -> dict:
-    """Los creados del período por estado, categoría y prioridad, en una sola consulta
-    (`GROUPING SETS`: un recorrido y tres agrupaciones)."""
+    """Los creados del período, y los del anterior, por estado, categoría, prioridad, grupo y
+    ubicación, en una sola consulta (`GROUPING SETS`: un recorrido y cinco agrupaciones)."""
     created = filters.created()
-    counts: dict[str, dict[int, int]] = {"estado": {}, "categoria": {}, "prioridad": {}}
-    by_state = func.grouping(Ticket.estado_id) == 0
-    by_category = func.grouping(Ticket.categoria_id) == 0
+    before = filters.period.previous()
+    columns = list(_DIMENSIONS.values())
+    in_period = and_(
+        *local_days_conditions(Ticket.fecha_creacion, filters.period.first, filters.period.last)
+    )
+    counts: dict[str, dict[int | None, tuple[int, int]]] = {key: {} for key in _DIMENSIONS}
 
     for row in db.session.execute(
         select(
-            Ticket.estado_id,
-            Ticket.categoria_id,
-            Ticket.prioridad_id,
-            by_state.label("by_state"),
-            by_category.label("by_category"),
-            func.count(Ticket.id).label("total"),
+            *columns,
+            # Un bit por columna: 0 en la de esta agrupación y 1 en las demás.
+            func.grouping(*columns).label("others"),
+            func.count(Ticket.id).filter(in_period).label("current"),
+            func.count(Ticket.id).filter(~in_period).label("previous"),
         )
-        .where(*listing_conditions(user, created, now))
-        .group_by(
-            func.grouping_sets(Ticket.estado_id, Ticket.categoria_id, Ticket.prioridad_id)
+        .where(
+            *listing_conditions(user, filters.listing(), now),
+            *local_days_conditions(Ticket.fecha_creacion, before.first, filters.period.last),
         )
+        .group_by(func.grouping_sets(*columns))
     ):
-        if row.by_state:
-            counts["estado"][row.estado_id] = row.total
-        elif row.by_category:
-            counts["categoria"][row.categoria_id] = row.total
-        else:
-            counts["prioridad"][row.prioridad_id] = row.total
+        for index, key in enumerate(_DIMENSIONS):
+            if not row.others & (1 << (len(columns) - 1 - index)):
+                counts[key][row[index]] = (row.current, row.previous)
 
-    def rows(items, key, field, label):
+    def rows(items, key, field_name, label):
         return [
             BreakdownRow(
                 item,
                 label(item),
-                Count(counts[key].get(item.id, 0), replace(created, **{field: item.id})),
+                Count(
+                    counts[key].get(item.id, (0, 0))[0], replace(created, **{field_name: item.id})
+                ),
+                counts[key].get(item.id, (0, 0))[1],
             )
             for item in items
         ]
+
+    def most_frequent(model, key):
+        """Las que tienen tickets en el período, de la más frecuente a la menos."""
+        found = [item_id for item_id, (value, _) in counts[key].items() if value and item_id]
+
+        return sorted(
+            db.session.scalars(select(model).where(model.id.in_(found))) if found else [],
+            key=lambda item: (-counts[key][item.id][0], item.nombre.lower(), item.id),
+        )
+
+    def with_none(found, key, label):
+        """Los tickets que no tienen grupo o ubicación, al final. No hay un filtro del listado
+        que los muestre, así que su cifra no enlaza."""
+        value, previous = counts[key].get(None, (0, 0))
+
+        return found + ([BreakdownRow(None, label, Count(value, None), previous)] if value else [])
 
     states = db.session.scalars(select(Estado).order_by(Estado.orden, Estado.id))
     # Las prioridades activas aunque no tengan tickets; una desactivada, solo si tiene. Con
@@ -488,24 +596,93 @@ def _breakdowns(user, filters: ReportFilters, now) -> dict:
     priorities = [
         p
         for p in db.session.scalars(select(Prioridad).order_by(Prioridad.nivel, Prioridad.id))
-        if (p.activo or p.id in counts["prioridad"])
+        if (p.activo or counts["prioridad"].get(p.id, (0, 0))[0])
         and filters.priority_id in (None, p.id)
     ]
-    # Las categorías solo si tienen tickets, de la más frecuente a la menos.
-    categories = sorted(
-        db.session.scalars(select(Categoria).where(Categoria.id.in_(counts["categoria"]))),
-        key=lambda c: (-counts["categoria"][c.id], c.nombre.lower(), c.id),
-    )
+
+    def name(item) -> str:
+        return item.nombre
 
     return {
         "by_state": rows(states, "estado", "state_id", lambda s: s.nombre_visible),
-        "by_category": rows(categories, "categoria", "category_id", lambda c: c.nombre),
-        "by_priority": rows(priorities, "prioridad", "priority_id", lambda p: p.nombre),
+        "by_category": rows(
+            most_frequent(Categoria, "categoria"), "categoria", "category_id", name
+        ),
+        "by_priority": rows(priorities, "prioridad", "priority_id", name),
+        "by_group": with_none(
+            rows(most_frequent(Grupo, "grupo"), "grupo", "group_id", name), "grupo", "Sin grupo"
+        ),
+        "by_location": with_none(
+            rows(most_frequent(Ubicacion, "ubicacion"), "ubicacion", "location_id", name),
+            "ubicacion",
+            "Sin ubicación",
+        ),
     }
 
 
-def _weeks(user, filters: ReportFilters, now) -> list[WeekRow]:
-    """El tiempo de resolución por semana (de lunes a domingo, en la zona de la
+def _sla_counts(now) -> list:
+    """Las columnas con los que cumplieron y los que no, de los tickets de la consulta."""
+    return [
+        func.count(Ticket.id).filter(sla_condition(SlaFilter.DENTRO, now)).label("met"),
+        func.count(Ticket.id).filter(sla_condition(SlaFilter.VENCIDO, now)).label("missed"),
+    ]
+
+
+def _compliance_of(row, filters: ReportFilters, period: Period | None = None, **extra):
+    def count(name, option):
+        return Count(
+            getattr(row, name) if row else 0, filters.resolved(period, sla=option, **extra)
+        )
+
+    return Compliance(count("met", SlaFilter.DENTRO), count("missed", SlaFilter.VENCIDO))
+
+
+def _compliance_rows(user, filters: ReportFilters, now) -> dict:
+    """El cumplimiento de cada prioridad y de cada grupo, en una sola consulta. Solo aparecen
+    los que resolvieron algo con SLA; un ticket sin grupo no suma en ninguno."""
+    by_priority, by_group = {}, {}
+
+    for row in db.session.execute(
+        select(
+            Ticket.prioridad_id,
+            Ticket.grupo_id,
+            func.grouping(Ticket.prioridad_id).label("is_group"),
+            *_sla_counts(now),
+        )
+        .where(*listing_conditions(user, filters.resolved(), now))
+        .group_by(func.grouping_sets(Ticket.prioridad_id, Ticket.grupo_id))
+    ):
+        if row.met + row.missed == 0:
+            continue
+
+        if not row.is_group:
+            by_priority[row.prioridad_id] = row
+        elif row.grupo_id is not None:
+            by_group[row.grupo_id] = row
+
+    def rows(found, model, order, field_name):
+        if not found:
+            return []
+
+        return [
+            ComplianceRow(
+                item.nombre, _compliance_of(found[item.id], filters, **{field_name: item.id})
+            )
+            for item in db.session.scalars(
+                select(model).where(model.id.in_(found)).order_by(order, model.id)
+            )
+        ]
+
+    return {
+        "compliance_by_priority": rows(
+            by_priority, Prioridad, Prioridad.nivel.desc(), "priority_id"
+        ),
+        "compliance_by_group": rows(by_group, Grupo, func.lower(Grupo.nombre), "group_id"),
+    }
+
+
+def _weeks(user, filters: ReportFilters, now, enabled: bool) -> list[WeekRow]:
+    """El tiempo de resolución y el cumplimiento del SLA por semana (de lunes a domingo, en la zona de la
     aplicación), en una sola consulta. Las semanas sin resueltos también aparecen."""
     zone = getattr(app_zone(), "key", "UTC")
     monday = cast(
@@ -521,6 +698,7 @@ def _weeks(user, filters: ReportFilters, now) -> list[WeekRow]:
                 func.count(Ticket.id).label("total"),
                 func.avg(seconds).label("mean"),
                 func.percentile_cont(0.5).within_group(seconds).label("median"),
+                *(_sla_counts(now) if enabled else []),
             )
             .where(*listing_conditions(user, filters.resolved(), now))
             .group_by(monday)
@@ -544,6 +722,7 @@ def _weeks(user, filters: ReportFilters, now) -> list[WeekRow]:
                     _float(row.mean) if row else None,
                     _float(row.median) if row else None,
                 ),
+                _compliance_of(row, filters, Period(first, last)) if enabled else None,
             )
         )
         start += timedelta(days=7)
@@ -574,7 +753,12 @@ def _technicians(user, filters: ReportFilters, now, enabled: bool, every: bool):
 
     if enabled:
         breached = sla_condition(SlaFilter.VENCIDO, now)
-        columns.append(func.count(Ticket.id).filter(created, breached).label("breached"))
+        within = sla_condition(SlaFilter.DENTRO, now)
+        columns += [
+            func.count(Ticket.id).filter(created, breached).label("breached"),
+            func.count(Ticket.id).filter(resolved, within).label("met"),
+            func.count(Ticket.id).filter(resolved, breached).label("missed"),
+        ]
 
     # Los tickets que el reporte puede contar, con los filtros del reporte salvo el de
     # técnico: ese lo pone la propia asignación (el `JOIN`), y elige la fila.
@@ -633,6 +817,9 @@ def _technicians(user, filters: ReportFilters, now, enabled: bool, every: bool):
                 )
                 if enabled
                 else None
+            ),
+            compliance=(
+                _compliance_of(row, filters, technician_id=row.User.id) if enabled else None
             ),
         )
         for row in db.session.execute(statement)

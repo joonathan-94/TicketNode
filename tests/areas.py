@@ -16,6 +16,7 @@ lista no apunta a módulos que ya no existen.
 AREAS: dict[str, tuple[str, ...]] = {
     # Aplicación, rutas, layout, formato, comandos y auditoría.
     "platform": (
+        "test_help",
         "test_app",
         "test_logging",
         "test_log_context",
@@ -171,7 +172,13 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_inactive_tickets",
     ),
     # Los reportes operativos y la exportación a CSV y XLSX (v0.8.0).
-    "reports": ("test_report_queries", "test_report_screen", "test_exports"),
+    "reports": (
+        "test_report_queries",
+        "test_report_screen",
+        "test_report_trends",
+        "test_report_boards",
+        "test_exports",
+    ),
     # Los respaldos, la restauración, el estado del sistema y la retención (v0.8.0).
     "backups": ("test_backups", "test_restore", "test_system_status", "test_retention"),
     # Catálogos de tickets, motivos de espera, estados y transiciones.
@@ -255,11 +262,15 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_browser_baselines",
         "test_browser_calendar",
         "test_browser_templates",
+        "test_browser_touch",
         "test_browser_gantt",
         "test_browser_gantt_edit",
         "test_browser_backlog",
         "test_browser_flow",
         "test_browser_metrics",
+        "test_browser_motion",
+        "test_browser_help",
+        "test_browser_reports",
         "test_browser_releases",
     ),
     # Los comandos que cargan datos de demostración.

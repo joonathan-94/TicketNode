@@ -210,7 +210,7 @@ La revisión de esta matriz encontró siete puntos en los que los documentos no 
 
 | Id | Requisito | Estado | Dónde está y notas | Pruebas |
 | --- | --- | --- | --- | --- |
-| RF-098 | Reportes operativos | Hecho | `reports/`, `/reports`; solo el personal, el Técnico solo con su fila | `test_report_queries`, `test_report_screen` |
+| RF-098 | Reportes operativos | Hecho | `reports/`, `/reports`; solo el personal, el Técnico solo con su fila | `test_report_queries`, `test_report_screen`, `test_report_trends`, `test_report_boards` |
 | RF-099 | Exportación CSV | Hecho | `exports.py`: CSV con los filtros de la pantalla, sin fórmulas ejecutables | `test_exports` |
 | RF-100 | Exportación XLSX | Hecho | `exports.py`: XLSX en modo de solo escritura (`openpyxl`) | `test_exports` |
 | RF-101 | Exportación utilizando filtros | Hecho | `/tickets/export`, `/reports/export`, `/admin/audit/export`: lo que se ve es lo que se exporta; desde `v2.3.0`, también los proyectos y sus tareas | `test_exports`, `test_project_export` |

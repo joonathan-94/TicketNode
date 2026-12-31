@@ -2057,7 +2057,7 @@ La hoja de ruta posterior al MVP se aprobó el 2026-12-05. Primero van las tres 
 | `v2.1.0` | Proyectos II: planificación | 9 | Dependencias, programación automática con ruta crítica, un Gantt propio, líneas base, el calendario y las plantillas |
 | `v2.2.0` | Proyectos III: ágil y software | 5 | Sprints, versiones con notas de versión, errores escalados desde tickets y métricas ágiles |
 | `v2.3.0` | Proyectos IV: portafolio, recursos y automatización | 7 | Ausencias, carga combinada de tickets y tareas, salud e informes, portafolios, documentos y registro RAID, y automatizaciones |
-| `v2.4.0` | Productividad y reportes de tickets | 7 | Respuestas predefinidas, plantilla por categoría, cumplimiento del SLA en porcentaje, búsqueda de texto completo y buscador global, aviso de novedades, vistas guardadas, atajos e impresión |
+| `v2.4.0` | Productividad y reportes de tickets | 7 | Respuestas predefinidas, plantilla por categoría, cumplimiento del SLA en porcentaje (hecho), búsqueda de texto completo y buscador global, aviso de novedades, vistas guardadas, atajos e impresión |
 | `v2.5.0` | Base de conocimiento | 4 | Versiones de artículos, guías y runbooks, y ayuda contextual por rol |
 | `v2.6.0` | Operación y colaboración | 8 | Respaldo automático, aviso de la primera respuesta vencida, aviso de sobrecarga, menciones y observadores, tickets recurrentes, acciones masivas y registro de tiempo |
 | `v2.7.0` | Automatización de tickets | 4 o 5 | Reglas por evento y por tiempo, balanceo por carga y, si hay guardias reales, turnos |

@@ -43,6 +43,7 @@ AUTHENTICATED = {
     "account.theme",
     "auth.logout",
     "main.dashboard",
+    "main.help_page",
     "notifications.list_notifications_page",
     "notifications.open_notification",
     "notifications.read_all_notifications",
@@ -63,7 +64,7 @@ ROLES_BY_AREA = {
     "groups": {frozenset({ADMIN}), SUPERVISION},
     "reassignment": {SUPERVISION},
     "workload": {STAFF},
-    "reports": {STAFF},
+    "reports": {STAFF, SUPERVISION},
     "knowledge": {STAFF},
     # Dar de baja y reactivar, solo Supervisión.
     "assets": {STAFF, SUPERVISION},

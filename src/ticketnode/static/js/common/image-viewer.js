@@ -27,6 +27,10 @@ const button = (label, icon, action) => {
     return element;
 };
 
+// Lo que se cierra se desvanece (app.css): su contenido se quita cuando ya no se ve.
+const afterLeaving = (element, action) =>
+    Promise.allSettled(element.getAnimations().map((animation) => animation.finished)).then(action);
+
 const build = () => {
     const dialog = document.createElement("dialog");
 
@@ -238,7 +242,9 @@ const setUpDialog = () => {
     });
 
     element.addEventListener("close", () => {
-        image().removeAttribute("src");
+        afterLeaving(element, () => {
+            if (!element.open) image().removeAttribute("src");
+        });
         // Chromium y Firefox ya devuelven el foco al cerrar un `<dialog>`, pero al enlace solo
         // si tenía el foco al abrir: Safari no lo da al pulsar un enlace. Se hace explícito.
         opener?.focus();

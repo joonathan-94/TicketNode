@@ -50,7 +50,7 @@
                         {% endfor %}
                     </svg>
                     {% if chart.average is not none %}<line class="sprint-chart__line sprint-chart__line--pace" x1="0" x2="100%" y1="{{ chart.average }}" y2="{{ chart.average }}"></line>{% endif %}
-                    {% for column in chart.columns %}<text class="sprint-chart__value" data-place="{{ loop.index0 }}" x="{{ column.x }}%" y="{{ column.done[0] - 6 }}">{{ column.label }}</text>{% endfor %}
+                    {% for column in chart.columns if column.label %}<text class="sprint-chart__value" data-place="{{ loop.index0 }}" x="{{ column.x }}%" y="{{ column.done[0] - 6 }}">{{ column.label }}</text>{% endfor %}
                 {% endif %}
                 {% for x, text in chart.x_labels %}<text class="sprint-chart__text" x="{{ x }}%" y="{{ chart.height + 18 }}" text-anchor="middle">{{ text }}</text>{% endfor %}
             </svg>

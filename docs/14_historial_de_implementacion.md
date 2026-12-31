@@ -2661,6 +2661,46 @@ El proyecto pasó a llamarse oficialmente **TicketNode**, con su repositorio en 
 - **Lo que se conserva:** el prefijo `wd-` de los tokens y clases de CSS y de los esquemas de prueba, que es interno y no se ve, y las maquetas y wireframes de `docs/assets/`, que son la historia del diseño y muestran la marca de entonces.
 - **Una prueba que dependía del día:** `test_stretching_a_task_with_one_date_gives_it_the_other` fallaba antes de este cambio cuando la tarea quedaba junto a un fin de semana. Arrastraba dos días de calendario y esperaba dos laborales; el Gantt hacía lo correcto. Se corrigió la prueba después de integrar el cambio de nombre.
 
+### Movimiento (después de `v2.3.0`)
+
+Una revisión de las transiciones, sin migraciones ni dependencias nuevas y sin cambiar la versión. Lo que aparecía ya entraba con suavidad, pero el tema cambiaba de golpe, y a destiempo en los elementos con transición propia, y lo que se cerraba desaparecía en seco.
+
+- **El tema** (`common/theme-state.js` y `app.css`): una View Transition. El script solo dice desde qué punto y hasta dónde; el movimiento es CSS. Mientras dura, `is-changing-theme` apaga las transiciones de cada elemento y junta la barra lateral y la superior con el resto. Dos cambios seguidos dejan el último.
+- **Las salidas** son CSS (`transition-behavior: allow-discrete`). Los scripts vaciaban el modal y el panel al cerrarlos, y se habrían desvanecido vacíos: ahora quitan su contenido al terminar, y solo el de esa vez, porque mientras tanto puede llegar otro.
+- **El menú del usuario** ya no lo coloca Popper (`data-bs-display="static"`): al cerrarlo quitaba su posición, y el menú habría saltado antes de irse.
+- **El Tablero y el backlog** (`projects/live-view.js`): se anota dónde estaba cada tarea antes de renovar la vista y se desliza desde ahí. Una que sale en dos carriles no se mueve, porque no se sabe de cuál viene.
+- **«Reducir movimiento»** no alcanzaba el velo de los modales (`::backdrop`), que `*` no incluye.
+- **Pruebas:** `test_browser_motion.py`, 10 más. Alargan los tokens de duración para mirar a mitad de camino sin depender de la velocidad del equipo.
+- **La auditoría de accesibilidad** medía también los enlaces que quedan inertes detrás del panel en el celular, y según el desplazamiento uno «chocaba» con un botón del panel: fallaba de vez en cuando. Ya no los cuenta.
+
+**El logo y el Gantt.** El logo del inicio de sesión se anima: para mover sus partes, los SVG del logotipo y de la marca del Login las agrupan (las mismas formas, con un destello y una señal invisibles en reposo) y `brand.py` los escribe en la página en lugar de un `<img>`. En el Gantt, las barras cambian de largo además de lugar (antes el largo saltaba), las flechas se dibujan y el resalte de fila se desliza. Al señalar una tarea, las flechas se reordenan y con la entrada todavía puesta se habrían dibujado otra vez: por eso se retira antes.
+
+**La ayuda.** Hasta aquí la única era la ventana de los atajos, en las vistas de un proyecto. Ahora cada pantalla tiene la suya, con lo que cada rol puede hacer (adelanto de EVO-06, sin migración). El panel no va escrito en cada página: se pide a `/help` cuando hace falta, así las páginas no pesan más. En el celular la barra superior se desbordaba 21 px con el botón nuevo, y el nombre junto al isotipo dejó su lugar. La auditoría de contraste medía a veces un menú que ya había terminado de desvanecerse: ahora lo que tiene opacidad 0 no cuenta como texto visible.
+
+**Dashboards y reportes.** Los reportes decían cuánto, pero no si el servicio mejoraba ni dónde mirar. Ahora hay tres (tickets, activos y proyectos), el dashboard muestra el último mes y el Excel se puede enviar tal cual. Sin migraciones ni dependencias.
+
+- **Lo pendiente de cada día no estaba guardado:** se reconstruye con las fechas de cada ticket. El límite es que un ticket reabierto cuenta como pendiente también en los días en que estuvo resuelto. Una prueba compara cada día con la cuenta hecha ticket por ticket.
+- **Variaciones que engañaban.** Con los datos de demostración, las tarjetas decían «+3600 %» y «+81 puntos» porque el período anterior tenía uno o dos tickets. De ahí salió la regla de los 5 casos (RN-261).
+- **Los gráficos de Excel se revisaron en Excel.** `openpyxl` los daba por buenos, pero el título y la leyenda salían encima del dibujo y las líneas de guía eran negras.
+- **Un solo camino para exportar** (`exports.download`): permiso, límite de filas, turno, lectura consistente y auditoría estaban repetidos en cada ruta.
+- **Pruebas:** `test_report_trends.py` y `test_report_boards.py`. El presupuesto de consultas de los reportes es 30, y el del dashboard del personal sube de 26 a 30.
+
+### Lectura cómoda (después de `v2.3.0`)
+
+El tema claro cansaba en jornadas largas: superficies blancas, grises azulados y acentos muy saturados.
+
+- **Paleta clara nueva,** elegida calculando antes el contraste de cada par. El primer fondo (`#E9EBEC`) hacía que los campos parecieran deshabilitados; quedó en `#EEF0ED`.
+- **Tamaño del texto y contraste alto** por persona (RN-264), con la migración `add_reading_preferences_to_users`. `ThemeForm` pasó a `AppearanceForm` y `set_theme_preference`, a `set_appearance`.
+- **Al agrandar el texto aparecieron** tamaños escritos en píxeles (Login, errores, gráficos y Gantt), que pasaron a `rem`, y un desborde de 3 px en el reporte de tickets del celular.
+
+**El celular y la tablet** (misma rama). Se midieron 95 pantallas a 320, 390, 768 y 1024 px. Ninguna se desplazaba de lado, pero había un fallo y varias incomodidades:
+
+- **Fallo:** entre 768 y 1199 px la Lista de un proyecto quedaba recortada y «Avance» no se podía ver.
+- Los filtros llenaban la primera pantalla del celular; ahora se pliegan (`common/filter-fold.js`). En Auditoría y Carga de trabajo el buscador pasó a ser el primer campo, como en el resto.
+- Los indicadores van de a dos, los controles tienen el tamaño de un dedo y ningún campo acerca la página en un iPhone.
+- Las confirmaciones suben desde abajo y, como el menú lateral, se cierran arrastrándolas (`common/swipe.js`).
+- `tests/test_browser_touch.py`, con 15 pruebas, usa un navegador táctil. Dos pruebas anteriores abren ahora «Filtros» antes de buscar lo que hay dentro.
+
 ### Ramas y Pull Requests de cada versión
 
 `v2.3.0` se construyó en 7 entregas (PR #134 a #140): las ausencias (PR #134), la carga por semana (PR #135), la salud y los informes (PR #136), los portafolios (PR #137), los documentos y el registro (PR #138), las reglas y las tareas que se repiten (PR #139) y el cierre (PR #140). **Cinco migraciones** (en las entregas 1, 3, 4, 5 y 6) y ninguna dependencia nueva.

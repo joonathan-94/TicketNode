@@ -34,6 +34,10 @@ let dialog = null;
 let opener = null;
 let sending = false;
 
+// Lo que se cierra se desvanece (app.css): su contenido se quita cuando ya no se ve.
+const afterLeaving = (element, action) =>
+    Promise.allSettled(element.getAnimations().map((animation) => animation.finished)).then(action);
+
 const build = () => {
     const element = document.createElement("dialog");
 
@@ -73,7 +77,10 @@ const build = () => {
     });
 
     element.addEventListener("close", () => {
-        element.querySelector(".confirm-modal__body").replaceChildren();
+        // Solo lo de esta vez: mientras se va, puede llegar el contenido de otra.
+        const shown = [...element.querySelector(".confirm-modal__body").childNodes];
+
+        afterLeaving(element, () => shown.forEach((node) => node.remove()));
         sending = false;
 
         // El foco vuelve a quien abrió el modal o, si estaba en un menú que ya se cerró

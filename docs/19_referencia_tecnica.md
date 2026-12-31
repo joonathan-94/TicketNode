@@ -370,9 +370,25 @@ Reglas en `docs/06` (RN-230 a RN-233), permisos en `docs/03` (17 quater) y panta
 - **Mi trabajo** (solo el Técnico): sus tickets activos, críticos y con SLA en riesgo (enlazados a `tecnico=<yo>`) y los **resueltos por él en 7 días** (eventos `TICKET_RESUELTO` propios desde el día local de hace 7 días; sin enlace: el listado no filtra por quién resolvió).
 - **Administración** (solo el Administrador): usuarios activos por rol, calendario laboral (por defecto o «configurado · versión N») y políticas de SLA activas de cuántas prioridades hay.
 - **Migración `add_history_date_index`:** índice `ix_historial_ticket_fecha_hora (fecha_hora, id)` en `historial_ticket`. **Medido antes de crearlo** (tabla temporal con 250 000 eventos, sin tocar datos): la consulta de actividad reciente tardaba 79 ms sin índice y 0,09 ms con él, y crecería con el historial en cada visita de todo el personal. Se aplica con `db upgrade`; no cambia datos.
-- **Presupuesto de consultas:** el dashboard del personal es la pantalla más densa (`BUDGET_STAFF_DASHBOARD` = 26 en `test_pages_smoke`; el resto, 20); el número no depende del tamaño del equipo (hay un test con 20 técnicos más).
+- **Los últimos 30 días y los activos que piden atención** (después de `v2.3.0`): `build_flow` y `build_service` (`reports/trends.py`) y `asset_alerts` (`reports/assets.py`), en tres consultas. Son las funciones de los reportes, así que las dos pantallas dicen lo mismo.
+- **Presupuesto de consultas:** el dashboard del personal es la pantalla más densa (`BUDGET_STAFF_DASHBOARD` = 30 en `test_pages_smoke`; el resto, 20); el número no depende del tamaño del equipo (hay un test con 20 técnicos más).
 - **Se retira** la pantalla provisional `main/dashboard.html`.
 - **Tests:** `tests/test_dashboard_staff.py` (23, área `dashboards`).
+
+---
+
+### Reportes y exportación
+
+Blueprint `reports` (`/reports`, `/reports/assets` y `/reports/projects`, cada uno con su `/export`). Reglas en `docs/06`, RN-179, RN-180 y RN-258 a RN-263; diseño en `docs/11`, sección 41.1 sexdecies.
+
+- **`queries.py`** (`build_report`): las cifras de tickets, sus comparaciones, los desgloses en una sola consulta (`GROUPING SETS`), las semanas, el cumplimiento y los técnicos. Cada `Count` lleva el `TicketFilters` de su listado, o None si ninguno lo explica.
+- **`trends.py`** (`build_trends`): el flujo y lo pendiente, la antigüedad, la primera respuesta y las horas de llegada.
+- **`assets.py` y `projects.py`:** los otros dos reportes. El número de consultas es fijo en los tres.
+- **`insights.py`** (`find_insights`): «Lo que conviene mirar», una función por regla.
+- **`charts.py`:** traduce las cifras a lo que se dibuja (`Chart`, el mismo de `projects/sprint_charts.py`), las barras, las variaciones (`Delta`) y las tendencias. Sin consultas.
+- **`periods.py`:** leer el período de la URL y volver a escribirlo.
+- **`export.py`:** las tablas de cada archivo. **`src/ticketnode/exports.py`** las escribe: `Table` puede llevar un gráfico (`Graph`) y celdas destacadas (`marks`), y `About` es la portada o la hoja «Acerca de». Toda ruta de exportación pasa por `download`, que valida el formato, reserva el turno, cuenta las filas, lee una foto consistente y deja la auditoría.
+- **Tests:** `test_report_queries`, `test_report_screen`, `test_report_trends`, `test_report_boards` y `test_exports` (área `reports`).
 
 ---
 
@@ -1226,7 +1242,9 @@ Reglas en `docs/06` (RN-195 a RN-197) y tablas en `docs/09` (13 ter.2 y 13 ter.4
 - **Mis datos:** nombre, usuario, correo y rol, de solo lectura (los gestiona el Administrador).
 - **Información de contacto:** el usuario edita su teléfono, cargo y departamento o área. `account/service.py` (`update_own_contact`) delega en `users.service.update_profile`, así que reutiliza su validación y su auditoría (`USUARIO_MODIFICADO` con el propio usuario como actor y solo los campos cambiados). Aunque el formulario reciba nombre, apellido, correo, username o rol, se ignoran.
 - La pantalla no recibe el identificador de ningún usuario: solo edita la cuenta de la sesión actual.
-- **Apariencia** (`v1.1.0`): «Según el sistema», «Claro» u «Oscuro», en un formulario que envía a `POST /account/theme` (`ThemeForm`, `account/forms.py`). `set_theme_preference` (`account/service.py`) guarda `usuarios.preferencia_tema` sin auditoría ni fecha de modificación (es una preferencia propia). Sin JavaScript vuelve a «Mi cuenta» con el aviso «Tu tema se guardó.»; con él, `static/js/common/theme-switch.js` cambia el tema al instante y guarda en segundo plano (el servidor responde 204 a su envío, que lleva `X-TicketNode-Fetch`). El mismo selector está en el menú del usuario, como tres botones con `aria-pressed`.
+- **Apariencia** (`v1.1.0`): «Según el sistema», «Claro» u «Oscuro», en un formulario que envía a `POST /account/theme` (`AppearanceForm`, `account/forms.py`). `set_appearance` (`account/service.py`) guarda `usuarios.preferencia_tema` sin auditoría ni fecha de modificación (es una preferencia propia). Sin JavaScript vuelve a «Mi cuenta» con el aviso «Tu apariencia se guardó.»; con él, `static/js/common/theme-switch.js` cambia el tema al instante y guarda en segundo plano (el servidor responde 204 a su envío, que lleva `X-TicketNode-Fetch`). El mismo selector está en el menú del usuario, como tres botones con `aria-pressed`.
+- **Tamaño del texto y contraste** (RN-264): van en el mismo formulario (`AppearanceForm`), que acepta una o varias elecciones; el menú envía solo la del botón pulsado. `set_appearance` guarda `usuarios.tamano_texto` y `usuarios.contraste`, y `appearance_context` los escribe en `<html>` (`data-wd-text` y `data-wd-contrast`). `theme-state.js` los copia al navegador para el Login, y al cambiarlos avisa con un `resize` para que el Gantt y los gráficos se vuelvan a medir.
+- **Celular y dedo** (`static/css/touch.css`): `common/filter-fold.js` pliega los filtros de los formularios con `data-filter-fold` y cuenta los que están puestos; `common/swipe.js` cierra con un gesto el menú lateral y las ventanas. Solo escucha el movimiento mientras dura el gesto, para no frenar el desplazamiento.
 - **Atajos de teclado** (`v2.0.0`), solo para el personal: un botón los activa o los desactiva (`POST /account/shortcuts`, `usuarios.atajos_teclado`). Apagados, ni la ayuda ni el script llegan a la página.
 - **Seguridad:** enlace al cambio de contraseña.
 - Con el cambio de contraseña obligatorio pendiente, `/account` se redirige a `/account/password` (guardia de `auth/routes.py`).
@@ -1305,6 +1323,14 @@ sesión inválida
 Esto permite invalidar sesiones anteriores sin mantener una tabla persistente de sesiones.
 
 ---
+
+## La ayuda
+
+`help.py` define los temas (`Topic`): qué pantallas explica cada uno, por el prefijo de su endpoint (gana el más largo), sus consejos (`Tip`), los roles que los ven y el módulo del que dependen. `topics_for` los filtra en el servidor y `topic_key` elige el de la pantalla actual para el enlace «?» de la barra superior (`layout_context`).
+
+- **`GET /help`** (`main/routes.py`, cualquier persona con sesión) muestra todos los temas; con `?tema=`, ese primero. Un tema ajeno o inventado se ignora.
+- **`static/js/common/help.js`** pide esa misma página al acercar el puntero o el foco, toma el tema elegido (`data-help-content`) y lo muestra en un `<dialog>`. Si falla, abre el enlace. `help-search.js` es el buscador de la página.
+- **Una pantalla nueva necesita un tema:** `tests/test_help.py` recorre las de cada rol y falla si una no lo tiene o si ese rol no lo ve.
 
 ## Layout y navegación
 

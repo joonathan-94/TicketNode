@@ -1,0 +1,104 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state, kpi_card %}
+{% from "projects/_macros.html" import day, health_badge, progress as progress_bar, project_state %}
+{% from "reports/_macros.html" import chart, panel, report_filters, report_head, report_scripts, report_select, report_styles %}
+
+{% block title %}Reporte de proyectos{% endblock %}
+
+{% block styles %}{{ report_styles() }}{% endblock %}
+{% block scripts %}{{ report_scripts() }}{% endblock %}
+
+{% macro overview_url(view) %}{{ url_for('projects.overview_page', vista=view, grupo=report.filters.group_id) }}{% endmacro %}
+
+{% block content %}
+    {% set overview = report.overview %}
+    {% set counts = overview.counts %}
+    {% set tasks = report.tasks %}
+
+    {{ report_head('Reporte de proyectos', 'Cuánto se termina, si llega a tiempo y qué proyectos piden atención. Los personales no aparecen.', tabs, tab, period_params, 'reports.export_projects', params) }}
+
+    {% call report_filters('reports.projects_page', params, period, period_key, period_labels, custom_period, active_filters) %}
+        {{ report_select('grupo', 'Grupo', groups, report.filters.group_id, 'Todos los grupos') }}
+    {% endcall %}
+
+    <section class="kpi-grid report-kpis" aria-label="Cifras de los proyectos">
+        {{ kpi_card('Tareas terminadas', tasks.finished, hint='Se crearon ' ~ tasks.created, icon='check2-square', tone='success', delta=deltas.finished, spark=spark) }}
+        {{ kpi_card(
+            'Terminadas a tiempo', (tasks.percent ~ ' %') if tasks.percent is not none else '—',
+            hint=(tasks.late ~ ' después de su fecha') if tasks.percent is not none else 'Ninguna tenía fecha de término',
+            icon='calendar-check', delta=deltas.on_time,
+        ) }}
+        {{ kpi_card('Tareas vencidas', overview.overdue, hint='Hoy, en ' ~ counts['vencidas'] ~ (' proyecto' if counts['vencidas'] == 1 else ' proyectos'), href=overview_url('vencidas'), icon='calendar-x', tone='danger', alert=overview.overdue > 0) }}
+        {{ kpi_card('Proyectos abiertos', counts['todos'], hint=counts['en-plazo'] ~ ' en plazo', href=overview_url('todos'), icon='kanban', tone='purple') }}
+        {{ kpi_card('En riesgo', counts['en-riesgo'], hint='Según sus fechas', href=overview_url('en-riesgo'), icon='exclamation-circle', tone='warning', alert=counts['en-riesgo'] > 0) }}
+        {{ kpi_card('Atrasados', counts['atrasados'], hint='Según sus fechas', href=overview_url('atrasados'), icon='exclamation-triangle', tone='danger', alert=counts['atrasados'] > 0) }}
+    </section>
+
+    {% call panel('ritmo', 'Tareas creadas y terminadas', 'Si siempre se crean más de las que se terminan, el trabajo se acumula.', 'mb-3') %}
+        {% if chart_data and (tasks.created or tasks.finished) %}{{ chart(chart_data, 'ritmo', 'ritmo-tabla') }}
+        {% else %}<p class="text-secondary mb-0">No se creó ni se terminó ninguna tarea en el período.</p>{% endif %}
+        <details class="report-more" id="ritmo-tabla">
+            <summary>Ver como tabla</summary>
+            <div class="table-responsive">
+                <table class="table table-stack table-sm mb-0">
+                    <caption class="visually-hidden">Tareas creadas y terminadas</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Fechas</th>
+                            <th scope="col" class="text-end">Creadas</th>
+                            <th scope="col" class="text-end">Terminadas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for span in report.spans|reverse %}
+                            <tr>
+                                <th scope="row" class="fw-normal">{{ day(span.first) }}{% if span.last != span.first %} al {{ day(span.last) }}{% endif %}</th>
+                                <td class="text-end">{{ span.created }}</td>
+                                <td class="text-end">{{ span.finished }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    {% endcall %}
+
+    {% call panel('proyectos', 'Proyecto por proyecto', 'Los que piden atención, primero.') %}
+        {% if overview.rows %}
+            <div class="table-responsive">
+                <table class="table table-stack align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Proyecto</th>
+                            <th scope="col">Situación</th>
+                            <th scope="col">Avance</th>
+                            <th scope="col" class="text-end">Terminadas</th>
+                            <th scope="col" class="text-end">Vencidas</th>
+                            <th scope="col" class="text-end">Sin responsable</th>
+                            <th scope="col">Término</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in overview.rows %}
+                            {% set project = row.project %}
+                            <tr>
+                                <th scope="row" class="fw-normal">
+                                    <a class="fw-semibold text-break" href="{{ url_for('projects.detail', public_id=project.public_id) }}">{{ project.nombre }}</a>
+                                    <span class="d-block small text-secondary">{{ project.codigo }}{% if project.grupo %} · {{ project.grupo.nombre }}{% endif %}</span>
+                                </th>
+                                <td>{% if row.health.level %}{{ health_badge(row.health.level) }}{% elif row.running %}<span class="text-secondary">Sin fechas</span>{% else %}{{ project_state(project) }}{% endif %}</td>
+                                <td>{{ progress_bar(row.percent, 'Avance de ' ~ project.nombre) }}</td>
+                                <td class="text-end">{{ report.finished_by_project.get(project.id, 0) }}</td>
+                                <td class="text-end">{{ row.health.overdue }}</td>
+                                <td class="text-end">{{ row.unassigned }}</td>
+                                <td class="text-nowrap">{{ day(project.fecha_fin) if project.fecha_fin else '—' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-secondary mb-0">No hay proyectos abiertos que mostrar.</p>
+        {% endif %}
+    {% endcall %}
+{% endblock %}

@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header, kpi_card %}
+{% from "_ui_macros.html" import kpi_card, page_header, filter_toggle %}
 {% from "workload/_macros.html" import workload_pages %}
 
 {% block title %}Carga de trabajo{% endblock %}
@@ -116,8 +116,26 @@
         class="card card-body mb-3"
         method="get"
         action="{{ url_for('workload.workload_page') }}"
+        data-filter-fold
     >
         <div class="row g-3 align-items-end">
+            <div class="col-sm-6 col-lg-4">
+                <label
+                    class="form-label"
+                    for="q"
+                >Buscar técnico</label>
+                <input
+                    class="form-control"
+                    id="q"
+                    name="q"
+                    type="search"
+                    maxlength="100"
+                    value="{{ selected.q }}"
+                >
+            </div>
+
+            {{ filter_toggle() }}
+
             <div class="col-sm-6 col-lg-3">
                 <label
                     class="form-label"
@@ -196,21 +214,6 @@
                         >{{ technician.apellido }}, {{ technician.nombre }}{% if not technician.activo %} (inactivo){% endif %}</option>
                     {% endfor %}
                 </select>
-            </div>
-
-            <div class="col-sm-6 col-lg-4">
-                <label
-                    class="form-label"
-                    for="q"
-                >Buscar técnico</label>
-                <input
-                    class="form-control"
-                    id="q"
-                    name="q"
-                    type="search"
-                    maxlength="100"
-                    value="{{ selected.q }}"
-                >
             </div>
 
             <div class="col-sm-6 col-lg-3">

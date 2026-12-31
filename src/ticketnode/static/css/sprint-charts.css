@@ -90,6 +90,11 @@
     background: var(--wd-border-control);
 }
 
+/* Los reportes: lo que entra, en azul, y lo que se resuelve, en su segundo color. */
+.sprint-chart__key--resolved {
+    border-color: var(--wd-chart-second);
+}
+
 /* --- El dibujo ------------------------------------------------------------ */
 
 .sprint-chart__area {
@@ -129,7 +134,7 @@
 .sprint-chart__text {
     fill: var(--wd-text-muted);
 
-    font-size: 12px;
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -187,6 +192,10 @@
     stroke: var(--wd-tone-amber-strong);
 }
 
+.sprint-chart__line--resolved {
+    stroke: var(--wd-chart-second);
+}
+
 .sprint-chart__line--pace {
     stroke: var(--wd-text-muted);
     stroke-width: 1.5;
@@ -202,6 +211,10 @@
 
 .sprint-chart__dot--total {
     fill: var(--wd-border-control);
+}
+
+.sprint-chart__dot--resolved {
+    fill: var(--wd-chart-second);
 }
 
 .sprint-chart__dot--waiting {
@@ -234,7 +247,7 @@
 .sprint-chart__value {
     fill: var(--wd-text-primary);
 
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 600;
     text-anchor: middle;
 
@@ -443,7 +456,7 @@
     }
 
     .sprint-chart__value {
-        font-size: 12px;
+        font-size: 0.75rem;
 
         transform: translateX(7.5px);
     }

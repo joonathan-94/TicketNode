@@ -90,10 +90,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/rebrand-follow-up
+feature/motion-polish
 ```
 
-Los ajustes posteriores al cambio de nombre, que ya está en `main` (PR #141): esta documentación al día y una prueba del Gantt que dependía del día de la semana. Lo siguiente es `v2.4.0`. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+Las transiciones de la interfaz: el cambio de tema, lo que se cierra y las tarjetas que cambian de lugar, el logo del inicio de sesión y el Gantt (`docs/11`, sección 33), la ayuda de cada pantalla (`docs/11`, sección 41.1 quindecies) y los dashboards y reportes: tres reportes (tickets, activos y proyectos), el último mes en el dashboard y archivos de Excel con portada y gráficos (`docs/11`, sección 41.1 sexdecies; `docs/06`, RN-258 a RN-263), y la lectura cómoda: el tema claro con menos brillo, el tamaño del texto y el contraste alto (`docs/11`, sección 41.1 septendecies; `docs/06`, RN-264), y el celular: filtros plegados, ventanas que suben desde abajo, gestos y zonas de toque (`docs/11`, sección 41.1 octodecies). Una migración y ninguna dependencia. El cambio de nombre ya está en `main` (PR #141 y #142). Lo siguiente es `v2.4.0`. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual
 
@@ -251,7 +251,7 @@ La última parte del módulo de proyectos. El relato está en `docs/14` (hito `v
 v2.4.0 — Productividad y reportes de tickets
 ```
 
-El módulo de proyectos está completo (`v2.0.0` a `v2.3.0`). `v2.4.0` vuelve a los tickets en siete entregas: respuestas predefinidas, plantillas por categoría, el cumplimiento del SLA en porcentaje, la búsqueda de texto completo con un buscador global, el aviso de novedades, las vistas guardadas, y los atajos con la impresión (`docs/12_roadmap.md`, sección 32; alcance en `docs/13`, sección 3). De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
+El módulo de proyectos está completo (`v2.0.0` a `v2.3.0`). `v2.4.0` vuelve a los tickets en siete entregas: respuestas predefinidas, plantillas por categoría, el cumplimiento del SLA en porcentaje (ya hecho), la búsqueda de texto completo con un buscador global, el aviso de novedades, las vistas guardadas, y los atajos con la impresión (`docs/12_roadmap.md`, sección 32; alcance en `docs/13`, sección 3). De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
 
 `v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos (hecho, en cinco) y `v2.0.0` a `v2.3.0` el módulo de proyectos (hecho: `v2.0.0` en ocho, `v2.1.0` en nueve, `v2.2.0` en cinco y `v2.3.0` en siete); después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
 
@@ -372,13 +372,15 @@ Cada área es un paquete de `src/ticketnode/` con sus rutas, formularios y servi
 | `tickets` | El núcleo: creación, listado, detalle, edición, estados, asignación, solicitantes, comentarios, adjuntos, relaciones, bloqueo de edición, reasignación y exportación |
 | `sla` | Calendario laboral, políticas por prioridad, períodos y su evaluación en Python y en SQL |
 | `notifications` | Avisos internos, su catálogo configurable y la campana |
-| `dashboard`, `workload`, `reassignment`, `reports` | Dashboards por rol, carga de trabajo, reasignación masiva y reportes |
+| `dashboard`, `workload`, `reassignment`, `reports` | Dashboards por rol, carga de trabajo, reasignación masiva y los reportes de tickets, activos y proyectos |
 | `absences` | Ausencias del personal: registrar, corregir y anular, con el motivo reservado (`v2.3.0`) |
 | `assets` | Activos tecnológicos: ficha, asignación con historial, baja y ciclo de vida (`v1.2.0`) |
 | `imports` | El importador CSV común; cada área declara sus columnas (`v1.2.0`) |
 | `projects` | Proyectos: ficha, personas, estados de sus tareas, etiquetas y campos personalizados, vistas Lista, Tablero, Tabla y Gantt (`v2.1.0`), vistas guardadas, historial y ciclo de vida (`v2.0.0`); plantillas (`v2.1.0`); sprints y sus métricas, versiones, errores escalados y métricas de flujo (`v2.2.0`); salud, panel, descargas, informe, portafolios con su hoja de ruta, documentos con sus versiones, registro de riesgos, supuestos, problemas y decisiones, y reglas (`v2.3.0`) |
 | `tasks` | Las tareas: avance, conversación, menciones, archivos, vencimientos, vínculos con tickets y activos, y «Mis tareas» (`v2.0.0`); el calendario de los proyectos (`v2.1.0`); el orden del backlog (`v2.2.0`) |
 | `attached_files.py` | Lo común a los archivos de tickets, tareas y proyectos |
+| `help.py` | La ayuda de cada pantalla, según el rol: el botón «?» y `/help` |
+| `brand.py` | La marca escrita en la página, para animarla en el inicio de sesión |
 | `knowledge` | Base de conocimiento, vínculos con tickets y sugerencias |
 | `audit`, `backups`, `system`, `admin` | Auditoría, respaldos y restauración, estado del sistema, hub y configuración |
 | `cli`, `seeds`, `scheduler.py` | Comandos, datos iniciales y de demostración, y el planificador |
@@ -468,12 +470,14 @@ TicketNode/
 │       │   └── users/
 │       ├── __init__.py
 │       ├── attached_files.py
+│       ├── brand.py
 │       ├── cleaning.py
 │       ├── config.py
 │       ├── database.py
 │       ├── errors.py
 │       ├── extensions.py
 │       ├── formatting.py
+│       ├── help.py
 │       ├── logging_config.py
 │       ├── navigation.py
 │       ├── query_params.py
@@ -677,7 +681,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente cincuenta y dos migraciones:
+Existen actualmente cincuenta y tres migraciones:
 
 ```text
 create_roles_table
@@ -732,6 +736,7 @@ create_project_status_updates
 create_portfolios
 create_project_documents_and_raid
 create_automations_and_recurring_tasks
+add_reading_preferences_to_users
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -921,6 +926,7 @@ GET        /
 GET, POST  /login
 POST       /logout
 GET        /dashboard
+GET        /help
 GET, POST  /account
 GET, POST  /account/password
 POST       /account/theme
@@ -988,6 +994,7 @@ GET        /assets
 GET, POST  /assets/new
 GET, POST  /assets/import
 GET        /assets/import/template
+GET        /assets/export
 GET        /assets/<id>
 GET, POST  /assets/<id>/edit
 POST       /assets/<id>/assign
@@ -1136,6 +1143,10 @@ GET        /calendar
 POST       /calendar/layers
 GET        /reports
 GET        /reports/export
+GET        /reports/assets
+GET        /reports/assets/export
+GET        /reports/projects
+GET        /reports/projects/export
 GET        /tickets/export
 GET        /admin/audit/export
 GET        /admin/backups
@@ -1253,7 +1264,7 @@ Características:
 - conservación de username después de fallo;
 - protección CSRF;
 - diseño responsive;
-- fondo `#F1F5F9`;
+- fondo `#EEF0ED`;
 - card central clara;
 - integración del favicon oficial.
 
@@ -1445,7 +1456,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-7135 tests (una pasada entera con `-n 6`, medida el 2026-12-31 con el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los diecinueve módulos `test_browser*`; varía con la carga del equipo)
+7260 tests (la última pasada entera con `-n 6` fue el 2026-12-31, con 7172 y el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los veintitrés módulos `test_browser*`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).
@@ -1621,17 +1632,17 @@ TicketNode debe transmitir:
 ## Paleta
 
 ```text
-Azul principal:       #1D4ED8
-Sidebar:              #111827
-Fondo app:            #F1F5F9
-Cards:                #FCFCFD
-Texto principal:      #111827
-Texto secundario:     #64748B
-Bordes:               #DDE3EA
-Verde:                #16A34A
-Ámbar:                #F59E0B
-Rojo:                 #EF4444
-Morado:               #7C3AED
+Azul principal:       #2A55B0
+Sidebar:              #1C2533
+Fondo app:            #EEF0ED
+Cards:                #F8F8F5
+Texto principal:      #262D38
+Texto secundario:     #586273
+Bordes:               #D9DCDE
+Verde:                #2F8F57
+Ámbar:                #D9922E
+Rojo:                 #D25252
+Morado:               #7350C0
 ```
 
 ## Tipografía

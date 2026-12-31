@@ -98,12 +98,14 @@ if (region && tools) {
     const pen = document.createElement("canvas").getContext("2d");
     const font = getComputedStyle(document.body).fontFamily;
     const widths = new Map();
+    // El texto de una barra mide 0.75rem: crece con el tamaño que eligió la persona.
+    let fontSize = 0;
 
     const textWidth = (text, weight = 600) => {
         const key = `${weight}${text}`;
 
         if (!widths.has(key)) {
-            pen.font = `${weight} 12px ${font}`;
+            pen.font = `${weight} ${fontSize}px ${font}`;
             widths.set(key, pen.measureText(text).width);
         }
 
@@ -428,6 +430,14 @@ if (region && tools) {
         return grid;
     };
 
+    // Con un largo de 1 se puede dibujar de punta a punta (project-gantt.css). La que se está uniendo
+    // ya va de guiones.
+    const traced = (line, link) => {
+        if (!link.all[0].draft) line.setAttribute("pathLength", "1");
+
+        return line;
+    };
+
     const drawLink = (link, route) => {
         const problem = link.all.some((item) => item.problem);
         const kinds = [
@@ -443,7 +453,7 @@ if (region && tools) {
             "g",
             { class: kinds.filter(Boolean).join(" "), "data-arrow": link.id },
             path("gantt-link__hit", route.d),
-            path("gantt-link__line", route.d),
+            traced(path("gantt-link__line", route.d), link),
             path("gantt-link__flow", route.d),
             path("gantt-link__head", arrowPath(route.arrow)),
         );
@@ -593,6 +603,13 @@ if (region && tools) {
 
     // `motion`: "enter" la primera vez, "swap" si algo cambió de lugar.
     const draw = (motion) => {
+        const size = 0.75 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+
+        if (size !== fontSize) {
+            fontSize = size;
+            widths.clear();
+        }
+
         const root = region.querySelector("[data-gantt]");
         const before = view;
 
@@ -660,6 +677,8 @@ if (region && tools) {
         for (const link of drawnLinks) {
             const node = drawLink(link, routes.get(link.id));
 
+            // Se dibujan de arriba abajo, en el orden en que se trabaja.
+            node.style.setProperty("--order", Math.min(view.boxes.get(link.from).row, 18));
             arrows.append(node);
             view.arrows.set(link.id, { ...link, node });
         }
@@ -681,6 +700,8 @@ if (region && tools) {
 
         const { head, titles } = drawHeader(view);
         const total = view.x(last + 1);
+
+        head.classList.add(`is-${motion}`);
 
         view.titles = titles;
         // La fila que se señala.
@@ -823,37 +844,73 @@ if (region && tools) {
         }
     };
 
-    // Cada barra se desliza desde donde estaba en la pantalla. Solo las que se ven antes o después:
-    // con miles de tareas, mover también las demás detendría la página varios segundos.
+    // Cada barra va desde donde estaba en la pantalla hasta su lugar y su largo nuevos; la marca de
+    // hoy, con ellas; y lo que no estaba, aparece. Solo las que se ven antes o después: con miles de
+    // tareas, mover también las demás detendría la página varios segundos.
     const slide = (before, oldLeft) => {
-        const moved = [];
+        if (calm.matches) return;
+
+        const style = getComputedStyle(document.documentElement);
+        const timing = {
+            duration: Number.parseFloat(style.getPropertyValue("--wd-duration-gantt")),
+            easing: style.getPropertyValue("--wd-ease-out"),
+        };
         const { top } = view.canvas.getBoundingClientRect();
         const seen = ({ y }) => top + y > -ROW && top + y < window.innerHeight + ROW;
+        const left = view.scroll.scrollLeft;
 
-        for (const [id, { move }] of view.bars) {
+        for (const [id, { bar, move }] of view.bars) {
             const old = before.boxes.get(id);
             const now = view.boxes.get(id);
 
-            if (!old || !(seen(old) || seen(now))) continue;
+            if (!old) {
+                if (seen(now)) bar.classList.add("is-new");
+                continue;
+            }
 
-            const dx = old.x1 - oldLeft - (now.x1 - view.scroll.scrollLeft);
+            if (!(seen(old) || seen(now))) continue;
+
+            const dx = old.x1 - oldLeft - (now.x1 - left);
             const dy = old.y - now.y;
+            const ratio = (old.x2 - old.x1) / (now.x2 - now.x1);
 
-            if (!dx && !dy) continue;
+            if (dx || dy) move.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], timing);
+            if (Math.abs(ratio - 1) < 0.01) continue;
 
-            move.style.transition = "none";
-            move.style.transform = `translate(${dx}px, ${dy}px)`;
-            moved.push(move);
+            // El rombo de un hito mide siempre lo mismo.
+            for (const rect of move.querySelectorAll("rect:not([transform])")) {
+                const width = rect.width.baseVal.value;
+
+                rect.animate([{ width: `${width * ratio}px` }, { width: `${width}px` }], timing);
+            }
+
+            // El nombre y las puntas no se estiran: vuelven cuando la barra ya casi llegó.
+            for (const node of move.querySelectorAll("text, path")) {
+                node.animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], timing);
+            }
         }
 
-        if (!moved.length) return;
+        const today = view.canvas.querySelector(".gantt-today");
 
-        // Que el navegador anote de dónde parten antes de soltarlas.
-        view.canvas.getBoundingClientRect();
+        if (today && before.near) {
+            const dx = before.x(view.today) + before.width / 2 - oldLeft - (view.x(view.today) + view.width / 2 - left);
 
-        for (const move of moved) {
-            move.style.transition = "";
-            move.style.transform = "";
+            if (dx) today.animate([{ translate: `${dx}px 0` }, { translate: "0 0" }], timing);
+        }
+    };
+
+    // La ruta crítica se recorre de principio a fin al encenderla.
+    const traceCritical = () => {
+        if (calm.matches || !options.critical) return;
+
+        for (const line of view.canvas.querySelectorAll(".gantt-link.is-critical .gantt-link__line[pathLength]")) {
+            line.animate(
+                [
+                    { strokeDasharray: "1 1", strokeDashoffset: 1 },
+                    { strokeDasharray: "1 1", strokeDashoffset: 0 },
+                ],
+                { duration: 700, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
+            );
         }
     };
 
@@ -937,7 +994,7 @@ if (region && tools) {
             node.classList.remove("is-related", "is-before-it", "is-after-it");
         });
         view.list.querySelector(".is-pointed")?.classList.remove("is-pointed");
-        view.band.setAttribute("y", -ROW);
+        view.band.classList.remove("is-on");
         view.go.hidden = true;
         edit?.leave();
     };
@@ -952,6 +1009,11 @@ if (region && tools) {
         pointed = id;
         view.rows[index].row.classList.add("is-pointed");
         view.band.setAttribute("y", index * ROW);
+        view.band.classList.add("is-on");
+        // La primera vez aparece en su fila; después se desliza de una a otra.
+        requestAnimationFrame(() => view?.band.classList.add("was-on"));
+        // Al señalar, las flechas cambian de orden: con la entrada puesta, se dibujarían otra vez.
+        view.canvas.classList.remove("is-enter", "is-swap");
         placeGo();
 
         const before = markChain(id, "to", "from", "is-before-it");
@@ -1158,6 +1220,7 @@ if (region && tools) {
             remember();
             // Nada cambia de lugar: solo de color.
             showCritical(view.canvas.parentNode);
+            traceCritical();
         }
 
         const button = event.target.closest("button[value]");

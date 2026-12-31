@@ -760,6 +760,7 @@ GET       /
 GET POST  /login
 POST      /logout
 GET       /dashboard
+GET       /help
 GET POST  /account
 GET POST  /account/password
 POST      /account/theme
@@ -827,6 +828,7 @@ GET       /assets
 GET POST  /assets/new
 GET POST  /assets/import
 GET       /assets/import/template
+GET       /assets/export
 GET       /assets/<id>
 GET POST  /assets/<id>/edit
 POST      /assets/<id>/assign
@@ -975,6 +977,10 @@ GET       /calendar
 POST      /calendar/layers
 GET       /reports
 GET       /reports/export
+GET       /reports/assets
+GET       /reports/assets/export
+GET       /reports/projects
+GET       /reports/projects/export
 GET       /tickets/export
 GET       /admin/audit/export
 GET       /admin/backups

@@ -39,6 +39,18 @@
         href="{{ url_for('static', filename='css/sizes.css') }}"
     >
 
+    {# La ayuda de cada pantalla: su panel y `/help`. #}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/help.css') }}"
+    >
+
+    {# El celular y el dedo: lo común a todas las pantallas. #}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/touch.css') }}"
+    >
+
     {# Hojas de estilo propias de una pantalla (por ejemplo, la del dashboard). #}
     {% block styles %}{% endblock %}
 
@@ -208,7 +220,7 @@
                         alt=""
                         loading="lazy"
                     >
-                    TicketNode
+                    <span class="app-topbar__name">TicketNode</span>
                 </a>
 
                 {# Busca en todos los tickets visibles para el usuario. #}
@@ -300,6 +312,21 @@
                     </form>
                 </details>
 
+                {# La ayuda de esta pantalla. Con JavaScript se abre a un lado
+                   (common/help.js); sin él, el enlace lleva a su página. #}
+                <a
+                    class="topbar-bell topbar-help"
+                    href="{{ url_for('main.help_page', tema=help_topic) }}"
+                    title="Ayuda de esta pantalla"
+                    data-help-open
+                >
+                    <i
+                        class="bi bi-question-circle"
+                        aria-hidden="true"
+                    ></i>
+                    <span class="visually-hidden">Ayuda de esta pantalla</span>
+                </a>
+
                 {# La campana: lleva al centro de notificaciones y muestra cuántas hay
                    sin leer. El número lo calcula el servidor en cada página; con
                    JavaScript se actualiza cada 30 segundos (common/notifications.js). #}
@@ -335,6 +362,7 @@
                         id="user-menu-button"
                         type="button"
                         data-bs-toggle="dropdown"
+                        data-bs-display="static"
                         aria-expanded="false"
                     >
                         <span
@@ -393,7 +421,7 @@
 
                         <li><hr class="dropdown-divider"></li>
 
-                        {# El tema, al instante (common/theme-switch.js). Cada opción es un botón
+                        {# El tema, el texto y el contraste, al instante (common/theme-switch.js). Cada opción es un botón
                            de envío con el mismo nombre: sin JavaScript, guarda y vuelve a «Mi
                            cuenta» (aunque sin JavaScript el menú tampoco se abre). #}
                         <li>
@@ -409,38 +437,58 @@
                                     value="{{ csrf_token() }}"
                                 >
 
-                                <p
-                                    class="theme-switch__title"
-                                    id="theme-switch-title"
-                                >
-                                    Tema
-                                </p>
-
-                                <div
-                                    class="theme-switch__options"
-                                    role="group"
-                                    aria-labelledby="theme-switch-title"
-                                >
-                                    {% for value, label, icon in [
+                                {% for name, title, options in [
+                                    ("preferencia_tema", "Tema", [
                                         ("SISTEMA", "Sistema", "bi-circle-half"),
                                         ("CLARO", "Claro", "bi-sun"),
                                         ("OSCURO", "Oscuro", "bi-moon-stars"),
-                                    ] %}
-                                        <button
-                                            class="theme-switch__option"
-                                            type="submit"
-                                            name="preferencia_tema"
-                                            value="{{ value }}"
-                                            aria-pressed="{{ 'true' if current_user.preferencia_tema == value else 'false' }}"
-                                        >
-                                            <i
-                                                class="bi {{ icon }}"
-                                                aria-hidden="true"
-                                            ></i>
-                                            {{ label }}
-                                        </button>
-                                    {% endfor %}
-                                </div>
+                                    ]),
+                                    ("tamano_texto", "Tamaño del texto", [
+                                        ("NORMAL", "Normal", 1),
+                                        ("GRANDE", "Grande", 2),
+                                        ("MUY_GRANDE", "Muy grande", 3),
+                                    ]),
+                                    ("contraste", "Contraste", [
+                                        ("NORMAL", "Normal", "bi-circle"),
+                                        ("ALTO", "Alto", "bi-circle-fill"),
+                                    ]),
+                                ] %}
+                                    <p
+                                        class="theme-switch__title"
+                                        id="switch-{{ name }}"
+                                    >
+                                        {{ title }}
+                                    </p>
+
+                                    <div
+                                        class="theme-switch__options{% if options | length == 2 %} theme-switch__options--two{% endif %}"
+                                        role="group"
+                                        aria-labelledby="switch-{{ name }}"
+                                    >
+                                        {% for value, label, icon in options %}
+                                            <button
+                                                class="theme-switch__option"
+                                                type="submit"
+                                                name="{{ name }}"
+                                                value="{{ value }}"
+                                                aria-pressed="{{ 'true' if current_user[name] == value else 'false' }}"
+                                            >
+                                                {% if icon is number %}
+                                                    <span
+                                                        class="theme-switch__letter theme-switch__letter--{{ icon }}"
+                                                        aria-hidden="true"
+                                                    >A</span>
+                                                {% else %}
+                                                    <i
+                                                        class="bi {{ icon }}"
+                                                        aria-hidden="true"
+                                                    ></i>
+                                                {% endif %}
+                                                {{ label }}
+                                            </button>
+                                        {% endfor %}
+                                    </div>
+                                {% endfor %}
                             </form>
                         </li>
 
@@ -562,11 +610,25 @@
 
     <script
         type="module"
+        src="{{ url_for('static', filename='js/common/filter-fold.js') }}"
+    ></script>
+
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/swipe.js') }}"
+    ></script>
+
+    <script
+        type="module"
         src="{{ url_for('static', filename='js/common/notifications.js') }}"
     ></script>
     <script
         type="module"
         src="{{ url_for('static', filename='js/common/toasts.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/common/help.js') }}"
     ></script>
     <script
         type="module"

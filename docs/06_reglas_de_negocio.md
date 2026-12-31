@@ -1972,9 +1972,9 @@ Aplica RF-098 y UI-012 (`v0.8.0`, entrega 5). Precisa qué cuenta cada cifra de 
 * **Resueltos:** los tickets cuya **resolución vigente** cae en el período. Un ticket rechazado o reabierto pierde su resolución y deja de contar hasta que se resuelva de nuevo. Un ticket cerrado sin pasar por «Resuelto» (cierre directo, cancelación o duplicado) no es un resuelto.
 * **Tiempo de resolución:** el tiempo corrido desde la creación hasta esa resolución, de los resueltos del período, con su media y su mediana. La mediana dice el tiempo «típico» sin que la arrastre un caso excepcional. La mirada en tiempo laboral la da el cumplimiento del SLA.
 * **Fuera de SLA:** de los creados en el período, los que incumplieron su SLA, aunque después se haya bajado la prioridad (RN-88). Con el SLA apagado esta cifra no se muestra.
-* **Desgloses por estado, categoría y prioridad:** los creados en el período según su estado, su categoría y su prioridad **actuales**. Cada desglose suma los creados.
+* **Desgloses por estado, categoría, prioridad, grupo y ubicación:** los creados en el período según lo que tienen **ahora**. Cada desglose suma los creados.
 * **Por técnico:** los tickets que cada técnico tiene asignados ahora, como el listado y la carga de trabajo, así que un ticket con dos técnicos cuenta para cada uno. *Gestionados* son sus creados del período y *en trabajo*, los de esos que siguen sin resolver ni cerrar. *Resueltos* y su tiempo son sus resueltos del período, y *fuera de SLA*, sus creados que incumplieron. Los tickets sin técnico forman su propia fila.
-* **Cada cifra es el total del listado que la explica,** con un enlace a ese listado.
+* **Cada cifra es el total del listado que la explica,** con un enlace a ese listado. «Sin grupo» y «Sin ubicación» no tienen un filtro que los muestre, así que van sin enlace.
 * **Son del personal.** El Supervisor y el Administrador ven a todos los técnicos. Un Técnico ve las cifras del equipo, pero en la tabla por técnico solo la suya. El Solicitante no tiene acceso.
 * **No comparan personas.** Los técnicos se listan por apellido, sin rankings, medallas ni calificaciones (UI-012).
 
@@ -1982,8 +1982,9 @@ Aplica RF-098 y UI-012 (`v0.8.0`, entrega 5). Precisa qué cuenta cada cifra de 
 
 Aplica RF-099 a RF-101 (`v0.8.0`, entrega 7).
 
-* **Se exporta lo que se ve.** El listado de tickets, los reportes y la auditoría se exportan con los mismos filtros, la misma pestaña, el mismo orden y los mismos permisos que su pantalla, y con sus mismas columnas. El Solicitante no recibe datos internos (solicitantes, técnicos, grupo ni SLA), un Técnico recibe solo su fila de la tabla por técnico y solo el Administrador exporta la auditoría. La descripción de un ticket no se exporta.
+* **Se exporta lo que se ve.** El listado de tickets, los reportes, el inventario de activos y la auditoría se exportan con los mismos filtros, la misma pestaña, el mismo orden y los mismos permisos que su pantalla, y con sus mismas columnas. El Solicitante no recibe datos internos (solicitantes, técnicos, grupo ni SLA), un Técnico recibe solo su fila de la tabla por técnico y solo el Administrador exporta la auditoría. La descripción de un ticket no se exporta.
 * **Formatos:** CSV (UTF-8 con BOM, separado por comas) y XLSX.
+* **Un XLSX lleva su contexto:** una hoja dice quién lo generó, cuándo, con qué filtros y qué significa cada cifra. En los reportes es la portada y suma lo que conviene mirar.
 * **Nada se ejecuta al abrir un archivo exportado.** Un texto que empieza como una fórmula (`=`, `+`, `-`, `@`, tabulador o retorno de carro) se escribe como texto: con un apóstrofo delante en CSV y con el tipo «texto» en XLSX.
 * **Cada exportación queda en la auditoría administrativa** (`DATOS_EXPORTADOS`): quién, qué, en qué formato, cuántas filas y con qué filtros. Exportar la auditoría también.
 * **Como mucho 50 000 filas por exportación.** Si son más, se pide acotar los filtros y no se exporta nada.
@@ -2739,6 +2740,50 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * **Si el planificador estuvo detenido varios días,** se crea una sola, la de hoy, y se sigue desde ahí. Al reanudar una en pausa ocurre lo mismo.
 * **Lo que ya no sirve se omite:** una persona que salió, un tipo o una prioridad desactivados, una etiqueta archivada. La tarea se crea igual.
 * No se crea nada en un proyecto terminado o archivado, ni con el módulo de proyectos apagado.
+
+## RN-258 — Lo que entra, lo que se resuelve y lo que queda (después de `v2.3.0`)
+
+* **Los creados y los resueltos** son los de RN-179, por día si el período tiene hasta 31 días y por semana si es más largo.
+* **Sin resolver** son los tickets en trabajo al terminar cada día o semana: creados y todavía sin resolver ni cerrar. Un ticket reabierto cuenta como pendiente también en los días en que estuvo resuelto, porque perdió esa resolución. Si el período llega hasta hoy, la última cifra es el total de tickets en trabajo.
+* **La antigüedad** dice hace cuántos días se crearon los que hoy siguen en trabajo. No depende del período.
+* **Las horas de llegada** son los creados del período por día de la semana y tramo de dos horas, en la hora local.
+
+## RN-259 — Cumplimiento del SLA (después de `v2.3.0`)
+
+* **Es el porcentaje de los resueltos en el período que se resolvieron dentro de plazo,** entre los que tenían SLA. «Fuera de SLA» (RN-179) mira otra cosa: los creados que incumplieron, resueltos o no.
+* **Solo dice 100 % si cumplieron todos y 0 % si no cumplió ninguno.** Sin resueltos con SLA no hay porcentaje.
+* **Se ve por semana, por prioridad, por grupo y en la fila de cada técnico.** No se dibuja por persona ni se ordena por él: no es un ranking (UI-012). Con el SLA apagado no se muestra nada de esto.
+
+## RN-260 — Primera respuesta (después de `v2.3.0`)
+
+* **Es el primer comentario público del personal** en un ticket creado en el período. El tiempo es corrido, desde la creación, y se resume con la mediana.
+* **Llegó a tiempo** si no pasó del plazo de primera respuesta de su SLA. Si todavía no hay respuesta y ese plazo ya pasó, cuenta como tardía. Es lo mismo que dice el SLA de cada ticket.
+
+## RN-261 — Variaciones y «Lo que conviene mirar» (después de `v2.3.0`)
+
+* **El color de una variación dice si es buena o mala,** y solo donde se sabe: resolver más o cumplir más es bueno, tardar más es malo, y que entren más tickets no es ninguna de las dos.
+* **Con menos de 5 casos en el período anterior** no se comparan promedios ni porcentajes, y una cantidad se dice sin juzgarla. Un cambio de más del 200 % se dice en cantidad.
+* **«Lo que conviene mirar»** son hasta cuatro frases, lo más urgente primero, que salen de reglas fijas sobre las cifras del reporte. Un porcentaje se comenta solo desde 10 casos. Ninguna nombra a una persona.
+
+## RN-262 — Reporte de activos (después de `v2.3.0`)
+
+* **Lo ve todo el personal,** como el inventario. Cuenta los activos en servicio, con los filtros de tipo y ubicación.
+* **La situación es la de hoy;** el período solo decide qué tickets se cuentan. Un ticket duplicado no cuenta.
+* **Lo que vence** son las garantías y las vidas útiles que terminan en los próximos doce meses, por trimestre. Un equipo extraviado no se incluye (RN-189).
+* **Los modelos se comparan por tickets por equipo,** porque de unos hay más unidades que de otros.
+
+## RN-263 — Reporte de proyectos (después de `v2.3.0`)
+
+* **Lo ve Supervisión y Administración,** con el módulo de proyectos encendido. Cuenta los proyectos que la persona puede ver, sin los personales.
+* **Una tarea terminada** cuenta en el día en que se terminó, y **a tiempo** si no pasó de su fecha de término. Las que no tenían fecha no entran en el porcentaje.
+* **No cuentan** los hitos, las tareas canceladas ni las que tienen subtareas, cuyo trabajo ya está en ellas.
+* **La salud de cada proyecto** es la de hoy y sale de sus fechas, como en su panel.
+
+## RN-264 — Tamaño del texto y contraste (después de `v2.3.0`)
+
+* **Cada persona elige** el tamaño del texto (normal, grande o muy grande) y el contraste (normal o alto), además del tema. Es una preferencia propia: se guarda en su cuenta y no queda en la auditoría.
+* **Con contraste alto,** todo texto llega al menos a 7:1 en los dos temas, los enlaces se subrayan y cada insignia lleva borde.
+* **El tamaño se suma** al que la persona tenga en su navegador. Lo que se imprime no cambia.
 
 ---
 

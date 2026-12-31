@@ -726,6 +726,8 @@ def pick_users() -> dict[str, tuple[str, list[str]]]:
                 "/projects/overview",
                 f"/reassign?origen={busiest_technician.id}",
                 "/reports?periodo=365",
+                "/reports/assets?periodo=365",
+                "/reports/projects?periodo=365",
                 "/tickets?sin_actividad=1",
             ],
         ),

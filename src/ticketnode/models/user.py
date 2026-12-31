@@ -32,6 +32,22 @@ class ThemePreference(StrEnum):
     OSCURO = "OSCURO"
 
 
+class TextSize(StrEnum):
+    """El tamaño del texto que eligió cada persona, sobre el que tenga puesto su navegador."""
+
+    NORMAL = "NORMAL"
+    GRANDE = "GRANDE"
+    MUY_GRANDE = "MUY_GRANDE"
+
+
+class ContrastPreference(StrEnum):
+    """El contraste que eligió cada persona. «Alto» oscurece el texto y marca los bordes, en los
+    dos temas."""
+
+    NORMAL = "NORMAL"
+    ALTO = "ALTO"
+
+
 class User(UserMixin, ModificationMixin, db.Model):
     __tablename__ = "usuarios"
     __table_args__ = (
@@ -46,6 +62,14 @@ class User(UserMixin, ModificationMixin, db.Model):
         CheckConstraint(
             "preferencia_tema IN ('SISTEMA', 'CLARO', 'OSCURO')",
             name="ck_usuarios_preferencia_tema",
+        ),
+        CheckConstraint(
+            "tamano_texto IN ('NORMAL', 'GRANDE', 'MUY_GRANDE')",
+            name="ck_usuarios_tamano_texto",
+        ),
+        CheckConstraint(
+            "contraste IN ('NORMAL', 'ALTO')",
+            name="ck_usuarios_contraste",
         ),
         CheckConstraint(
             "jsonb_typeof(capas_calendario) = 'object'",
@@ -143,6 +167,19 @@ class User(UserMixin, ModificationMixin, db.Model):
         nullable=False,
         default=ThemePreference.SISTEMA.value,
         server_default=ThemePreference.SISTEMA.value,
+    )
+    # Igual: el tamaño del texto y el contraste, para quien se cansa o ve con dificultad.
+    tamano_texto: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+        default=TextSize.NORMAL.value,
+        server_default=TextSize.NORMAL.value,
+    )
+    contraste: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+        default=ContrastPreference.NORMAL.value,
+        server_default=ContrastPreference.NORMAL.value,
     )
     # Igual: si las vistas de un proyecto responden a los atajos de teclado (RN-201).
     atajos_teclado: Mapped[bool] = mapped_column(

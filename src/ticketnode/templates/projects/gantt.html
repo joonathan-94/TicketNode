@@ -208,7 +208,7 @@
                     {% endif %}
                     <div class="gantt__legend">
                         {% if chart.can_move %}<span class="gantt__how"><i class="bi bi-arrows-move" aria-hidden="true"></i> Arrastra una barra para moverla o una de sus orillas para alargarla{% if chart.can_manage %}, y uno de sus círculos hasta otra tarea para unirlas{% endif %}.</span>{% endif %}
-                        <span class="gantt__hint"><i class="bi bi-hand-index" aria-hidden="true"></i> Señala una tarea para ver su cadena:</span>
+                        <span class="gantt__hint"><i class="bi bi-hand-index" aria-hidden="true"></i> <span><span class="only-mouse">Señala</span><span class="only-touch">Toca</span> una tarea para ver su cadena:</span></span>
                         <span><i class="gantt-key gantt-key--before" aria-hidden="true"></i> lo que va antes</span>
                         <span><i class="gantt-key gantt-key--after" aria-hidden="true"></i> lo que depende de ella</span>
                         <span><i class="gantt-key gantt-key--problem" aria-hidden="true"></i> Dependencia que no se cumple</span>

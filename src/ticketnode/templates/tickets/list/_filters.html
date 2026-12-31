@@ -1,3 +1,4 @@
+{% from "_ui_macros.html" import filter_toggle %}
 {# Pestañas y formulario de filtros del listado. #}
 <nav aria-label="Vista de tickets">
     <ul class="nav nav-pills mb-3">
@@ -23,6 +24,7 @@
     method="get"
     action="{{ url_for(list_url) }}"
     role="search"
+    data-filter-fold
 >
     <input
         type="hidden"
@@ -49,6 +51,8 @@
                 placeholder="{{ 'Número, título, contenido o solicitante' if is_staff else 'Número, título o contenido' }}"
             >
         </div>
+
+        {{ filter_toggle() }}
 
         <div class="col-sm-6 col-lg-2">
             <label

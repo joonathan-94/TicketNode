@@ -291,7 +291,7 @@ def test_without_a_session_nothing_is_exported(client):
 
 
 def test_too_many_rows_asks_to_narrow_the_filters(seeded, client, monkeypatch):
-    monkeypatch.setattr("src.ticketnode.tickets.routes.listing.MAX_EXPORT_ROWS", 10)
+    monkeypatch.setattr("src.ticketnode.exports.MAX_EXPORT_ROWS", 10)
     sign_in(client, "marcela.rojas")
 
     response = client.get("/tickets/export?formato=csv&vista=todos&q=a", follow_redirects=True)
@@ -327,7 +327,7 @@ def test_every_export_is_recorded_with_who_what_and_how(seeded, app, client):
 
 
 def test_a_refused_export_is_not_recorded(seeded, app, client, monkeypatch):
-    monkeypatch.setattr("src.ticketnode.tickets.routes.listing.MAX_EXPORT_ROWS", 1)
+    monkeypatch.setattr("src.ticketnode.exports.MAX_EXPORT_ROWS", 1)
     sign_in(client, "marcela.rojas")
     client.get("/tickets/export?formato=csv&vista=todos")
 
@@ -426,7 +426,10 @@ def test_the_report_export_has_the_figures_of_the_screen(seeded, app, client):
 
     summary = {row[0]: row[1] for row in workbook["Resumen"].iter_rows(min_row=2, values_only=True)}
 
-    assert workbook.sheetnames == ["Resumen", "Por estado", "Por categoría", "Por prioridad", "Por semana", "Por técnico"]
+    assert workbook.sheetnames == [
+        "Portada", "Resumen", "Flujo", "Por semana", "Cumplimiento del SLA", "Antigüedad", "Por estado",
+        "Por categoría", "Por prioridad", "Por grupo", "Por ubicación", "Horas de llegada", "Por técnico",
+    ]
     assert summary["Tickets creados"] == report.created.current.value
     assert summary["Tickets resueltos"] == report.resolved.current.value
     assert summary["Fuera de SLA"] == report.breached.current.value
@@ -441,7 +444,8 @@ def test_the_report_csv_is_one_long_table(seeded, client):
 
     assert rows[0] == ["Sección", "Elemento", "Medida", "Valor", "Período anterior"]
     assert {row[0] for row in rows[1:]} == {
-        "Resumen", "Por estado", "Por categoría", "Por prioridad", "Por semana", "Por técnico",
+        "Resumen", "Flujo", "Por semana", "Cumplimiento del SLA", "Antigüedad", "Por estado",
+        "Por categoría", "Por prioridad", "Por grupo", "Por ubicación", "Horas de llegada", "Por técnico",
     }
 
 
@@ -457,9 +461,9 @@ def test_the_report_export_names_the_filters(seeded, app, client):
         high = db.session.scalar(db.select(Prioridad.id).where(Prioridad.codigo == "ALTA"))
 
     sign_in(client, "marcela.rojas")
-    summary = read_xlsx(client.get(f"/reports/export?formato=xlsx&prioridad={high}"))["Resumen"]
+    summary = read_xlsx(client.get(f"/reports/export?formato=xlsx&prioridad={high}"))["Portada"]
 
-    assert ("Prioridad", "Alta", None) in list(summary.iter_rows(min_row=2, values_only=True))
+    assert ("Prioridad", "Alta") in list(summary.iter_rows(min_row=2, values_only=True))
 
 
 def test_with_the_sla_off_the_report_export_says_nothing_about_it(seeded, app, client, make_user):
@@ -655,7 +659,7 @@ def test_the_audit_export_asks_to_retry_too(seeded, client, make_user):
 
 
 def test_an_export_gives_back_its_slot_also_when_it_is_refused(seeded, client, monkeypatch):
-    monkeypatch.setattr("src.ticketnode.tickets.routes.listing.MAX_EXPORT_ROWS", 1)
+    monkeypatch.setattr("src.ticketnode.exports.MAX_EXPORT_ROWS", 1)
     sign_in(client, "marcela.rojas")
     client.get("/tickets/export?formato=csv&vista=todos")
     monkeypatch.undo()

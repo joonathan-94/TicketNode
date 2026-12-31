@@ -92,8 +92,22 @@ def every_count(report) -> list[tuple[str, Count]]:
         ("estado", report.by_state),
         ("categoría", report.by_category),
         ("prioridad", report.by_priority),
+        ("grupo", report.by_group),
+        ("ubicación", report.by_location),
     ):
         counts += [(f"{name} {row.label}", row.count) for row in rows]
+
+    if report.compliance is not None:
+        found = [("total", report.compliance), ("antes", report.compliance_before)]
+        found += [(row.label, row.compliance) for row in report.compliance_by_priority]
+        found += [(row.label, row.compliance) for row in report.compliance_by_group]
+        found += [(f"semana {week.first}", week.compliance) for week in report.weeks]
+
+        for name, compliance in found:
+            counts += [
+                (f"cumplimiento {name} dentro", compliance.met),
+                (f"cumplimiento {name} fuera", compliance.missed),
+            ]
 
     counts += [(f"semana {week.first}", week.resolution.resolved) for week in report.weeks]
 
@@ -113,7 +127,8 @@ def every_count(report) -> list[tuple[str, Count]]:
         if row.breached is not None:
             counts.append((f"{who} fuera de SLA", row.breached))
 
-    return counts
+    # «Sin grupo» y «Sin ubicación» no tienen un listado que los explique.
+    return [(name, count) for name, count in counts if count.listing is not None]
 
 
 def demo_filters():
@@ -596,4 +611,4 @@ def test_the_number_of_queries_does_not_depend_on_the_size_of_the_team(
     after = count_queries(app, lambda: staff_report(period=last_days(365)))
 
     assert after == before
-    assert before <= 10
+    assert before <= 15

@@ -62,6 +62,24 @@ if (region && help) {
         if (event.target === help || event.target.closest("[data-shortcuts-close]")) help.close();
     });
 
+    // Con la ayuda abierta los atajos no actúan: cada tecla enciende la suya, para probarlas.
+    help.addEventListener("keydown", (event) => {
+        if (event.ctrlKey || event.altKey || event.metaKey || !event.key) return;
+
+        const arrow = event.key.startsWith("Arrow");
+        const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+        const name = arrow && event.shiftKey ? `Shift+${key}` : key;
+        const keys = [...help.querySelectorAll("[data-key]")].filter((item) => item.dataset.key === name);
+
+        if (!keys.length) return;
+
+        // Ni el navegador busca con «/» ni la ventana se desplaza. Enter y Escape hacen lo suyo.
+        if (arrow || key.length === 1) event.preventDefault();
+
+        for (const item of keys) item.classList.add("is-pressed");
+        window.setTimeout(() => keys.forEach((item) => item.classList.remove("is-pressed")), 350);
+    });
+
     button.addEventListener("click", open);
     button.hidden = false;
 }

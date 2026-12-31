@@ -103,6 +103,8 @@ from .tipo_tarea import TipoTarea as TipoTarea
 from .transicion_estado import StateAction as StateAction
 from .transicion_estado import TransicionEstado as TransicionEstado
 from .ubicacion import Ubicacion as Ubicacion
+from .user import ContrastPreference as ContrastPreference
+from .user import TextSize as TextSize
 from .user import ThemePreference as ThemePreference
 from .user import User as User
 from .validation import Validation as Validation

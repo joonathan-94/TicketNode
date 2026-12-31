@@ -9,6 +9,61 @@
     margin-bottom: 1.5rem;
 }
 
+/* Seis tarjetas, de a tres: ninguna queda sola en su fila. */
+.kpi-grid--thirds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 991.98px) {
+    .kpi-grid--thirds {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* El último mes: la tendencia y, al lado, las cifras que la resumen. */
+.dashboard-month {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+}
+
+.dashboard-figures {
+    display: grid;
+    gap: 1rem;
+    align-content: center;
+
+    margin: 0;
+}
+
+.dashboard-figures dt {
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.dashboard-figures dd {
+    margin: 0;
+}
+
+.dashboard-figures__value {
+    margin-right: 6px;
+
+    font-size: 1.5rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@media (max-width: 991.98px) {
+    .dashboard-month {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-figures {
+        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    }
+}
+
 .kpi-card {
     position: relative;
 
@@ -163,6 +218,57 @@
     line-height: 1.4;
 }
 
+/* Cuánto cambió una cifra: verde si mejoró, rojo si empeoró y gris si no es ni una cosa ni otra. */
+.delta {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 4px;
+
+    margin: 2px 0;
+    padding: 1px 8px;
+
+    border-radius: var(--wd-radius-pill);
+
+    background: var(--wd-tone-gray-bg);
+    color: var(--wd-tone-gray-text);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.delta--good {
+    background: var(--wd-tone-green-bg);
+    color: var(--wd-tone-green-text);
+}
+
+.delta--bad {
+    background: var(--wd-tone-red-bg);
+    color: var(--wd-tone-red-text);
+}
+
+/* La forma de la tendencia, a la derecha de la cifra. */
+.kpi-spark {
+    position: absolute;
+    top: 2.35rem;
+    right: 1.15rem;
+
+    width: 4.5rem;
+    height: 1.75rem;
+}
+
+.kpi-spark path {
+    fill: none;
+    stroke: var(--wd-border-control);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    vector-effect: non-scaling-stroke;
+}
+
 /* Aviso de algo que espera a quien consulta (por ejemplo, una solución por revisar). */
 .dashboard-alert {
     display: flex;
@@ -192,6 +298,11 @@
     .dashboard-columns {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+/* Las listas de una tarjeta llevan el fondo de la tarjeta, no el de la página. */
+.card > .list-group {
+    --bs-list-group-bg: transparent;
 }
 
 .notification-list {
@@ -229,4 +340,71 @@
 
 .is-unread .notification-dot {
     background: var(--wd-primary);
+}
+
+/* --- Los indicadores en el celular ----------------------------------------- */
+
+/* De a dos y compactos: se comparan de un vistazo, sin bajar tres pantallas. El icono pasa a la
+   esquina para que el nombre y la cifra tengan todo el ancho. */
+@media (max-width: 575.98px) {
+    .kpi-grid,
+    .kpi-grid--thirds {
+        gap: 0.625rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Con la letra muy grande, de a uno. */
+    :root[data-wd-text="xlarge"] .kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Si son impares, la última ocupa la fila. */
+    .kpi-grid > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .kpi-card {
+        padding: 0.8rem 0.85rem;
+    }
+
+    .kpi-icon {
+        position: absolute;
+        top: 0.7rem;
+        right: 0.7rem;
+
+        width: 1.875rem;
+        height: 1.875rem;
+
+        font-size: 0.9375rem;
+    }
+
+    .kpi-body {
+        width: 100%;
+    }
+
+    .kpi-label {
+        display: flex;
+        align-items: center;
+
+        min-height: 1.75rem;
+        padding-right: 2.25rem;
+
+        line-height: 1.2;
+    }
+
+    .kpi-value {
+        font-size: 1.625rem;
+    }
+
+    .kpi-hint {
+        font-size: 0.75rem;
+    }
+
+    .kpi-spark {
+        top: 3.1rem;
+        right: 0.75rem;
+
+        width: 3rem;
+        height: 1.25rem;
+    }
 }

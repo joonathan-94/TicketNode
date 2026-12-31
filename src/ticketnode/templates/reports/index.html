@@ -1,424 +1,267 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header, kpi_card, export_buttons %}
+{% from "_ui_macros.html" import kpi_card %}
+{% from "reports/_macros.html" import chart, count_link, finding_list, hbars, panel, report_filters, report_head, report_scripts, report_select, report_styles %}
 
 {% block title %}Reportes{% endblock %}
 
-{% block styles %}
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/dashboard.css') }}"
-    >
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/reports.css') }}"
-    >
-{% endblock %}
+{% block styles %}{{ report_styles() }}{% endblock %}
+{% block scripts %}{{ report_scripts() }}{% endblock %}
 
-{# El listado que explica una cifra. #}
-{% macro list_url(count) -%}
-    {{ url_for('tickets.list_tickets_page', **count.params) }}
-{%- endmacro %}
+{% macro list_url(params) %}{{ url_for('tickets.list_tickets_page', **params) }}{% endmacro %}
 
-{# Una cifra que, si no es cero, enlaza con su listado. `what` dice qué cuenta. #}
-{% macro count_link(count, what) %}
-    {% if count.value %}
-        <a
-            href="{{ list_url(count) }}"
-            aria-label="{{ count.value }} tickets: {{ what }}. Ver en el listado"
-        >{{ count.value }}</a>
-    {% else %}
-        <span class="text-secondary">0</span>
-    {% endif %}
-{% endmacro %}
+{% macro inactive(item, word='inactivo') %}{{ item.nombre }}{% if not item.activo %} ({{ word }}){% endif %}{% endmacro %}
 
-{# Barras horizontales de un desglose: el nombre, la barra y la cifra. #}
-{% macro horizontal_bars(items, what, empty) %}
-    {% if items %}
-        <ul class="report-hbars">
-            {% for bar in items %}
-                <li class="report-hbar">
-                    <span class="report-hbar-label">{{ bar.label }}</span>
-                    <span class="report-hbar-track">
-                        <span
-                            class="report-bar wd-fill-{{ bar.tone }} wd-w-{{ bar.percent|pct }}"
-                        ></span>
-                    </span>
-                    <span class="report-hbar-value">
-                        {{ count_link(bar.count, what ~ ' ' ~ bar.label) }}
-                    </span>
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p class="text-secondary mb-0">{{ empty }}</p>
-    {% endif %}
+{# El cumplimiento de cada prioridad o grupo. #}
+{% macro compliance_bars(rows, what) %}
+    <ul class="report-hbars report-hbars--sla">
+        {% for row in rows %}
+            {% set sla = row.compliance %}
+            <li class="report-hbar">
+                <span class="report-hbar-label" title="{{ row.label }}">{{ row.label }}</span>
+                <span class="report-hbar-track"><span class="report-bar wd-fill-{{ compliance_tone(sla) }} wd-w-{{ sla.percent|pct }}"></span></span>
+                <span class="report-hbar-value">{{ sla.percent }} %</span>
+                <span class="report-hbar-share">
+                    {% if sla.missed.value %}{{ count_link(sla.missed, 'resueltos fuera de plazo, ' ~ what ~ ' ' ~ row.label) }} de {{ sla.total }} fuera{% else %}{{ sla.total }} de {{ sla.total }}{% endif %}
+                </span>
+            </li>
+        {% endfor %}
+    </ul>
 {% endmacro %}
 
 {% block content %}
-    {% set period = report.filters.period %}
-    {% set before = period.previous() %}
+    {% set flow = trends.flow %}
+    {% set resolution = report.resolution.current %}
+    {% set sla = report.compliance %}
 
-    {% call page_header(
-        'Reportes',
-        'Qué pasó en un período: cuántos tickets entraron, cuántos se resolvieron y en cuánto tiempo.'
-    ) %}
-        {{ export_buttons('reports.export_report', export_params) }}
+    {{ report_head('Reportes', 'Cómo va el soporte: lo que entra, lo que se resuelve y si se cumple a tiempo.', tabs, tab, period_params, 'reports.export_report', params) }}
+
+    {% call report_filters('reports.reports_page', params, period, period_key, period_labels, custom_period, active_filters) %}
+        {% set ns = namespace(groups=[], technicians=[], categories=[], priorities=[]) %}
+        {% for item in groups %}{% set ns.groups = ns.groups + [(item.id, inactive(item))] %}{% endfor %}
+        {% for item in technicians %}{% set ns.technicians = ns.technicians + [(item.id, item.apellido ~ ', ' ~ inactive(item))] %}{% endfor %}
+        {% for item in categories %}{% set ns.categories = ns.categories + [(item.id, inactive(item, 'inactiva'))] %}{% endfor %}
+        {% for item in priorities %}{% set ns.priorities = ns.priorities + [(item.id, inactive(item, 'inactiva'))] %}{% endfor %}
+        {{ report_select('grupo', 'Grupo', ns.groups, report.filters.group_id, 'Todos los grupos') }}
+        {{ report_select('tecnico', 'Técnico', ns.technicians, report.filters.technician_id, 'Todos los técnicos') }}
+        {{ report_select('categoria', 'Categoría', ns.categories, report.filters.category_id, 'Todas las categorías') }}
+        {{ report_select('prioridad', 'Prioridad', ns.priorities, report.filters.priority_id, 'Todas las prioridades') }}
     {% endcall %}
 
-    <form
-        class="card card-body mb-3"
-        method="get"
-        action="{{ url_for('reports.reports_page') }}"
-        aria-label="Filtros del reporte"
-    >
-        <div class="row g-3 align-items-end">
-            <div class="col-sm-6 col-lg-3">
-                <label class="form-label" for="periodo">Período</label>
-                <select class="form-select" id="periodo" name="periodo">
-                    {% for key, label in period_labels.items() %}
-                        <option value="{{ key }}" {% if key == period_key %}selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="col-sm-6 col-lg-3">
-                <label class="form-label" for="desde">Desde</label>
-                <input
-                    class="form-control"
-                    id="desde"
-                    name="desde"
-                    type="date"
-                    aria-describedby="fechas-ayuda"
-                    value="{{ period.first.isoformat() if period_key == custom_period else '' }}"
-                >
-            </div>
-
-            <div class="col-sm-6 col-lg-3">
-                <label class="form-label" for="hasta">Hasta</label>
-                <input
-                    class="form-control"
-                    id="hasta"
-                    name="hasta"
-                    type="date"
-                    aria-describedby="fechas-ayuda"
-                    value="{{ period.last.isoformat() if period_key == custom_period else '' }}"
-                >
-            </div>
-
-            <div class="col-sm-6 col-lg-3">
-                <label class="form-label" for="grupo">Grupo</label>
-                <select class="form-select" id="grupo" name="grupo">
-                    <option value="">Todos los grupos</option>
-                    {% for group in groups %}
-                        <option value="{{ group.id }}" {% if group.id == report.filters.group_id %}selected{% endif %}>
-                            {{ group.nombre }}{% if not group.activo %} (inactivo){% endif %}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="col-sm-6 col-lg-3">
-                <label class="form-label" for="tecnico">Técnico</label>
-                <select class="form-select" id="tecnico" name="tecnico">
-                    <option value="">Todos los técnicos</option>
-                    {% for technician in technicians %}
-                        <option value="{{ technician.id }}" {% if technician.id == report.filters.technician_id %}selected{% endif %}>
-                            {{ technician.apellido }}, {{ technician.nombre }}{% if not technician.activo %} (inactivo){% endif %}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="col-sm-6 col-lg-3">
-                <label class="form-label" for="categoria">Categoría</label>
-                <select class="form-select" id="categoria" name="categoria">
-                    <option value="">Todas las categorías</option>
-                    {% for category in categories %}
-                        <option value="{{ category.id }}" {% if category.id == report.filters.category_id %}selected{% endif %}>
-                            {{ category.nombre }}{% if not category.activo %} (inactiva){% endif %}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="col-sm-6 col-lg-3">
-                <label class="form-label" for="prioridad">Prioridad</label>
-                <select class="form-select" id="prioridad" name="prioridad">
-                    <option value="">Todas las prioridades</option>
-                    {% for priority in priorities %}
-                        <option value="{{ priority.id }}" {% if priority.id == report.filters.priority_id %}selected{% endif %}>
-                            {{ priority.nombre }}{% if not priority.activo %} (inactiva){% endif %}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="col-sm-6 col-lg-3 d-flex gap-2">
-                <button class="btn btn-primary" type="submit">Aplicar filtros</button>
-                <a class="btn btn-link" href="{{ url_for('reports.reports_page') }}">Limpiar</a>
-            </div>
-        </div>
-
-        <p class="small text-secondary mt-2 mb-0" id="fechas-ayuda">
-            Las fechas solo se usan con el período «Personalizado» (como mucho un año).
-        </p>
-    </form>
-
-    <p class="text-secondary mb-3" aria-live="polite">
-        Del {{ period.first.strftime('%d-%m-%Y') }} al {{ period.last.strftime('%d-%m-%Y') }}
-        ({{ period.days }} {{ 'día' if period.days == 1 else 'días' }}). Cada cifra se compara con
-        el período anterior de la misma duración, del {{ before.first.strftime('%d-%m-%Y') }} al {{ before.last.strftime('%d-%m-%Y') }}.
-    </p>
-
-    <section class="kpi-grid mb-3" aria-label="Cifras del período">
+    <section class="kpi-grid report-kpis" aria-label="Cifras del período">
+        {{ kpi_card('Tickets creados', report.created.current.value, href=list_url(report.created.current.params), icon='inbox', delta=deltas.created, spark=sparks.created) }}
+        {{ kpi_card('Tickets resueltos', report.resolved.current.value, href=list_url(report.resolved.current.params), icon='check-circle', tone='success', delta=deltas.resolved, spark=sparks.resolved) }}
         {{ kpi_card(
-            'Tickets creados',
-            report.created.current.value,
-            hint=created_change,
-            href=list_url(report.created.current),
-            icon='inbox',
+            'Sin resolver', flow.pending,
+            hint='Eran ' ~ flow.pending_before ~ ' al empezar el período',
+            href=list_url(pending_params) if pending_params else none,
+            icon='hourglass-split', tone='purple', delta=deltas.pending, spark=sparks.pending,
         ) }}
         {{ kpi_card(
-            'Tickets resueltos',
-            report.resolved.current.value,
-            hint=resolved_change,
-            href=list_url(report.resolved.current),
-            icon='check-circle',
-            tone='success',
+            'Tiempo de resolución', resolution.median_seconds|elapsed,
+            hint='Mediana. La media es ' ~ (resolution.mean_seconds|elapsed) if resolution.resolved.value else 'Nada resuelto en el período',
+            href=list_url(resolution.resolved.params), icon='clock-history', tone='warning', delta=deltas.resolution, spark=sparks.resolution,
         ) }}
         {{ kpi_card(
-            'Tiempo medio de resolución',
-            report.resolution.current.mean_seconds | elapsed,
-            hint='Mediana: ' ~ (report.resolution.current.median_seconds | elapsed) ~ ('. ' ~ resolution_change if resolution_change else ''),
-            href=list_url(report.resolution.current.resolved),
-            icon='clock-history',
-            tone='warning',
+            'Primera respuesta', trends.response.median_seconds|elapsed,
+            hint=('Mediana. A tiempo, ' ~ trends.response.percent ~ ' %') if trends.response.percent is not none else 'Mediana de los ya respondidos',
+            icon='reply', delta=deltas.response,
         ) }}
-        {% if report.breached %}
+        {% if report.sla_enabled %}
             {{ kpi_card(
-                'Fuera de SLA',
-                report.breached.current.value,
-                hint=breached_change,
-                href=list_url(report.breached.current),
-                icon='exclamation-triangle',
-                tone='danger',
-                alert=report.breached.current.value > 0,
+                'Cumplimiento del SLA', (sla.percent ~ ' %') if sla.total else '—',
+                hint=(sla.missed.value ~ ' de ' ~ sla.total ~ ' resueltos fuera de plazo') if sla.total else 'Nada resuelto con SLA',
+                href=list_url(sla.missed.params) if sla.missed.value else none,
+                icon='speedometer2', tone='success', delta=deltas.compliance, spark=sparks.compliance,
             ) }}
         {% endif %}
     </section>
 
-    <div class="row g-3 mb-3">
-        <section class="col-lg-6" aria-labelledby="por-estado">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h2 class="h5 mb-1" id="por-estado">Tickets por estado</h2>
-                    <p class="small text-secondary">Los creados en el período, según su estado actual.</p>
+    {{ finding_list(findings) }}
 
-                    <ul class="report-columns">
-                        {% for bar in state_bars %}
-                            <li class="report-column">
-                                <span class="report-column-value">
-                                    {{ count_link(bar.count, 'creados en estado ' ~ bar.label) }}
-                                </span>
-                                <span class="report-column-track">
-                                    <span
-                                        class="report-bar wd-fill-{{ bar.tone }} wd-h-{{ bar.percent|pct }}"
-                                    ></span>
-                                </span>
-                                <span class="report-column-label">{{ bar.label }}</span>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </div>
-            </div>
-        </section>
+    <div class="report-grid">
+        {% call panel('flujo', 'Lo que entra y lo que se resuelve', 'Tickets creados y resueltos por ' ~ ('día' if flow.daily else 'semana') ~ '.', 'report-panel--wide') %}
+            {% if charts.flow %}{{ chart(charts.flow, 'flujo', 'flujo-tabla') }}{% endif %}
+        {% endcall %}
 
-        <section class="col-lg-6" aria-labelledby="por-categoria">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h2 class="h5 mb-1" id="por-categoria">Tickets por categoría</h2>
-                    <p class="small text-secondary">Los creados en el período, de la categoría con más tickets a la que tiene menos.</p>
-
-                    {{ horizontal_bars(category_bars, 'creados de la categoría', 'No se creó ningún ticket en el período.') }}
-                </div>
-            </div>
-        </section>
+        {% call panel('pendientes', 'Sin resolver', 'Los que quedaban en trabajo al terminar cada ' ~ ('día' if flow.daily else 'semana') ~ '.') %}
+            {% if charts.pending %}{{ chart(charts.pending, 'pendientes', 'flujo-tabla') }}{% endif %}
+        {% endcall %}
     </div>
 
-    <div class="row g-3 mb-3">
-        <section class="col-lg-7" aria-labelledby="por-semana">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h2 class="h5 mb-1" id="por-semana">Tiempo de resolución por semana</h2>
-                    <p class="small text-secondary">
-                        De la creación a la resolución, en tiempo corrido, de los resueltos de cada semana (de lunes a domingo).
-                    </p>
-
-                    {% if line.empty %}
-                        <p class="text-secondary mb-0">No se resolvió ningún ticket en el período.</p>
-                    {% else %}
-                        <ul class="report-legend list-inline small mb-2" aria-hidden="true">
-                            {% for series in line.series %}
-                                <li class="list-inline-item">
-                                    <span class="report-legend-line report-legend-line--{{ series.key }}"></span>
-                                    {{ series.name }}
-                                </li>
-                            {% endfor %}
-                        </ul>
-
-                        <svg
-                            class="report-line-chart"
-                            viewBox="0 0 {{ line.width }} {{ line.height }}"
-                            role="img"
-                            aria-labelledby="por-semana"
-                            aria-describedby="por-semana-tabla"
-                        >
-                            {% for tick in line.y_ticks %}
-                                <line
-                                    class="report-grid"
-                                    x1="{{ line.left }}"
-                                    x2="{{ line.width - line.right }}"
-                                    y1="{{ tick.position }}"
-                                    y2="{{ tick.position }}"
-                                ></line>
-                                <text
-                                    class="report-axis"
-                                    x="{{ line.left - 8 }}"
-                                    y="{{ tick.position + 4 }}"
-                                    text-anchor="end"
-                                >{{ tick.label }}</text>
-                            {% endfor %}
-
-                            {% for tick in line.x_ticks %}
-                                <text
-                                    class="report-axis"
-                                    x="{{ tick.position }}"
-                                    y="{{ line.height - 8 }}"
-                                    text-anchor="middle"
-                                >{{ tick.label }}</text>
-                            {% endfor %}
-
-                            {% for series in line.series %}
-                                {% for path in series.paths %}
-                                    <path class="report-line report-line--{{ series.key }}" d="{{ path }}"></path>
-                                {% endfor %}
-                                {% for point in series.points %}
-                                    <circle
-                                        class="report-point report-point--{{ series.key }}"
-                                        cx="{{ point.x }}"
-                                        cy="{{ point.y }}"
-                                        r="4"
-                                    ><title>{{ series.name }}: {{ point.label }}</title></circle>
-                                {% endfor %}
-                            {% endfor %}
-                        </svg>
-                    {% endif %}
-
-                    <details class="mt-2" id="por-semana-tabla">
-                        <summary>Ver como tabla</summary>
-                        <div class="table-responsive">
-                            <table class="table table-stack table-sm mb-0 mt-2">
-                                <caption class="visually-hidden">Tiempo de resolución por semana</caption>
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Semana</th>
-                                        <th scope="col" class="text-end">Resueltos</th>
-                                        <th scope="col" class="text-end">Media</th>
-                                        <th scope="col" class="text-end">Mediana</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for week in report.weeks %}
-                                        <tr>
-                                            <th scope="row" class="fw-normal">
-                                                {{ week.first.strftime('%d-%m') }} al {{ week.last.strftime('%d-%m-%Y') }}
-                                            </th>
-                                            <td class="text-end">
-                                                {{ count_link(week.resolution.resolved, 'resueltos en la semana del ' ~ week.first.strftime('%d-%m')) }}
-                                            </td>
-                                            <td class="text-end">{{ week.resolution.mean_seconds | elapsed }}</td>
-                                            <td class="text-end">{{ week.resolution.median_seconds | elapsed }}</td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    </details>
-                </div>
-            </div>
-        </section>
-
-        <section class="col-lg-5" aria-labelledby="por-prioridad">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h2 class="h5 mb-1" id="por-prioridad">Tickets por prioridad</h2>
-                    <p class="small text-secondary">Los creados en el período, según su prioridad actual.</p>
-
-                    {{ horizontal_bars(priority_bars, 'creados con prioridad', 'No se creó ningún ticket en el período.') }}
-                </div>
-            </div>
-        </section>
-    </div>
-
-    <section class="card" aria-labelledby="por-tecnico">
-        <div class="card-body">
-            <h2 class="h5 mb-1" id="por-tecnico">Resumen por técnico</h2>
-            <p class="small text-secondary">
-                Los tickets que cada técnico tiene asignados ahora: los creados en el período (gestionados), los que de esos siguen en trabajo, sus resueltos del período y cuánto tardaron.
-                Un ticket con dos técnicos cuenta en cada uno. Los técnicos se ordenan por apellido: esta pantalla no compara personas.
-                {% if not report.every_technician %}
-                    Ves solo tu propia fila.
-                {% endif %}
-            </p>
-
-            <div class="table-responsive">
-                <table class="table table-stack align-middle mb-0">
-                    <thead>
+    <details class="card report-table" id="flujo-tabla">
+        <summary>Ver estas cifras como tabla</summary>
+        <div class="table-responsive">
+            <table class="table table-stack table-sm mb-0">
+                <caption class="visually-hidden">Creados, resueltos y sin resolver por {{ 'día' if flow.daily else 'semana' }}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'Día' if flow.daily else 'Semana' }}</th>
+                        <th scope="col" class="text-end">Creados</th>
+                        <th scope="col" class="text-end">Resueltos</th>
+                        <th scope="col" class="text-end">Sin resolver al terminar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in flow.rows|reverse %}
+                        {% set when = row.first.strftime('%d-%m-%Y') if flow.daily else row.first.strftime('%d-%m') ~ ' al ' ~ row.last.strftime('%d-%m-%Y') %}
                         <tr>
-                            <th scope="col">Técnico</th>
-                            <th scope="col" class="text-end">Gestionados</th>
-                            <th scope="col" class="text-end">En trabajo</th>
-                            <th scope="col" class="text-end">Resueltos</th>
-                            <th scope="col" class="text-end">Tiempo medio</th>
-                            <th scope="col" class="text-end">Mediana</th>
-                            {% if report.sla_enabled %}
-                                <th scope="col" class="text-end">Fuera de SLA</th>
+                            <th scope="row" class="fw-normal">{{ when }}</th>
+                            <td class="text-end">{{ count_link(row.created, 'creados, ' ~ when) }}</td>
+                            <td class="text-end">{{ count_link(row.resolved, 'resueltos, ' ~ when) }}</td>
+                            <td class="text-end">{{ row.pending }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+
+    <h2 class="report-section">Nivel de servicio</h2>
+    <div class="report-grid report-grid--even">
+        {% if report.sla_enabled %}
+            {% call panel('cumplimiento', 'Cumplimiento del SLA por semana', 'De los resueltos que tenían SLA, qué parte se resolvió dentro de plazo.') %}
+                {% if charts.compliance %}{{ chart(charts.compliance, 'cumplimiento', 'por-semana-tabla') }}
+                {% else %}<p class="text-secondary mb-0">No se resolvió ningún ticket con SLA en el período.</p>{% endif %}
+            {% endcall %}
+        {% endif %}
+
+        {% call panel('por-semana', 'Tiempo de resolución por semana', 'De la creación a la resolución, en tiempo corrido.') %}
+            {% if charts.resolution %}{{ chart(charts.resolution, 'por-semana', 'por-semana-tabla') }}
+            {% else %}<p class="text-secondary mb-0">No se resolvió ningún ticket en el período.</p>{% endif %}
+        {% endcall %}
+
+        {% if report.sla_enabled and sla.total %}
+            {% call panel('sla-prioridad', 'Cumplimiento por prioridad', 'De los resueltos en el período.') %}{{ compliance_bars(report.compliance_by_priority, 'prioridad') }}{% endcall %}
+            {% call panel('sla-grupo', 'Cumplimiento por grupo', 'De los resueltos en el período que tienen grupo.') %}
+                {% if report.compliance_by_group %}{{ compliance_bars(report.compliance_by_group, 'grupo') }}
+                {% else %}<p class="text-secondary mb-0">Ninguno tenía grupo.</p>{% endif %}
+            {% endcall %}
+        {% endif %}
+    </div>
+
+    <details class="card report-table" id="por-semana-tabla">
+        <summary>Ver estas cifras como tabla</summary>
+        <div class="table-responsive">
+            <table class="table table-stack table-sm mb-0">
+                <caption class="visually-hidden">Resolución y cumplimiento por semana</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Semana</th>
+                        <th scope="col" class="text-end">Resueltos</th>
+                        <th scope="col" class="text-end">Mediana</th>
+                        <th scope="col" class="text-end">Media</th>
+                        {% if report.sla_enabled %}
+                            <th scope="col" class="text-end">Dentro de plazo</th>
+                            <th scope="col" class="text-end">Fuera de plazo</th>
+                            <th scope="col" class="text-end">Cumplimiento</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for week in report.weeks|reverse %}
+                        {% set when = 'semana del ' ~ week.first.strftime('%d-%m') %}
+                        <tr>
+                            <th scope="row" class="fw-normal">{{ week.first.strftime('%d-%m') }} al {{ week.last.strftime('%d-%m-%Y') }}</th>
+                            <td class="text-end">{{ count_link(week.resolution.resolved, 'resueltos en la ' ~ when) }}</td>
+                            <td class="text-end">{{ week.resolution.median_seconds|elapsed }}</td>
+                            <td class="text-end">{{ week.resolution.mean_seconds|elapsed }}</td>
+                            {% if week.compliance %}
+                                <td class="text-end">{{ count_link(week.compliance.met, 'resueltos dentro de plazo en la ' ~ when) }}</td>
+                                <td class="text-end">{{ count_link(week.compliance.missed, 'resueltos fuera de plazo en la ' ~ when) }}</td>
+                                <td class="text-end">{{ (week.compliance.percent ~ ' %') if week.compliance.total else '—' }}</td>
                             {% endif %}
                         </tr>
-                    </thead>
-                    <tbody>
-                        {% set rows = report.technicians + ([report.unassigned] if report.unassigned else []) %}
-                        {% for row in rows %}
-                            {% set who = (row.user.nombre ~ ' ' ~ row.user.apellido) if row.user else 'sin técnico' %}
-                            <tr>
-                                <th scope="row" class="fw-normal">
-                                    {% if row.user %}
-                                        <span class="report-avatar" aria-hidden="true">{{ row.user | initials }}</span>
-                                        {{ row.user.nombre }} {{ row.user.apellido }}
-                                        {% if not row.user.activo %}
-                                            <span class="badge badge-soft badge-soft-neutral">Inactivo</span>
-                                        {% endif %}
-                                    {% else %}
-                                        <span class="text-secondary">Sin asignar</span>
-                                    {% endif %}
-                                </th>
-                                <td class="text-end">{{ count_link(row.handled, 'gestionados, ' ~ who) }}</td>
-                                <td class="text-end">{{ count_link(row.in_work, 'en trabajo, ' ~ who) }}</td>
-                                <td class="text-end">{{ count_link(row.resolution.resolved, 'resueltos, ' ~ who) }}</td>
-                                <td class="text-end">{{ row.resolution.mean_seconds | elapsed }}</td>
-                                <td class="text-end">{{ row.resolution.median_seconds | elapsed }}</td>
-                                {% if report.sla_enabled %}
-                                    <td class="text-end">{{ count_link(row.breached, 'fuera de SLA, ' ~ who) }}</td>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+
+    <h2 class="report-section">De dónde viene el trabajo</h2>
+    <p class="report-section__about">Los creados en el período y qué parte son del total. El último número es cuántos más o menos hubo que en el anterior.</p>
+    <div class="report-grid report-grid--even">
+        {% set nothing = 'No se creó ningún ticket en el período.' %}
+        {% call panel('por-categoria', 'Tickets por categoría', none) %}{{ hbars(category_bars, 'creados de la categoría', nothing, visible_bars, True) }}{% endcall %}
+        {% call panel('por-ubicacion', 'Tickets por ubicación', none) %}{{ hbars(location_bars, 'creados en', nothing, visible_bars, True) }}{% endcall %}
+        {% call panel('por-grupo', 'Tickets por grupo', none) %}{{ hbars(group_bars, 'creados del grupo', nothing, visible_bars, True) }}{% endcall %}
+        {% call panel('por-prioridad', 'Tickets por prioridad', none) %}{{ hbars(priority_bars, 'creados con prioridad', nothing, visible_bars, True) }}{% endcall %}
+        {% call panel('por-estado', 'Tickets por estado', 'En qué estado están hoy los creados en el período.') %}{{ hbars(state_bars, 'creados en estado', nothing) }}{% endcall %}
+        {% call panel('antiguedad', 'Antigüedad de lo que sigue sin resolver', 'Hace cuánto se crearon los que hoy están en trabajo, sin importar el período.') %}{{ hbars(age_bars, 'en trabajo desde hace', 'No queda nada sin resolver.') }}{% endcall %}
+    </div>
+
+    {% call panel('llegadas', 'Cuándo llegan los tickets', 'Los creados en el período por día y hora. Cuanto más intenso el color, más tickets: sirve para organizar turnos.', 'mb-3') %}
+        <div>
+            <table class="report-heat">
+                <caption class="visually-hidden">Tickets creados por día de la semana y hora</caption>
+                <thead>
+                    <tr>
+                        <td></td>
+                        {% for hour in range(0, 24, 2) %}<th scope="col"><span aria-hidden="true">{{ '%02d'|format(hour) }}</span><span class="visually-hidden">De {{ hour }} a {{ hour + 2 }} horas</span></th>{% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for name, cells in arrivals %}
+                        <tr>
+                            <th scope="row">{{ name }}</th>
+                            {% for value, level in cells %}<td class="report-heat__cell report-heat__cell--{{ level }}">{{ value or '' }}{% if not value %}<span class="visually-hidden">0</span>{% endif %}</td>{% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endcall %}
+
+    <section class="card report-panel" aria-labelledby="por-tecnico">
+        <h2 class="report-panel__title" id="por-tecnico">Resumen por técnico</h2>
+        <p class="report-panel__about">
+            Los tickets que cada persona tiene asignados ahora. Uno con dos técnicos cuenta en los dos. Van por apellido: esta pantalla no compara personas.
+            {% if not report.every_technician %}Ves solo tu propia fila.{% endif %}
+        </p>
+
+        <div class="table-responsive">
+            <table class="table table-stack align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Técnico</th>
+                        <th scope="col" class="text-end">Gestionados</th>
+                        <th scope="col" class="text-end">En trabajo</th>
+                        <th scope="col" class="text-end">Resueltos</th>
+                        <th scope="col" class="text-end">Mediana</th>
+                        <th scope="col" class="text-end">Media</th>
+                        {% if report.sla_enabled %}
+                            <th scope="col" class="text-end">Fuera de SLA</th>
+                            <th scope="col" class="text-end">Cumplimiento</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in report.technicians + ([report.unassigned] if report.unassigned else []) %}
+                        {% set who = (row.user.nombre ~ ' ' ~ row.user.apellido) if row.user else 'sin técnico' %}
+                        <tr>
+                            <th scope="row" class="fw-normal">
+                                {% if row.user %}
+                                    <span class="report-avatar" aria-hidden="true">{{ row.user|initials }}</span>
+                                    {{ row.user.nombre }} {{ row.user.apellido }}
+                                    {% if not row.user.activo %}<span class="badge badge-soft badge-soft-neutral">Inactivo</span>{% endif %}
+                                {% else %}
+                                    <span class="text-secondary">Sin asignar</span>
                                 {% endif %}
-                            </tr>
-                        {% else %}
-                            <tr>
-                                <td colspan="7" class="text-secondary">No hay técnicos que mostrar.</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+                            </th>
+                            <td class="text-end">{{ count_link(row.handled, 'gestionados, ' ~ who) }}</td>
+                            <td class="text-end">{{ count_link(row.in_work, 'en trabajo, ' ~ who) }}</td>
+                            <td class="text-end">{{ count_link(row.resolution.resolved, 'resueltos, ' ~ who) }}</td>
+                            <td class="text-end">{{ row.resolution.median_seconds|elapsed }}</td>
+                            <td class="text-end">{{ row.resolution.mean_seconds|elapsed }}</td>
+                            {% if report.sla_enabled %}
+                                <td class="text-end">{{ count_link(row.breached, 'fuera de SLA, ' ~ who) }}</td>
+                                <td class="text-end">{{ (row.compliance.percent ~ ' %') if row.compliance.total else '—' }}</td>
+                            {% endif %}
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="8" class="text-secondary">No hay técnicos que mostrar.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </section>
 {% endblock %}

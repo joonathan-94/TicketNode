@@ -1,0 +1,148 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import empty_state, kpi_card %}
+{% from "projects/_sprint_charts.html" import chart_key %}
+{% from "reports/_macros.html" import chart, hbars, panel, report_filters, report_head, report_scripts, report_select, report_styles %}
+
+{% block title %}Reporte de activos{% endblock %}
+
+{% block styles %}{{ report_styles() }}{% endblock %}
+{% block scripts %}{{ report_scripts() }}{% endblock %}
+
+{% macro list_url(count) %}{{ url_for('assets.list_assets_page', **count.params) }}{% endmacro %}
+
+{% macro asset_bars(items, what) %}{{ hbars(items, what, 'No hay activos en servicio.', visible_bars, endpoint='assets.list_assets_page', unit='activos') }}{% endmacro %}
+
+{% block content %}
+    {{ report_head('Reporte de activos', 'Qué equipos hay, cuáles fallan más y qué habrá que renovar.', tabs, tab, period_params, 'reports.export_assets', params) }}
+
+    {% call report_filters('reports.assets_page', params, period, period_key, period_labels, custom_period, active_filters) %}
+        {{ report_select('tipo', 'Tipo', types.items(), report.filters.kind, 'Todos los tipos') }}
+        {{ report_select('ubicacion', 'Ubicación', location_options, report.filters.location_id, 'Todas las ubicaciones') }}
+    {% endcall %}
+
+    {% if report.in_service.value %}
+        <section class="kpi-grid report-kpis" aria-label="El inventario de hoy">
+            {{ kpi_card('En servicio', report.in_service.value, hint='El ' ~ report.use_percent ~ ' % lo tiene alguien', href=list_url(report.in_service), icon='pc-display') }}
+            {{ kpi_card('Sin asignar', report.available.value, hint='Operativos, listos para entregar', href=list_url(report.available), icon='box-seam', tone='success') }}
+            {{ kpi_card('En reparación', report.in_repair.value, hint='No se pueden usar por ahora', href=list_url(report.in_repair), icon='tools', tone='purple') }}
+            {{ kpi_card('Revisar reemplazo', report.review.value, hint=report.life_over ~ ' con la vida útil cumplida', href=list_url(report.review), icon='arrow-repeat', tone='danger', alert=report.review.value > 0) }}
+            {{ kpi_card('Garantía por vencer', report.warranty_due.value, hint='Conviene usarla antes de que termine', href=list_url(report.warranty_due), icon='shield-exclamation', tone='warning', alert=report.warranty_due.value > 0) }}
+            {{ kpi_card('Tickets de equipos', report.tickets, hint='Creados en el período', icon='ticket-detailed', delta=tickets_delta) }}
+        </section>
+
+        <div class="report-grid">
+            {% call panel('vence', 'Lo que vence en los próximos doce meses', 'Para preparar el presupuesto: garantías y vidas útiles que terminan en cada trimestre.', 'report-panel--wide') %}
+                {% if vence_chart %}
+                    <ul class="sprint-chart__legend">
+                        <li>{{ chart_key('bar-done') }}Vidas útiles</li>
+                        <li>{{ chart_key('bar-total') }}Garantías</li>
+                    </ul>
+                    {{ chart(vence_chart, 'vence', 'vence-tabla', legend=False) }}
+                {% else %}
+                    <p class="text-secondary mb-0">Ninguna garantía ni vida útil termina en ese plazo.</p>
+                {% endif %}
+                <details class="report-more" id="vence-tabla">
+                    <summary>Ver como tabla</summary>
+                    <div class="table-responsive">
+                        <table class="table table-stack table-sm mb-0">
+                            <caption class="visually-hidden">Garantías y vidas útiles que terminan en cada trimestre</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Fechas</th>
+                                    <th scope="col" class="text-end">Vidas útiles</th>
+                                    <th scope="col" class="text-end">Garantías</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for quarter in report.quarters %}
+                                    <tr>
+                                        <th scope="row" class="fw-normal">{{ quarter.first.strftime('%d-%m-%Y') }} a {{ quarter.last.strftime('%d-%m-%Y') }}</th>
+                                        <td class="text-end">{{ quarter.lives }}</td>
+                                        <td class="text-end">{{ quarter.warranties }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            {% endcall %}
+
+            {% call panel('por-antiguedad', 'Antigüedad', 'Desde que se entregó cada equipo.') %}{{ asset_bars(age_bars, '') }}{% endcall %}
+        </div>
+
+        <h2 class="report-section">Qué falla más</h2>
+        <p class="report-section__about">Los tickets creados en el período con cada equipo unido, sin los duplicados.</p>
+        <div class="report-grid report-grid--even">
+            {% call panel('equipos', 'Equipos con más tickets', none) %}
+                {% if report.failing %}
+                    <div class="table-responsive">
+                        <table class="table table-stack align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Equipo</th>
+                                    <th scope="col">Ubicación</th>
+                                    <th scope="col" class="text-end">Tickets</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in report.failing %}
+                                    <tr>
+                                        <th scope="row" class="fw-normal">
+                                            <a class="fw-semibold text-break" href="{{ url_for('assets.detail', asset_id=row.asset.id) }}">{{ row.asset.codigo }}</a>
+                                            <span class="d-block small text-secondary text-break">{{ row.asset.descripcion_corta }}</span>
+                                        </th>
+                                        <td>{{ row.asset.ubicacion.nombre if row.asset.ubicacion else '—' }}</td>
+                                        <td class="text-end fw-semibold">{{ row.tickets }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-secondary mb-0">Ningún equipo tuvo tickets en el período.</p>
+                {% endif %}
+            {% endcall %}
+
+            {% call panel('modelos', 'Modelos con más tickets por equipo', 'Repartidos entre sus unidades: así se comparan aunque haya más de uno que de otro.') %}
+                {% if report.models %}
+                    <div class="table-responsive">
+                        <table class="table table-stack align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Modelo</th>
+                                    <th scope="col" class="text-end">Equipos</th>
+                                    <th scope="col" class="text-end">Tickets</th>
+                                    <th scope="col" class="text-end">Por equipo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in report.models %}
+                                    <tr>
+                                        <th scope="row" class="fw-normal">
+                                            <span class="fw-semibold text-break">{{ row.brand }} {{ row.model }}</span>
+                                            <span class="d-block small text-secondary">{{ row.kind }}</span>
+                                        </th>
+                                        <td class="text-end">{{ row.units }}</td>
+                                        <td class="text-end">{{ row.tickets }}</td>
+                                        <td class="text-end fw-semibold">{{ ('%.1f'|format(row.per_unit))|replace('.', ',') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-secondary mb-0">Ningún modelo tuvo tickets en el período.</p>
+                {% endif %}
+            {% endcall %}
+        </div>
+
+        <h2 class="report-section">Cómo se reparte</h2>
+        <div class="report-grid report-grid--thirds">
+            {% call panel('por-tipo', 'Por tipo', none) %}{{ asset_bars(type_bars, 'de tipo') }}{% endcall %}
+            {% call panel('por-condicion', 'Por condición', none) %}{{ asset_bars(condition_bars, 'en condición') }}{% endcall %}
+            {% call panel('por-ubicacion', 'Por ubicación', none) %}{{ asset_bars(location_bars, 'en') }}{% endcall %}
+        </div>
+    {% else %}
+        {{ empty_state('No hay activos en servicio que mostrar.', 'Quita algún filtro o registra el primer equipo.', icon='pc-display', boxed=True) }}
+    {% endif %}
+{% endblock %}

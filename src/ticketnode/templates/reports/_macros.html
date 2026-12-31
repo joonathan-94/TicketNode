@@ -1,0 +1,192 @@
+{# Lo común a los tres reportes (docs/11, 41.1 sexdecies). #}
+{% from "_ui_macros.html" import export_buttons, page_header %}
+{% from "projects/_sprint_charts.html" import chart_key, chart_plot %}
+
+{# El título, las descargas y las pestañas. Al cambiar de pestaña se conserva el período. #}
+{% macro report_head(title, about, tabs, tab, period_params, export, params) %}
+    {% call page_header(title, about) %}
+        {# Lo muestra common/print.js. #}
+        <button class="btn btn-outline-secondary" type="button" data-print hidden>
+            <i class="bi bi-printer me-1" aria-hidden="true"></i>
+            Imprimir
+        </button>
+        {{ export_buttons(export, params) }}
+    {% endcall %}
+
+    <nav class="page-tabs" aria-label="Reportes">
+        {% for key, label, icon, endpoint in tabs %}
+            <a
+                class="page-tabs__tab"
+                href="{{ url_for(endpoint, **period_params) }}"
+                {% if tab == key %}aria-current="page"{% endif %}
+            ><i class="bi bi-{{ icon }}" aria-hidden="true"></i> {{ label }}</a>
+        {% endfor %}
+    </nav>
+{% endmacro %}
+
+{# El período, a un clic, y los demás filtros plegados. `caller` trae los campos propios de cada
+   reporte y `active`, los que están aplicados, cada uno con la dirección que lo quita. #}
+{% macro report_filters(endpoint, params, period, period_key, period_labels, custom_period, active=[]) %}
+    <div class="report-toolbar">
+        <nav class="chip-group" aria-label="Período">
+            {% for key, label in period_labels.items() if key != custom_period %}
+                <a
+                    class="chip"
+                    href="{{ url_for(endpoint, **dict(params, periodo=key, desde=none, hasta=none)) }}"
+                    {% if key == period_key %}aria-current="true"{% endif %}
+                >{{ label }}</a>
+            {% endfor %}
+            {% if period_key == custom_period %}<span class="chip is-active">{{ period_labels[custom_period] }}</span>{% endif %}
+        </nav>
+
+        <p class="report-toolbar__period" aria-live="polite">
+            {% set before = period.previous() %}
+            Del {{ period.first.strftime('%d-%m-%Y') }} al {{ period.last.strftime('%d-%m-%Y') }} ({{ period.days }} {{ 'día' if period.days == 1 else 'días' }}).
+            <span class="text-nowrap">Se compara con los {{ period.days }} {{ 'día' if period.days == 1 else 'días' }} anteriores.</span>
+            <span class="visually-hidden">Del {{ before.first.strftime('%d-%m-%Y') }} al {{ before.last.strftime('%d-%m-%Y') }}.</span>
+        </p>
+    </div>
+
+    <details class="card report-filters">
+        <summary><i class="bi bi-sliders" aria-hidden="true"></i> Otras fechas y filtros{% if active %} ({{ active|length }}){% endif %}</summary>
+        <form class="card-body" method="get" action="{{ url_for(endpoint) }}" aria-label="Filtros del reporte">
+            <div class="row g-3 align-items-end">
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="periodo">Período</label>
+                    <select class="form-select" id="periodo" name="periodo" aria-describedby="fechas-ayuda">
+                        {% for key, label in period_labels.items() %}
+                            <option value="{{ key }}" {% if key == period_key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% for name, label, value in [('desde', 'Desde', period.first), ('hasta', 'Hasta', period.last)] %}
+                    <div class="col-sm-6 col-lg-3">
+                        <label class="form-label" for="{{ name }}">{{ label }}</label>
+                        <input class="form-control" id="{{ name }}" name="{{ name }}" type="date" aria-describedby="fechas-ayuda" value="{{ value.isoformat() }}">
+                    </div>
+                {% endfor %}
+                {{ caller() }}
+                <div class="col-12 d-flex flex-wrap align-items-center gap-2">
+                    <button class="btn btn-primary" type="submit">Aplicar</button>
+                    <a class="btn btn-link" href="{{ url_for(endpoint) }}">Limpiar</a>
+                    <span class="small text-secondary" id="fechas-ayuda">Las fechas solo se usan con el período «Personalizado», de un año como mucho.</span>
+                </div>
+            </div>
+        </form>
+    </details>
+
+    {% if active %}
+        <ul class="chip-group report-active" aria-label="Filtros aplicados">
+            {% for label, without in active %}
+                <li><a class="chip" href="{{ url_for(endpoint, **without) }}">{{ label }} <i class="bi bi-x-lg" aria-hidden="true"></i><span class="visually-hidden">. Quitar este filtro</span></a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endmacro %}
+
+{% macro report_select(name, label, options, selected, all) %}
+    <div class="col-sm-6 col-lg-3">
+        <label class="form-label" for="{{ name }}">{{ label }}</label>
+        <select class="form-select" id="{{ name }}" name="{{ name }}">
+            <option value="">{{ all }}</option>
+            {% for value, text in options %}
+                <option value="{{ value }}" {% if value == selected %}selected{% endif %}>{{ text }}</option>
+            {% endfor %}
+        </select>
+    </div>
+{% endmacro %}
+
+{# Una cifra que, si no es cero y su listado existe, enlaza con él. `what` dice qué cuenta. #}
+{% macro count_link(count, what, endpoint='tickets.list_tickets_page', unit='tickets') %}
+    {% if count.value and count.params %}
+        <a
+            href="{{ url_for(endpoint, **count.params) }}"
+            aria-label="{{ count.value }} {{ unit }}: {{ what }}. Ver en el listado"
+        >{{ count.value }}</a>
+    {% elif count.value %}
+        {{ count.value }}
+    {% else %}
+        <span class="text-secondary">0</span>
+    {% endif %}
+{% endmacro %}
+
+{# Barras horizontales: el nombre, la barra, la cifra y su parte del total. Con más de `limit`, las
+   demás se despliegan. `compared` agrega cuánto cambió cada una. #}
+{% macro hbars(items, what, empty, limit=100, compared=False, endpoint='tickets.list_tickets_page', unit='tickets') %}
+    {% macro row(bar) %}
+        <li class="report-hbar">
+            <span class="report-hbar-label" title="{{ bar.label }}">{{ bar.label }}</span>
+            <span class="report-hbar-track"><span class="report-bar wd-fill-{{ bar.tone }} wd-w-{{ bar.percent|pct }}"></span></span>
+            <span class="report-hbar-value">{{ count_link(bar.count, what ~ ' ' ~ bar.label, endpoint, unit) }}</span>
+            <span class="report-hbar-share">{{ bar.share }} %</span>
+            {% if compared %}
+                <span class="report-hbar-change">
+                    {%- if bar.change %}<span aria-hidden="true">{{ '+' if bar.change > 0 else '−' }}{{ bar.change|abs }}</span><span class="visually-hidden">{{ bar.change|abs }} {{ 'más' if bar.change > 0 else 'menos' }} que en el período anterior</span>
+                    {%- else %}<span aria-hidden="true">=</span><span class="visually-hidden">Igual que en el período anterior</span>{% endif -%}
+                </span>
+            {% endif %}
+        </li>
+    {% endmacro %}
+
+    {% if items %}
+        <ul class="report-hbars{% if compared %} report-hbars--compared{% endif %}">{% for bar in items[:limit] %}{{ row(bar) }}{% endfor %}</ul>
+        {% if items|length > limit %}
+            <details class="report-more">
+                <summary>Ver {{ 'el que falta' if items|length == limit + 1 else 'los otros ' ~ (items|length - limit) }}</summary>
+                <ul class="report-hbars{% if compared %} report-hbars--compared{% endif %}">{% for bar in items[limit:] %}{{ row(bar) }}{% endfor %}</ul>
+            </details>
+        {% endif %}
+    {% else %}
+        <p class="text-secondary mb-0">{{ empty }}</p>
+    {% endif %}
+{% endmacro %}
+
+{# Una tarjeta con título, explicación y contenido. #}
+{% macro panel(id, title, about, class='') %}
+    <section class="card report-panel {{ class }}" aria-labelledby="{{ id }}">
+        <h2 class="report-panel__title" id="{{ id }}">{{ title }}</h2>
+        {% if about %}<p class="report-panel__about">{{ about }}</p>{% endif %}
+        {{ caller() }}
+    </section>
+{% endmacro %}
+
+{# Un gráfico con su leyenda. `id` es el de su título y `table`, el de la tabla con lo mismo. #}
+{% macro chart(drawing, id, table, legend=True) %}
+    {% if legend and drawing.lines|length > 1 %}
+        <ul class="sprint-chart__legend">
+            {% for line in drawing.lines %}<li>{{ chart_key(line.key) }}{{ line.name }}</li>{% endfor %}
+        </ul>
+    {% endif %}
+    <div class="report-plot">{{ chart_plot(drawing, id, table) }}</div>
+{% endmacro %}
+
+{# «Lo que conviene mirar»: `findings` son los de insights.py. #}
+{% macro finding_list(findings) %}
+    {% if findings %}
+        <section class="card report-findings" aria-labelledby="hallazgos">
+            <h2 class="report-panel__title" id="hallazgos">Lo que conviene mirar</h2>
+            <ul>
+                {% for finding in findings %}
+                    <li>
+                        <i class="bi bi-{{ finding.icon }} report-findings__icon report-findings__icon--{{ finding.level }}" aria-hidden="true"></i>
+                        <span>
+                            {{ finding.text }}
+                            {% if finding.count and finding.count.params %}<a href="{{ url_for('tickets.list_tickets_page', **finding.count.params) }}">Ver los tickets<span class="visually-hidden">: {{ finding.text }}</span></a>{% endif %}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+{% endmacro %}
+
+{% macro report_styles() %}
+    {% for sheet in ('projects', 'dashboard', 'sprint-charts', 'reports') %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/' ~ sheet ~ '.css') }}">
+    {% endfor %}
+{% endmacro %}
+
+{% macro report_scripts() %}
+    <script type="module" src="{{ url_for('static', filename='js/projects/sprint-charts.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/common/print.js') }}"></script>
+{% endmacro %}

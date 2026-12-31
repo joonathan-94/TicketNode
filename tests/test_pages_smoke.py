@@ -51,9 +51,11 @@ BUDGET_PAGE = 20
 BUDGET_DETAIL_STAFF = 30
 BUDGET_DETAIL_REQUESTER = 18
 BUDGET_SCREEN = 30
+# El reporte de tickets junta las cifras, los desgloses y las tendencias: una consulta por bloque.
+BUDGET_REPORT = 30
 # El dashboard del personal reúne seis consultas de la carga de trabajo, los tickets
 # prioritarios con su SLA, la actividad y los bloques de rol: es la pantalla más densa.
-BUDGET_STAFF_DASHBOARD = 26
+BUDGET_STAFF_DASHBOARD = 30
 
 PAGES_FOR_EVERYONE = [
     "/dashboard",
@@ -68,6 +70,8 @@ PAGES_FOR_EVERYONE = [
     "/tickets/new",
     "/knowledge",
     "/knowledge?q=impresora",
+    "/help",
+    "/help?tema=ticket",
     "/notifications",
     "/notifications?vista=no-leidas",
     "/account",
@@ -103,8 +107,12 @@ STAFF_PAGES = [
     "/reports",
     "/reports?periodo=365&grupo=1&prioridad=1&categoria=1&tecnico=1",
     "/reports?periodo=personalizado&desde=2026-01-01&hasta=2026-11-18",
+    "/reports/assets",
+    "/reports/assets?periodo=365&tipo=PORTATIL&ubicacion=1",
 ]
 GROUP_PAGES = [
+    "/reports/projects",
+    "/reports/projects?periodo=365&grupo=1",
     "/groups",
     "/reassign",
     "/projects/overview",
@@ -302,6 +310,8 @@ def test_every_page_answers_as_expected_for_each_role(seeded, client, make_user,
         budget = (
             BUDGET_STAFF_DASHBOARD
             if url == "/dashboard" and role != "SOLICITANTE"
+            else BUDGET_REPORT
+            if url.startswith("/reports")
             else BUDGET_PAGE
         )
 

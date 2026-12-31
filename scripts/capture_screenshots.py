@@ -106,6 +106,9 @@ body {
 # para que se vea nítida a todo el ancho del README sin pasar de 1 MB, su límite.
 COVER = {"width": 1280, "height": 640}
 COVER_SCALE = 1.5
+# Los tickets son el núcleo; los activos y los proyectos lo complementan. El icono es su código en
+# Bootstrap Icons (ticket-perforated, pc-display y kanban).
+COVER_MODULES = (("main", "f6ca", "Tickets"), ("", "f6a6", "Activos"), ("", "f44d", "Proyectos"))
 COVER_CSS = """
 @font-face { font-family: "bi"; src: url("%(icons)s") format("woff2"); }
 .cover { position: relative; width: 1280px; height: 640px; overflow: hidden; color: #f8fafc; }
@@ -383,8 +386,6 @@ def capture_supervisor(cap: Capture, password: str, shots: dict[str, Path]) -> N
     shots["workload"] = cap.take(supervisor, "workload")
 
     supervisor.goto(f"{base}/reports?periodo=90")
-    supervisor.get_by_text("Tickets por estado", exact=True).scroll_into_view_if_needed()
-    supervisor.mouse.wheel(0, -260)
     shots["reports"] = cap.take(supervisor, "reports")
 
 
@@ -764,11 +765,6 @@ def present(cap: Capture, s: dict[str, Path]) -> None:
             stage_h,
             f"{name}.jpg",
         )
-
-
-# Los módulos de la portada: los tickets, el núcleo; los activos y los proyectos lo complementan.
-# El icono es su código en Bootstrap Icons (ticket-perforated, pc-display y kanban).
-COVER_MODULES = (("main", "f6ca", "Tickets"), ("", "f6a6", "Activos"), ("", "f44d", "Proyectos"))
 
 
 def main() -> int:

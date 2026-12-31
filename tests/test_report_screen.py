@@ -25,7 +25,7 @@ from src.ticketnode.models import Categoria, Grupo, Prioridad, User
 from src.ticketnode.reports.charts import (
     bars,
     count_change,
-    resolution_line,
+    resolution_chart,
     time_change,
 )
 from src.ticketnode.reports.queries import (
@@ -308,7 +308,8 @@ def test_the_weekly_chart_has_an_equivalent_table(seeded, client):
     assert 'role="img"' in chart
     assert 'aria-describedby="por-semana-tabla"' in chart
     # Una fila por semana del período (90 días tocan 14 semanas, de lunes a domingo).
-    assert chart.count('<th scope="row"') >= 13
+    table = page.split('id="por-semana-tabla"', 1)[1].split("</table>", 1)[0]
+    assert table.count('<th scope="row"') >= 13
 
 
 # --- Los gráficos (sin base de datos) ----------------------------------------------------
@@ -387,30 +388,24 @@ def _week(day, mean, median=None):
 
 
 def test_a_week_without_resolutions_leaves_a_gap_in_the_line():
-    chart = resolution_line([_week(2, 3600), _week(9, 7200), _week(16, None), _week(23, 1800)])
-    mean = chart.series[0]
+    chart = resolution_chart([_week(2, 3600), _week(9, 7200), _week(16, None), _week(23, 1800)])
 
-    # Un tramo de dos puntos y un punto suelto, que no se une con nada.
-    assert len(mean.paths) == 1
-    assert len(mean.points) == 3
-    assert not chart.empty
+    # Un tramo de dos puntos y otro de uno solo, que no se une con el anterior.
+    assert chart.lines
+    assert all(line.path.count("M") == 2 for line in chart.lines)
 
 
 def test_the_axis_reaches_the_highest_value_in_a_few_round_steps():
-    chart = resolution_line([_week(2, 5 * 3600), _week(9, 7 * 3600)])
+    chart = resolution_chart([_week(2, 5 * 3600), _week(9, 7 * 3600)])
 
-    assert [tick.label for tick in chart.y_ticks] == ["0", "2 h", "4 h", "6 h", "8 h"]
-    assert chart.y_ticks[-1].position <= min(p.y for p in chart.series[0].points)
+    assert [label for _position, label in chart.y_ticks] == ["0", "2 h", "4 h", "6 h", "8 h"]
 
 
-def test_a_chart_without_values_is_empty():
-    chart = resolution_line([_week(2, None), _week(9, None)])
-
-    assert chart.empty
-    assert [tick.label for tick in chart.x_ticks] == ["02-11", "09-11"]
+def test_a_chart_without_values_is_not_drawn():
+    assert resolution_chart([_week(2, None), _week(9, None)]) is None
 
 
 def test_many_weeks_get_only_a_few_date_labels():
-    weeks = [_week(1, 3600)] * 53
+    chart = resolution_chart([_week(1, 3600)] * 53)
 
-    assert len(resolution_line(weeks).x_ticks) <= 8
+    assert len(chart.x_labels) <= 8

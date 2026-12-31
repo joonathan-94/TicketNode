@@ -4,6 +4,7 @@ from flask_login import current_user
 from .. import settings
 from ..cleaning import parse_int
 from ..configuration import value_of
+from ..exports import Export, about_export, download
 from ..extensions import db
 from ..formatting import local_day
 from ..imports.views import import_page, template_response
@@ -21,10 +22,11 @@ from ..security import (
     roles_required,
 )
 from ..sla.periods import current_time
-from ..status_filter import STATUS_ACTIVE, VALID_STATUSES
+from ..status_filter import STATUS_ACTIVE, STATUS_INACTIVE, VALID_STATUSES
 from ..tasks.links import tasks_of_asset
 from ..users.forms import ReasonForm
 from . import bp
+from .export import NOTES, asset_table, count_assets
 from .forms import AssetForm, AssignForm
 from .importer import ASSET_IMPORT, build_context
 from .lifecycle import CYCLE_FILTERS, cycles_of, list_asset_tickets
@@ -51,6 +53,11 @@ supervision_only = roles_required(RoleCode.SUPERVISOR, RoleCode.ADMINISTRADOR)
 
 # «Todos» en el filtro de vigencia: el listado empieza por los que están en servicio.
 ALL_STATUSES = "todos"
+INVENTORY_LABELS = {
+    STATUS_ACTIVE: "En servicio",
+    STATUS_INACTIVE: "Dados de baja",
+    ALL_STATUSES: "Todos",
+}
 
 
 # --- Listado y ficha ------------------------------------------------------------------------
@@ -73,7 +80,45 @@ def list_assets_page():
         filtered=filters != AssetFilters(),
         types=ASSET_TYPE_LABELS,
         conditions=ASSET_CONDITION_LABELS,
+        inventory_options=INVENTORY_LABELS,
         location_options=[(location.id, location.nombre) for location in locations],
+    )
+
+
+@bp.get("/export")
+@staff_only
+def export_assets():
+    """El inventario que se ve en el listado, con sus filtros, en CSV o XLSX (RN-180)."""
+
+    def build(_fmt, now):
+        locations = list_locations()
+        filters = _read_filters(locations)
+        today = local_day(now)
+        facts = [
+            ("Búsqueda", filters.text),
+            ("Tipo", ASSET_TYPE_LABELS.get(filters.kind)),
+            ("Condición", ASSET_CONDITION_LABELS.get(filters.condition)),
+            ("Asignación", {"asignado": "Asignados", "disponible": "Sin asignar"}.get(filters.assignment)),
+            ("Ubicación", next((x.nombre for x in locations if x.id == filters.location_id), None)),
+            ("Ciclo de vida", CYCLE_FILTERS.get(filters.cycle)),
+            ("Inventario", INVENTORY_LABELS[filters.status]),
+        ]
+
+        return Export(
+            count_assets(filters, today=today),
+            lambda: [asset_table(filters, today=today)],
+            lambda: about_export(
+                "Inventario de activos", now, [fact for fact in facts if fact[1]], notes=NOTES
+            ),
+            filters.params(),
+        )
+
+    return download(
+        build,
+        back="assets.list_assets_page",
+        what="activos",
+        label="Inventario de activos",
+        basename="ticketnode-activos",
     )
 
 

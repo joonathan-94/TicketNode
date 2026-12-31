@@ -44,12 +44,12 @@ def life_end():
     return cast(Activo.fecha_entrega + func.make_interval(0, Activo.vida_util_meses), Date)
 
 
-def _watched():
+def watched():
     return db.and_(Activo.activo.is_(True), Activo.estado != AssetCondition.EXTRAVIADO.value)
 
 
 def _life_over(today: date):
-    return db.and_(_watched(), life_end() <= today)
+    return db.and_(watched(), life_end() <= today)
 
 
 def _warranty_due(today: date):
@@ -59,11 +59,11 @@ def _warranty_due(today: date):
         return false()
 
     return db.and_(
-        _watched(), Activo.fecha_fin_garantia.between(today, today + timedelta(days=days))
+        watched(), Activo.fecha_fin_garantia.between(today, today + timedelta(days=days))
     )
 
 
-def _counted_tickets():
+def counted_tickets():
     """El JOIN con los tickets que cuentan como una falla del equipo."""
     return (
         db.select(TicketAsset)
@@ -88,14 +88,14 @@ def cycle_condition(cycle: str, today: date):
         return _life_over(today)
 
     recent = (
-        _counted_tickets()
+        counted_tickets()
         .with_only_columns(func.count(TicketAsset.id))
         .where(TicketAsset.activo_id == Activo.id, _is_recent(today))
         .correlate(Activo)
         .scalar_subquery()
     )
 
-    return db.or_(_life_over(today), db.and_(_watched(), recent >= threshold))
+    return db.or_(_life_over(today), db.and_(watched(), recent >= threshold))
 
 
 # --- Lo que se muestra ----------------------------------------------------------------------
@@ -124,7 +124,7 @@ def cycles_of(assets: Iterable[Activo], today: date) -> dict[int, AssetCycle]:
     """La situación de cada activo, con una sola consulta para todos."""
     assets = list(assets)
     rows = db.session.execute(
-        _counted_tickets()
+        counted_tickets()
         .with_only_columns(
             TicketAsset.activo_id,
             func.count(TicketAsset.id),

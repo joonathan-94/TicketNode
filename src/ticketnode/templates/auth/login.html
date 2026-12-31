@@ -23,11 +23,7 @@
             class="auth-showcase"
             aria-labelledby="showcase-title"
         >
-            <img
-                class="auth-showcase__logo"
-                src="{{ url_for('static', filename='img/brand/ticketnode-logo-inverse.svg') }}"
-                alt="TicketNode"
-            >
+            {{ brand_svg('ticketnode-logo-inverse.svg', 'auth-showcase__logo brand-motion') }}
 
             <div class="auth-showcase__body">
                 <h2
@@ -61,20 +57,10 @@
 
         <div class="auth-container">
             {# La variante principal en el tema claro y la inversa en el oscuro (app.css oculta la
-               otra; `loading="lazy"` evita que se descargue la que no se ve). #}
+               otra). #}
             <div class="login-brand">
-                <img
-                    class="login-brand__image wd-brand-light"
-                    src="{{ url_for('static', filename='img/brand/ticketnode-login-brand.svg') }}"
-                    alt="TicketNode"
-                    loading="lazy"
-                >
-                <img
-                    class="login-brand__image wd-brand-dark"
-                    src="{{ url_for('static', filename='img/brand/ticketnode-login-brand-inverse.svg') }}"
-                    alt="TicketNode"
-                    loading="lazy"
-                >
+                {{ brand_svg('ticketnode-login-brand.svg', 'login-brand__image brand-motion wd-brand-light') }}
+                {{ brand_svg('ticketnode-login-brand-inverse.svg', 'login-brand__image brand-motion wd-brand-dark') }}
             </div>
 
             <section

@@ -1,5 +1,6 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header, kpi_card, state_badge, priority_badge, sla_badge %}
+{% from "_ui_macros.html" import delta_chip, page_header, kpi_card, state_badge, priority_badge, sla_badge %}
+{% from "projects/_sprint_charts.html" import chart_key, chart_plot %}
 
 {% block title %}Dashboard{% endblock %}
 
@@ -8,6 +9,11 @@
         rel="stylesheet"
         href="{{ url_for('static', filename='css/dashboard.css') }}"
     >
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sprint-charts.css') }}">
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/projects/sprint-charts.js') }}"></script>
 {% endblock %}
 
 {% block content %}
@@ -64,7 +70,7 @@
     {% endif %}
 
     <section
-        class="kpi-grid"
+        class="kpi-grid{% if show_sla %} kpi-grid--thirds{% endif %}"
         aria-label="Resumen operativo"
     >
         {{ kpi_card(
@@ -193,7 +199,49 @@
         </section>
     {% endif %}
 
+    {% set flow = data.flow %}
+    {% set service = data.service %}
+    {% set reports = url_for('reports.reports_page') %}
+    <section class="card mb-3" aria-labelledby="month-title">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0" id="month-title">Los últimos 30 días</h2>
+            <a class="small" href="{{ reports }}">Ver el reporte</a>
+        </div>
+
+        <div class="card-body dashboard-month">
+            <div>
+                <ul class="sprint-chart__legend mt-0">
+                    <li>{{ chart_key('created') }}Creados: <strong>{{ flow.rows|sum(attribute='created.value') }}</strong></li>
+                    <li>{{ chart_key('resolved') }}Resueltos: <strong>{{ flow.rows|sum(attribute='resolved.value') }}</strong></li>
+                </ul>
+                {# Los mismos valores, día por día y en una tabla, están en el reporte. #}
+                {{ chart_plot(flow_chart, 'month-title', 'month-figures') }}
+            </div>
+
+            <dl class="dashboard-figures" id="month-figures">
+                <div>
+                    <dt>Sin resolver</dt>
+                    <dd><span class="dashboard-figures__value">{{ flow.pending }}</span></dd>
+                    <dd class="small text-secondary">Eran {{ flow.pending_before }} hace 30 días</dd>
+                </div>
+                <div>
+                    <dt>Tiempo de resolución</dt>
+                    <dd><span class="dashboard-figures__value">{{ service.resolution.median_seconds|elapsed }}</span> {% if deltas.resolution %}{{ delta_chip(deltas.resolution) }}{% endif %}</dd>
+                    <dd class="small text-secondary">La mitad se resuelve antes</dd>
+                </div>
+                {% if service.compliance %}
+                    <div>
+                        <dt>Cumplimiento del SLA</dt>
+                        <dd><span class="dashboard-figures__value">{{ (service.compliance.percent ~ ' %') if service.compliance.total else '—' }}</span> {% if deltas.compliance %}{{ delta_chip(deltas.compliance) }}{% endif %}</dd>
+                        <dd class="small text-secondary">{% if service.compliance.total %}{{ service.compliance.met.value }} de {{ service.compliance.total }} resueltos dentro de plazo{% else %}Nada resuelto con SLA{% endif %}</dd>
+                    </div>
+                {% endif %}
+            </dl>
+        </div>
+    </section>
+
     <div class="dashboard-columns">
+        <div>
         <section
             class="card mb-3"
             aria-labelledby="priority-title"
@@ -261,6 +309,42 @@
                 </table>
             </div>
         </section>
+
+        <section
+            class="card mb-3"
+            aria-labelledby="activity-title"
+        >
+            <div class="card-header">
+                <h2
+                    class="h6 mb-0"
+                    id="activity-title"
+                >Actividad reciente</h2>
+            </div>
+
+            <ul class="list-group list-group-flush">
+                {% for item in data.activity %}
+                    <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+                        <span>
+                            <strong>{{ item.entry.evento_nombre }}</strong>
+                            en
+                            <a href="{{ url_for('tickets.detail', public_id=item.ticket_number) }}">#{{ item.ticket_number }}</a>
+                            <span class="text-secondary">{{ item.ticket_title }}</span>
+                        </span>
+                        <span class="small text-secondary">
+                            {% if item.entry.actor %}
+                                {{ item.entry.actor.nombre }} {{ item.entry.actor.apellido }}
+                            {% else %}
+                                Sistema
+                            {% endif %}
+                            · {{ item.entry.fecha_hora|local_datetime }}
+                        </span>
+                    </li>
+                {% else %}
+                    <li class="list-group-item text-secondary">Todavía no hay actividad.</li>
+                {% endfor %}
+            </ul>
+        </section>
+        </div>
 
         <div>
         <section
@@ -336,43 +420,25 @@
                 {% endfor %}
             </ul>
         </section>
+
+        {% if data.assets_to_review.value or data.warranties_due.value %}
+            <section class="card mb-3" aria-labelledby="assets-title">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2 class="h6 mb-0" id="assets-title">Activos que piden atención</h2>
+                    <a class="small" href="{{ url_for('reports.assets_page') }}">Ver el reporte</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for label, count in [('Revisar reemplazo', data.assets_to_review), ('Garantía por vencer', data.warranties_due)] if count.value %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <a href="{{ url_for('assets.list_assets_page', **count.params) }}">{{ label }}</a>
+                            <strong>{{ count.value }}</strong>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
         </div>
     </div>
-
-    <section
-        class="card mb-3"
-        aria-labelledby="activity-title"
-    >
-        <div class="card-header">
-            <h2
-                class="h6 mb-0"
-                id="activity-title"
-            >Actividad reciente</h2>
-        </div>
-
-        <ul class="list-group list-group-flush">
-            {% for item in data.activity %}
-                <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
-                    <span>
-                        <strong>{{ item.entry.evento_nombre }}</strong>
-                        en
-                        <a href="{{ url_for('tickets.detail', public_id=item.ticket_number) }}">#{{ item.ticket_number }}</a>
-                        <span class="text-secondary">{{ item.ticket_title }}</span>
-                    </span>
-                    <span class="small text-secondary">
-                        {% if item.entry.actor %}
-                            {{ item.entry.actor.nombre }} {{ item.entry.actor.apellido }}
-                        {% else %}
-                            Sistema
-                        {% endif %}
-                        · {{ item.entry.fecha_hora|local_datetime }}
-                    </span>
-                </li>
-            {% else %}
-                <li class="list-group-item text-secondary">Todavía no hay actividad.</li>
-            {% endfor %}
-        </ul>
-    </section>
 
     {% if data.admin %}
         <section

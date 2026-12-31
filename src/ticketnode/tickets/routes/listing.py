@@ -4,7 +4,7 @@ RN-154).
 
 from dataclasses import dataclass
 
-from flask import abort, flash, redirect, render_template, request, url_for
+from flask import render_template, request
 from flask_login import current_user, login_required
 
 from ... import settings
@@ -15,25 +15,14 @@ from ...catalogs.service import (
     list_states,
 )
 from ...configuration import value_of
-from ...dashboard.requester import local_today
-from ...exports import (
-    EXPORTS_BUSY_MESSAGE,
-    MAX_EXPORT_ROWS,
-    begin_consistent_read,
-    export_response,
-    export_slot,
-    parse_format,
-    record_export,
-    too_many_rows_message,
-)
-from ...extensions import db
+from ...exports import Export, about_export, download
 from ...query_params import choice_arg, date_arg, int_arg, page_arg
-from ...security import STAFF_ROLES, current_actor, has_any_role
+from ...security import STAFF_ROLES, has_any_role
 from ...sla import periods as sla_periods
 from ...sla.evaluation import evaluate_tickets_sla
 from ...sla.queries import SLA_FILTER_LABELS, parse_filter
 from .. import bp
-from ..export import count_ticket_rows, ticket_table
+from ..export import COLUMN_NOTES, count_ticket_rows, ticket_table
 from ..queries import (
     DEFAULT_SORT,
     DEFAULT_TAB,
@@ -41,6 +30,8 @@ from ..queries import (
     SORT_LABELS,
     SORT_SLA,
     SORT_SLA_LABEL,
+    TAB_CLOSED,
+    TAB_OPEN,
     UNASSIGNED_VALUE,
     VALID_TABS,
     TicketFilters,
@@ -189,48 +180,88 @@ def _read_listing() -> _ListingRequest:
 def export_tickets():
     """El listado tal como se ve (visibilidad, filtros, pestaña y orden), en CSV o XLSX
     (RF-099 a RF-101). Cada exportación queda en la auditoría (RN-180)."""
-    fmt = parse_format(request.args.get("formato"))
 
-    if fmt is None:
-        abort(404)
+    def build(_fmt, now):
+        listing = _read_listing()
+        now = now if listing.is_staff else None
 
-    listing = _read_listing()
-    params = listing_params(listing.filters) | {"vista": listing.tab, "orden": listing.sort}
-
-    with export_slot() as free:
-        if not free:
-            flash(EXPORTS_BUSY_MESSAGE, "warning")
-
-            return redirect(url_for("tickets.list_tickets_page", **params))
-
-        # Contar, auditar y leer las filas por tramos, todo con la misma foto de la base.
-        begin_consistent_read()
-        now = sla_periods.current_time() if listing.is_staff else None
-        rows = count_ticket_rows(current_user, listing.filters, listing.tab, now)
-
-        if rows > MAX_EXPORT_ROWS:
-            flash(too_many_rows_message(rows), "warning")
-
-            return redirect(url_for("tickets.list_tickets_page", **params))
-
-        record_export(
-            current_actor(),
-            what="tickets",
-            label="Listado de tickets",
-            fmt=fmt,
-            rows=rows,
-            filters=params,
+        return Export(
+            count_ticket_rows(current_user, listing.filters, listing.tab, now),
+            lambda: [
+                ticket_table(
+                    current_user, listing.filters, tab=listing.tab, sort=listing.sort, now=now
+                )
+            ],
+            lambda: about_export(
+                "Listado de tickets",
+                sla_periods.current_time(),
+                _listing_facts(listing),
+                notes=COLUMN_NOTES if listing.is_staff else (),
+            ),
+            listing_params(listing.filters) | {"vista": listing.tab, "orden": listing.sort},
         )
-        table = ticket_table(
-            current_user, listing.filters, tab=listing.tab, sort=listing.sort, now=now
-        )
-        response = export_response(
-            fmt, [table], f"ticketnode-tickets-{local_today(now).isoformat()}"
-        )
-        # La auditoría se confirma con el archivo ya escrito y antes de enviarlo.
-        db.session.commit()
 
-        return response
+    return download(
+        build,
+        back="tickets.list_tickets_page",
+        what="tickets",
+        label="Listado de tickets",
+        basename="ticketnode-tickets",
+    )
+
+
+def _listing_facts(listing: _ListingRequest) -> list[tuple[str, str]]:
+    """La pestaña y los filtros del listado, con sus nombres, para la hoja del archivo."""
+    filters = listing.filters
+    chosen = (
+        ("Estado", "states", filters.state_id),
+        ("Prioridad", "priorities", filters.priority_id),
+        ("Categoría", "categories", filters.category_id),
+        ("Ubicación", "locations", filters.location_id),
+        ("Técnico", "technicians", filters.technician_id),
+        ("Grupo", "groups", filters.group_id),
+    )
+    facts = [("Tickets", {TAB_OPEN: "Abiertos", TAB_CLOSED: "Cerrados"}.get(listing.tab, "Todos"))]
+    facts += [("Búsqueda", filters.query_text)] if filters.query_text else []
+
+    def name(key, item) -> str:
+        if key == "technicians":
+            return f"{item.nombre} {item.apellido}"
+
+        return item.nombre_visible if key == "states" else item.nombre
+
+    facts += [
+        (label, name(key, item))
+        for label, key, chosen_id in chosen
+        for item in listing.options[key]
+        if item.id == chosen_id
+    ]
+
+    for label, first, last in (
+        ("Creados", filters.created_from, filters.created_to),
+        ("Resueltos", filters.resolved_from, filters.resolved_to),
+        ("Cerrados", filters.closed_from, None),
+    ):
+        if first or last:
+            ends = [f"desde el {first:%d-%m-%Y}" if first else "", f"hasta el {last:%d-%m-%Y}" if last else ""]
+            facts.append((label, " ".join(filter(None, ends))))
+
+    if filters.sla is not None:
+        facts.append(("SLA", SLA_FILTER_LABELS[filters.sla]))
+
+    facts += [
+        ("Solo", text)
+        for active, text in (
+            (filters.unassigned, "sin técnico"),
+            (filters.active_only, "en trabajo"),
+            (filters.pending_review, "los que esperan tu revisión"),
+            (filters.inactive, "sin actividad reciente"),
+            (filters.requester_id is not None, "los de un solicitante"),
+        )
+        if active
+    ]
+
+    return [*facts, ("Orden", listing.sort_labels[listing.sort])]
 
 
 def read_listing_filters(
