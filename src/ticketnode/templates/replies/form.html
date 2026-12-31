@@ -1,0 +1,37 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+{% from "_form_macros.html" import text_field, textarea_field %}
+
+{% set heading = "Nueva respuesta" if reply is none else "Editar respuesta" %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([("Respuestas predefinidas", url_for('replies.list_page')), (heading, None)]) }}
+
+    {{ page_header(heading, None if reply is none else reply.titulo) }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+
+            {{ text_field(form.titulo, required=True, maxlength=100, autofocus=True) }}
+
+            {{ textarea_field(
+                form.texto,
+                required=True,
+                maxlength=2000,
+                rows=8,
+                counter=True,
+                hint="Texto plano. {solicitante} se cambia por el nombre de quien pidió ayuda y {ticket}, por el número.",
+            ) }}
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">
+                    {{ "Crear respuesta" if reply is none else "Guardar cambios" }}
+                </button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('replies.list_page') }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

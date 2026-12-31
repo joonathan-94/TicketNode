@@ -1105,3 +1105,96 @@ a.hub-card:focus-visible {
     font-weight: 600;
     letter-spacing: 0.03em;
 }
+
+/* --- Respuestas predefinidas (compositor del ticket) ----------------------- */
+
+.replies {
+    width: fit-content;
+    margin-bottom: 0.75rem;
+}
+
+.replies > .replies__panel {
+    right: auto;
+    left: 0;
+
+    width: min(420px, 80vw);
+}
+
+.replies__list {
+    max-height: 18rem;
+    margin: 0;
+    padding: 0;
+
+    overflow-y: auto;
+
+    list-style: none;
+}
+
+.replies__search {
+    margin-bottom: 6px;
+}
+
+.replies__item {
+    display: block;
+
+    padding: 8px 10px;
+
+    border-radius: var(--wd-radius-sm);
+
+    color: var(--wd-text-primary);
+
+    text-decoration: none;
+}
+
+.replies__item:hover,
+.replies__item:focus-visible {
+    background: var(--wd-primary-soft);
+    color: var(--wd-text-primary);
+}
+
+.replies__title {
+    display: block;
+
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.replies__preview,
+.replies__empty {
+    display: block;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.8125rem;
+}
+
+.replies__empty {
+    margin: 0;
+    padding: 8px 10px;
+}
+
+/* En el celular, desde abajo, como las confirmaciones (touch.css). */
+@media (max-width: 575.98px) {
+    .replies > .replies__panel {
+        position: fixed;
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+
+        width: auto;
+        padding: 12px 12px 20px;
+
+        border-radius: 16px 16px 0 0;
+    }
+
+    .replies[open] > .replies__panel {
+        animation: wd-sheet-in 320ms var(--wd-ease-out);
+    }
+
+    .replies__list {
+        max-height: 55dvh;
+
+        overscroll-behavior: contain;
+    }
+}

@@ -183,6 +183,8 @@ AREAS: dict[str, tuple[str, ...]] = {
     "backups": ("test_backups", "test_restore", "test_system_status", "test_retention"),
     # Catálogos de tickets, motivos de espera, estados y transiciones.
     "catalogs": (
+        "test_browser_replies",
+        "test_canned_replies",
         "test_catalogs",
         "test_catalogs_routes",
         "test_catalogs_service",

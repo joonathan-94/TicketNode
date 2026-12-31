@@ -1235,6 +1235,10 @@ Reglas en `docs/06` (RN-195 a RN-197) y tablas en `docs/09` (13 ter.2 y 13 ter.4
 - **`tasks/access.py`:** lo que comparten las rutas de tareas (404, 403, volver y ejecutar). `return_url` acepta además `/my-tasks`.
 - **Vencimientos:** `claim_due_soon` y `claim_overdue` toman las tareas de las dos clases.
 
+### Respuestas predefinidas
+
+`canned_replies/` (`v2.4.0`, `/replies`, tabla `respuestas_predefinidas`). Solo Supervisor y Administrador las gestionan. `filled_replies(ticket)` entrega las activas con `{ticket}` y `{solicitante}` sustituidos; `render_detail` solo las pide para el personal con el compositor a la vista. `static/js/tickets/canned-replies.js` inserta el texto en el editor; sin él, `?respuesta=<id>` lo precarga.
+
 ### Mi cuenta
 
 `GET, POST /account` (`src/ticketnode/account/`), disponible para todos los roles (RN-150). Usa el layout principal y se enlaza desde la sidebar y desde el menú del avatar.

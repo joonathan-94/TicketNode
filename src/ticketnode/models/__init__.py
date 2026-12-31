@@ -74,6 +74,7 @@ from .registro_raid import RaidLevel as RaidLevel
 from .registro_raid import RaidState as RaidState
 from .registro_raid import RaidType as RaidType
 from .registro_raid import RegistroRaid as RegistroRaid
+from .respuesta_predefinida import RespuestaPredefinida as RespuestaPredefinida
 from .role import Role as Role
 from .sprint import Sprint as Sprint
 from .sprint import SprintState as SprintState

@@ -13,7 +13,7 @@ queda cubierta sin tocar el test y es *segura por defecto*:
   usar las rutas de `REQUESTER_ENDPOINTS`; todas las demás son del personal y
   responden 403.
 - **Áreas de administración.** `users`, `catalogs`, `admin` y `sla` son del
-  Administrador y `groups` del Administrador y los Supervisores: el resto de
+  Administrador y `groups` y `replies` del Administrador y los Supervisores: el resto de
   roles recibe 403.
 - **Base de conocimiento.** Un Solicitante solo usa las rutas de lectura de
   `KNOWLEDGE_READING`; todas las demás responden 403.
@@ -221,7 +221,7 @@ def test_the_groups_area_is_only_for_administrators_and_supervisors(
 ):
     login(client, make_user(role, username="persona"))
 
-    assert area_violations(client, app, ("groups.",), role) == []
+    assert area_violations(client, app, ("groups.", "replies."), role) == []
 
 
 @pytest.mark.parametrize("role", ["SOLICITANTE", "TECNICO"])

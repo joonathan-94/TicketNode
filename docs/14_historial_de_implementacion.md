@@ -2701,6 +2701,15 @@ El tema claro cansaba en jornadas largas: superficies blancas, grises azulados y
 - Las confirmaciones suben desde abajo y, como el menú lateral, se cierran arrastrándolas (`common/swipe.js`).
 - `tests/test_browser_touch.py`, con 15 pruebas, usa un navegador táctil. Dos pruebas anteriores abren ahora «Filtros» antes de buscar lo que hay dentro.
 
+### `v2.4.0`, entrega 1: respuestas predefinidas
+
+El técnico escribía una y otra vez lo mismo. Ahora hay una lista común que gestiona Supervisión y que se inserta desde el compositor (EVO-36; RN-265 a RN-268), con la migración `create_canned_replies`.
+
+- **La pantalla no cuelga de `/admin`,** porque el Supervisor no entra ahí: sigue el camino de Grupos.
+- **La auditoría reutiliza las acciones de los catálogos,** con la entidad `respuesta_predefinida`.
+- **El detalle del ticket hace una consulta más:** su presupuesto para el personal pasa de 30 a 32.
+- **Los datos de demostración** (cuatro respuestas) los carga `seed-demo-tickets`.
+
 ### Ramas y Pull Requests de cada versión
 
 `v2.3.0` se construyó en 7 entregas (PR #134 a #140): las ausencias (PR #134), la carga por semana (PR #135), la salud y los informes (PR #136), los portafolios (PR #137), los documentos y el registro (PR #138), las reglas y las tareas que se repiten (PR #139) y el cierre (PR #140). **Cinco migraciones** (en las entregas 1, 3, 4, 5 y 6) y ninguna dependencia nueva.

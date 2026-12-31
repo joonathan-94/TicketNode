@@ -202,12 +202,20 @@ MAIN_NAVIGATION = (
         roles=(RoleCode.SUPERVISOR,),
         active_prefixes=("groups.",),
     ),
+    # Como Grupos: el Administrador llega desde Administración.
+    NavItem(
+        label="Respuestas",
+        endpoint="replies.list_page",
+        icon="chat-square-text",
+        roles=(RoleCode.SUPERVISOR,),
+        active_prefixes=("replies.",),
+    ),
     NavItem(
         label="Administración",
         endpoint="admin.index",
         icon="gear",
         roles=(RoleCode.ADMINISTRADOR,),
-        active_prefixes=("admin.", "users.", "catalogs.", "groups.", "sla."),
+        active_prefixes=("admin.", "users.", "catalogs.", "groups.", "sla.", "replies."),
     ),
 )
 

@@ -1027,6 +1027,20 @@ usuario_modificacion_id
 
 ---
 
+# 13.0 `respuestas_predefinidas` (`v2.4.0`)
+
+Textos que el personal inserta al comentar (`06`, RN-265 a RN-268). Migración `create_canned_replies`.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `id` | bigint | identidad |
+| `titulo` | texto | único sin distinguir mayúsculas |
+| `texto` | texto | admite `{solicitante}` y `{ticket}` |
+| `activo` | booleano | desactivar en vez de borrar |
+| creación y modificación | fecha y usuario | como los catálogos |
+
+---
+
 # 13 bis. Activos tecnológicos (`v1.2.0`)
 
 Reglas en `06_reglas_de_negocio.md`, RN-186 y RN-189. Migraciones `create_assets_tables` y `add_asset_lifecycle_notices`.

@@ -173,6 +173,30 @@
                 ) }}
             </div>
 
+            {% if replies %}
+                <details class="action-menu replies" data-replies>
+                    <summary class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-chat-square-text" aria-hidden="true"></i>
+                        Respuestas
+                    </summary>
+                    <div class="action-menu__list replies__panel">
+                        {# Sin nombre: no viaja con el comentario. Solo filtra, con JavaScript. #}
+                        <input class="form-control form-control-sm replies__search" type="search" placeholder="Buscar por título" aria-label="Buscar una respuesta" data-replies-search hidden>
+                        <ul class="replies__list">
+                            {% for reply in replies %}
+                                <li>
+                                    <a class="replies__item" href="{{ url_for('tickets.detail', public_id=ticket.public_id, respuesta=reply.id) }}#actividad" data-reply="{{ reply.text }}">
+                                        <span class="replies__title">{{ reply.title }}</span>
+                                        <span class="replies__preview">{{ reply.text|truncate(90) }}</span>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        <p class="replies__empty" data-replies-empty hidden>Ninguna respuesta coincide.</p>
+                    </div>
+                </details>
+            {% endif %}
+
             <details class="composer__files">
                 <summary>
                     <i class="bi bi-paperclip" aria-hidden="true"></i>
