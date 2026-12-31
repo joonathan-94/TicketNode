@@ -100,7 +100,7 @@ Cada test lleva el marcador de su **área** (la lista de módulos de cada una es
 
 Influye mucho lo que haga el equipo a la vez: con un programa ajeno ocupando dos núcleos, todo tardaba casi el doble. El número de `-n` conviene que sea el de núcleos físicos; con 8 o más, en este equipo, aparecen errores al preparar las tablas.
 
-Ninguna prueba puede quedarse esperando para siempre: a los 2 minutos, `faulthandler_timeout` (`pytest.ini`) la corta y muestra dónde estaba.
+Ninguna prueba puede quedarse esperando para siempre: a los 4 minutos, `faulthandler_timeout` (`pytest.ini`) la corta y muestra dónde estaba.
 
 Un módulo de tests nuevo debe añadirse a `tests/areas.py`: si no pertenece a ningún área, la recolección de pytest falla diciéndolo (así ninguno queda fuera de las ejecuciones por área).
 

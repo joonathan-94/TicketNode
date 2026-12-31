@@ -8,6 +8,7 @@ from src.ticketnode.extensions import db
 from src.ticketnode.formatting import local_day
 from src.ticketnode.models import RegistroTiempo, Ticket
 from src.ticketnode.reports.queries import build_report, default_filters
+from src.ticketnode.seeds.demo_operations import seed_demo_recurring, seed_demo_time
 from src.ticketnode.tickets.time_entries import can_correct_time, total_minutes
 from tests.ticket_helpers import login, person
 
@@ -122,3 +123,10 @@ def test_the_report_and_the_export_show_it(app, client, team, ticket):
 
     assert rows == {"tec": 45, "otro": 0}
     assert "Minutos registrados" in client.get("/tickets/export?formato=csv").get_data(as_text=True)
+
+
+def test_the_demonstration_brings_scheduled_tickets_and_time(app, seeded):
+    with app.app_context():
+        assert seed_demo_recurring() == 2
+        assert seed_demo_time() > 0
+        assert (seed_demo_recurring(), seed_demo_time()) == (0, 0)

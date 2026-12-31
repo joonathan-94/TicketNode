@@ -18,6 +18,7 @@ from ..seeds import (
     seed_roles,
 )
 from ..seeds.demo_guides import seed_demo_guides
+from ..seeds.demo_operations import seed_demo_recurring, seed_demo_time
 from ..seeds.demo_replies import seed_demo_replies
 
 # Variable de entorno opcional con la contraseña de los usuarios demo, para
@@ -102,6 +103,8 @@ def _register_seed_demo_tickets(app: Flask) -> None:
             result = seed_demo_tickets()
             replies = seed_demo_replies()
             guides = seed_demo_guides()
+            recurring = seed_demo_recurring()
+            times = seed_demo_time()
         except DemoTicketsError as error:
             raise click.ClickException(str(error)) from error
 
@@ -110,7 +113,8 @@ def _register_seed_demo_tickets(app: Flask) -> None:
             f"Actualizados (ya existían): {result.refreshed}. "
             f"Categorías y ubicaciones creadas: {result.catalogs_created}. "
             f"Respuestas predefinidas creadas: {replies}. "
-            f"Guías de categoría puestas: {guides}."
+            f"Guías de categoría puestas: {guides}. "
+            f"Tickets programados creados: {recurring}. Registros de tiempo creados: {times}."
         )
 
         for warning in result.warnings:

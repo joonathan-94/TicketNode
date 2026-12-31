@@ -432,6 +432,33 @@ def capture_technician(cap: Capture, password: str, shots: dict[str, Path]) -> N
     shots["history"] = cap.take(technician, "history")
 
 
+def capture_operations(cap: Capture, password: str, shots: dict[str, Path]) -> None:
+    """La operación (`v2.6.0`): tickets programados, varios a la vez y el tiempo dedicado."""
+    supervisor = cap.login(SUPERVISOR, password)
+    supervisor.goto(f"{cap.base}/recurring-tickets")
+    shots["recurring"] = cap.take(supervisor, "recurring")
+
+    supervisor.goto(f"{cap.base}/tickets")
+
+    for number in range(3):
+        supervisor.locator(".ticket-table input[name=tickets]").nth(number).check()
+
+    supervisor.get_by_role("button", name="Cambiar los marcados").click()
+    shots["bulk"] = cap.take(supervisor, "bulk")
+
+    technician = cap.login(TECHNICIAN, password)
+    technician.goto(f"{cap.base}/tickets/{EXAMPLE_TICKET}/time")
+
+    # Un registro propio, una sola vez, para que se vean «Corregir» y «Anular».
+    if technician.get_by_role("link", name="Corregir").count() == 0:
+        technician.get_by_label("Minutos").fill("45")
+        technician.get_by_label("Qué hiciste").fill("Restituir el permiso de la carpeta compartida")
+        technician.get_by_role("button", name="Anotar").click()
+        technician.goto(f"{cap.base}/tickets/{EXAMPLE_TICKET}/time")
+
+    shots["time"] = cap.take(technician, "time")
+
+
 def capture_runbook(cap: Capture, password: str, shots: dict[str, Path]) -> None:
     technician = cap.login(TECHNICIAN, password)
     technician.goto(f"{cap.base}/knowledge?q=acceso+a+la+red")
@@ -667,6 +694,7 @@ def capture(cap: Capture, args) -> dict[str, Path]:
     capture_technician(cap, args.demo_password, shots)
     capture_assets(cap, args.demo_password, shots)
     capture_runbook(cap, args.demo_password, shots)
+    capture_operations(cap, args.demo_password, shots)
     capture_projects(cap, args.demo_password, shots)
     capture_planning(cap, args.demo_password, shots)
     capture_agile(cap, args.demo_password, shots)
@@ -726,6 +754,9 @@ FRAMED = (
     ("50-hoja-de-ruta-oscuro", "dark_portfolio", "/projects/portfolios/1"),
     ("52-runbook", "runbook", "/knowledge"),
     ("53-textos-de-la-ayuda", "help_texts", "/admin/help"),
+    ("54-tickets-programados", "recurring", "/recurring-tickets"),
+    ("55-cambiar-varios", "bulk", "/tickets/bulk"),
+    ("56-tiempo-dedicado", "time", "/tickets/64/time"),
 )
 
 
