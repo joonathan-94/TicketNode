@@ -1053,6 +1053,7 @@ POST      /tickets/<public_id>/relations/add
 GET POST  /tickets/<public_id>/relations/<relation_id>/remove
 GET POST  /tickets/<public_id>/duplicate
 POST      /tickets/<public_id>/lock/renew
+GET       /tickets/<public_id>/news
 POST      /tickets/<public_id>/lock/release
 GET       /workload
 GET       /workload/weekly

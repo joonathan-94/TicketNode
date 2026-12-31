@@ -90,10 +90,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/ticket-search
+feature/ticket-news
 ```
 
-La tercera entrega de `v2.4.0`: la búsqueda de texto completo y el buscador global (EVO-40; `docs/06`, RN-271 a RN-273; `docs/11`, sección 41.1 unvicies). Una migración y ninguna dependencia. Las respuestas predefinidas (PR #144) y la guía por categoría (PR #145) ya están en `main`, como las mejoras anteriores (PR #143). La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La cuarta entrega de `v2.4.0`: el aviso de novedades en los tickets (EVO-41; `docs/06`, RN-274; `docs/11`, sección 41.1 duovicies). Sin migración ni dependencias. Las respuestas predefinidas (PR #144), la guía por categoría (PR #145) y la búsqueda (PR #146) ya están en `main`. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual
 
@@ -1225,6 +1225,7 @@ POST       /tickets/<public_id>/relations/add
 GET, POST  /tickets/<public_id>/relations/<relation_id>/remove
 GET, POST  /tickets/<public_id>/duplicate
 POST       /tickets/<public_id>/lock/renew
+GET        /tickets/<public_id>/news
 POST       /tickets/<public_id>/lock/release
 GET        /workload
 GET        /workload/weekly
@@ -1468,7 +1469,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-7289 tests (la última pasada entera con `-n 6` fue el 2026-12-31, con 7172 y el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los veinticuatro módulos `test_browser*`; varía con la carga del equipo)
+7295 tests (la última pasada entera con `-n 6` fue el 2026-12-31, con 7172 y el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los veinticuatro módulos `test_browser*`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

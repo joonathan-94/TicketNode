@@ -3828,6 +3828,13 @@ La hoja `static/css/touch.css` reúne lo común a todas las pantallas y distingu
 
 ---
 
+## 41.1 duovicies. Novedades en el ticket (`v2.4.0`)
+
+- **«Hay novedades — Recargar»,** el mismo aviso de los proyectos, fijo bajo la barra superior.
+- **Si hay un comentario a medio escribir,** el aviso dice que recargar lo pierde.
+
+---
+
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)
 
 Una pasada sobre todo el sistema para que se sienta como un producto terminado: serio, sobrio y sutil. Sin fuentes nuevas (se mantiene la del sistema), sin librerías y sin nada externo: HTML, CSS, el Bootstrap que ya estaba y JavaScript propio, todo como mejora progresiva.

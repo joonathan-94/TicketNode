@@ -7,7 +7,7 @@ comentario que no pasa la validación).
 
 from datetime import UTC, datetime
 
-from flask import render_template, request, url_for
+from flask import jsonify, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from ... import settings
@@ -76,6 +76,22 @@ def detail(public_id: str):
     return render_detail(ticket, form, chosen_reply=request.args.get("respuesta", ""))
 
 
+@bp.get("/<public_id>/news")
+@login_required
+def ticket_news(public_id: str):
+    """El último cambio del ticket que esta persona puede ver (EVO-41). Lo consulta
+    `projects/news.js`; no cuenta como actividad (`auth/session.py`)."""
+    ticket = visible_ticket_or_404(public_id)
+    response = jsonify(latest=_latest_event_id(list_ticket_history(ticket, current_actor())))
+    response.headers["Cache-Control"] = "no-store"
+
+    return response
+
+
+def _latest_event_id(events) -> int:
+    return max((event.id for event in events), default=0)
+
+
 def render_detail(ticket, comment_form, chosen_reply=""):
     """Muestra el detalle del ticket. Lo comparten el GET del detalle y el
     envío de un comentario que no pasa la validación (para mostrar los errores
@@ -121,6 +137,8 @@ def render_detail(ticket, comment_form, chosen_reply=""):
         "tickets/detail.html",
         ticket=ticket,
         history=history,
+        # El último evento que se ve: si aparece otro, «Hay novedades» (RN-274).
+        latest_event=_latest_event_id(row["entry"] for row in history),
         history_groups=_history_groups(history),
         is_staff=is_staff,
         is_closed=is_closed,

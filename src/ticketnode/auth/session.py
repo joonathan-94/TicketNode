@@ -36,7 +36,12 @@ def is_sessionless_request() -> bool:
 # pestaña abandonada renovaría la sesión sin parar y el límite de inactividad nunca se
 # aplicaría (RNF-013).
 PASSIVE_ENDPOINTS = frozenset(
-    {"notifications.unread_count", "tasks.project_news", "tasks.task_news"}
+    {
+        "notifications.unread_count",
+        "tasks.project_news",
+        "tasks.task_news",
+        "tickets.ticket_news",
+    }
 )
 
 # Pantalla donde se cambia la contraseña. Un usuario con cambio obligatorio

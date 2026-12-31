@@ -2726,6 +2726,14 @@ La búsqueda no ordenaba por relevancia ni entendía «impresoras», y el buscad
 - **La búsqueda parcial se conserva:** «impres» sigue encontrando «impresora».
 - **Se corrigieron pruebas que la entrega 1 dejó sin actualizar** (menú, Administración y roles de las rutas de respuestas).
 
+### `v2.4.0`, entrega 4: aviso de novedades en los tickets
+
+Dos técnicos con el mismo ticket abierto no se enteraban de lo que hacía el otro. El detalle muestra ahora «Hay novedades — Recargar» (EVO-41; RN-274), sin migración.
+
+- **Se reutiliza el aviso de los proyectos** (`projects/news.js`); su estilo pasó a `layout.css`.
+- **La marca es el último evento visible del historial,** donde ya queda cada comentario, archivo y cambio.
+- **Al recargar se abre la página del ticket,** para no reenviar un comentario rechazado.
+
 ### Ramas y Pull Requests de cada versión
 
 `v2.3.0` se construyó en 7 entregas (PR #134 a #140): las ausencias (PR #134), la carga por semana (PR #135), la salud y los informes (PR #136), los portafolios (PR #137), los documentos y el registro (PR #138), las reglas y las tareas que se repiten (PR #139) y el cierre (PR #140). **Cinco migraciones** (en las entregas 1, 3, 4, 5 y 6) y ninguna dependencia nueva.
