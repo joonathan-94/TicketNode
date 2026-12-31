@@ -8,7 +8,7 @@
 <p align="center">
   <strong>Gestión de tickets de soporte TI en tu propia red: cada solicitud con responsable, plazo e historial, sin nube ni pago por usuario.</strong><br>
   Con activos y proyectos como módulos que completan el trabajo del equipo.<br>
-  Versión 2.3.0 · Python, Flask y PostgreSQL · 7305 pruebas automáticas · Licencia MIT
+  Versión 2.4.0 · Python, Flask y PostgreSQL · 7305 pruebas automáticas · Licencia MIT
 </p>
 
 <p align="center">
@@ -601,7 +601,7 @@ TicketNode es **100 % local o de intranet**, por decisión del proyecto: no env�
 
 Tampoco hace, por ahora: vista previa de PDF, actualizaciones en tiempo real (la campana consulta cada 30 segundos), excepciones manuales de SLA ni impacto y urgencia como campos separados de la prioridad.
 
-Los proyectos están completos: su núcleo (2.0), la planificación (2.1), el trabajo ágil (2.2) y los portafolios, las personas y las reglas (2.3). Lo que sigue vuelve a los tickets, con más productividad, autoservicio y automatización: [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
+Los proyectos están completos: su núcleo (2.0), la planificación (2.1), el trabajo ágil (2.2) y los portafolios, las personas y las reglas (2.3). `v2.4.0` volvió a los tickets con respuestas predefinidas, guías por categoría, búsqueda y buscador global, aviso de novedades, vistas guardadas, atajos e impresión. Lo que sigue es autoservicio y automatización: [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
 
 ---
 

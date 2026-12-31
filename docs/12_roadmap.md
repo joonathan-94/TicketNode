@@ -2172,6 +2172,20 @@ Las dos mediciones son del mismo día y del mismo equipo, una después de la otr
 
 **Cierre de la versión.** `v2.3.0` cumple lo planificado y completa el módulo de proyectos: se sabe quién falta y a quién le cabe más trabajo, cómo va cada proyecto y cómo van juntos los que persiguen lo mismo, dónde quedó escrito lo que se acordó, y TicketNode hace solo lo que un equipo repite. Todo lo previsto para los proyectos (EVO-08, EVO-22 a EVO-29 y EVO-50 a EVO-57) está hecho. Lo siguiente es `v2.4.0`, que vuelve a los tickets. El relato está en `docs/14` (hito `v2.3.0`).
 
+### Productividad de tickets (`v2.4.0`)
+
+| Entrega | Qué deja |
+| --- | --- |
+| 1. Respuestas predefinidas ✓ | Textos comunes que se insertan al comentar (PR #144) |
+| 2. Guía por categoría ✓ | La descripción precargada con lo que conviene contar (PR #145) |
+| 3. Búsqueda ✓ | Texto completo en los tickets y buscador global (PR #146) |
+| 4. Novedades ✓ | El aviso de que otra persona cambió el ticket abierto (PR #147) |
+| 5. Vistas guardadas ✓ | Los filtros del listado con un nombre (PR #148) |
+| 6. Atajos e impresión ✓ | Atajos de teclado y hoja impresa del ticket (PR #149) |
+| 7. Cierre ✓ | Las capturas al día y la versión `2.4.0` (PR #150) |
+
+El cumplimiento del SLA en porcentaje, que era de esta versión, se hizo antes (PR #143). Al cerrar hay 7305 pruebas (la suite completa no se ejecutó), 77 tablas y 57 migraciones; la escala no se volvió a medir.
+
 ### Tiempo real: evaluación posterior al MVP
 
 El MVP no utiliza WebSockets (RNF-095 y ARQ-022): las notificaciones se actualizan por polling cada 30 segundos y al navegar entre páginas. Después de `v1.0.0` conviene evaluar si hace falta empujar eventos al navegador (comentarios, cambios de estado, avisos) y con qué mecanismo:
@@ -2215,7 +2229,7 @@ La regla para el desarrollo de interfaz sigue siendo usar siempre tokens (`docs/
 
 # 33. Próximo paso inmediato
 
-`v0.1.0` a `v2.3.0` están integradas en `main` y etiquetadas:
+`v0.1.0` a `v2.4.0` están integradas en `main` y etiquetadas:
 
 ```text
 main
@@ -2237,6 +2251,7 @@ main
 → v2.1.0 integrado (PR #120 a #128) y etiquetado: la planificación
 → v2.2.0 integrado (PR #129 a #133) y etiquetado: el trabajo ágil
 → v2.3.0 integrado (PR #134 a #140) y etiquetado: portafolios, personas y automatización
+→ v2.4.0 integrado (PR #143 a #150) y etiquetado: la productividad de los tickets
 ```
 
 El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). `v2.0.0`, el núcleo de los proyectos, se hizo en ocho: el análisis y las maquetas (`docs/v200-projects-design`, PR #112), los proyectos con sus personas (`feature/v200-projects`, PR #113), las tareas (`feature/v200-tasks`, PR #114), las vistas Lista y Tablero (`feature/v200-views`, PR #115), «Mis tareas» con los vínculos (`feature/v200-my-tasks`, PR #116), las etiquetas, los campos y la vista Tabla (`feature/v200-fields`, PR #117) y las vistas guardadas, la búsqueda y las acciones masivas (`feature/v200-productivity`, PR #118) y el cierre (`chore/v200-closing`, PR #119). `v2.1.0`, la planificación de los proyectos, empezó con su diseño y un prototipo del Gantt (`docs/v210-gantt-design`, PR #120; sección 32). En cada versión se repite lo que funcionó en las diez fases del MVP:

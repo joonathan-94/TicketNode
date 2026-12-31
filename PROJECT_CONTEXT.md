@@ -54,8 +54,10 @@ Esa evolución futura no debe introducir complejidad prematura en el MVP actual.
 ## Versión estable
 
 ```text
-v2.3.0 — Proyectos IV: portafolio, recursos y automatización
+v2.4.0 — Productividad y reportes de tickets
 ```
+
+La versión `v2.4.0` está implementada y documentada (PR #144 a #150, con las mejoras previas de la PR #143): las respuestas predefinidas, la guía por categoría, la búsqueda de texto completo y el buscador global, el aviso de novedades, las vistas guardadas, los atajos y la hoja impresa de los tickets. La suite completa no se ejecutó al cerrarla: se deja para después de la última PR del plan.
 
 La versión `v2.3.0` está implementada y documentada (PR #134 a #140): las ausencias del personal, su carga por semana, la salud y los informes de los proyectos, los portafolios, los documentos con el registro de riesgos, y las reglas y tareas que se repiten. Como en las dos anteriores, en cada entrega se ejecutaron las pruebas de lo que cambió.
 
@@ -77,7 +79,7 @@ La versión `v1.0.0`, el MVP completo, está:
 - comprobada en dos instalaciones limpias reales siguiendo el README;
 - mergeada en `main` (PR #87 a #96).
 
-Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad`, `v1.0.0`, `v1.1.0 — Tema oscuro`, `v1.2.0 — Activos`, `v2.0.0 — Proyectos I`, `v2.1.0 — Proyectos II`, `v2.2.0 — Proyectos III` y `v2.3.0 — Proyectos IV` están etiquetadas.
+Las versiones `v0.1.0 — Fundación técnica`, `v0.2.0 — Usuarios, autenticación completa y RBAC`, `v0.3.0 — Núcleo de tickets`, `v0.4.0 — Asignación, colaboración y ciclo de vida`, `v0.5.0 — SLA y notificaciones internas`, `v0.6.0 — Dashboards y carga de trabajo`, `v0.7.0 — Administración y base de conocimiento`, `v0.8.0 — Reportes, auditoría y backups`, `v0.9.0 — Calidad visual, responsive y accesibilidad`, `v1.0.0`, `v1.1.0 — Tema oscuro`, `v1.2.0 — Activos`, `v2.0.0 — Proyectos I`, `v2.1.0 — Proyectos II`, `v2.2.0 — Proyectos III`, `v2.3.0 — Proyectos IV` y `v2.4.0 — Productividad y reportes de tickets` están etiquetadas.
 
 ## Rama estable
 
@@ -90,10 +92,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/ticket-shortcuts-print
+chore/v240-closing
 ```
 
-La sexta entrega de `v2.4.0`: los atajos de teclado y la hoja impresa de los tickets (EVO-43 y EVO-49; `docs/06`, RN-276 y RN-277; `docs/11`, sección 41.1 quatervicies). Sin migración ni dependencias. Las cinco anteriores ya están en `main` (PR #144 a #148). Queda el cierre de la versión. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+El cierre de `v2.4.0`: la versión, las 51 capturas y la documentación. Las seis entregas anteriores ya están en `main` (PR #144 a #149).
 
 ## Identidad visual
 
@@ -127,6 +129,7 @@ Cada versión se construyó en entregas pequeñas, con su rama, sus tests y su P
 | `v2.1.0` | Planificación: las dependencias, la programación con vista previa y ruta crítica, un Gantt propio que se ve y se edita, las líneas base, el calendario y las plantillas | 9 | #120 a #128 | 6261 (sin ejecutar la suite completa) |
 | `v2.2.0` | Ágil y software: el backlog y los sprints, su avance y la velocidad del equipo, las versiones con sus notas, los errores escalados desde un ticket y las métricas de flujo | 5 | #129 a #133 | 6521 (sin ejecutar la suite completa) |
 | `v2.3.0` | Portafolio, recursos y automatización: las ausencias, la carga por semana de tickets y tareas, la salud de los proyectos con su panel e informes, los portafolios con su hoja de ruta, los documentos y el registro de riesgos, y las reglas y tareas que se repiten | 7 | #134 a #140 | 7125 (sin ejecutar la suite completa) |
+| `v2.4.0` | Productividad de tickets: respuestas predefinidas, guías por categoría, búsqueda y buscador global, aviso de novedades, vistas guardadas, atajos e impresión | 7 | #144 a #150 | 7305 (sin ejecutar la suite completa) |
 
 Decisiones de las fases que siguen vigentes (cada una con su detalle en `docs/19_referencia_tecnica.md`):
 
@@ -245,13 +248,27 @@ La última parte del módulo de proyectos. El relato está en `docs/14` (hito `v
 | 6. Automatizaciones | Las reglas de un proyecto, de un catálogo cerrado y con una prueba antes de encenderlas, y las tareas que se repiten | #139 |
 | 7. El cierre | Tres fallos entre dos personas corregidos, 51 capturas al día, la escala medida y la versión `2.3.0` | #140 |
 
+## `v2.4.0`, entrega por entrega
+
+La vuelta a los tickets. El relato está en `docs/14` (hito `v2.4.0`) y las reglas, en `docs/06`, RN-265 a RN-277.
+
+| Entrega | Qué dejó | Pull Request |
+| --- | --- | --- |
+| 1. Respuestas predefinidas | `/replies` y su inserción desde el compositor | #144 |
+| 2. Guía por categoría | La descripción precargada según la categoría | #145 |
+| 3. Búsqueda | Texto completo en los tickets y el buscador global `/search` | #146 |
+| 4. Novedades | «Hay novedades — Recargar» en el detalle del ticket | #147 |
+| 5. Vistas guardadas | Los filtros del listado con nombre, también en la barra lateral | #148 |
+| 6. Atajos e impresión | `/`, `n`, `j`, `k`, `?` y la hoja del ticket | #149 |
+| 7. El cierre | 51 capturas al día y la versión `2.4.0` | #150 |
+
 ## Próximo hito
 
 ```text
-v2.4.0 — Productividad y reportes de tickets
+v2.5.0 — Base de conocimiento
 ```
 
-El módulo de proyectos está completo (`v2.0.0` a `v2.3.0`). `v2.4.0` vuelve a los tickets en siete entregas: respuestas predefinidas, plantillas por categoría, el cumplimiento del SLA en porcentaje (ya hecho), la búsqueda de texto completo con un buscador global, el aviso de novedades, las vistas guardadas, y los atajos con la impresión (`docs/12_roadmap.md`, sección 32; alcance en `docs/13`, sección 3). De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
+`v2.4.0` está cerrada. Sigue `v2.5.0` en cuatro entregas: versiones de artículos, guías y runbooks, y ayuda por rol que el Administrador pueda editar (`docs/12_roadmap.md`, sección 32; alcance en `docs/13`). De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
 
 `v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos (hecho, en cinco) y `v2.0.0` a `v2.3.0` el módulo de proyectos (hecho: `v2.0.0` en ocho, `v2.1.0` en nueve, `v2.2.0` en cinco y `v2.3.0` en siete); después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
 
@@ -491,7 +508,7 @@ TicketNode/
 │       ├── static_assets.py
 │       ├── system_actor.py
 │       ├── status_filter.py
-│       ├── version.py         # la versión de TicketNode (2.3.0), que muestra «Estado del sistema»
+│       ├── version.py         # la versión de TicketNode (2.4.0), que muestra «Estado del sistema»
 │       └── worktime.py
 ├── tests/
 │   ├── conftest.py            # fixtures: app, client, make_user, instantáneas de datos de demostración
