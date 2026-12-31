@@ -1196,3 +1196,43 @@
 
     font-size: 0.8125rem;
 }
+
+/* --- Hoja del ticket (RN-277) ------------------------------------------ */
+
+/* En papel queda lo que dice el ticket: sin la navegación, los botones ni los formularios. */
+@media print {
+    .app-sidebar,
+    .app-topbar,
+    .toast-region,
+    .news-region,
+    .breadcrumb,
+    .app-content .btn,
+    .app-content form,
+    .app-content .action-menu,
+    .ticket-header__actions,
+    .ticket-tabs__nav,
+    .composer,
+    .badge-link .bi {
+        display: none !important;
+    }
+
+    .app-content {
+        padding: 0 !important;
+    }
+
+    .app-content .card {
+        border: 1px solid var(--wd-border);
+
+        box-shadow: none;
+    }
+
+    .app-content h1,
+    .app-content h2 {
+        break-after: avoid;
+    }
+
+    .app-content li,
+    .app-content tr {
+        break-inside: avoid;
+    }
+}

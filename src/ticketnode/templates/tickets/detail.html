@@ -109,6 +109,7 @@
 {% endblock %}
 
 {% block scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/common/print.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='js/projects/news.js') }}"></script>
     <script
         type="module"

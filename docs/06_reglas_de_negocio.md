@@ -2839,6 +2839,16 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * Son personales: nadie más las ve ni las cambia. No quedan en el historial ni en la auditoría.
 * Abrir una es abrir su dirección: nunca muestra algo que la persona no pueda ver, y lo que ya no exista se ignora.
 
+## RN-276 — Atajos en los tickets (`v2.4.0`)
+
+* Solo para el personal: `/` buscar, `n` crear un ticket, `j` y `k` moverse por el listado y `?` la ayuda. No actúan al escribir en un campo, con un cuadro abierto ni con Ctrl, Alt o Cmd.
+* Cada persona los desactiva en «Mi cuenta», junto a los de los proyectos, que siguen siendo los de sus vistas (RN-201).
+
+## RN-277 — Hoja impresa de un ticket (`v2.4.0`)
+
+* La puede imprimir quien ve el ticket y lleva solo lo que esa persona ve: descripción, conversación, archivos, historial y resumen, sin la navegación ni los botones, con el tema claro.
+* La del personal incluye las notas internas y los datos internos.
+
 ---
 
 # 24. Auditoría administrativa

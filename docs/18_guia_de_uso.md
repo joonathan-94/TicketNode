@@ -149,6 +149,13 @@ Con un ticket abierto aparece **Hay novedades** cuando otra persona lo comenta o
 
 ---
 
+## Atajos e impresión
+
+- **Atajos** (personal): `?` muestra la lista; `/` busca, `n` crea un ticket, y `j` y `k` recorren el listado. Se desactivan en **Mi cuenta**.
+- **Imprimir un ticket:** botón **Imprimir** en su cabecera. Si la hoja es para el solicitante, ten en cuenta que la del personal incluye las notas internas.
+
+---
+
 ## Buscar
 
 - **El buscador de arriba** encuentra tickets, artículos y, para el personal, tareas y equipos. Escribe un número como `#12` o algunas palabras.

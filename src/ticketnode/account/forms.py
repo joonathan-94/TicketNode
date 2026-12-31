@@ -53,7 +53,7 @@ CONTRAST_OPTIONS = (
 
 
 class ShortcutsForm(FlaskForm):
-    atajos_teclado = BooleanField("Usar atajos de teclado en los proyectos")
+    atajos_teclado = BooleanField("Usar atajos de teclado")
 
 
 def _choice(label: str, options) -> RadioField:

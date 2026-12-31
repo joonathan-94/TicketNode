@@ -3842,6 +3842,13 @@ La hoja `static/css/touch.css` reúne lo común a todas las pantallas y distingu
 
 ---
 
+## 41.1 quatervicies. Atajos e impresión de los tickets (`v2.4.0`)
+
+- **Atajos:** `?` abre su ayuda; en el listado, `j` y `k` mueven el foco entre los tickets.
+- **Imprimir:** botón en la cabecera del ticket. En papel, las tres pestañas van seguidas y siempre con el tema claro.
+
+---
+
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)
 
 Una pasada sobre todo el sistema para que se sienta como un producto terminado: serio, sobrio y sutil. Sin fuentes nuevas (se mantiene la del sistema), sin librerías y sin nada externo: HTML, CSS, el Bootstrap que ya estaba y JavaScript propio, todo como mejora progresiva.

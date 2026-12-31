@@ -29,6 +29,7 @@
                         <td class="ticket-row__main">
                             <a
                                 class="ticket-row__link"
+                                data-row-link
                                 href="{{ url_for('tickets.detail', public_id=ticket.public_id) }}"
                             >
                                 <span class="ticket-row__number">#{{ ticket.public_id }}</span>
@@ -68,6 +69,7 @@
     {% for ticket in pagination.items %}
         <a
             class="card card-body text-decoration-none text-reset ticket-card ticket-row--{{ ticket.prioridad.tono }}"
+            data-row-link
             href="{{ url_for('tickets.detail', public_id=ticket.public_id) }}"
         >
             <span class="d-flex justify-content-between gap-2">

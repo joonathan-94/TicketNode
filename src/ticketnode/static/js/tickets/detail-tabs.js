@@ -80,4 +80,20 @@ if (root) {
 
     open();
     window.addEventListener("hashchange", open);
+
+    // En papel van las tres secciones seguidas, con sus títulos.
+    let shown = null;
+
+    window.addEventListener("beforeprint", () => {
+        shown = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
+        root.classList.remove("is-tabbed");
+        panels.forEach((panel) => {
+            panel.hidden = false;
+        });
+    });
+
+    window.addEventListener("afterprint", () => {
+        root.classList.add("is-tabbed");
+        if (shown) select(shown, { remember: false });
+    });
 }
