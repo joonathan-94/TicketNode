@@ -288,17 +288,13 @@ def test_the_topbar_search_looks_in_every_tab(
 ):
     dashboard = client.get("/dashboard").get_data(as_text=True)
 
-    # El formulario de la barra superior lleva a /tickets, buscando en
-    # todas las pestañas (un ticket cerrado también debe poder encontrarse).
+    # El formulario de la barra superior lleva al buscador, que mira todas las pestañas
+    # (un ticket cerrado también debe poder encontrarse).
     assert re.search(
-        r'<form[^>]*action="/tickets"[^>]*role="search"',
+        r'<form[^>]*action="/search"[^>]*role="search"',
         dashboard,
     )
-    assert re.search(
-        r'name="vista"\s+value="todos"',
-        dashboard,
-    )
-    assert 'placeholder="Buscar ticket por ID o texto..."' in dashboard
+    assert 'placeholder="Buscar por número o palabras..."' in dashboard
 
     response = client.get(f"/tickets?q={mixed['closed']}&vista=todos")
 

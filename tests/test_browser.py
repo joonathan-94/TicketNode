@@ -652,9 +652,9 @@ def test_the_search_opens_from_a_button_on_a_phone(seeded, live_server, browser)
 
     box.fill("wifi")
     box.press("Enter")
-    page.wait_for_url("**/tickets?vista=todos&q=wifi")
+    page.wait_for_url("**/search?q=wifi")
 
-    assert page.locator("h1").inner_text() == "Tickets"
+    assert page.locator("h1").inner_text() == "Buscar"
     assert problems.errors == []
 
 

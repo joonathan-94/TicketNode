@@ -333,6 +333,8 @@ Salieron de revisar el código al planificar la evolución: cada una responde a 
 
 **Dependencias.** Base de conocimiento (`v0.7.0`). **Esfuerzo:** medio. **Versión:** `v2.0.0` en las tareas y `v2.4.0` en los tickets.
 
+**Estado.** Hecha en las tareas (`v2.0.0`) y en los tickets y el buscador global (entrega 3 de `v2.4.0`; `06`, RN-271 a RN-273). Sin índice GIN en `tickets`: la búsqueda admite además partes de palabra y PostgreSQL recorre la tabla igual (57 ms con 20 000 tickets).
+
 ### EVO-41 — Aviso de novedades
 
 **Problema.** Dos técnicos con el mismo ticket abierto: uno comenta y el otro sigue viendo la página vieja. El bloqueo de edición protege la edición, no la lectura.

@@ -7,7 +7,9 @@ from ..help import topics_for
 from ..models import Estado
 from ..reports.charts import flow_chart, percent_delta, time_delta
 from ..security import RoleCode, current_actor, has_any_role
+from ..tickets.queries import MAX_SEARCH_LENGTH
 from . import bp
+from .global_search import search_everything
 
 
 @bp.get("/")
@@ -52,6 +54,23 @@ def dashboard():
                 else None
             ),
         },
+    )
+
+
+@bp.get("/search")
+@login_required
+def search_page():
+    """Lo que encuentra el buscador superior, agrupado (EVO-40)."""
+    user = current_actor()
+    query = request.args.get("q", "").strip()[:MAX_SEARCH_LENGTH]
+    groups = search_everything(user, query) if query else {}
+
+    return render_template(
+        "main/search.html",
+        query=query,
+        query_max=MAX_SEARCH_LENGTH,
+        groups=groups,
+        found=any(group.total for group in groups.values()),
     )
 
 

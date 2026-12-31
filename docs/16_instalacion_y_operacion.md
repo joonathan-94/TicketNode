@@ -761,6 +761,7 @@ GET POST  /login
 POST      /logout
 GET       /dashboard
 GET       /help
+GET       /search
 GET POST  /account
 GET POST  /account/password
 POST      /account/theme

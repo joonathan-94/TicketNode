@@ -4,6 +4,7 @@ from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    Computed,
     DateTime,
     ForeignKey,
     Identity,
@@ -17,9 +18,11 @@ from sqlalchemy import (
     text,
     true,
 )
+from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..extensions import db
+from ..search import indexed_text_sql
 
 # Secuencia de PostgreSQL que genera el identificador público. Es segura ante
 # concurrencia: dos tickets creados a la vez nunca reciben el mismo número.
@@ -135,6 +138,18 @@ class Ticket(db.Model):
     resolucion: Mapped[str | None] = mapped_column(
         Text,
         nullable=True,
+    )
+
+    # Solo para buscar (RN-271): la calcula la base de datos y no se carga al leer un ticket.
+    vector_busqueda: Mapped[str] = mapped_column(
+        TSVECTOR,
+        Computed(
+            f"{indexed_text_sql('titulo', 'A')} || "
+            + f"{indexed_text_sql('descripcion', 'B')} || "
+            + indexed_text_sql("coalesce(resolucion, '')", "C"),
+            persisted=True,
+        ),
+        deferred=True,
     )
 
     fecha_creacion: Mapped[datetime] = mapped_column(

@@ -28,6 +28,8 @@ from ..queries import (
     DEFAULT_TAB,
     MAX_SEARCH_LENGTH,
     SORT_LABELS,
+    SORT_RELEVANCE,
+    SORT_RELEVANCE_LABEL,
     SORT_SLA,
     SORT_SLA_LABEL,
     TAB_CLOSED,
@@ -77,7 +79,7 @@ def list_tickets_page():
 
     # Lo que deben conservar los enlaces (pestañas, páginas, limpiar...).
     filter_params = listing_params(filters) | {
-        "orden": None if sort == DEFAULT_SORT else sort
+        "orden": None if sort == listing.default_sort else sort
     }
 
     return render_template(
@@ -86,6 +88,7 @@ def list_tickets_page():
         counts=count_tickets_by_tab(current_user, filters, now),
         tab=tab,
         sort=sort,
+        default_sort=listing.default_sort,
         sort_labels=listing.sort_labels,
         sla_labels=SLA_FILTER_LABELS,
         slas=slas,
@@ -142,6 +145,7 @@ class _ListingRequest:
     tab: str
     sort: str
     sort_labels: dict
+    default_sort: str
 
 
 def _read_listing() -> _ListingRequest:
@@ -163,16 +167,21 @@ def _read_listing() -> _ListingRequest:
         tab = DEFAULT_TAB
 
     sort_labels = dict(SORT_LABELS)
+    default_sort = DEFAULT_SORT
+
+    if filters.query_text:
+        sort_labels = {SORT_RELEVANCE: SORT_RELEVANCE_LABEL} | sort_labels
+        default_sort = SORT_RELEVANCE
 
     if is_staff and sla_periods.sla_enabled():
         sort_labels[SORT_SLA] = SORT_SLA_LABEL
 
-    sort = request.args.get("orden", DEFAULT_SORT)
+    sort = request.args.get("orden")
 
     if sort not in sort_labels:
-        sort = DEFAULT_SORT
+        sort = default_sort
 
-    return _ListingRequest(is_staff, options, filters, tab, sort, sort_labels)
+    return _ListingRequest(is_staff, options, filters, tab, sort, sort_labels, default_sort)
 
 
 @bp.get("/export")

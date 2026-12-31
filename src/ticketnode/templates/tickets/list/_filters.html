@@ -150,7 +150,8 @@
             >
                 {% for key, label in sort_labels.items() %}
                     <option
-                        value="{{ key }}"
+                        {# El de por defecto va vacío: al buscar, pasa a ser «Más relevantes». #}
+                        value="{{ '' if key == default_sort else key }}"
                         {% if key == sort %}selected{% endif %}
                     >
                         {{ label }}

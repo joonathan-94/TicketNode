@@ -153,7 +153,7 @@ def task_conditions(filters: TaskFilters, today: date) -> list:
     if filters.text:
         # «T-12» o «12» encuentra la tarea por su número.
         number = parse_int(filters.text.upper().removeprefix("T-"))
-        matches = [_text_condition(filters.text)]
+        matches = [text_condition(filters.text)]
 
         if number is not None:
             matches.append(Tarea.public_id == number)
@@ -203,7 +203,7 @@ def task_conditions(filters: TaskFilters, today: date) -> list:
     return found + [condition for condition, _shown in filters.custom.values()]
 
 
-def _text_condition(text: str):
+def text_condition(text: str):
     """Las palabras en el título, la descripción o un comentario, en cualquiera de sus formas
     («impresoras» encuentra «impresora»), o una parte del título tal como se escribió."""
     query = text_search_query(text)

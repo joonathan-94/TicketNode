@@ -3820,6 +3820,14 @@ La hoja `static/css/touch.css` reúne lo común a todas las pantallas y distingu
 
 ---
 
+## 41.1 unvicies. Búsqueda (`v2.4.0`)
+
+- **Arriba,** el buscador lleva a `/search`; en el celular se abre desde su botón.
+- **Resultados** en una tarjeta por grupo, con cuántos hay. Si no caben, «Ver los N» abre el listado de ese módulo; las tareas, que no tienen uno común, muestran hasta 10.
+- **En el listado de tickets,** al buscar aparece el orden «Más relevantes».
+
+---
+
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)
 
 Una pasada sobre todo el sistema para que se sienta como un producto terminado: serio, sobrio y sutil. Sin fuentes nuevas (se mantiene la del sistema), sin librerías y sin nada externo: HTML, CSS, el Bootstrap que ya estaba y JavaScript propio, todo como mejora progresiva.

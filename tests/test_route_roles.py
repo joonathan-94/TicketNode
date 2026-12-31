@@ -38,6 +38,7 @@ PUBLIC = {"static", "system.health", "auth.login", "main.index"}
 # Con sesión y sin más condición de rol: cada una filtra lo que ve con su consulta.
 AUTHENTICATED = {
     "account.change_password",
+    "main.search_page",
     "account.index",
     "account.shortcuts",
     "account.theme",
@@ -63,6 +64,7 @@ ROLES_BY_AREA = {
     "sla": {frozenset({ADMIN})},
     "groups": {frozenset({ADMIN}), SUPERVISION},
     "reassignment": {SUPERVISION},
+    "replies": {SUPERVISION},
     "workload": {STAFF},
     "reports": {STAFF, SUPERVISION},
     "knowledge": {STAFF},

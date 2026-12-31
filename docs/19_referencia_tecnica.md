@@ -1239,6 +1239,10 @@ Reglas en `docs/06` (RN-195 a RN-197) y tablas en `docs/09` (13 ter.2 y 13 ter.4
 
 `canned_replies/` (`v2.4.0`, `/replies`, tabla `respuestas_predefinidas`). Solo Supervisor y Administrador las gestionan. `filled_replies(ticket)` entrega las activas con `{ticket}` y `{solicitante}` sustituidos; `render_detail` solo las pide para el personal con el compositor a la vista. `static/js/tickets/canned-replies.js` inserta el texto en el editor; sin él, `?respuesta=<id>` lo precarga.
 
+### Búsqueda
+
+`tickets.vector_busqueda` (`v2.4.0`) es una columna generada, como las de artículos y tareas (`search.py`). `tickets/queries.py` la combina con la búsqueda parcial y ordena con `SORT_RELEVANCE` (por defecto al buscar). `GET /search` (`main/global_search.py`) reúne la consulta de cada módulo: `list_tickets`, `search_articles`, las tareas de `visible_projects_condition` y `list_assets`.
+
 ### Guía por categoría
 
 `categorias.plantilla_descripcion` (`v2.4.0`). `GET, POST /tickets/new` entrega las guías de las categorías ofrecidas a `TicketForm` (que rechaza una sin completar) y a la plantilla. `static/js/tickets/category-guide.js` precarga la descripción; sin él, se consultan en un `<details>`.

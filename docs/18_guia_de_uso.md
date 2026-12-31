@@ -136,6 +136,13 @@ El personal tiene la opción **Ausencias** del menú (`/absences`): quién no es
 
 ---
 
+## Buscar
+
+- **El buscador de arriba** encuentra tickets, artículos y, para el personal, tareas y equipos. Escribe un número como `#12` o algunas palabras.
+- **En Tickets,** al buscar, los resultados salen del más relevante al menos; se puede cambiar en **Ordenar por**.
+
+---
+
 ## La guía de cada categoría
 
 - **Al crear un ticket,** algunas categorías escriben unas preguntas en la descripción: respóndelas debajo de cada una. Si ya habías escrito algo, las preguntas aparecen aparte.

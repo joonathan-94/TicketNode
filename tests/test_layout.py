@@ -100,6 +100,7 @@ def test_a_supervisor_also_sees_the_groups_they_manage():
         "Reportes",
         "Notificaciones",
         "Grupos",
+        "Respuestas",
     ]
 
 
@@ -451,6 +452,7 @@ def test_hub_links_only_the_implemented_sections(
         "Prioridades",
         "Ubicaciones",
         "Motivos de espera",
+        "Respuestas predefinidas",
         "Estados y transiciones",
         "Comentarios y edición",
         "Creación de tickets",
