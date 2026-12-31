@@ -93,6 +93,12 @@ TOPICS = (
             ),
             Tip("funnel", "Más filtros", "Ahí están la categoría, la ubicación y las fechas. Se combinan entre sí."),
             Tip("bookmark", "Guarda la dirección", "Los filtros quedan en ella: guárdala en tus marcadores."),
+            Tip(
+                "bookmark-plus",
+                "Vistas guardadas",
+                "En «Vistas» guardas estos filtros con un nombre; quedan también en el menú.",
+                STAFF_ROLES,
+            ),
             Tip("filetype-xlsx", "Descárgalo", "CSV y Excel entregan lo mismo que ves, con tus filtros."),
         ),
         states=True,

@@ -2734,6 +2734,14 @@ Dos técnicos con el mismo ticket abierto no se enteraban de lo que hacía el ot
 - **La marca es el último evento visible del historial,** donde ya queda cada comentario, archivo y cambio.
 - **Al recargar se abre la página del ticket,** para no reenviar un comentario rechazado.
 
+### `v2.4.0`, entrega 5: vistas guardadas de tickets
+
+El personal repetía cada día los mismos filtros. Ahora los guarda con un nombre y los abre desde el listado o la barra lateral (EVO-42; RN-275), con la migración `allow_saving_ticket_views`.
+
+- **La tabla es la de las vistas de proyectos,** con el proyecto opcional.
+- **La dirección lleva la vista en `guardada`,** porque `vista` ya es la pestaña.
+- **La barra lateral agrega una consulta** por página para el personal.
+
 ### Ramas y Pull Requests de cada versión
 
 `v2.3.0` se construyó en 7 entregas (PR #134 a #140): las ausencias (PR #134), la carga por semana (PR #135), la salud y los informes (PR #136), los portafolios (PR #137), los documentos y el registro (PR #138), las reglas y las tareas que se repiten (PR #139) y el cierre (PR #140). **Cinco migraciones** (en las entregas 1, 3, 4, 5 y 6) y ninguna dependencia nueva.

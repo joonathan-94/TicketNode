@@ -67,6 +67,7 @@ ROLES_BY_AREA = {
     "replies": {SUPERVISION},
     "workload": {STAFF},
     "reports": {STAFF, SUPERVISION},
+    "ticket_views": {STAFF},
     "knowledge": {STAFF},
     # Dar de baja y reactivar, solo Supervisión.
     "assets": {STAFF, SUPERVISION},

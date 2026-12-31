@@ -22,6 +22,7 @@
         if is_staff
         else 'Consulta el estado de tus solicitudes.',
     ) %}
+        {% if saved_views %}{% include "tickets/list/_saved_views.html" %}{% endif %}
         {% if pagination.total %}
             {{ export_buttons('tickets.export_tickets', export_params) }}
         {% endif %}

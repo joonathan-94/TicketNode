@@ -142,6 +142,13 @@ Con un ticket abierto aparece **Hay novedades** cuando otra persona lo comenta o
 
 ---
 
+## Vistas guardadas de tickets
+
+- **Para guardar una:** filtra el listado, abre **Vistas** y pulsa **Guardar como vista nueva**.
+- **Para abrirla:** desde **Vistas** o desde el menú lateral, bajo **Tickets**. Solo tú ves las tuyas.
+
+---
+
 ## Buscar
 
 - **El buscador de arriba** encuentra tickets, artículos y, para el personal, tareas y equipos. Escribe un número como `#12` o algunas palabras.

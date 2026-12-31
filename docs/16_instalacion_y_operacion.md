@@ -1054,6 +1054,10 @@ GET POST  /tickets/<public_id>/relations/<relation_id>/remove
 GET POST  /tickets/<public_id>/duplicate
 POST      /tickets/<public_id>/lock/renew
 GET       /tickets/<public_id>/news
+GET, POST /tickets/views/new
+GET, POST /tickets/views/<view_id>/edit
+POST      /tickets/views/<view_id>/update
+GET, POST /tickets/views/<view_id>/delete
 POST      /tickets/<public_id>/lock/release
 GET       /workload
 GET       /workload/weekly

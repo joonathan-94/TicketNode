@@ -1239,6 +1239,10 @@ Reglas en `docs/06` (RN-195 a RN-197) y tablas en `docs/09` (13 ter.2 y 13 ter.4
 
 `canned_replies/` (`v2.4.0`, `/replies`, tabla `respuestas_predefinidas`). Solo Supervisor y Administrador las gestionan. `filled_replies(ticket)` entrega las activas con `{ticket}` y `{solicitante}` sustituidos; `render_detail` solo las pide para el personal con el compositor a la vista. `static/js/tickets/canned-replies.js` inserta el texto en el editor; sin él, `?respuesta=<id>` lo precarga.
 
+### Vistas guardadas de tickets
+
+`tickets/saved_views.py` y el blueprint `ticket_views` (`tickets/view_routes.py`, solo el personal). Comparten `vistas_guardadas` con los proyectos. Los filtros se leen de la dirección con `read_listing`, la misma función del listado. `navigation.py` las pone en la barra lateral.
+
 ### Novedades del ticket
 
 `GET /tickets/<n>/news` (`v2.4.0`, pasiva en `auth/session.py`) devuelve el id del último evento de `list_ticket_history` para quien pregunta. `static/js/projects/news.js` lo compara cada 30 segundos con el de la página.

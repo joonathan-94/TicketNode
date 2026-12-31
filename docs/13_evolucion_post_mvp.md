@@ -353,6 +353,8 @@ Salieron de revisar el código al planificar la evolución: cada una responde a 
 
 **Dependencias.** Listado de tickets (`v0.3.0`). **Esfuerzo:** bajo a medio. **Versión:** `v2.0.0` en las tareas y `v2.4.0` en los tickets.
 
+**Estado.** Hecha en las tareas (`v2.0.0`) y en los tickets (entrega 5 de `v2.4.0`; `06`, RN-275).
+
 ### EVO-43 — Atajos de teclado
 
 **Problema.** El personal trabaja mucho volumen al día solo con el ratón.

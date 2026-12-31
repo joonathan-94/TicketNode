@@ -1246,3 +1246,46 @@ a.hub-card:focus-visible {
 .news-notice[hidden] {
     display: none;
 }
+
+/* --- Vistas guardadas de tickets, bajo «Tickets» ----------------------------- */
+
+.sidebar-views {
+    margin: 2px 0 4px;
+    padding: 0 0 0 44px;
+
+    list-style: none;
+}
+
+.sidebar-views__link {
+    display: block;
+    overflow: hidden;
+    padding: 4px 8px;
+
+    border-radius: var(--wd-radius-sm);
+
+    color: inherit;
+    opacity: 0.85;
+
+    font-size: 0.8125rem;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar-views__link:hover,
+.sidebar-views__link:focus-visible {
+    opacity: 1;
+
+    text-decoration: underline;
+}
+
+.sidebar-views__link:focus-visible {
+    outline: 2px solid var(--wd-sidebar-focus);
+    outline-offset: 2px;
+}
+
+@media (min-width: 992px) {
+    .sidebar-collapsed .sidebar-views {
+        display: none;
+    }
+}
