@@ -91,6 +91,7 @@ def assign_technician(
     technician_id: int,
     *,
     actor: User,
+    notify: bool = True,
 ) -> TicketTechnician:
     """Asigna un técnico al ticket.
 
@@ -128,7 +129,8 @@ def assign_technician(
         from_state_code="NUEVO",
     )
 
-    notify_assignment(ticket, actor, technician)
+    if notify:
+        notify_assignment(ticket, actor, technician)
 
     return assignment
 

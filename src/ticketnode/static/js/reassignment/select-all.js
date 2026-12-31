@@ -4,6 +4,8 @@
 const toggle = document.querySelector("[data-select-all]");
 
 if (toggle) {
+    toggle.hidden = false;
+
     const boxes = () => document.querySelectorAll('input[name="tickets"]');
 
     const refresh = () => {

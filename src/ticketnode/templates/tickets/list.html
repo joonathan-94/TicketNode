@@ -52,9 +52,24 @@
     </p>
 
     {% if pagination.items %}
+        {% if can_change_many %}
+            <form class="mb-2" id="bulk-tickets" method="post" action="{{ url_for('tickets.bulk_review') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-secondary btn-sm" type="submit">
+                    <i class="bi bi-ui-checks me-1" aria-hidden="true"></i>
+                    Cambiar los marcados
+                </button>
+            </form>
+        {% endif %}
         {% include "tickets/list/_results.html" %}
         {% include "tickets/list/_pagination.html" %}
     {% else %}
         {% include "tickets/list/_empty.html" %}
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+    {% if can_change_many %}
+        <script type="module" src="{{ url_for('static', filename='js/reassignment/select-all.js') }}"></script>
     {% endif %}
 {% endblock %}

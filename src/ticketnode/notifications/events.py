@@ -166,6 +166,25 @@ def notify_assignment(ticket: Ticket, actor: User, technician: User) -> None:
         message=f"Se te asignó el ticket {_label(ticket)}.",
         ticket=ticket,
     )
+    _notify_has_technician(ticket, actor, technician)
+
+
+def notify_bulk_assignment(actor: User, technician: User, tickets: list[Ticket]) -> None:
+    """Un solo aviso al técnico con cuántos recibió; a cada solicitante, el de su ticket."""
+    _send(
+        Audience.TECNICOS,
+        E.TICKET_ASIGNADO,
+        _others([technician], actor),
+        title="Tickets asignados",
+        message=f"Se te asignaron {_count(tickets)}.",
+        ticket=tickets[0] if len(tickets) == 1 else None,
+    )
+
+    for ticket in tickets:
+        _notify_has_technician(ticket, actor, technician)
+
+
+def _notify_has_technician(ticket: Ticket, actor: User, technician: User) -> None:
     _send(
         Audience.SOLICITANTES,
         E.TICKET_ASIGNADO,

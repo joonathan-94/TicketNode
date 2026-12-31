@@ -2930,6 +2930,12 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * En el historial lo crea el **Sistema**; como autor queda quien lo programó. No tiene solicitantes.
 * No falla por un catálogo desactivado después: usa «Sin clasificar» o la prioridad Media, y omite la ubicación y el grupo.
 
+## RN-291 — Acciones masivas en el listado (`v2.6.0`)
+
+* El Supervisor y el Administrador marcan tickets del listado y les asignan un grupo, les añaden un técnico o les cambian la prioridad (con motivo), hasta 100 a la vez.
+* Cada ticket se procesa por separado: el cerrado, el que otra persona está editando (para grupo y prioridad) o el que ya estaba así se omite y se muestra por qué.
+* El técnico recibe un solo aviso; los solicitantes, el de su ticket. Queda una entrada de auditoría por operación y el historial de cada ticket.
+
 ---
 
 # 24. Auditoría administrativa
