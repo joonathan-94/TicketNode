@@ -3803,6 +3803,15 @@ La hoja `static/css/touch.css` reúne lo común a todas las pantallas y distingu
 
 ---
 
+## 41.1 novodecies. Respuestas predefinidas (`v2.4.0`)
+
+- **Gestión** (`/replies`): una lista como la de los catálogos, con título, inicio del texto y estado. El Supervisor llega desde el menú y el Administrador, desde Administración.
+- **En el ticket:** el botón «Respuestas» del compositor abre la lista, con buscador por título (sin distinguir tildes). Elegir una escribe su texto donde está el cursor; Enter en el buscador elige la primera y no publica.
+- **En el celular** la lista sube desde abajo.
+- **Sin JavaScript** cada respuesta es un enlace que vuelve con su texto en el editor.
+
+---
+
 ## 41.2. Rediseño de `v0.9.0` (entrega 6)
 
 Una pasada sobre todo el sistema para que se sienta como un producto terminado: serio, sobrio y sutil. Sin fuentes nuevas (se mantiene la del sistema), sin librerías y sin nada externo: HTML, CSS, el Bootstrap que ya estaba y JavaScript propio, todo como mejora progresiva.

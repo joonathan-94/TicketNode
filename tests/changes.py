@@ -33,6 +33,7 @@ FOLDERS: dict[str, tuple[str, ...]] = {
     "audit": ("platform",),
     "auth": ("auth",),
     "backups": ("backups",),
+    "canned_replies": ("catalogs",),
     "catalogs": ("catalogs",),
     "cli": ("platform", "seeds"),
     "dashboard": ("dashboards",),
@@ -43,6 +44,7 @@ FOLDERS: dict[str, tuple[str, ...]] = {
     "notifications": ("notifications",),
     "projects": ("projects",),
     "reassignment": ("tickets",),
+    "replies": ("catalogs",),
     "reports": ("reports",),
     "seeds": ("seeds",),
     "sla": ("sla",),
@@ -78,6 +80,7 @@ MODELS: dict[str, tuple[str, ...]] = {
     "notificacion": ("notifications",),
     "periodo_sla": ("sla",),
     "politica_sla": ("sla",),
+    "respuesta_predefinida": ("catalogs",),
     "calendario_laboral": ("sla",),
 } | dict.fromkeys(_PROJECT_MODELS, ("projects",))
 # Las hojas de estilo que empiezan así son de esas pantallas; las demás, de toda la aplicación.

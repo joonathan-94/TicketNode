@@ -17,6 +17,7 @@ from ..seeds import (
     seed_demo_users,
     seed_roles,
 )
+from ..seeds.demo_replies import seed_demo_replies
 
 # Variable de entorno opcional con la contraseña de los usuarios demo, para
 # ejecutar `seed-demo` sin interacción. Nunca se guarda ni se muestra.
@@ -98,13 +99,15 @@ def _register_seed_demo_tickets(app: Flask) -> None:
 
         try:
             result = seed_demo_tickets()
+            replies = seed_demo_replies()
         except DemoTicketsError as error:
             raise click.ClickException(str(error)) from error
 
         click.echo(
             f"Tickets demo creados: {result.created}. "
             f"Actualizados (ya existían): {result.refreshed}. "
-            f"Categorías y ubicaciones creadas: {result.catalogs_created}."
+            f"Categorías y ubicaciones creadas: {result.catalogs_created}. "
+            f"Respuestas predefinidas creadas: {replies}."
         )
 
         for warning in result.warnings:

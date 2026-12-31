@@ -136,6 +136,12 @@ El personal tiene la opción **Ausencias** del menú (`/absences`): quién no es
 
 ---
 
+## Las respuestas predefinidas
+
+- **Para usar una:** en el comentario de un ticket pulsa **Respuestas**, busca por título y elígela. El texto se escribe en el cuadro: revísalo y publica.
+- **Para crearlas** (Supervisor y Administrador): **Respuestas** en el menú, o **Administración → Respuestas predefinidas**. `{solicitante}` y `{ticket}` se completan solos.
+- **Para retirar una,** desactívala: deja de ofrecerse y lo publicado no cambia.
+
 ## Los reportes
 
 El personal tiene la opción **Reportes** del menú (`/reports`), con tres pestañas. Un Solicitante no tiene acceso (error 403).

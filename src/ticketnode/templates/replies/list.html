@@ -1,0 +1,74 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb, active_badge, empty_state %}
+
+{% block title %}Respuestas predefinidas{% endblock %}
+
+{% block content %}
+    {% if current_user.rol.codigo == "ADMINISTRADOR" %}
+        {{ breadcrumb([("Administración", url_for('admin.index')), ("Respuestas predefinidas", None)]) }}
+    {% endif %}
+
+    {% call page_header("Respuestas predefinidas", "Textos que el equipo inserta en un comentario y revisa antes de publicar.") %}
+        <a class="btn btn-primary" href="{{ url_for('replies.new') }}">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+            Nueva respuesta
+        </a>
+    {% endcall %}
+
+    <form class="card card-body mb-3" method="get" action="{{ url_for('replies.list_page') }}">
+        <div class="row g-3 align-items-end">
+            <div class="col-sm-6 col-md-4">
+                <label class="form-label" for="estado">Estado</label>
+                <select class="form-select" id="estado" name="estado">
+                    <option value="">Todas</option>
+                    <option value="activo" {% if status == 'activo' %}selected{% endif %}>Activas</option>
+                    <option value="inactivo" {% if status == 'inactivo' %}selected{% endif %}>Inactivas</option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-4 d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Filtrar</button>
+                <a class="btn btn-link" href="{{ url_for('replies.list_page') }}">Limpiar</a>
+            </div>
+        </div>
+    </form>
+
+    <p class="small text-secondary mb-2" aria-live="polite">
+        {{ replies|length }} {{ 'resultado' if replies|length == 1 else 'resultados' }}
+    </p>
+
+    {% if replies %}
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-stack table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Título</th>
+                            <th scope="col">Texto</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reply in replies %}
+                            <tr>
+                                <td><span class="fw-semibold">{{ reply.titulo }}</span></td>
+                                <td><span class="text-secondary">{{ reply.texto|truncate(120) }}</span></td>
+                                <td>{{ active_badge(reply) }}</td>
+                                <td class="text-end text-nowrap">
+                                    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('replies.edit', reply_id=reply.id) }}">Editar</a>
+                                    {% if reply.activo %}
+                                        <a class="btn btn-sm btn-outline-danger ms-1" href="{{ url_for('replies.deactivate', reply_id=reply.id) }}" data-confirm-modal>Desactivar</a>
+                                    {% else %}
+                                        <a class="btn btn-sm btn-outline-primary ms-1" href="{{ url_for('replies.activate', reply_id=reply.id) }}" data-confirm-modal>Reactivar</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        {{ empty_state("No hay respuestas en esta vista.", icon="chat-square-text", boxed=True) }}
+    {% endif %}
+{% endblock %}

@@ -1008,6 +1008,11 @@ GET       /tickets/<id>/project-tasks/new
 GET POST  /tickets/<id>/bugs/new
 GET POST  /tickets/<id>/project-tasks/<link_id>/remove
 GET POST  /tickets/<id>/lock/revoke
+GET       /replies
+GET POST  /replies/new
+GET POST  /replies/<id>/edit
+GET POST  /replies/<id>/deactivate
+GET POST  /replies/<id>/activate
 GET       /groups
 GET POST  /groups/new
 GET       /groups/<id>

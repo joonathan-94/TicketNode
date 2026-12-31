@@ -76,6 +76,12 @@ HUB_SECTIONS = (
                 endpoint="catalogs.wait_reasons_list",
             ),
             HubCard(
+                title="Respuestas predefinidas",
+                description="Textos que el equipo inserta al comentar.",
+                icon="chat-square-text",
+                endpoint="replies.list_page",
+            ),
+            HubCard(
                 title="Estados y transiciones",
                 description="Nombres y transiciones del flujo.",
                 icon="diagram-2",

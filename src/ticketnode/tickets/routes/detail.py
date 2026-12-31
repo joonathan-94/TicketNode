@@ -7,11 +7,12 @@ comentario que no pasa la validación).
 
 from datetime import UTC, datetime
 
-from flask import render_template, url_for
+from flask import render_template, request, url_for
 from flask_login import current_user, login_required
 
 from ... import settings
 from ...attached_files import shown_file
+from ...canned_replies.service import filled_replies
 from ...catalogs.service import list_priorities
 from ...configuration import value_of
 from ...formatting import local_day
@@ -69,10 +70,13 @@ from .common import my_assignment, ticket_is_closed, visible_ticket_or_404
 @bp.get("/<public_id>")
 @login_required
 def detail(public_id: str):
-    return render_detail(visible_ticket_or_404(public_id), CommentForm())
+    ticket = visible_ticket_or_404(public_id)
+    form = CommentForm()
+
+    return render_detail(ticket, form, chosen_reply=request.args.get("respuesta", ""))
 
 
-def render_detail(ticket, comment_form):
+def render_detail(ticket, comment_form, chosen_reply=""):
     """Muestra el detalle del ticket. Lo comparten el GET del detalle y el
     envío de un comentario que no pasa la validación (para mostrar los errores
     sin perder lo escrito).
@@ -104,6 +108,14 @@ def render_detail(ticket, comment_form):
     show_tasks = can_manage_ticket_tasks(current_user) and value_of(settings.PROJECTS_ENABLED)
     project_links = tasks_of_ticket(ticket, current_user) if show_tasks else []
     can_resolve = ticket.estado.codigo not in (RESOLVED_STATE, CLOSED_STATE)
+    show_composer = can_comment_publicly(current_user, ticket) and not is_closed
+    # Las respuestas predefinidas son solo del personal: al Solicitante no le llegan.
+    replies = filled_replies(ticket) if is_staff and show_composer else []
+
+    # Sin JavaScript, elegir una es un enlace que vuelve con su texto ya en el editor.
+    for reply in replies:
+        if str(reply["id"]) == chosen_reply:
+            comment_form.contenido.data = reply["text"]
 
     return render_template(
         "tickets/detail.html",
@@ -145,7 +157,8 @@ def render_detail(ticket, comment_form):
         KIND_DUPLICATE_OF=KIND_DUPLICATE_OF,
         KIND_PRINCIPAL_OF=KIND_PRINCIPAL_OF,
         comment_form=comment_form,
-        show_composer=can_comment_publicly(current_user, ticket) and not is_closed,
+        show_composer=show_composer,
+        replies=replies,
         can_write_note=can_write_internal_note(current_user),
         max_comment=MAX_COMMENT_LENGTH,
         # El SLA es solo del personal: el Solicitante no recibe ni la consulta.

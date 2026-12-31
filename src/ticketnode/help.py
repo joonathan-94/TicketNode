@@ -355,6 +355,19 @@ TOPICS = (
         SUPERVISION,
     ),
     Topic(
+        "respuestas",
+        "Respuestas predefinidas",
+        "chat-square-text",
+        "Los textos que el equipo inserta al comentar un ticket.",
+        ("replies.",),
+        (
+            Tip("braces", "Dos marcadores", "{solicitante} se cambia por su nombre y {ticket}, por el número."),
+            Tip("pencil", "Se revisan antes de enviar", "Elegir una solo copia su texto: nada se publica solo."),
+            Tip("slash-circle", "Desactiva lo que ya no sirve", "Deja de ofrecerse; los comentarios publicados no cambian."),
+        ),
+        SUPERVISION,
+    ),
+    Topic(
         "administracion",
         "Administración",
         "gear",

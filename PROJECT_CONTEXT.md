@@ -90,10 +90,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/motion-polish
+feature/canned-responses
 ```
 
-Las transiciones de la interfaz: el cambio de tema, lo que se cierra y las tarjetas que cambian de lugar, el logo del inicio de sesión y el Gantt (`docs/11`, sección 33), la ayuda de cada pantalla (`docs/11`, sección 41.1 quindecies) y los dashboards y reportes: tres reportes (tickets, activos y proyectos), el último mes en el dashboard y archivos de Excel con portada y gráficos (`docs/11`, sección 41.1 sexdecies; `docs/06`, RN-258 a RN-263), y la lectura cómoda: el tema claro con menos brillo, el tamaño del texto y el contraste alto (`docs/11`, sección 41.1 septendecies; `docs/06`, RN-264), y el celular: filtros plegados, ventanas que suben desde abajo, gestos y zonas de toque (`docs/11`, sección 41.1 octodecies). Una migración y ninguna dependencia. El cambio de nombre ya está en `main` (PR #141 y #142). Lo siguiente es `v2.4.0`. La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La primera entrega de `v2.4.0`: las respuestas predefinidas (EVO-36; `docs/06`, RN-265 a RN-268; `docs/11`, sección 41.1 novodecies). Una migración y ninguna dependencia. Las mejoras anteriores (animaciones, ayuda, reportes, lectura cómoda y celular) ya están en `main` (PR #143). La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual
 
@@ -373,6 +373,7 @@ Cada área es un paquete de `src/ticketnode/` con sus rutas, formularios y servi
 | `sla` | Calendario laboral, políticas por prioridad, períodos y su evaluación en Python y en SQL |
 | `notifications` | Avisos internos, su catálogo configurable y la campana |
 | `dashboard`, `workload`, `reassignment`, `reports` | Dashboards por rol, carga de trabajo, reasignación masiva y los reportes de tickets, activos y proyectos |
+| `canned_replies` | Respuestas predefinidas: su gestión y sus marcadores (`v2.4.0`) |
 | `absences` | Ausencias del personal: registrar, corregir y anular, con el motivo reservado (`v2.3.0`) |
 | `assets` | Activos tecnológicos: ficha, asignación con historial, baja y ciclo de vida (`v1.2.0`) |
 | `imports` | El importador CSV común; cada área declara sus columnas (`v1.2.0`) |
@@ -408,6 +409,7 @@ TicketNode/
 │       ├── audit/
 │       ├── auth/
 │       ├── backups/
+│       ├── canned_replies/
 │       ├── catalogs/
 │       ├── cli/
 │       ├── dashboard/
@@ -463,6 +465,7 @@ TicketNode/
 │       │   ├── main/
 │       │   ├── notifications/
 │       │   ├── projects/
+│       │   ├── replies/
 │       │   ├── reports/
 │       │   ├── sla/
 │       │   ├── tasks/
@@ -681,7 +684,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente cincuenta y tres migraciones:
+Existen actualmente cincuenta y cuatro migraciones:
 
 ```text
 create_roles_table
@@ -737,6 +740,7 @@ create_portfolios
 create_project_documents_and_raid
 create_automations_and_recurring_tasks
 add_reading_preferences_to_users
+create_canned_replies
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -1174,6 +1178,11 @@ GET        /tickets/<public_id>/project-tasks/new
 GET, POST  /tickets/<public_id>/bugs/new
 GET, POST  /tickets/<public_id>/project-tasks/<link_id>/remove
 GET, POST  /tickets/<public_id>/lock/revoke
+GET        /replies
+GET, POST  /replies/new
+GET, POST  /replies/<id>/edit
+GET, POST  /replies/<id>/deactivate
+GET, POST  /replies/<id>/activate
 GET        /groups
 GET, POST  /groups/new
 GET        /groups/<id>
@@ -1456,7 +1465,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-7260 tests (la última pasada entera con `-n 6` fue el 2026-12-31, con 7172 y el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los veintitrés módulos `test_browser*`; varía con la carga del equipo)
+7274 tests (la última pasada entera con `-n 6` fue el 2026-12-31, con 7172 y el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los veinticuatro módulos `test_browser*`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

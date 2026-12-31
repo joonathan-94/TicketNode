@@ -2785,6 +2785,26 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * **Con contraste alto,** todo texto llega al menos a 7:1 en los dos temas, los enlaces se subrayan y cada insignia lleva borde.
 * **El tamaño se suma** al que la persona tenga en su navegador. Lo que se imprime no cambia.
 
+## RN-265 — Quién gestiona y usa las respuestas predefinidas (`v2.4.0`)
+
+* **Las crean, editan, desactivan y reactivan** el Supervisor y el Administrador. Queda en la auditoría.
+* **Las usa** el personal al comentar un ticket. El Solicitante no las ve.
+* **Es una sola lista,** común a todo el equipo. No se borran: se desactivan.
+
+## RN-266 — Insertar no es enviar (`v2.4.0`)
+
+* **Elegir una respuesta copia su texto en el editor,** sin publicar nada ni reemplazar lo escrito.
+* El comentario publicado no guarda de qué respuesta salió.
+
+## RN-267 — Marcadores (`v2.4.0`)
+
+* `{ticket}` se cambia por el número y `{solicitante}`, por el nombre de cada solicitante vigente. Los sustituye el servidor.
+* Sin solicitantes, `{solicitante}` queda a la vista para que se complete antes de publicar.
+
+## RN-268 — Contenido (`v2.4.0`)
+
+* Título único (sin distinguir mayúsculas) de hasta 100 caracteres y texto plano de hasta 2000.
+
 ---
 
 # 24. Auditoría administrativa

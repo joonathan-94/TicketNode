@@ -1,0 +1,34 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+{% from "_form_macros.html" import textarea_field %}
+
+{% set heading = ("Reactivar" if activating else "Desactivar") ~ " respuesta" %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([("Respuestas predefinidas", url_for('replies.list_page')), (heading, None)]) }}
+
+    {{ page_header(heading, reply.titulo) }}
+
+    <form data-confirm class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+
+            <div class="alert alert-warning">
+                {% if activating %}
+                    Volverá a ofrecerse al comentar un ticket.
+                {% else %}
+                    Dejará de ofrecerse al comentar. Los comentarios ya publicados no cambian.
+                {% endif %}
+            </div>
+
+            {{ textarea_field(form.motivo, hint="Opcional. Queda registrado en la auditoría.", maxlength=500) }}
+
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn {{ 'btn-primary' if activating else 'btn-danger' }}" type="submit">{{ heading }}</button>
+                <a class="btn btn-outline-secondary" data-modal-dismiss href="{{ url_for('replies.list_page') }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

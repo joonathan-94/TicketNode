@@ -287,6 +287,8 @@ Las tres siguientes se propusieron al planificar el rediseño de `v0.9.0` (entre
 
 **Dependencias.** Comentarios (`v0.4.0`), configuración (`v0.7.0`). **Esfuerzo:** bajo a medio.
 
+**Estado.** Hecha en la entrega 1 de `v2.4.0` (reglas en `06`, RN-265 a RN-268).
+
 ### EVO-37 — Registro de tiempo dedicado
 
 **Qué es.** Que el personal anote cuánto tiempo dedicó a un ticket (por ejemplo, «45 min, diagnóstico en sitio»), para los reportes de esfuerzo.

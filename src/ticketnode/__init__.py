@@ -16,6 +16,7 @@ from .auth.session import (
     session_identifier,
 )
 from .brand import brand_svg
+from .canned_replies import bp as replies_bp
 from .catalogs import bp as catalogs_bp
 from .cli import register_commands
 from .config import Config
@@ -137,6 +138,7 @@ def create_app(
         calendar_bp,
         catalogs_bp,
         groups_bp,
+        replies_bp,
         knowledge_bp,
         workload_bp,
         reassignment_bp,
