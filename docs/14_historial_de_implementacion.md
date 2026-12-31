@@ -944,6 +944,21 @@ La vuelta a los tickets, en siete entregas: lo que el equipo hace muchas veces a
 
 ---
 
+## Hito completado: v2.5.0
+
+```text
+v2.5.0 — Base de conocimiento
+```
+
+La base de conocimiento, en cuatro entregas: saber qué decía antes cada artículo, escribir procedimientos que se puedan seguir y adaptar la ayuda a la organización. El detalle de cada una está en la sección 5.
+
+- **Entrega 1:** versiones inmutables, con diferencias y restauración.
+- **Entrega 2:** guías paso a paso y runbooks, con plantillas y código que se copia.
+- **Entrega 3:** los textos de la ayuda, editables por el Administrador.
+- **Entrega 4, el cierre:** la demostración, las capturas y la versión `2.5.0`. No se ejecutó la suite completa ni se volvió a medir la escala.
+
+---
+
 # 3. Revisión final de la fase de v0.4.0 (entrega 12)
 
 ## Revisión final de la fase (entrega 12 de `v0.4.0`)
@@ -2791,9 +2806,17 @@ La ayuda de cada pantalla estaba en el código y solo se cambiaba con una versi�
 - **Los consejos de fábrica tienen una clave** que sale de su título. Una prueba comprueba que no se repita.
 - **Las consultas de la base de conocimiento excluyen la ayuda en un solo lugar** (`visible_articles_condition`).
 
+### `v2.5.0`, entrega 4: el cierre
+
+- **Demostración:** `seed-demo-articles` suma una guía y un runbook.
+- **Capturas:** las 51 rehechas y dos nuevas, el runbook y los textos de la ayuda, con la imagen de portada.
+- **Sin suite completa ni medición de escala:** quedan para el final de `v2.8.0`.
+
 ### Ramas y Pull Requests de cada versión
 
 `v2.4.0` se construyó en 7 entregas (PR #144 a #150): las respuestas predefinidas (PR #144), la guía por categoría (PR #145), la búsqueda (PR #146), el aviso de novedades (PR #147), las vistas guardadas (PR #148), los atajos y la impresión (PR #149) y el cierre (PR #150). Antes entraron las mejoras de movimiento, ayuda, reportes, lectura y celular (PR #143).
+
+`v2.5.0` se construyó en 4 entregas (PR #151 a #154): las versiones de los artículos (PR #151), las guías y runbooks (PR #152), los textos de la ayuda (PR #153) y el cierre (PR #154).
 
 `v2.3.0` se construyó en 7 entregas (PR #134 a #140): las ausencias (PR #134), la carga por semana (PR #135), la salud y los informes (PR #136), los portafolios (PR #137), los documentos y el registro (PR #138), las reglas y las tareas que se repiten (PR #139) y el cierre (PR #140). **Cinco migraciones** (en las entregas 1, 3, 4, 5 y 6) y ninguna dependencia nueva.
 

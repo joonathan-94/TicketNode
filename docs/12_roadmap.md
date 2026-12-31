@@ -2186,6 +2186,17 @@ Las dos mediciones son del mismo día y del mismo equipo, una después de la otr
 
 El cumplimiento del SLA en porcentaje, que era de esta versión, se hizo antes (PR #143). Al cerrar hay 7305 pruebas (la suite completa no se ejecutó), 77 tablas y 57 migraciones; la escala no se volvió a medir.
 
+### Base de conocimiento (`v2.5.0`)
+
+| Entrega | Qué deja |
+| --- | --- |
+| 1. Versiones ✓ | Cada cambio de un artículo queda guardado, con sus diferencias y restauración (PR #151) |
+| 2. Guías y runbooks ✓ | Tres tipos de artículo, plantillas y bloques de código (PR #152) |
+| 3. Textos de la ayuda ✓ | El Administrador cambia los consejos de cada pantalla (PR #153) |
+| 4. Cierre ✓ | Una guía y un runbook de demostración, las capturas al día y la versión `2.5.0` (PR #154) |
+
+Al cerrar hay 7335 pruebas (la suite completa no se ejecutó), 78 tablas y 60 migraciones; la escala no se volvió a medir.
+
 ### Tiempo real: evaluación posterior al MVP
 
 El MVP no utiliza WebSockets (RNF-095 y ARQ-022): las notificaciones se actualizan por polling cada 30 segundos y al navegar entre páginas. Después de `v1.0.0` conviene evaluar si hace falta empujar eventos al navegador (comentarios, cambios de estado, avisos) y con qué mecanismo:
@@ -2229,7 +2240,7 @@ La regla para el desarrollo de interfaz sigue siendo usar siempre tokens (`docs/
 
 # 33. Próximo paso inmediato
 
-`v0.1.0` a `v2.4.0` están integradas en `main` y etiquetadas:
+`v0.1.0` a `v2.5.0` están integradas en `main` y etiquetadas:
 
 ```text
 main
@@ -2252,6 +2263,7 @@ main
 → v2.2.0 integrado (PR #129 a #133) y etiquetado: el trabajo ágil
 → v2.3.0 integrado (PR #134 a #140) y etiquetado: portafolios, personas y automatización
 → v2.4.0 integrado (PR #143 a #150) y etiquetado: la productividad de los tickets
+→ v2.5.0 integrado (PR #151 a #154) y etiquetado: la base de conocimiento
 ```
 
 El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). `v2.0.0`, el núcleo de los proyectos, se hizo en ocho: el análisis y las maquetas (`docs/v200-projects-design`, PR #112), los proyectos con sus personas (`feature/v200-projects`, PR #113), las tareas (`feature/v200-tasks`, PR #114), las vistas Lista y Tablero (`feature/v200-views`, PR #115), «Mis tareas» con los vínculos (`feature/v200-my-tasks`, PR #116), las etiquetas, los campos y la vista Tabla (`feature/v200-fields`, PR #117) y las vistas guardadas, la búsqueda y las acciones masivas (`feature/v200-productivity`, PR #118) y el cierre (`chore/v200-closing`, PR #119). `v2.1.0`, la planificación de los proyectos, empezó con su diseño y un prototipo del Gantt (`docs/v210-gantt-design`, PR #120; sección 32). En cada versión se repite lo que funcionó en las diez fases del MVP:

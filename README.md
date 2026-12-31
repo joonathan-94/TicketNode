@@ -8,7 +8,7 @@
 <p align="center">
   <strong>Gestión de tickets de soporte TI en tu propia red: cada solicitud con responsable, plazo e historial, sin nube ni pago por usuario.</strong><br>
   Con activos y proyectos como módulos que completan el trabajo del equipo.<br>
-  Versión 2.4.0 · Python, Flask y PostgreSQL · 7335 pruebas automáticas · Licencia MIT
+  Versión 2.5.0 · Python, Flask y PostgreSQL · 7335 pruebas automáticas · Licencia MIT
 </p>
 
 <p align="center">
@@ -306,7 +306,7 @@ Si el plazo hubiera estado por vencer, Diego habría recibido un aviso y el dash
   </tr>
 </table>
 
-Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [inicio de sesión](docs/assets/screenshots/02-inicio-de-sesion.jpg), la [base de conocimiento](docs/assets/screenshots/11-base-de-conocimiento.jpg), la [administración](docs/assets/screenshots/14-administracion.jpg), el [celular en oscuro](docs/assets/screenshots/20-movil-oscuro.jpg), un [tablero Scrum](docs/assets/screenshots/29-tablero-oscuro.jpg) y una [hoja de ruta](docs/assets/screenshots/50-hoja-de-ruta-oscuro.jpg) en oscuro, y en el celular, los [proyectos](docs/assets/screenshots/30-proyectos-en-el-celular.jpg), la [planificación](docs/assets/screenshots/36-planificacion-en-el-celular.jpg), el [trabajo ágil](docs/assets/screenshots/42-agil-en-el-celular.jpg) y el [seguimiento](docs/assets/screenshots/51-seguimiento-en-el-celular.jpg). Se generan con [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py) contra una instalación de demostración, así que se pueden repetir cuando la interfaz cambie.
+Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [inicio de sesión](docs/assets/screenshots/02-inicio-de-sesion.jpg), la [base de conocimiento](docs/assets/screenshots/11-base-de-conocimiento.jpg), la [administración](docs/assets/screenshots/14-administracion.jpg), el [celular en oscuro](docs/assets/screenshots/20-movil-oscuro.jpg), un [tablero Scrum](docs/assets/screenshots/29-tablero-oscuro.jpg) y una [hoja de ruta](docs/assets/screenshots/50-hoja-de-ruta-oscuro.jpg) en oscuro, y en el celular, los [proyectos](docs/assets/screenshots/30-proyectos-en-el-celular.jpg), la [planificación](docs/assets/screenshots/36-planificacion-en-el-celular.jpg), el [trabajo ágil](docs/assets/screenshots/42-agil-en-el-celular.jpg) y el [seguimiento](docs/assets/screenshots/51-seguimiento-en-el-celular.jpg). De la base de conocimiento, un [runbook](docs/assets/screenshots/52-runbook.jpg) y los [textos de la ayuda](docs/assets/screenshots/53-textos-de-la-ayuda.jpg). Se generan con [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py) contra una instalación de demostración, así que se pueden repetir cuando la interfaz cambie.
 
 ---
 
@@ -601,7 +601,7 @@ TicketNode es **100 % local o de intranet**, por decisión del proyecto: no env�
 
 Tampoco hace, por ahora: vista previa de PDF, actualizaciones en tiempo real (la campana consulta cada 30 segundos), excepciones manuales de SLA ni impacto y urgencia como campos separados de la prioridad.
 
-Los proyectos están completos: su núcleo (2.0), la planificación (2.1), el trabajo ágil (2.2) y los portafolios, las personas y las reglas (2.3). `v2.4.0` volvió a los tickets con respuestas predefinidas, guías por categoría, búsqueda y buscador global, aviso de novedades, vistas guardadas, atajos e impresión. Lo que sigue es autoservicio y automatización: [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
+Los proyectos están completos: su núcleo (2.0), la planificación (2.1), el trabajo ágil (2.2) y los portafolios, las personas y las reglas (2.3). `v2.4.0` volvió a los tickets con respuestas predefinidas, guías por categoría, búsqueda y buscador global, aviso de novedades, vistas guardadas, atajos e impresión. `v2.5.0` completó la base de conocimiento: versiones de los artículos, guías y runbooks, y los textos de la ayuda editables. Lo que sigue es la operación diaria y la automatización: [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
 
 ---
 

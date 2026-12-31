@@ -123,6 +123,7 @@ def _create(item, users: dict[str, User], category: Categoria) -> None:
         actor=users[item.author],
         title=item.title,
         content=item.content,
+        kind=item.kind,
         category_id=category.id,
         visibility=(
             ArticleVisibility.PUBLICO if item.public else ArticleVisibility.PRIVADO
