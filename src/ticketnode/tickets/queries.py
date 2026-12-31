@@ -26,7 +26,7 @@ from ..models import (
     TicketTechnician,
     User,
 )
-from ..search import escape_like
+from ..search import escape_like, text_search_query
 from ..security import RESOLVED_STATE, STAFF_ROLES, RoleCode, has_any_role
 from ..sla import periods as sla_periods
 from ..sla.periods import STOPPING_STATES
@@ -56,6 +56,9 @@ SORT_SLA = "sla"
 # vence antes. No se ofrece en el listado (la pantalla solo admite los órdenes que lista).
 SORT_PRIORITY_SLA = "prioritarios"
 DEFAULT_SORT = SORT_RECENT
+# Solo al buscar, y entonces es el orden por defecto (RN-272).
+SORT_RELEVANCE = "relevancia"
+SORT_RELEVANCE_LABEL = "Más relevantes"
 
 # Nombre visible de cada orden, en el orden en que se ofrecen.
 SORT_LABELS = {
@@ -225,7 +228,7 @@ def listing_statement(
             ),
         )
         .where(*listing_conditions(user, filters, now))
-        .order_by(*_ordering(sort))
+        .order_by(*_ordering(sort, filters.query_text))
     )
 
     if staff:
@@ -252,7 +255,10 @@ def tab_conditions(tab: str) -> list:
     return []
 
 
-def _ordering(sort: str) -> tuple:
+def _ordering(sort: str, query_text: str = "") -> tuple:
+    if sort == SORT_RELEVANCE and query_text:
+        return _relevance_order(query_text)
+
     if sort in (SORT_SLA, SORT_PRIORITY_SLA):
         # Con el SLA apagado la urgencia no existe: queda la prioridad (si la pedía) y,
         # dentro de ella, los más recientes.
@@ -544,21 +550,41 @@ def pending_review_condition(user):
     )
 
 
+def _ticket_number(query_text: str) -> str | None:
+    """"12" y "#12" localizan el ticket número 12."""
+    number = query_text.removeprefix("#").strip()
+
+    return number if number.isascii() and number.isdecimal() else None
+
+
+def _relevance_order(query_text: str) -> tuple:
+    """El número buscado primero; después, lo que más coincide (el título pesa más que la
+    descripción, y esta más que la resolución) y, a igualdad, lo más reciente."""
+    order = (
+        func.ts_rank(Ticket.vector_busqueda, text_search_query(query_text)).desc(),
+        *_ORDERINGS[SORT_RECENT],
+    )
+    number = _ticket_number(query_text)
+
+    return order if number is None else ((Ticket.public_id == number).desc(), *order)
+
+
 def _search_condition(user, query_text: str):
-    """Número exacto, o texto en título y descripción (sin distinguir
-    mayúsculas). El personal también busca por nombre del solicitante.
+    """Número exacto; las palabras en el título, la descripción o la resolución, en cualquiera
+    de sus formas, o una parte del título o la descripción tal como se escribió (RN-271). El
+    personal también busca por nombre del solicitante.
     """
     pattern = f"%{escape_like(query_text)}%"
 
     clauses = [
+        Ticket.vector_busqueda.op("@@")(text_search_query(query_text)),
         Ticket.titulo.ilike(pattern, escape="\\"),
         Ticket.descripcion.ilike(pattern, escape="\\"),
     ]
 
-    # "12" y "#12" localizan el ticket número 12.
-    number = query_text.removeprefix("#").strip()
+    number = _ticket_number(query_text)
 
-    if number.isascii() and number.isdecimal():
+    if number is not None:
         clauses.append(Ticket.public_id == number)
 
     if has_any_role(user, *STAFF_ROLES):

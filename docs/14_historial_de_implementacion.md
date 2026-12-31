@@ -2718,6 +2718,14 @@ Los tickets llegaban sin los datos clave. Cada categoría puede llevar ahora una
 - **Se rechaza la guía sin completar.** No estaba en el diseño: sin esto, las preguntas solas pasarían por descripción.
 - **Los datos de demostración** (cuatro guías) los carga `seed-demo-tickets`.
 
+### `v2.4.0`, entrega 3: búsqueda
+
+La búsqueda no ordenaba por relevancia ni entendía «impresoras», y el buscador superior solo miraba tickets. Los tickets tienen ahora una columna de texto completo (migración `add_ticket_search`) y el buscador abre `/search`, con resultados por grupos (EVO-40; RN-271 a RN-273).
+
+- **Sin índice GIN,** aunque estaba en el diseño: medido con 20 000 filas, la consulta no lo usa porque también busca partes de palabra (57 ms).
+- **La búsqueda parcial se conserva:** «impres» sigue encontrando «impresora».
+- **Se corrigieron pruebas que la entrega 1 dejó sin actualizar** (menú, Administración y roles de las rutas de respuestas).
+
 ### Ramas y Pull Requests de cada versión
 
 `v2.3.0` se construyó en 7 entregas (PR #134 a #140): las ausencias (PR #134), la carga por semana (PR #135), la salud y los informes (PR #136), los portafolios (PR #137), los documentos y el registro (PR #138), las reglas y las tareas que se repiten (PR #139) y el cierre (PR #140). **Cinco migraciones** (en las entregas 1, 3, 4, 5 y 6) y ninguna dependencia nueva.

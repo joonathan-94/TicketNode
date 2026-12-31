@@ -322,7 +322,7 @@ def test_every_export_is_recorded_with_who_what_and_how(seeded, app, client):
             "exportacion": "tickets",
             "formato": "csv",
             "filas": len(rows) - 1,
-            "filtros": {"q": "impresora", "vista": "abiertos", "orden": "recientes"},
+            "filtros": {"q": "impresora", "vista": "abiertos", "orden": "relevancia"},
         }
 
 

@@ -973,6 +973,7 @@ usuario_modificacion_id
 | `public_id` | VARCHAR | No | Identificador público correlativo. |
 | `titulo` | VARCHAR | No | Resumen del ticket. |
 | `descripcion` | TEXT | No | Descripción principal. |
+| `vector_busqueda` | TSVECTOR | No | Generada: título, descripción y resolución, para buscar (`v2.4.0`, RN-271). Sin índice. |
 | `creado_por_usuario_id` | BIGINT | No | FK a `usuarios`; creador original permanente. |
 | `categoria_id` | BIGINT | No | FK a `categorias`. |
 | `impacto_id` | BIGINT | Sí | FK a `impactos`. |

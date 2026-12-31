@@ -90,10 +90,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/category-templates
+feature/ticket-search
 ```
 
-La segunda entrega de `v2.4.0`: la guía de descripción por categoría (EVO-38; `docs/06`, RN-269 y RN-270; `docs/11`, sección 41.1 vicies). Una migración y ninguna dependencia. La primera, las respuestas predefinidas, ya está en `main` (PR #144), como las mejoras anteriores (PR #143). La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
+La tercera entrega de `v2.4.0`: la búsqueda de texto completo y el buscador global (EVO-40; `docs/06`, RN-271 a RN-273; `docs/11`, sección 41.1 unvicies). Una migración y ninguna dependencia. Las respuestas predefinidas (PR #144) y la guía por categoría (PR #145) ya están en `main`, como las mejoras anteriores (PR #143). La lista de las ramas y Pull Requests integrados en cada versión está en `docs/14` (sección 5, al final) y en `docs/12_roadmap.md`.
 
 ## Identidad visual
 
@@ -684,7 +684,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente cincuenta y cinco migraciones:
+Existen actualmente cincuenta y seis migraciones:
 
 ```text
 create_roles_table
@@ -742,6 +742,7 @@ create_automations_and_recurring_tasks
 add_reading_preferences_to_users
 create_canned_replies
 add_category_description_guide
+add_ticket_search
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -932,6 +933,7 @@ GET, POST  /login
 POST       /logout
 GET        /dashboard
 GET        /help
+GET        /search
 GET, POST  /account
 GET, POST  /account/password
 POST       /account/theme
@@ -1466,7 +1468,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-7282 tests (la última pasada entera con `-n 6` fue el 2026-12-31, con 7172 y el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los veinticuatro módulos `test_browser*`; varía con la carga del equipo)
+7289 tests (la última pasada entera con `-n 6` fue el 2026-12-31, con 7172 y el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los veinticuatro módulos `test_browser*`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

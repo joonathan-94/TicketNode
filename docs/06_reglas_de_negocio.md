@@ -2815,6 +2815,19 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 
 * Un ticket nuevo no se crea si su descripción es la guía de su categoría tal cual (sin contar espacios ni saltos de línea).
 
+## RN-271 — Qué encuentra la búsqueda de tickets (`v2.4.0`)
+
+* El número (`12` o `#12`), y las palabras en el título, la descripción o la resolución, en cualquiera de sus formas y con o sin tildes. También una parte del título o de la descripción. El personal busca además por el solicitante.
+* No busca en comentarios ni en notas internas.
+
+## RN-272 — Orden por relevancia (`v2.4.0`)
+
+* Con texto, el listado ordena por defecto por relevancia: primero el número buscado y después lo que más coincide (título, luego descripción, luego resolución). Se puede elegir otro orden.
+
+## RN-273 — Buscador global (`v2.4.0`)
+
+* El buscador superior muestra por grupos tickets, artículos publicados, tareas de proyectos y activos, cada uno con la visibilidad de su módulo. Tareas y activos, solo para el personal.
+
 ---
 
 # 24. Auditoría administrativa

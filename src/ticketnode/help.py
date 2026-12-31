@@ -74,7 +74,7 @@ TOPICS = (
                 "Si la línea de creados va por encima de la de resueltos, el trabajo se acumula.",
                 STAFF_ROLES,
             ),
-            Tip("search", "Busca desde cualquier pantalla", "Arriba puedes escribir un número, como #12, o una palabra."),
+            Tip("search", "Busca desde cualquier pantalla", "Arriba busca tickets, artículos, tareas y equipos."),
         ),
     ),
     Topic(
@@ -82,9 +82,9 @@ TOPICS = (
         "Buscar tickets",
         "card-list",
         "Encuentra un ticket y guarda la búsqueda que más usas.",
-        ("tickets.list_tickets_page",),
+        ("tickets.list_tickets_page", "main.search_page"),
         (
-            Tip("search", "Por número o por palabra", "Escribe #12 o parte del título o de la descripción."),
+            Tip("search", "Por número o por palabra", "Escribe #12 o palabras del problema; también se miran las soluciones."),
             Tip(
                 "person",
                 "También por persona",

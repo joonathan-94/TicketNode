@@ -1,0 +1,105 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, empty_state, state_badge %}
+
+{% block title %}Buscar{% endblock %}
+
+{# El título de cada grupo, con cuántos hay y, si no caben, dónde verlos todos. #}
+{% macro group(key, title, icon, data, more_url=None) %}
+    {% if data.total %}
+        <section class="card mb-3" aria-labelledby="search-{{ key }}">
+            <div class="card-body">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <h2 class="h6 mb-0" id="search-{{ key }}">
+                        <i class="bi bi-{{ icon }} me-1" aria-hidden="true"></i>
+                        {{ title }} <span class="text-secondary">({{ data.total }})</span>
+                    </h2>
+                    {% if more_url and data.total > data.items|length %}
+                        <a class="small" href="{{ more_url }}">Ver los {{ data.total }}</a>
+                    {% endif %}
+                </div>
+                <ul class="list-group list-group-flush">
+                    {{ caller() }}
+                </ul>
+                {% if not more_url and data.total > data.items|length %}
+                    <p class="small text-secondary mb-0 mt-2">
+                        Se muestran {{ data.items|length }}. Agrega otra palabra para afinar.
+                    </p>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+{% endmacro %}
+
+{% block content %}
+    {{ page_header("Buscar", "Tickets, artículos y lo demás que puedes ver.") }}
+
+    <form class="d-flex gap-2 mb-3" method="get" action="{{ url_for('main.search_page') }}" role="search">
+        <label class="visually-hidden" for="search-q">Buscar en TicketNode</label>
+        <input
+            class="form-control"
+            type="search"
+            id="search-q"
+            name="q"
+            value="{{ query }}"
+            maxlength="{{ query_max }}"
+            placeholder="Un número como #12 o algunas palabras"
+        >
+        <button class="btn btn-primary" type="submit">Buscar</button>
+    </form>
+
+    {% if not query %}
+        {{ empty_state("Escribe qué buscas", "Un número de ticket, algunas palabras del problema o el nombre de un equipo.", "search", boxed=True) }}
+    {% elif not found %}
+        {{ empty_state("Sin resultados", "Prueba con menos palabras o con otra forma de decirlo.", "search", boxed=True) }}
+    {% else %}
+        {% if groups.tickets.total %}
+            {% call group("tickets", "Tickets", "card-list", groups.tickets, url_for('tickets.list_tickets_page', vista='todos', q=query)) %}
+                {% for ticket in groups.tickets.items %}
+                    <li class="list-group-item d-flex flex-wrap align-items-center gap-2 px-0">
+                        <a class="me-auto" href="{{ url_for('tickets.detail', public_id=ticket.public_id|int) }}">
+                            #{{ ticket.public_id }} · {{ ticket.titulo }}
+                        </a>
+                        {{ state_badge(ticket.estado) }}
+                    </li>
+                {% endfor %}
+            {% endcall %}
+        {% endif %}
+
+        {% if groups.articles.total %}
+            {% call group("articles", "Artículos", "book", groups.articles, url_for('knowledge.index', q=query)) %}
+                {% for article in groups.articles.items %}
+                    <li class="list-group-item px-0">
+                        <a href="{{ url_for('knowledge.detail', article_id=article.id) }}">{{ article.titulo }}</a>
+                        {% if article.categoria %}
+                            <span class="small text-secondary">· {{ article.categoria.nombre }}</span>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            {% endcall %}
+        {% endif %}
+
+        {% if groups.tasks and groups.tasks.total %}
+            {% call group("tasks", "Tareas de proyectos", "check2-square", groups.tasks) %}
+                {% for task, project in groups.tasks.items %}
+                    <li class="list-group-item px-0">
+                        <a href="{{ url_for('tasks.detail', public_id=task.public_id) }}">
+                            T-{{ task.public_id }} · {{ task.titulo }}
+                        </a>
+                        <span class="small text-secondary">· {{ project }}</span>
+                    </li>
+                {% endfor %}
+            {% endcall %}
+        {% endif %}
+
+        {% if groups.assets and groups.assets.total %}
+            {% call group("assets", "Activos", "pc-display", groups.assets, url_for('assets.list_assets_page', q=query)) %}
+                {% for asset in groups.assets.items %}
+                    <li class="list-group-item px-0">
+                        <a href="{{ url_for('assets.detail', asset_id=asset.id) }}">{{ asset.codigo }}</a>
+                        <span class="small text-secondary">· {{ asset.marca }} {{ asset.modelo }}</span>
+                    </li>
+                {% endfor %}
+            {% endcall %}
+        {% endif %}
+    {% endif %}
+{% endblock %}

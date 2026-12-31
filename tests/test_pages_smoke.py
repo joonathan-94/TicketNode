@@ -71,6 +71,7 @@ PAGES_FOR_EVERYONE = [
     "/knowledge",
     "/knowledge?q=impresora",
     "/help",
+    "/search?q=impresora",
     "/help?tema=ticket",
     "/notifications",
     "/notifications?vista=no-leidas",

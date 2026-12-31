@@ -223,24 +223,18 @@
                     <span class="app-topbar__name">TicketNode</span>
                 </a>
 
-                {# Busca en todos los tickets visibles para el usuario. #}
+                {# Busca en tickets, artículos, tareas y activos (main/global_search.py). #}
                 <form
                     class="app-topbar__search d-none d-md-block"
                     method="get"
-                    action="{{ url_for('tickets.list_tickets_page') }}"
+                    action="{{ url_for('main.search_page') }}"
                     role="search"
                 >
-                    <input
-                        type="hidden"
-                        name="vista"
-                        value="todos"
-                    >
-
                     <label
                         class="visually-hidden"
                         for="topbar-search"
                     >
-                        Buscar ticket
+                        Buscar en TicketNode
                     </label>
 
                     <i
@@ -254,7 +248,7 @@
                         name="q"
                         type="search"
                         maxlength="100"
-                        placeholder="Buscar ticket por ID o texto..."
+                        placeholder="Buscar por número o palabras..."
                         autocomplete="off"
                     >
                 </form>
@@ -277,20 +271,14 @@
                     <form
                         class="topbar-search__panel"
                         method="get"
-                        action="{{ url_for('tickets.list_tickets_page') }}"
+                        action="{{ url_for('main.search_page') }}"
                         role="search"
                     >
-                        <input
-                            type="hidden"
-                            name="vista"
-                            value="todos"
-                        >
-
                         <label
                             class="visually-hidden"
                             for="mobile-search"
                         >
-                            Buscar ticket por ID o texto
+                            Buscar en TicketNode
                         </label>
 
                         <input
@@ -299,7 +287,7 @@
                             name="q"
                             type="search"
                             maxlength="100"
-                            placeholder="ID o texto..."
+                            placeholder="Número o palabras..."
                             autocomplete="off"
                         >
 
