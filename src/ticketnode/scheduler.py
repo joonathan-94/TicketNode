@@ -7,7 +7,7 @@ tareas de esta fase son consultas a la base de datos que se pueden repetir sin r
 o en un bucle simple que se deja en un proceso aparte, con el mismo código que la
 aplicación web y la misma base de datos.
 
-Hay ocho tareas:
+Hay nueve tareas:
 
 - **Avisos de SLA** (`run_sla_notices`): cuando un período de SLA en marcha alcanza su
   umbral de aviso o vence, avisa **una sola vez** a quien corresponde
@@ -33,6 +33,10 @@ Hay ocho tareas:
   venza sin terminar (`tasks/automation.py`, RN-253). La unidad es el proyecto, para que cada persona
   reciba un solo aviso por regla.
 
+- **Respaldo automático** (`run_backup`): uno al día desde la hora elegida
+  (`backups/scheduled.py`, RN-285); si falla, avisa a los Administradores. Va antes de la
+  retención, que así cuenta el respaldo nuevo.
+
 **Idempotencia.** Ejecutar una tarea dos veces, o dos planificadores a la vez, no
 duplica nada. Cada elemento se procesa en **su propia transacción**: se bloquea el
 ticket, se **vuelve a comprobar** que sigue correspondiendo (otra transacción pudo
@@ -57,6 +61,8 @@ from sqlalchemy import and_, or_
 
 from . import settings
 from .assets.lifecycle import claim_life_over, claim_warranty_due
+from .backups import BackupError
+from .backups.scheduled import run_scheduled_backup
 from .configuration import forget_cached_settings, initial_value, value_of
 from .extensions import db
 from .formatting import local_day
@@ -64,6 +70,7 @@ from .models import Estado, PeriodoSla, Proyecto, Ticket, TicketEvent
 from .notifications.events import (
     notify_assets_life_over,
     notify_assets_warranty_due,
+    notify_backup_failed,
     notify_raid_reviews,
     notify_sla_breach,
     notify_sla_warning,
@@ -115,6 +122,8 @@ class SchedulerResult:
     created: int = 0
     # Veces que una regla actuó sobre una tarea vencida.
     rules: int = 0
+    # Respaldos automáticos creados (0 o 1).
+    backups: int = 0
     # Lo que borró la retención (`retention.py`), sumando todas sus políticas.
     retained: int = 0
 
@@ -454,6 +463,32 @@ def run_overdue_rules(now: datetime | None = None) -> tuple[int, int]:
     return runs, failures
 
 
+# --- Respaldo automático ------------------------------------------------------
+
+
+def run_backup(now: datetime | None = None) -> tuple[int, int]:
+    """Crea el respaldo del día si toca. Devuelve cuántos creó y si falló."""
+    try:
+        result = run_scheduled_backup(now or current_time())
+    except BackupError as error:
+        logger.error("No se pudo crear el respaldo automático: %s", error)
+
+        try:
+            notify_backup_failed(str(error))
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            logger.exception("No se pudo avisar del fallo del respaldo.")
+
+        return 0, 1
+    except Exception:
+        db.session.rollback()
+        logger.exception("Falló el respaldo automático.")
+        return 0, 1
+
+    return int(result is not None), 0
+
+
 # --- Ejecución ----------------------------------------------------------------
 
 
@@ -473,6 +508,7 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
     created, creation_failures = run_recurring_tasks(now)
     rules, rule_failures = run_overdue_rules(now)
     _remove_stale_uploads()
+    backups, backup_failures = run_backup(now)
     retention = run_retention(now)
     result = SchedulerResult(
         warnings=notices.warnings,
@@ -488,6 +524,7 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
                 review_failures,
                 creation_failures,
                 rule_failures,
+                backup_failures,
                 retention.failures,
             )
         ),
@@ -497,6 +534,7 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
         reviews=reviews,
         created=created,
         rules=rules,
+        backups=backups,
         retained=retention.removed,
     )
     _beat(result)

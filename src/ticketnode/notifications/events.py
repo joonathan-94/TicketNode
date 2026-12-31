@@ -51,7 +51,7 @@ from ..security import (
 )
 from ..system_actor import SystemActor
 from .preferences import Audience, is_enabled
-from .service import notify_many
+from .service import MAX_MESSAGE_LENGTH, notify_many
 
 E = NotificationEvent
 
@@ -357,6 +357,20 @@ def notify_comment(ticket: Ticket, actor: User, *, internal: bool) -> None:
             message=f"{_name(actor)} comentó en el ticket {label}.",
             ticket=ticket,
         )
+
+
+# --- Respaldos (RN-285) -------------------------------------------------------
+
+
+def notify_backup_failed(error: str) -> None:
+    """A los Administradores. El motivo es el mismo que queda en la auditoría."""
+    _send(
+        Audience.ADMINISTRADORES,
+        E.RESPALDO_FALLIDO,
+        _active_people(RoleCode.ADMINISTRADOR),
+        title="Falló el respaldo automático",
+        message=f"No se creó el respaldo de hoy. {error}"[:MAX_MESSAGE_LENGTH],
+    )
 
 
 # --- Activos (RN-189) ---------------------------------------------------------

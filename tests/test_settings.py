@@ -117,6 +117,8 @@ def test_zero_turns_a_feature_off_only_where_that_makes_sense():
         "ASSET_REVIEW_TICKETS",
         "ASSET_WARRANTY_NOTICE_DAYS",
         "INACTIVE_PROJECT_DAYS",
+        # No apaga nada: 0 es la medianoche.
+        "BACKUP_AUTO_HOUR",
     }
 
     for key in off_switches:

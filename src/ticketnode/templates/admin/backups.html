@@ -18,8 +18,18 @@
 
     {{ page_header(
         "Respaldos",
-        "Copias de la base de datos y de los adjuntos. Se crean, comprueban y restauran con comandos en el servidor: esta página solo las muestra."
+        "Copias de la base de datos y de los adjuntos. Se comprueban y restauran con comandos en el servidor, y se crean con un comando o solos cada día."
     ) }}
+
+    <p class="mb-3">
+        <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
+        {% if automatic %}
+            <strong>Respaldo automático:</strong> cada día desde las {{ "%02d" | format(automatic_hour) }}:00, con el planificador en marcha.
+        {% else %}
+            <strong>Respaldo automático:</strong> desactivado.
+        {% endif %}
+        <a href="{{ url_for('admin.settings_screen', slug='operacion') }}">Cambiar</a>
+    </p>
 
     {# --- Respaldos guardados ------------------------------------------------- #}
     <section class="card mb-4" aria-labelledby="backups-title">
@@ -132,7 +142,7 @@
                                 {% set values = event.valor_nuevo or {} %}
                                 <tr>
                                     <td class="text-nowrap">{{ event.fecha_hora | local_datetime }}</td>
-                                    <td>{{ action_label(event.accion) }}</td>
+                                    <td>{{ action_label(event.accion) }}{% if values.automatico %} <span class="small text-secondary">(automático)</span>{% endif %}</td>
                                     <td>
                                         {% if event.resultado == "FALLIDO" %}
                                             <span class="badge badge-soft badge-soft-danger">Fallido</span>

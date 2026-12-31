@@ -202,7 +202,10 @@ GROUPS = (
     SettingsGroup(
         slug="operacion",
         title="Carga y planificador",
-        description="Marca de carga alta, horas por ticket y frecuencia de las tareas automáticas.",
+        description=(
+            "Marca de carga alta, horas por ticket, frecuencia de las tareas automáticas y "
+            "respaldo automático."
+        ),
         fields=(
             SettingField(
                 settings.WORKLOAD_HIGH_ACTIVE_TICKETS,
@@ -231,6 +234,19 @@ GROUPS = (
                 "Cada cuánto revisa avisos de SLA y cierres automáticos cuando está en marcha "
                 "como proceso continuo.",
                 unit="segundos",
+            ),
+            SettingField(
+                settings.BACKUP_AUTO_ENABLED,
+                "Respaldar automáticamente cada día",
+                "Lo hace el planificador, que debe estar en marcha. Si falla, avisa a los "
+                "Administradores. Para que no se acumulen, revisa también la retención.",
+            ),
+            SettingField(
+                settings.BACKUP_AUTO_HOUR,
+                "Hora del respaldo automático",
+                "De 0 a 23. Si a esa hora el planificador no estaba en marcha, respalda al "
+                "arrancar.",
+                unit="h",
             ),
         ),
     ),
