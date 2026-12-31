@@ -74,6 +74,47 @@ if (region) {
 
     const scrollers = () => [region, ...region.querySelectorAll("[data-keep-scroll]")];
 
+    // Lo que cambió de lugar se desliza desde donde estaba: se ve qué se movió y adónde. El Gantt
+    // anima sus barras por su cuenta (projects/gantt.js).
+    const MOVABLE = ".board-card[data-task], .backlog-row[data-task]";
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    // Cada tarea con su lugar en la ventana. Una que sale en dos carriles no se sabe de cuál viene.
+    const places = () => {
+        const found = new Map();
+
+        region.querySelectorAll(MOVABLE).forEach((element) => {
+            const id = element.dataset.task;
+
+            found.set(id, found.has(id) ? null : { element, box: element.getBoundingClientRect() });
+        });
+
+        return found;
+    };
+
+    const slide = (before) => {
+        if (calm.matches || !before.size) return;
+
+        const style = getComputedStyle(document.documentElement);
+        const timing = {
+            duration: Number.parseFloat(style.getPropertyValue("--wd-duration-enter")),
+            easing: style.getPropertyValue("--wd-ease-out"),
+        };
+        const inView = ({ top, bottom }) => bottom > 0 && top < window.innerHeight;
+
+        places().forEach((now, id) => {
+            const old = before.get(id);
+
+            if (!now || !old || !(inView(now.box) || inView(old.box))) return;
+
+            const [x, y] = [old.box.left - now.box.left, old.box.top - now.box.top];
+
+            if (Math.abs(x) >= 1 || Math.abs(y) >= 1) {
+                now.element.animate([{ translate: `${x}px ${y}px` }, { translate: "0 0" }], timing);
+            }
+        });
+    };
+
     // Pide esta misma página y pone lo nuevo, sin mover el foco ni el desplazamiento.
     const refresh = async () => {
         region.setAttribute("aria-busy", "true");
@@ -103,6 +144,8 @@ if (region) {
         const { focusKey, focusOr } = document.activeElement?.closest("[data-focus-key]")?.dataset ?? {};
         const positions = scrollers().map((element) => [element.dataset.keepScroll, element.scrollLeft]);
 
+        const before = places();
+
         region.replaceChildren(...document.importNode(fresh, true).childNodes);
 
         scrollers().forEach((element, index) => {
@@ -123,6 +166,8 @@ if (region) {
 
             (again || region).focus({ preventScroll: true });
         }
+
+        slide(before);
     };
 
     const send = async (form, submitter) => {

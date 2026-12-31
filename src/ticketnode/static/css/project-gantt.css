@@ -412,6 +412,16 @@
     cursor: pointer;
 }
 
+/* Cada vez que vuelve a hacer falta, aparece. */
+.gantt__go {
+    animation: gantt-fade var(--wd-duration-normal) ease;
+    transition: scale var(--wd-duration-fast) ease;
+}
+
+.gantt__go:hover {
+    scale: 1.1;
+}
+
 .gantt__go[hidden] {
     display: none;
 }
@@ -421,14 +431,14 @@
     color: var(--wd-text-muted);
     fill: currentcolor;
 
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
 }
 
 .gantt__chart .gantt-month {
     color: var(--wd-text-primary);
 
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 700;
 }
 
@@ -446,7 +456,7 @@
     color: var(--wd-primary);
     fill: var(--wd-on-primary);
 
-    font-size: 10.5px;
+    font-size: 0.65625rem;
     font-weight: 700;
 }
 
@@ -461,6 +471,18 @@
 
 .gantt-band {
     fill: var(--wd-row-hover-bg);
+    opacity: 0;
+
+    transition: opacity var(--wd-duration-fast) ease;
+}
+
+.gantt-band.was-on {
+    transition:
+        opacity var(--wd-duration-fast) ease,
+        y var(--wd-duration-normal) var(--wd-ease-out);
+}
+
+.gantt-band.is-on {
     opacity: 0.8;
 }
 
@@ -526,19 +548,21 @@
     transition: opacity var(--wd-duration-normal) ease;
 }
 
-.gantt-bar__move {
-    transition: transform 0.28s var(--wd-ease-standard);
-}
-
 .gantt-bar__box {
     fill: var(--bar-soft);
     stroke: var(--bar-strong);
 
-    transition: fill var(--wd-duration-normal) ease, stroke var(--wd-duration-normal) ease, stroke-width var(--wd-duration-fast) ease;
+    transition:
+        fill var(--wd-duration-normal) ease,
+        stroke var(--wd-duration-normal) ease,
+        stroke-width var(--wd-duration-fast) ease,
+        filter var(--wd-duration-normal) ease;
 }
 
 .gantt-bar:hover .gantt-bar__box {
     stroke-width: 2;
+
+    filter: drop-shadow(0 2px 4px var(--wd-border-strong));
 }
 
 .gantt-bar__done {
@@ -594,6 +618,8 @@
     fill: none;
     stroke: var(--wd-border-control);
     stroke-dasharray: 3 4;
+
+    animation: gantt-fade var(--wd-duration-normal) ease;
 }
 
 .gantt-bar.is-moving .gantt-bar__box {
@@ -722,7 +748,7 @@
 }
 
 /* La barra sigue al puntero: no se desliza hacia él. */
-.is-holding :is(.gantt-bar__move, .gantt-link) {
+.is-holding .gantt-link {
     transition: none;
     animation: none;
 }
@@ -838,7 +864,7 @@
 .gantt__chart .gantt-bar__label {
     color: var(--bar-text);
 
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
     pointer-events: none;
 }
@@ -966,17 +992,87 @@
 
 /* --- Movimiento ----------------------------------------------------------- */
 
-.is-enter .gantt-bar {
-    animation: gantt-grow 0.42s var(--wd-ease-out) backwards;
-    animation-delay: calc(var(--order) * 18ms);
+/* La entrada, en orden: la marca de hoy baja, las barras crecen de izquierda a derecha, su avance se
+   llena, aparecen los nombres y las flechas se dibujan hacia la tarea que espera. */
+.is-enter .gantt-bar,
+.is-swap .gantt-bar.is-new {
+    animation: gantt-grow var(--wd-duration-gantt) var(--wd-ease-out) backwards;
+    animation-delay: calc(var(--order) * 22ms);
 }
 
-.is-enter .gantt-link {
-    animation: gantt-fade 0.35s var(--wd-ease-out) 0.38s backwards;
+.is-enter .gantt-bar__done {
+    animation: gantt-fill 0.6s var(--wd-ease-out) backwards;
+    animation-delay: calc(var(--order) * 22ms + 0.28s);
 }
 
-.is-swap .gantt-link {
-    animation: gantt-fade 0.3s var(--wd-ease-out) 0.18s backwards;
+.is-enter .gantt-bar__label {
+    animation: gantt-fade 0.3s ease backwards;
+    animation-delay: calc(var(--order) * 22ms + 0.24s);
+}
+
+.is-enter .gantt-today {
+    transform-box: fill-box;
+    transform-origin: top;
+
+    animation: gantt-drop 0.6s var(--wd-ease-out) backwards;
+}
+
+.gantt__head.is-enter :is(.gantt-now, .gantt-now-text) {
+    animation: gantt-fade 0.4s ease 0.2s backwards;
+}
+
+.gantt__head.is-swap {
+    animation: gantt-fade var(--wd-duration-enter) ease;
+}
+
+.is-enter .gantt-link__line[pathLength],
+.is-swap .gantt-link__line[pathLength] {
+    animation: gantt-draw 0.55s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+    animation-delay: calc(var(--order) * 30ms + 0.36s);
+}
+
+.is-enter .gantt-link__head,
+.is-swap .gantt-link__head {
+    animation: gantt-fade 0.2s ease backwards;
+    animation-delay: calc(var(--order) * 30ms + 0.82s);
+}
+
+/* Al cambiar algo ya se había visto todo: las flechas no esperan tanto. */
+.is-swap .gantt-link__line[pathLength] {
+    animation-delay: 0.24s;
+}
+
+.is-swap .gantt-link__head {
+    animation-delay: 0.66s;
+}
+
+@keyframes gantt-fill {
+    from {
+        width: 0;
+    }
+}
+
+@keyframes gantt-drop {
+    from {
+        scale: 1 0;
+    }
+}
+
+@keyframes gantt-draw {
+    from {
+        opacity: 0;
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 1;
+    }
+
+    1% {
+        opacity: 1;
+    }
+
+    to {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 0;
+    }
 }
 
 @keyframes gantt-grow {

@@ -414,6 +414,8 @@ Representa las cuentas de usuario de TicketNode.
 | `bloqueado_hasta` | TIMESTAMPTZ | Sí | Fin de bloqueo temporal de autenticación. |
 | `debe_cambiar_password` | BOOLEAN | No | TRUE cuando el usuario tiene una contraseña temporal y debe cambiarla antes de usar el sistema. Default FALSE. |
 | `preferencia_tema` | VARCHAR(10) | No | El tema que eligió la persona (`v1.1.0`): `SISTEMA` (sigue al equipo), `CLARO` u `OSCURO`. Default `SISTEMA`. |
+| `tamano_texto` | VARCHAR(10) | No | `NORMAL`, `GRANDE` o `MUY_GRANDE` (RN-264). Default `NORMAL`. |
+| `contraste` | VARCHAR(10) | No | `NORMAL` o `ALTO` (RN-264). Default `NORMAL`. |
 | `atajos_teclado` | BOOLEAN | No | Si usa los atajos de teclado de los proyectos (`v2.0.0`). Default `true`. |
 | `capas_calendario` | JSONB | No | Lo que eligió ver en el calendario (`v2.1.0`): cada capa y los números de los proyectos que ocultó. Un objeto; default `{}`, que es verlo todo. |
 | `activo` | BOOLEAN | No | Indica si la cuenta está habilitada. |
@@ -435,6 +437,7 @@ Representa las cuentas de usuario de TicketNode.
 - `token_version` no implica una tabla persistente de sesiones.
 - `fecha_desactivacion` y `usuario_desactivacion_id` describen la desactivación **vigente**: se rellenan al desactivar la cuenta y se limpian al reactivarla. El historial completo de desactivaciones y reactivaciones, con su motivo, queda en `auditoria_administrativa`. Los cambios de rol y la desactivación incrementan `token_version`.
 - `debe_cambiar_password` pasa a TRUE cuando el Administrador crea la cuenta o restablece la contraseña con una contraseña temporal, y a FALSE cuando el usuario completa su cambio de contraseña. Ambas operaciones incrementan `token_version`. Mientras sea TRUE, el backend solo permite la pantalla de cambio de contraseña y el cierre de sesión. El Administrador inicial creado por CLI define su propia contraseña y queda en FALSE. Los usuarios existentes en el momento de añadir la columna quedan en FALSE.
+- `tamano_texto` y `contraste` solo admiten sus valores (CHECK `ck_usuarios_tamano_texto` y `ck_usuarios_contraste`; migración `add_reading_preferences_to_users`).
 - `preferencia_tema` solo admite `SISTEMA`, `CLARO` u `OSCURO` (CHECK `ck_usuarios_preferencia_tema`; migración `add_theme_preference_to_users`). La cambia la propia persona en «Mi cuenta» o en el menú del usuario; es una preferencia suya, así que no pasa por `auditoria_administrativa` ni cambia `fecha_modificacion`. Las cuentas existentes al añadir la columna quedan en `SISTEMA`.
 
 ### Nota sobre campos de seguridad

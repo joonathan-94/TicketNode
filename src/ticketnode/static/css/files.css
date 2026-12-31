@@ -94,7 +94,7 @@
         display: inline-flex;
     }
 
-    /* En el celular no se arrastra: «elígelos» basta. */
+    /* En el celular no se arrastra: los dos botones bastan. */
     .file-drop__drag-text {
         display: none;
     }
@@ -219,11 +219,25 @@
     color: var(--wd-sidebar-text-strong);
 
     overflow: hidden;
+
+    opacity: 0;
+    scale: 0.98;
+    pointer-events: none;
+
+    transition:
+        opacity var(--wd-duration-fast) ease,
+        scale var(--wd-duration-fast) ease,
+        overlay var(--wd-duration-fast) allow-discrete,
+        display var(--wd-duration-fast) allow-discrete;
 }
 
 .viewer[open] {
     display: grid;
     grid-template-rows: auto 1fr auto;
+
+    opacity: 1;
+    scale: 1;
+    pointer-events: auto;
 
     animation: viewer-in var(--wd-duration-enter) var(--wd-ease-out);
 }
@@ -231,7 +245,18 @@
 .viewer::backdrop {
     background: var(--wd-sidebar-bg);
 
+    opacity: 0;
+
+    transition:
+        opacity var(--wd-duration-fast) ease,
+        overlay var(--wd-duration-fast) allow-discrete,
+        display var(--wd-duration-fast) allow-discrete;
+}
+
+.viewer[open]::backdrop {
     opacity: 0.94;
+
+    animation: wd-fade-in var(--wd-duration-enter) var(--wd-ease-out);
 }
 
 @keyframes viewer-in {

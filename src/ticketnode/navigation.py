@@ -16,6 +16,7 @@ from flask_login import current_user
 
 from . import settings
 from .configuration import value_of
+from .help import topic_key
 from .notifications.service import count_unread
 from .security import STAFF_ROLES, RoleCode, current_actor, has_any_role
 
@@ -85,7 +86,7 @@ MAIN_NAVIGATION = (
         label="Dashboard",
         endpoint="main.dashboard",
         icon="speedometer2",
-        active_prefixes=("main.",),
+        active_prefixes=("main.dashboard",),
     ),
     # El personal ve todos los tickets ("Tickets"); el Solicitante, solo los
     # suyos ("Mis tickets"). Ambas llevan al mismo listado, que filtra por rol
@@ -278,6 +279,8 @@ def layout_context() -> dict:
             endpoint,
         ),
         "user_initials": user_initials(current_user),
+        # El tema que abre el botón «?» de la barra superior.
+        "help_topic": topic_key(endpoint),
         # El contador de la campana: se vuelve a calcular en cada página.
         "unread_notifications": count_unread(current_actor()),
     }

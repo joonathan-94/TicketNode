@@ -30,6 +30,8 @@
 
     width: min(220px, 70%);
     height: auto;
+
+    overflow: visible;
 }
 
 .login-card {
@@ -54,7 +56,7 @@
 
     color: var(--wd-text-primary);
 
-    font-size: 22px;
+    font-size: 1.375rem;
     font-weight: 600;
     line-height: 1.3;
 }
@@ -64,7 +66,7 @@
 
     color: var(--wd-text-muted);
 
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.5;
 }
 
@@ -87,7 +89,7 @@
 .form-label {
     color: var(--wd-text-primary);
 
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 600;
 }
 
@@ -140,7 +142,7 @@
 
     color: var(--wd-text-muted);
 
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.4;
 }
 
@@ -149,7 +151,7 @@
 
     color: var(--wd-danger-text);
 
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.4;
 }
 
@@ -177,7 +179,7 @@
     color: var(--wd-text-muted);
 
     font-family: inherit;
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 600;
 
     cursor: pointer;
@@ -205,7 +207,7 @@
     color: var(--wd-on-primary);
 
     font-family: inherit;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 600;
 
     cursor: pointer;
@@ -234,7 +236,7 @@
     border: 1px solid var(--wd-border);
     border-radius: 6px;
 
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.4;
 }
 
@@ -276,7 +278,7 @@
     color: var(--wd-text-muted);
 
     font-family: inherit;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;
 
@@ -383,8 +385,12 @@
 }
 
 .auth-showcase__logo {
+    display: block;
+
     width: 200px;
     height: auto;
+
+    overflow: visible;
 }
 
 .auth-showcase__body {
@@ -496,5 +502,153 @@
 @keyframes auth-spin {
     to {
         rotate: 1turn;
+    }
+}
+
+/* --- La marca cobra vida (docs/11, 33) -------------------------------- */
+
+/* Cuenta lo que es TicketNode: entra el ticket, se le une el talón, la N se escribe y termina en ✓,
+   aparece el nombre, pasa un destello y el nodo da una señal. Una sola vez, en menos de 2 s; al
+   pasar el ratón, el talón se asoma por la línea de corte. Solo se anima desde un punto de partida:
+   en reposo, el dibujo es exactamente el del archivo. */
+.brand-motion .brand-enter {
+    transform-box: view-box;
+    transform-origin: 48px 32px;
+
+    animation: brand-ticket 620ms var(--wd-ease-out) backwards;
+}
+
+.brand-motion :is(.brand-body, .brand-stub) {
+    transform-box: view-box;
+    transform-origin: 68px 32px;
+
+    transition:
+        translate var(--wd-duration-enter) var(--wd-ease-out),
+        rotate var(--wd-duration-enter) var(--wd-ease-out);
+}
+
+.brand-motion .brand-stub {
+    animation: brand-stub 640ms var(--wd-ease-out) 120ms backwards;
+}
+
+.brand-motion .brand-stem {
+    animation: brand-write 260ms ease-in 380ms backwards;
+}
+
+.brand-motion .brand-check {
+    animation: brand-write 560ms cubic-bezier(0.45, 0, 0.2, 1) 620ms backwards;
+}
+
+.brand-motion .brand-word {
+    animation: brand-word 520ms var(--wd-ease-out) 420ms backwards;
+}
+
+.brand-motion .brand-word--2 {
+    animation-delay: 520ms;
+}
+
+.brand-motion .brand-sheen {
+    animation: brand-sheen 720ms cubic-bezier(0.4, 0, 0.2, 1) 1180ms;
+}
+
+.brand-motion .brand-ping {
+    transform-box: fill-box;
+    transform-origin: center;
+
+    animation: brand-ping 900ms var(--wd-ease-out) 1100ms;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .brand-motion:hover .brand-body {
+        translate: -1px 0;
+    }
+
+    .brand-motion:hover .brand-stub {
+        translate: 3.5px 0;
+        rotate: 6deg;
+    }
+
+    /* La de la entrada se queda en la lista: así no vuelve a empezar al salir. */
+    .brand-motion:hover .brand-ping {
+        animation:
+            brand-ping 900ms var(--wd-ease-out) 1100ms,
+            brand-ping-again 900ms var(--wd-ease-out);
+    }
+}
+
+@keyframes brand-ticket {
+    from {
+        opacity: 0;
+        translate: -10px 6px;
+        rotate: -14deg;
+        scale: 0.9;
+    }
+}
+
+@keyframes brand-stub {
+    from {
+        opacity: 0;
+        translate: 14px 0;
+        rotate: 12deg;
+    }
+}
+
+@keyframes brand-write {
+    from {
+        opacity: 0;
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 1;
+    }
+
+    1% {
+        opacity: 1;
+    }
+
+    to {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes brand-word {
+    from {
+        opacity: 0;
+        translate: -8px 0;
+    }
+}
+
+@keyframes brand-sheen {
+    from {
+        opacity: 0.32;
+        translate: 0 0;
+    }
+
+    to {
+        opacity: 0.32;
+        translate: 160px 0;
+    }
+}
+
+@keyframes brand-ping {
+    from {
+        opacity: 0.9;
+        scale: 1;
+    }
+
+    to {
+        opacity: 0;
+        scale: 2.6;
+    }
+}
+
+@keyframes brand-ping-again {
+    from {
+        opacity: 0.9;
+        scale: 1;
+    }
+
+    to {
+        opacity: 0;
+        scale: 2.6;
     }
 }

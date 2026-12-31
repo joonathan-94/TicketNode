@@ -17,12 +17,13 @@ equivalentes (lo comprueba `test_sla_indicators`, y aquí `test_exports`), y es 
 que filtra el listado: la columna dice lo mismo que el filtro «SLA».
 """
 
-from sqlalchemy import case
+from sqlalchemy import case, func, literal
+from sqlalchemy.dialects.postgresql import aggregate_order_by
 from sqlalchemy.orm import joinedload
 
-from ..exports import Table
+from ..exports import Mark, Table
 from ..extensions import db
-from ..models import Estado, Ticket
+from ..models import Activo, Estado, Ticket, TicketAsset
 from ..security import STAFF_ROLES, has_any_role
 from ..sla import periods as sla_periods
 from ..sla.queries import SLA_FILTER_LABELS, SlaFilter, sla_condition
@@ -39,6 +40,31 @@ CHUNK = 500
 _COMMON_HEADERS = ("Número", "Título", "Estado", "Prioridad", "Categoría", "Ubicación")
 _STAFF_HEADERS = ("Solicitantes", "Técnicos", "Grupo")
 _DATE_HEADERS = ("Creado", "Actualizado", "Resuelto", "Cerrado", "Motivo de cierre")
+# Lo que sirve para analizar, ya calculado: con las fechas solas habría que hacerlo a mano.
+_ANALYSIS_HEADERS = (
+    "Primera respuesta",
+    "Horas hasta la primera respuesta",
+    "Horas hasta la resolución",
+    "Días abierto",
+    "Equipos",
+)
+
+COLUMN_NOTES = (
+    ("Primera respuesta", "El primer comentario público del personal."),
+    (
+        "Horas",
+        "Tiempo corrido desde que se creó, con noches y fines de semana. El SLA usa el horario laboral.",
+    ),
+    ("Días abierto", "Desde que se creó hasta que se resolvió o se cerró; si sigue en trabajo, hasta hoy."),
+    ("Equipos", "Los códigos de los activos unidos al ticket."),
+)
+
+_MARKS = {
+    "SLA": {
+        SLA_FILTER_LABELS[SlaFilter.VENCIDO]: Mark.BAD,
+        SLA_FILTER_LABELS[SlaFilter.PROXIMO]: Mark.WARN,
+    }
+}
 
 
 def count_ticket_rows(user, filters: TicketFilters, tab: str, now) -> int:
@@ -59,16 +85,19 @@ def ticket_table(user, filters: TicketFilters, *, tab: str, sort: str, now) -> T
 
     headers += _DATE_HEADERS
 
+    if staff:
+        headers += _ANALYSIS_HEADERS
+
     statement = listing_statement(user, filters, tab=tab, sort=sort, now=now).options(
         joinedload(Ticket.ubicacion), joinedload(Ticket.motivo_cierre)
     )
 
     slas = _sla_labels(user, filters, tab, now) if show_sla else {}
 
-    return Table("Tickets", headers, _rows(statement, staff, show_sla, slas))
+    return Table("Tickets", headers, _rows(statement, staff, show_sla, slas, now), marks=_MARKS)
 
 
-def _rows(statement, staff: bool, show_sla: bool, slas: dict[int, str]):
+def _rows(statement, staff: bool, show_sla: bool, slas: dict[int, str], now):
     offset = 0
 
     while True:
@@ -77,8 +106,17 @@ def _rows(statement, staff: bool, show_sla: bool, slas: dict[int, str]):
         if not tickets:
             return
 
+        ids = [ticket.id for ticket in tickets]
+        responses = sla_periods.first_responses(ids) if staff else {}
+        assets = _asset_codes(ids) if staff else {}
+
         for ticket in tickets:
-            yield _row(ticket, staff, show_sla, slas)
+            row = _row(ticket, staff, show_sla, slas)
+
+            if staff:
+                row += _analysis(ticket, responses.get(ticket.id), assets.get(ticket.id), now)
+
+            yield row
 
         if len(tickets) < CHUNK:
             return
@@ -109,6 +147,37 @@ def _sla_labels(user, filters: TicketFilters, tab: str, now) -> dict[int, str]:
             .where(*listing_conditions(user, filters, now), *tab_conditions(tab))
         )
     }
+
+
+def _asset_codes(ticket_ids: list[int]) -> dict[int, str]:
+    """Los códigos de los equipos de cada ticket, en una sola consulta."""
+    return dict(
+        db.session.execute(
+            db.select(
+                TicketAsset.ticket_id,
+                func.string_agg(Activo.codigo, aggregate_order_by(literal(", "), Activo.codigo)),
+            )
+            .join(Activo, Activo.id == TicketAsset.activo_id)
+            .where(TicketAsset.ticket_id.in_(ticket_ids))
+            .group_by(TicketAsset.ticket_id)
+        ).all()
+    )
+
+
+def _hours(first, last) -> float | None:
+    return None if last is None else round((last - first).total_seconds() / 3600, 2)
+
+
+def _analysis(ticket: Ticket, responded_at, assets: str | None, now) -> list:
+    finished = ticket.fecha_resolucion or ticket.fecha_cierre
+
+    return [
+        responded_at,
+        _hours(ticket.fecha_creacion, responded_at),
+        _hours(ticket.fecha_creacion, ticket.fecha_resolucion),
+        ((finished or now) - ticket.fecha_creacion).days,
+        assets,
+    ]
 
 
 def _names(people) -> str:

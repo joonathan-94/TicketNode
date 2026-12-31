@@ -105,7 +105,14 @@
    indicador secundario. Toda la superficie es un enlace al listado que explica la cifra
    (docs/11, 17.3); sin `href`, la tarjeta solo informa. `tone` es primary, purple, warning, success o danger; con `alert` la
    tarjeta se tiñe (algo que requiere atención). #}
-{% macro kpi_card(label, value, hint=None, href=None, icon='circle', tone='primary', alert=False) %}
+{# Cuánto cambió una cifra (`charts.Delta`): la flecha, el cambio y, para quien no lo ve, la frase
+   completa. El color dice si es bueno o malo; la flecha y el signo, hacia dónde fue. #}
+{% macro delta_chip(delta) %}
+    <span class="delta delta--{{ delta.tone }}" title="{{ delta.detail }}"><i class="bi bi-{{ delta.icon }}" aria-hidden="true"></i> {{ delta.text }}<span class="visually-hidden">. {{ delta.detail }}</span></span>
+{% endmacro %}
+
+{# `delta` es un `charts.Delta` y `spark`, el trazo de su tendencia (`charts.sparkline`). #}
+{% macro kpi_card(label, value, hint=None, href=None, icon='circle', tone='primary', alert=False, delta=None, spark=None) %}
     {% set tag = 'a' if href else 'div' %}
     <{{ tag }}
         class="kpi-card{% if alert %} kpi-card--{{ tone }}{% endif %}"
@@ -122,10 +129,15 @@
             <span class="kpi-label">{{ label }}</span>
             <span class="kpi-value">{{ value }}</span>
 
+            {% if delta %}{{ delta_chip(delta) }}{% endif %}
             {% if hint %}
                 <span class="kpi-hint">{{ hint }}</span>
             {% endif %}
         </span>
+
+        {% if spark %}
+            <svg class="kpi-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="{{ spark }}"></path></svg>
+        {% endif %}
 
         {# La tarjeta entera lleva al listado que explica la cifra. #}
         {% if href %}
@@ -271,4 +283,28 @@
             </ul>
         </nav>
     {% endif %}
+{% endmacro %}
+
+{# El botón que muestra los filtros plegados en el celular (common/filter-fold.js). Va dentro de un
+   formulario con `data-filter-fold`; en una pantalla grande, o sin JavaScript, no aparece. #}
+{% macro filter_toggle() %}
+    <div class="filter-toggle">
+        <button
+            class="btn btn-outline-secondary"
+            type="button"
+            aria-expanded="false"
+            data-filter-toggle
+        >
+            <i
+                class="bi bi-sliders"
+                aria-hidden="true"
+            ></i>
+            Filtros
+            <span
+                class="filter-toggle__count"
+                data-filter-count
+                hidden
+            ></span>
+        </button>
+    </div>
 {% endmacro %}

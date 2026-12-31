@@ -29,8 +29,15 @@ from ..responses import FETCH_HEADER
 from ..security import PasswordPolicyError, can_use_projects, current_actor
 from ..users.forms import ContactForm
 from . import bp
-from .forms import THEME_OPTIONS, ChangePasswordForm, ShortcutsForm, ThemeForm
-from .service import set_shortcuts, set_theme_preference, update_own_contact
+from .forms import (
+    CONTRAST_OPTIONS,
+    TEXT_SIZE_OPTIONS,
+    THEME_OPTIONS,
+    AppearanceForm,
+    ChangePasswordForm,
+    ShortcutsForm,
+)
+from .service import set_appearance, set_shortcuts, update_own_contact
 
 
 @bp.route("", methods=["GET", "POST"])
@@ -62,8 +69,12 @@ def index():
     return render_template(
         "account/index.html",
         form=form,
-        theme_form=ThemeForm(preferencia_tema=user.preferencia_tema),
-        theme_options=THEME_OPTIONS,
+        appearance_form=AppearanceForm(obj=user),
+        appearance_options={
+            "preferencia_tema": THEME_OPTIONS,
+            "tamano_texto": TEXT_SIZE_OPTIONS,
+            "contraste": CONTRAST_OPTIONS,
+        },
         # Solo los usan las pantallas de los proyectos.
         shortcuts_form=ShortcutsForm(atajos_teclado=user.atajos_teclado)
         if can_use_projects(user)
@@ -77,23 +88,24 @@ def index():
 @bp.route("/theme", methods=["POST"])
 @login_required
 def theme():
-    """Guarda el tema elegido en «Mi cuenta» o en el menú del usuario.
+    """Guarda el tema, el tamaño del texto y el contraste elegidos en «Mi cuenta» o en el menú
+    del usuario.
 
     Sin JavaScript, vuelve a «Mi cuenta» con un aviso. El selector del navegador
-    (`common/theme-switch.js`) ya cambió el tema en la página y no navega: recibe un 204.
+    (`common/theme-switch.js`) ya los cambió en la página y no navega: recibe un 204.
     """
-    form = ThemeForm()
+    form = AppearanceForm()
 
-    if not form.validate_on_submit():
+    if not form.validate_on_submit() or not form.choices_sent():
         abort(400)
 
-    set_theme_preference(current_actor(), form.preferencia_tema.data)
+    set_appearance(current_actor(), **form.choices_sent())
     db.session.commit()
 
     if request.headers.get(FETCH_HEADER) == "1":
         return "", 204
 
-    flash("Tu tema se guardó.", "success")
+    flash("Tu apariencia se guardó.", "success")
 
     return redirect(url_for("account.index"))
 

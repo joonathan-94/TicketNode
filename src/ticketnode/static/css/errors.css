@@ -35,7 +35,7 @@
 
     color: var(--wd-primary);
 
-    font-size: 48px;
+    font-size: 3rem;
     font-weight: 700;
     line-height: 1;
 }
@@ -45,7 +45,7 @@
 
     color: var(--wd-text-primary);
 
-    font-size: 24px;
+    font-size: 1.5rem;
     font-weight: 600;
 }
 
@@ -54,7 +54,7 @@
 
     color: var(--wd-text-muted);
 
-    font-size: 15px;
+    font-size: 0.9375rem;
     line-height: 1.6;
 }
 
@@ -73,7 +73,7 @@
     background: var(--wd-primary);
     color: var(--wd-on-primary);
 
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 600;
 
     text-decoration: none;

@@ -5,33 +5,42 @@
         <i class="bi bi-keyboard" aria-hidden="true"></i><span class="visually-hidden">Atajos de teclado</span>
     </button>
 
+    {# Cada atajo: las teclas como las da el navegador (`event.key`) y qué hace. #}
+    {% set names = {'ArrowLeft': '←', 'ArrowRight': '→', 'Shift': 'Mayús', 'Escape': 'Esc'} %}
+    {% set moving = [(['j'], 'Ir a la tarea siguiente'), (['k'], 'Ir a la anterior'), (['Enter'], 'Abrir la tarea'), (['/'], 'Buscar en las tareas')] %}
+    {% set working = [(['c'], 'Crear una tarea')] + ([] if tab in ('tablero', 'gantt') else [(['x'], 'Seleccionar la tarea')]) %}
+    {% set planning = [
+        (['ArrowLeft', 'ArrowRight'], 'Mover un día la tarea elegida'),
+        (['Shift+ArrowLeft', 'Shift+ArrowRight'], 'Acortarla o alargarla un día'),
+        (['Enter'], 'Guardar las fechas nuevas'),
+        (['Escape'], 'Dejarla como estaba'),
+    ] if tab == 'gantt' and chart.can_move else [] %}
+    {% set general = [(['?'], 'Ver estos atajos'), (['Escape'], 'Cerrar lo que esté abierto')] %}
+
     <dialog class="help-modal" data-shortcuts aria-labelledby="shortcuts-title">
         <div class="confirm-modal__header">
             <div class="confirm-modal__heading">
                 <h2 class="confirm-modal__title" id="shortcuts-title">Atajos de teclado</h2>
+                <p class="confirm-modal__subtitle">Pruébalos aquí: pulsa una tecla y se enciende la suya.</p>
             </div>
             <button class="btn-close" type="button" aria-label="Cerrar" data-shortcuts-close autofocus></button>
         </div>
         <div class="confirm-modal__body">
-            <dl class="shortcuts">
-                {% for keys, text in [
-                    (['c'], 'Crear una tarea'),
-                    (['/'], 'Buscar en las tareas'),
-                    (['j', 'k'], 'Ir a la tarea siguiente o a la anterior'),
-                    (['Enter'], 'Abrir la tarea'),
-                ] + ([
-                    (['←', '→'], 'Mover un día la tarea elegida; Enter guarda y Esc cancela'),
-                    (['Mayús + ←', 'Mayús + →'], 'Acortarla o alargarla un día'),
-                ] if tab == 'gantt' and chart.can_move else []) + ([] if tab in ('tablero', 'gantt') else [(['x'], 'Seleccionar la tarea')]) + [
-                    (['Esc'], 'Cerrar lo que esté abierto'),
-                    (['?'], 'Ver esta ayuda'),
-                ] %}
-                    <div>
-                        <dt>{% for key in keys %}<kbd>{{ key }}</kbd>{% if not loop.last %} {% endif %}{% endfor %}</dt>
-                        <dd>{{ text }}</dd>
-                    </div>
-                {% endfor %}
-            </dl>
+            {% for title, items in [('Moverse', moving), ('Trabajar', working), ('Cambiar fechas', planning), ('En general', general)] if items %}
+                <h3 class="shortcuts-group">{{ title }}</h3>
+                <dl class="shortcuts">
+                    {% for keys, text in items %}
+                        <div>
+                            <dt>
+                                {% for key in keys %}
+                                    <span class="shortcuts__keys" data-key="{{ key }}">{% for part in key.split('+') %}<kbd>{{ names.get(part, part) }}</kbd>{% endfor %}</span>
+                                {% endfor %}
+                            </dt>
+                            <dd>{{ text }}</dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+            {% endfor %}
             <p class="small text-secondary mb-0">No funcionan mientras escribes en un campo. Se pueden desactivar en <a href="{{ url_for('account.index') }}#atajos">Mi cuenta</a>.</p>
         </div>
     </dialog>

@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header, empty_state, pagination_nav %}
+{% from "_ui_macros.html" import empty_state, export_buttons, page_header, pagination_nav, filter_toggle %}
 {% from "_form_macros.html" import filter_select %}
 {% from "assets/_macros.html" import condition_badge, person_name, review_badge %}
 
@@ -7,6 +7,7 @@
 
 {% block content %}
     {% call page_header("Activos", "Los equipos de la organización y quién tiene cada uno.") %}
+        {% if pagination.items %}{{ export_buttons('assets.export_assets', filters.params()) }}{% endif %}
         <a class="btn btn-outline-secondary" href="{{ url_for('assets.import_assets') }}">
             <i class="bi bi-upload me-1" aria-hidden="true"></i>
             Importar
@@ -22,6 +23,7 @@
         method="get"
         action="{{ url_for('assets.list_assets_page') }}"
         role="search"
+        data-filter-fold
     >
         <div class="row g-3 align-items-end">
             <div class="col-12">
@@ -37,12 +39,14 @@
                 >
             </div>
 
+            {{ filter_toggle() }}
+
             {{ filter_select("tipo", "Tipo", types.items(), filters.kind) }}
             {{ filter_select("condicion", "Condición", conditions.items(), filters.condition, all="Todas") }}
             {{ filter_select("asignacion", "Asignación", [("asignado", "Asignados"), ("disponible", "Sin asignar")], filters.assignment) }}
             {{ filter_select("ubicacion", "Ubicación", location_options, filters.location_id, all="Todas") }}
             {{ filter_select("ciclo", "Ciclo de vida", cycle_options.items(), filters.cycle) }}
-            {{ filter_select("estado", "Inventario", [("activo", "En servicio"), ("inactivo", "Dados de baja"), ("todos", "Todos")], filters.status, all=None) }}
+            {{ filter_select("estado", "Inventario", inventory_options.items(), filters.status, all=None) }}
 
             <div class="col-12 d-flex flex-wrap gap-2">
                 <button class="btn btn-primary" type="submit">Filtrar</button>

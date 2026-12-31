@@ -13,10 +13,10 @@ from itertools import batched
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload, selectinload
 
-from ..exports import Table
+from ..exports import Mark, Table
 from ..extensions import db
 from ..formatting import local_day
-from ..models import FieldType, Proyecto, Tarea
+from ..models import FieldType, ProjectHealth, Proyecto, Tarea
 from ..tasks.custom import CUSTOM_OPTIONS, shown_custom, value_of_field
 from ..tasks.progress import ProjectProgress, progress_of, project_progress
 from ..tasks.queries import ROW_OPTIONS
@@ -57,6 +57,19 @@ PROJECT_HEADERS = (
 )
 
 
+PROJECT_NOTES = (
+    ("Salud calculada", "La que TicketNode deduce de las fechas de las tareas."),
+    ("Salud publicada", "La última que contó quien gestiona el proyecto; puede ser distinta."),
+    ("Avance (%)", "El de sus tareas, según lo que pesa cada una."),
+)
+
+HEALTH_MARKS = {
+    ProjectHealth.ATRASADO.label: Mark.BAD,
+    ProjectHealth.EN_RIESGO.label: Mark.WARN,
+    ProjectHealth.EN_PLAZO.label: Mark.GOOD,
+}
+
+
 def count_projects(user, filters: ProjectFilters, *, today: date) -> int:
     return db.session.scalar(
         db.select(func.count()).select_from(
@@ -69,7 +82,12 @@ def count_projects(user, filters: ProjectFilters, *, today: date) -> int:
 
 
 def project_table(user, filters: ProjectFilters, *, today: date) -> Table:
-    return Table("Proyectos", PROJECT_HEADERS, _project_rows(user, filters, today))
+    return Table(
+        "Proyectos",
+        PROJECT_HEADERS,
+        _project_rows(user, filters, today),
+        marks={"Salud calculada": HEALTH_MARKS, "Salud publicada": HEALTH_MARKS},
+    )
 
 
 def _project_rows(user, filters: ProjectFilters, today: date) -> Iterator[list]:

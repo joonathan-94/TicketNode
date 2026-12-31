@@ -11,7 +11,7 @@ lote (`page_context`), como en la pantalla.
 
 import json
 
-from ..exports import Table
+from ..exports import Mark, Table
 from ..extensions import db
 from ..models.admin_audit_log import AuditResult
 from ..tickets.history import describe_history_changes
@@ -63,7 +63,7 @@ HEADERS = {
 
 
 def audit_table(view: AuditView, filters: AuditFilters) -> Table:
-    return Table(f"Auditoría - {VIEW_LABELS[view]}", HEADERS[view], _rows(view, filters))
+    return Table(f"Auditoría - {VIEW_LABELS[view]}", HEADERS[view], _rows(view, filters), marks={"Resultado": {"Fallido": Mark.WARN}})
 
 
 def _rows(view: AuditView, filters: AuditFilters):

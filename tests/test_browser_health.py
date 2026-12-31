@@ -94,7 +94,7 @@ def test_only_the_sheet_is_printed_and_always_light(page, number):
     page.set_viewport_size({"width": 700, "height": 900})
     expect(page.locator(".report thead").first).to_have_css("display", "table-header-group")
     # El texto claro del tema oscuro no se leería en el papel.
-    assert page.evaluate(text_color) == "rgb(17, 24, 39)" != on_screen
+    assert page.evaluate(text_color) == "rgb(38, 45, 56)" != on_screen
 
 
 def test_downloading_what_the_list_shows(page, number):

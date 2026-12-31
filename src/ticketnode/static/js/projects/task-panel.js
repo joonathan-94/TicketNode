@@ -43,10 +43,14 @@ if (region) {
 
     const close = () => {
         const opener = region.querySelector(`[data-open-task="${current}"]`);
+        const shown = [...panel.childNodes];
 
         current = null;
         panel.hidden = true;
-        panel.replaceChildren();
+        // Se desvanece con lo que mostraba (project-views.css). Si antes se abre otra, ya no está.
+        Promise.allSettled(panel.getAnimations().map((animation) => animation.finished)).then(() =>
+            shown.forEach((node) => node.remove()),
+        );
         document.body.classList.remove("has-task-panel");
         remember("");
         covered();

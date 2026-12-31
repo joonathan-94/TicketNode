@@ -1,34 +1,53 @@
-// El selector de tema: el control del menú del usuario y la tarjeta «Apariencia» de «Mi cuenta»
-// (los dos son un formulario `data-theme-form` que envía `preferencia_tema` a /account/theme).
+// El selector de tema, tamaño del texto y contraste: el del menú del usuario y la tarjeta
+// «Apariencia» de «Mi cuenta» (los dos son un formulario `data-theme-form` que envía a
+// /account/theme; el menú, solo la elección del botón que se pulsó).
 //
 // Sin JavaScript, el formulario se envía como siempre y el servidor vuelve a «Mi cuenta» con
-// el tema ya puesto. Con él, el tema cambia al instante, sin recargar: se aplica en la página
+// el tema ya puesto. Con él, la página cambia al instante, sin recargar: se aplica
 // (`window.ticketnodeTheme`, de theme-state.js) y se guarda en la cuenta en segundo plano. Si el
 // servidor no responde con un 204 (la sesión terminó, la cuenta debe cambiar su contraseña...),
 // se navega adonde mande o se repite el envío normal, que muestra lo que pasó.
 const FETCH = { "X-TicketNode-Fetch": "1" };
-const CHOICES = { SISTEMA: "system", CLARO: "light", OSCURO: "dark" };
+const CHOICES = {
+    preferencia_tema: { SISTEMA: "system", CLARO: "light", OSCURO: "dark" },
+    tamano_texto: { NORMAL: "normal", GRANDE: "large", MUY_GRANDE: "xlarge" },
+    contraste: { NORMAL: "normal", ALTO: "high" },
+};
 const forms = [...document.querySelectorAll("form[data-theme-form]")];
 
 // Todos los selectores de la página muestran la misma elección.
-const show = (value) => {
+const show = (name, value) => {
     for (const form of forms) {
-        form.querySelectorAll('button[name="preferencia_tema"]').forEach((button) => {
+        form.querySelectorAll(`button[name="${name}"]`).forEach((button) => {
             button.setAttribute("aria-pressed", String(button.value === value));
         });
-        form.querySelectorAll('input[name="preferencia_tema"]').forEach((input) => {
+        form.querySelectorAll(`input[name="${name}"]`).forEach((input) => {
             input.checked = input.value === value;
         });
     }
 };
 
-const announce = (form, value) => {
-    const status = form.querySelector("[data-theme-status]");
-    const label = form.querySelector(`[data-theme-label="${value}"]`);
+const apply = (name, value, origin) => {
+    const choice = CHOICES[name][value];
 
-    if (status && label) {
-        status.textContent = `Tema guardado: ${label.textContent.trim()}.`;
-    }
+    if (name === "preferencia_tema") window.ticketnodeTheme.choose(choice, origin);
+    if (name === "tamano_texto") window.ticketnodeTheme.read("text", choice);
+    if (name === "contraste") window.ticketnodeTheme.read("contrast", choice);
+};
+
+// El centro del botón que se pulsó: desde ahí se abre el tema nuevo.
+const centerOf = (element) => {
+    if (!element) return null;
+
+    const { left, top, width, height } = element.getBoundingClientRect();
+
+    return { x: left + width / 2, y: top + height / 2 };
+};
+
+const announce = (form) => {
+    const status = form.querySelector("[data-theme-status]");
+
+    if (status) status.textContent = "Tu apariencia se guardó.";
 };
 
 const sendPlainly = (form, submitter) => {
@@ -44,16 +63,19 @@ for (const form of forms) {
         }
 
         const data = new FormData(form, event.submitter);
-        const value = data.get("preferencia_tema");
+        const sent = Object.keys(CHOICES).filter((name) => data.get(name) in CHOICES[name]);
 
-        if (!(value in CHOICES) || !window.ticketnodeTheme) {
+        if (!sent.length || !window.ticketnodeTheme) {
             return;
         }
 
         // Este envío lo hace el script: submit-feedback.js no marca el botón como ocupado.
         event.preventDefault();
-        window.ticketnodeTheme.choose(CHOICES[value]);
-        show(value);
+
+        for (const name of sent) {
+            apply(name, data.get(name), centerOf(event.submitter));
+            show(name, data.get(name));
+        }
 
         try {
             const response = await fetch(form.action, {
@@ -64,7 +86,7 @@ for (const form of forms) {
             });
 
             if (response.status === 204) {
-                announce(form, value);
+                announce(form);
                 return;
             }
 

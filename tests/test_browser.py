@@ -269,6 +269,8 @@ DIFFERENT_BY_ROLE = [
     "/workload",
     "/workload/weekly",
     "/reports",
+    "/reports/assets",
+    "/reports/projects",
     "/account",
 ]
 
@@ -279,7 +281,11 @@ def test_every_screen_works_in_a_real_browser(seeded, app, live_server, browser,
     sign_in_as(page, role, make_user)
 
     tickets = _ticket_numbers(app)
-    paths = list(DIFFERENT_BY_ROLE if role in ("TECNICO", "SUPERVISOR") else ALLOWED[role])
+    paths = (
+        [path for path in DIFFERENT_BY_ROLE if path in ALLOWED[role]]
+        if role in ("TECNICO", "SUPERVISOR")
+        else list(ALLOWED[role])
+    )
 
     if role == "SOLICITANTE":
         with app.app_context():
@@ -484,6 +490,10 @@ def test_the_screens_outside_the_tour_also_pass_the_checks(seeded, app, live_ser
     results["/login"] = inspect(page)
     enter(page, ROLE_USERS["SUPERVISOR"])
     visit(page, "/tickets?vista=todos&prioridad=1")
+
+    if width < 768:
+        page.get_by_role("button", name="Filtros", exact=False).click()
+
     page.get_by_text("Más filtros").click()
     page.evaluate("document.getAnimations().forEach((animation) => animation.finish())")
     results["/tickets?prioridad=1"] = inspect(page)
@@ -2140,9 +2150,9 @@ def test_the_equipment_of_a_ticket_passes_the_checks_with_real_data(seeded, app,
 
 
 # La imagen de marca que se ve y las que pidió el navegador.
-_BRAND_SHOWN = """() => [...document.querySelectorAll('img.wd-brand-light, img.wd-brand-dark')]
-    .filter((img) => img.checkVisibility())
-    .map((img) => img.getAttribute('src').split('?')[0].split('/').pop())"""
+_BRAND_SHOWN = """() => [...document.querySelectorAll('.wd-brand-light, .wd-brand-dark')]
+    .filter((mark) => mark.checkVisibility())
+    .map((mark) => mark.dataset.brand ?? mark.getAttribute('src').split('?')[0].split('/').pop())"""
 
 
 @pytest.mark.parametrize(("theme", "suffix"), [("light", ""), ("dark", "-inverse")])
@@ -2216,7 +2226,7 @@ def test_the_user_menu_switches_the_theme_at_once_and_the_account_keeps_it(
     assert page.evaluate("() => window.__samePage === true")
     assert _preference(app, ROLE_USERS["TECNICO"]) == "OSCURO"
     assert page.evaluate("localStorage.getItem('ticketnode.theme')") == "dark"
-    assert page.locator('.theme-switch [aria-pressed="true"]').get_attribute("value") == "OSCURO"
+    assert page.locator('.theme-switch [name="preferencia_tema"][aria-pressed="true"]').get_attribute("value") == "OSCURO"
 
     # Al volver, el servidor ya lo escribe en la página.
     page.reload()
@@ -2240,14 +2250,39 @@ def test_my_account_switches_the_theme_at_once_and_says_so(seeded, app, live_ser
     page.locator("label[for=tema-oscuro]").click()
 
     with page.expect_response(lambda response: response.url.endswith("/account/theme")) as answer:
-        page.get_by_role("button", name="Guardar tema").click()
+        page.get_by_role("button", name="Guardar apariencia").click()
 
     assert answer.value.status == 204
     expect(page.locator("html")).to_have_attribute("data-wd-theme", "dark")
-    expect(page.locator("[data-theme-status]")).to_have_text("Tema guardado: Oscuro.")
+    expect(page.locator("[data-theme-status]")).to_have_text("Tu apariencia se guardó.")
     # El menú del usuario muestra la misma elección.
-    assert page.locator('.theme-switch [aria-pressed="true"]').get_attribute("value") == "OSCURO"
+    assert page.locator('.theme-switch [name="preferencia_tema"][aria-pressed="true"]').get_attribute("value") == "OSCURO"
     assert _preference(app, ROLE_USERS["SOLICITANTE"]) == "OSCURO"
+    assert problems.errors == []
+
+
+def test_the_menu_enlarges_the_text_and_raises_the_contrast_and_the_login_remembers(
+    seeded, app, live_server, browser
+):
+    page, problems = open_page(browser, live_server)
+    sign_in(page, ROLE_USERS["TECNICO"], DEMO_PASSWORD)
+    size = "() => getComputedStyle(document.documentElement).fontSize"
+
+    assert page.evaluate(size) == "16px"
+    assert _choose_in_the_menu(page, "Muy grande").status == 204
+    assert page.evaluate(size) == "20px"
+
+    page.keyboard.press("Escape")
+
+    assert _choose_in_the_menu(page, "Alto").status == 204
+    expect(page.locator("html")).to_have_attribute("data-wd-contrast", "high")
+
+    # Al salir, el inicio de sesión se ve igual: lo recuerda el navegador.
+    page.context.clear_cookies()
+    page.goto("/login")
+
+    assert page.evaluate(size) == "20px"
+    expect(page.locator("html")).to_have_attribute("data-wd-contrast", "high")
     assert problems.errors == []
 
 
@@ -2262,7 +2297,7 @@ def test_without_javascript_my_account_saves_the_theme_and_the_page_comes_dark(
     page.check("#tema-oscuro")
 
     with page.expect_navigation():
-        page.get_by_role("button", name="Guardar tema").click()
+        page.get_by_role("button", name="Guardar apariencia").click()
 
     assert page.url.endswith("/account")
     assert page.get_attribute("html", "data-wd-theme") == "dark"

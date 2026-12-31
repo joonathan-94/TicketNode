@@ -28,6 +28,14 @@ Si cargas los [tickets de demostración](#tener-tickets-con-los-que-probar) no n
 
 ---
 
+## La ayuda de cada pantalla
+
+El botón **?**, arriba a la derecha, explica la pantalla en la que estás, con lo que tu rol puede hacer en ella. Se abre a un lado: no pierdes lo que estabas escribiendo. **Ver toda la ayuda** reúne todos los temas y tiene un buscador.
+
+En las vistas de un proyecto, **Atajos de teclado** muestra las teclas. Pulsa una con esa ventana abierta y se enciende, sin cambiar nada.
+
+---
+
 ## Crear un ticket
 
 Con las categorías (y, si quieres, las ubicaciones) ya creadas, cualquier usuario puede registrar un ticket desde **Crear ticket**, en el menú lateral:
@@ -130,25 +138,30 @@ El personal tiene la opción **Ausencias** del menú (`/absences`): quién no es
 
 ## Los reportes
 
-El personal tiene la opción **Reportes** del menú (`/reports`). Responde qué pasó en un período: cuántos tickets entraron, cuántos se resolvieron y en cuánto tiempo.
+El personal tiene la opción **Reportes** del menú (`/reports`), con tres pestañas. Un Solicitante no tiene acceso (error 403).
 
-- **Período:** los últimos 7, 30 (por defecto) o 90 días, el último año o unas fechas a elección (como mucho un año). Cada cifra se compara con el período anterior de la misma duración.
-- **Filtros** por grupo, técnico, categoría y prioridad.
-- **Cuatro cifras:** tickets creados, tickets resueltos, tiempo medio de resolución (con su mediana, que no se deja arrastrar por un caso excepcional) y tickets fuera de SLA.
-- **Gráficos:** los creados por estado, por categoría y por prioridad, y el tiempo de resolución semana a semana. El gráfico semanal tiene su tabla equivalente.
-- **Resumen por técnico:** cuántos tickets gestionó cada uno, cuántos siguen en trabajo, cuántos resolvió y cuánto tardó, más una fila con los tickets sin asignar.
-- **Cada número abre el listado de esos tickets**, y el listado muestra exactamente esa cifra.
-- **No es un ranking:** los técnicos se ordenan por apellido y nada califica a una persona. Un Técnico ve las cifras del equipo, pero en la tabla solo su propia fila. Un Solicitante no tiene acceso (error 403).
+**Tickets** responde si el soporte da abasto y si cumple:
 
-Los gráficos se dibujan en el servidor, sin librerías ni JavaScript. Las definiciones exactas (qué cuenta como resuelto, cómo se mide el tiempo) están en `docs/06_reglas_de_negocio.md` (RN-179).
+- **Período:** 7, 30 (por defecto) o 90 días, un año o unas fechas a elección (como mucho un año). Cada cifra se compara con el período anterior de la misma duración. En **Otras fechas y filtros** se acota por grupo, técnico, categoría y prioridad.
+- **Seis cifras:** creados, resueltos, sin resolver, tiempo de resolución, primera respuesta y cumplimiento del SLA. El color dice si el cambio es bueno o malo.
+- **Lo que conviene mirar:** hasta cuatro frases con lo más importante, por ejemplo si se acumula trabajo o qué categoría creció.
+- **Gráficos:** lo que entra y lo que se resuelve, lo que queda pendiente, el cumplimiento y el tiempo por semana. Pasa el puntero, o usa las flechas del teclado, para leer cada punto. Todos tienen su tabla.
+- **De dónde viene el trabajo:** por categoría, ubicación, grupo, prioridad y estado, con cuánto cambió cada uno. Además, la antigüedad de lo que sigue sin resolver y las horas en que llegan los tickets, para organizar turnos.
+- **Resumen por técnico:** ordenado por apellido, porque no es un ranking. Un Técnico ve las cifras del equipo, pero en la tabla solo su propia fila.
+
+**Activos** ayuda a preparar compras: cuántos equipos hay y cuántos están libres, qué garantías y vidas útiles terminan en los próximos doce meses, y qué equipos y modelos fallan más.
+
+**Proyectos** (Supervisor y Administrador) muestra cuántas tareas se terminan, cuántas a tiempo y qué proyectos piden atención.
+
+**Los números enlazados abren el listado que los explica**, con exactamente esa cantidad. **Imprimir** deja el reporte limpio, listo para guardar como PDF. Las definiciones exactas están en `docs/06_reglas_de_negocio.md` (RN-179 y RN-258 a RN-263).
 
 ---
 
 ## Exportar a CSV y Excel
 
-El listado de tickets, los reportes, la auditoría y los proyectos tienen dos botones, **CSV** y **Excel**, que descargan **exactamente lo que se ve**: los mismos filtros, la misma pestaña, el mismo orden y solo lo que tu rol puede ver. Un Solicitante exporta sus tickets, sin datos internos; un Técnico exporta los reportes con solo su fila en la tabla por técnico; solo el Administrador exporta la auditoría. Las tareas de un proyecto se descargan desde su Lista o su Tabla, con el menú **Exportar**.
+El listado de tickets, los reportes, los activos, la auditoría y los proyectos tienen dos botones, **CSV** y **Excel**, que descargan **exactamente lo que se ve**: los mismos filtros, la misma pestaña, el mismo orden y solo lo que tu rol puede ver. Un Solicitante exporta sus tickets, sin datos internos; un Técnico exporta los reportes con solo su fila en la tabla por técnico; solo el Administrador exporta la auditoría. Las tareas de un proyecto se descargan desde su Lista o su Tabla, con el menú **Exportar**.
 
-- **Excel (XLSX)** se abre directamente, con las fechas como fechas y una hoja por sección en los reportes.
+- **Excel (XLSX)** viene listo para trabajar: filtros en cada columna, encabezados siempre a la vista y lo urgente en color. Los reportes traen una portada con lo que conviene mirar, una hoja por sección y gráficos que puedes copiar y editar. Los listados llevan al final una hoja «Acerca de» con los filtros usados y qué significa cada columna.
 - **CSV** va en UTF-8 y separado por comas, para importarlo en otra herramienta. En una hoja de cálculo configurada en español, abrirlo con doble clic puede dejar todo en una columna: usa Excel o la opción «Importar» de tu hoja de cálculo.
 - **Nada se ejecuta al abrir el archivo:** un texto que parece una fórmula (por ejemplo, un título que empieza por `=`) llega como texto. Es una defensa contra la inyección de fórmulas, un ataque conocido con las exportaciones.
 - **Cada exportación queda en la auditoría,** con quién la hizo, qué, en qué formato, cuántas filas y con qué filtros.
@@ -767,7 +780,7 @@ Un Técnico o un Solicitante que abre `/groups` recibe **Acceso denegado**: pert
 1. **Dashboard del Solicitante.** Entra como `lorena.torres`: cuatro tarjetas (abiertos, en progreso, requieren tu revisión y cerrados recientes), un aviso con las soluciones por revisar, tus tickets y notificaciones recientes. Haz clic en cada tarjeta: el listado se abre filtrado y su total es la cifra de la tarjeta. No hay SLA, grupos ni carga.
 2. **Dashboard del personal.** Entra como `marcela.rojas`: seis contadores (abiertos, sin asignar, críticos, fuera de SLA, próximos a vencer y en espera), los tickets prioritarios con su SLA, la carga compacta, los tickets por prioridad y la actividad reciente. Un aviso te dice si hay críticos sin asignar. Como `diego.soto` ves además **Mi trabajo**; como Administrador, un bloque de **Administración**.
 3. **Carga de trabajo.** Abre **Carga de trabajo** (técnicos, supervisores y administradores): por técnico y por grupo, con una barra de distribución por prioridad y la insignia **Carga alta** (Valentina Pizarro con los datos de demostración). Filtra por grupo o prioridad: las cifras y los enlaces siguen coincidiendo con el listado. Un solicitante que abre `/workload` recibe **Acceso denegado**.
-4. **Reportes.** Como `marcela.rojas`, abre **Reportes** y elige «Últimos 90 días»: las cuatro cifras, los gráficos y la tabla por técnico. Haz clic en cualquier número: el listado se abre filtrado y su pestaña «Todos» muestra esa cifra. Despliega «Ver como tabla» bajo el gráfico semanal. Pulsa **Excel**: el archivo trae las mismas cifras, una hoja por sección. En **Tickets**, filtra por una prioridad y pulsa **CSV**: el archivo trae exactamente esas filas, en ese orden. Como `diego.soto`, la tabla muestra solo su fila; un solicitante que abre `/reports` recibe **Acceso denegado**.
+4. **Reportes.** Como `marcela.rojas`, abre **Reportes** y elige «90 días»: las seis cifras, lo que conviene mirar, los gráficos y la tabla por técnico. Haz clic en cualquier número enlazado: el listado se abre filtrado y su pestaña «Todos» muestra esa cifra. Despliega «Ver estas cifras como tabla». Pulsa **Excel**: el archivo trae las mismas cifras, con portada, una hoja por sección y gráficos. Recorre las pestañas **Activos** y **Proyectos**. En **Tickets**, filtra por una prioridad y pulsa **CSV**: el archivo trae exactamente esas filas, en ese orden. Como `diego.soto`, la tabla muestra solo su fila; un solicitante que abre `/reports` recibe **Acceso denegado**.
 5. **Reasignación masiva.** Como `marcela.rojas`, abre **Reasignación**, elige a Valentina Pizarro, marca como destino a Diego Soto y a Felipe Araya, escribe un motivo y pulsa **Revisar la reasignación**: ves quién recibe cuántos tickets y todavía no cambió nada. **Confirmar** ejecuta (esto sí modifica tus datos de demostración) y muestra lo reasignado y lo omitido. Un técnico que abre `/reassign` recibe **Acceso denegado**.
 6. **Ausencias.** Como `marcela.rojas`, abre **Ausencias**: ves el motivo de Diego y de Valentina, que son de su grupo, y «Reservado» en el de Felipe. Pulsa **10 por repartir** junto a Valentina: la reasignación se abre con ella elegida y el motivo ya escrito. Entra como `valentina.pizarro`: ve los días de todos, pero solo su propio motivo.
 7. **Carga por semana.** Con los proyectos y las ausencias de demostración cargados, abre **Carga de trabajo → Por semana** como `marcela.rojas`: ves a Diego, a Francisca y a Valentina, además de a ti. Valentina tiene una semana en la que falta y le quedó trabajo. Pulsa su nombre para ver de dónde salen las horas. Como `diego.soto` ves solo la tuya.
@@ -1036,7 +1049,7 @@ Con los [activos de demostración](#activos-de-demostración) cargados:
 3. **Confirmaciones en un modal.** Pulsa **Resolver** en un ticket En progreso: la confirmación se abre en una ventana sobre la página. En un ticket Resuelto, pulsa **Cerrar sin validación** (en **Más acciones**) y confirma sin escribir el motivo, que es obligatorio: el error aparece en la misma ventana. Con el JavaScript apagado, los mismos enlaces abren la pantalla de siempre.
 4. **Sugerencias al crear un ticket.** Como `lorena.torres`, en **Crear ticket** escribe `impresora` en el título: debajo aparecen artículos de la base de conocimiento que podrían resolverlo antes de crear nada.
 5. **En el celular.** Abre TicketNode en un teléfono (o en las herramientas del navegador, con la vista de celular): el menú lateral se vuelve un panel, las tablas se convierten en tarjetas y ninguna pantalla se desplaza de lado.
-6. **El tema claro u oscuro.** Abre el menú de tu nombre (arriba a la derecha): en **Tema** elige **Oscuro** y la pantalla cambia al instante, sin recargar. La elección se guarda en tu cuenta, así que la verás igual en otro navegador; también se elige en **Mi cuenta → Apariencia**, que funciona aunque el navegador no tenga JavaScript. **Sistema** (lo que tiene una cuenta nueva) sigue al tema de tu equipo, también si cambia con la página abierta. Al cerrar la sesión, el Login se ve con el tema de quien acaba de salir.
+6. **El tema claro u oscuro.** Abre el menú de tu nombre (arriba a la derecha): en **Tema** elige **Oscuro** y la pantalla cambia al instante, sin recargar. La elección se guarda en tu cuenta, así que la verás igual en otro navegador; también se elige en **Mi cuenta → Apariencia**, que funciona aunque el navegador no tenga JavaScript. **Sistema** (lo que tiene una cuenta nueva) sigue al tema de tu equipo, también si cambia con la página abierta. Al cerrar la sesión, el Login se ve con el tema de quien acaba de salir. En el mismo menú, **Tamaño del texto** agranda toda la aplicación y **Contraste** «Alto» oscurece el texto y marca los bordes.
 
 ### Lo que todavía no verás
 

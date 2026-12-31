@@ -1,0 +1,28 @@
+{# Los consejos de un tema de `help.py` y, si lo pide, el camino de un ticket. #}
+{% from "_ui_macros.html" import state_badge %}
+
+{% macro topic_body(topic, states) %}
+    <ul class="help-tips">
+        {% for tip in topic.tips %}
+            <li class="help-tip">
+                <i class="bi bi-{{ tip.icon }} help-tip__icon" aria-hidden="true"></i>
+                <div>
+                    <p class="help-tip__title">{{ tip.title }}</p>
+                    <p class="help-tip__text">{{ tip.text }}</p>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if topic.states %}
+        <h3 class="help-states__title">El camino de un ticket</h3>
+        <ol class="help-states">
+            {% for state in states %}
+                <li class="help-state help-state--{{ state.tono }}">
+                    {{ state_badge(state) }}
+                    {% if state.descripcion %}<p class="help-state__text">{{ state.descripcion }}</p>{% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+{% endmacro %}

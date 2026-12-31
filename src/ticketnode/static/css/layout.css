@@ -203,7 +203,7 @@
 .sidebar-link__icon {
     flex: 0 0 auto;
 
-    width: 18px;
+    width: 1.125rem;
 
     font-size: 1.125rem;
     line-height: 1;
@@ -405,6 +405,25 @@
     height: 28px;
 }
 
+/* En un celular el isotipo basta: el lugar es para buscar, la ayuda y la campana. El nombre lo
+   sigue diciendo un lector de pantalla. */
+@media (max-width: 479.98px) {
+    .app-topbar {
+        gap: 6px;
+    }
+
+    .app-topbar__name {
+        position: absolute;
+
+        width: 1px;
+        height: 1px;
+
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
 /* La campana de notificaciones de la barra superior. Su contador es azul, no rojo:
    un aviso pendiente no es una alarma (docs/11, sección 30). */
 .topbar-bell {
@@ -589,6 +608,7 @@
     font-size: 0.875rem;
     font-weight: 600;
     line-height: 1.2;
+    white-space: nowrap;
 }
 
 .user-menu__role {
@@ -614,6 +634,33 @@
 
     font-size: 0.75rem;
     font-weight: 600;
+}
+
+/* Colocado aquí y no por Popper (`data-bs-display="static"`), que lo suelta al cerrarlo: así
+   se desvanece en su lugar. */
+.user-menu .dropdown-menu {
+    top: 100%;
+    right: 0;
+    left: auto;
+
+    /* Con la letra grande o un celular apaisado puede no caber entero. */
+    max-height: calc(100dvh - 76px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    margin-top: 2px;
+
+    opacity: 0;
+    pointer-events: none;
+
+    transition:
+        opacity var(--wd-duration-fast) ease,
+        display var(--wd-duration-fast) allow-discrete;
+}
+
+.user-menu .dropdown-menu.show {
+    opacity: 1;
+    pointer-events: auto;
 }
 
 .theme-switch__options {
@@ -647,6 +694,37 @@
 
 .theme-switch__option .bi {
     font-size: 1rem;
+}
+
+.theme-switch__options--two {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.theme-switch__options + .theme-switch__title {
+    margin-top: 0.625rem;
+}
+
+/* Una «A» de cada tamaño, sobre la misma línea. */
+.theme-switch__letter {
+    display: flex;
+    align-items: center;
+
+    height: 1.5rem;
+
+    font-weight: 600;
+    line-height: 1;
+}
+
+.theme-switch__letter--1 {
+    font-size: 0.875rem;
+}
+
+.theme-switch__letter--2 {
+    font-size: 1.125rem;
+}
+
+.theme-switch__letter--3 {
+    font-size: 1.375rem;
 }
 
 .theme-switch__option:hover {

@@ -4,7 +4,7 @@ from flask import Flask, request
 from flask_login.signals import session_protected
 
 from .account import bp as account_bp
-from .account.service import theme_context
+from .account.service import appearance_context
 from .admin import bp as admin_bp
 from .assets import bp as assets_bp
 from .attached_files import upload_request_limit
@@ -15,6 +15,7 @@ from .auth.session import (
     note_session_protected,
     session_identifier,
 )
+from .brand import brand_svg
 from .catalogs import bp as catalogs_bp
 from .cli import register_commands
 from .config import Config
@@ -173,6 +174,8 @@ def _register_template_helpers(app: Flask) -> None:
     app.add_template_filter(with_bold, "with_bold")
     # Iniciales de una persona para el avatar de un comentario.
     app.add_template_filter(user_initials, "initials")
+    # La marca escrita en la página, para animarla en el inicio de sesión (`brand.py`).
+    app.add_template_global(brand_svg)
 
     # Las plantillas consultan las políticas para decidir qué mostrar. Eso
     # es solo presentación: la autorización real se aplica en las rutas.
@@ -181,7 +184,7 @@ def _register_template_helpers(app: Flask) -> None:
     # la configuración (el inicio de sesión o una página de error, no).
     app.context_processor(lambda: {"sla_enabled": sla_enabled})
     app.context_processor(layout_context)
-    app.context_processor(theme_context)
+    app.context_processor(appearance_context)
 
 
 def _validate_required_config(app: Flask) -> None:

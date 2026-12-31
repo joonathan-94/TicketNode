@@ -259,6 +259,9 @@ def test_the_table_and_its_data_pass_the_checks(project, visitor, width):
 
     check("tabla")
 
+    if width < 768:
+        page.get_by_role("button", name="Filtros").click()
+
     for menu in ("Campos", "Columnas"):
         page.locator("details.action-menu > summary").filter(has_text=menu).click()
         check(menu)

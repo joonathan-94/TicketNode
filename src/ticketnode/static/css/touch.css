@@ -1,0 +1,377 @@
+/* El celular y el dedo (docs/11, sección 41.1 octodecies): lo común a todas las pantallas.
+
+   Dos preguntas distintas, y cada regla responde a una:
+   - ¿es angosta la pantalla? (`max-width`): qué se pliega y cómo se abre una ventana;
+   - ¿se usa con el dedo? (`pointer: coarse`): qué tamaño tiene lo que se toca. Una tablet es ancha
+     y también se usa con el dedo.
+   Lo propio de una pantalla está en su hoja. */
+
+/* --- Con el dedo ---------------------------------------------------------- */
+
+.only-touch {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .only-mouse {
+        display: none;
+    }
+
+    .only-touch {
+        display: inline;
+    }
+
+    /* Un toque se siente al instante: lo que se pulsa se hunde un poco, sin el destello gris del
+       navegador. */
+    a,
+    button,
+    summary,
+    label,
+    [role="button"] {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn,
+    .chip,
+    .nav-pills .nav-link,
+    .kpi-card,
+    a.hub-card,
+    .ticket-card,
+    .project-card {
+        transition:
+            scale var(--wd-duration-fast) var(--wd-ease-out),
+            background-color var(--wd-duration-fast) ease,
+            border-color var(--wd-duration-fast) ease;
+    }
+
+    .btn:active:not(:disabled),
+    .chip:active,
+    .nav-pills .nav-link:active {
+        transform: none;
+        scale: 0.96;
+    }
+
+    a.kpi-card:active,
+    a.hub-card:active,
+    .ticket-card:active,
+    .project-card:active {
+        scale: 0.985;
+    }
+
+    /* Cada control, con el alto que necesita un dedo. */
+    .btn {
+        min-height: 42px;
+    }
+
+    .btn-sm {
+        min-height: 38px;
+    }
+
+    .chip {
+        min-height: 38px;
+        padding-inline: 14px;
+    }
+
+    input.quick-add__input {
+        min-height: 40px;
+    }
+
+    a.field-link:not(.gantt .field-link) {
+        min-height: 34px;
+    }
+
+    .dropdown-item,
+    .action-menu__item {
+        min-height: 42px;
+    }
+
+    main summary:not(.btn) {
+        padding-block: 4px;
+    }
+
+    .app-topbar__brand {
+        padding-block: 8px;
+    }
+
+    .form-check-input {
+        width: 1.25em;
+        height: 1.25em;
+        margin-top: 0.125em;
+    }
+
+    .form-check {
+        padding-block: 3px;
+    }
+
+    /* Un icono pequeño conserva su tamaño y crece solo su zona de toque. */
+    .task-table__toggle,
+    .copy-button,
+    .board-card__move,
+    .btn-close {
+        position: relative;
+    }
+
+    .task-table__toggle::after,
+    .copy-button::after,
+    .board-card__move::after,
+    .btn-close::after {
+        content: "";
+
+        position: absolute;
+        inset: -9px;
+    }
+
+    .form-control:not(textarea),
+    .form-select {
+        min-height: 42px;
+    }
+
+    .form-control-sm:not(textarea),
+    .form-select-sm {
+        min-height: 38px;
+    }
+
+    /* Con menos de 16 px, el iPhone acerca la página al entrar en un campo y no la devuelve. */
+    .form-control,
+    .form-select,
+    .form-control-sm,
+    .form-select-sm,
+    input.quick-add__input {
+        font-size: max(1rem, 16px);
+    }
+}
+
+/* Sin ratón, el efecto de pasar por encima se quedaría puesto después de tocar. */
+@media (hover: none) {
+    .kpi-card:hover,
+    a.hub-card:hover,
+    .ticket-card:hover,
+    .project-card:hover {
+        box-shadow: none;
+
+        transform: none;
+        translate: none;
+    }
+}
+
+/* --- Los filtros plegados (common/filter-fold.js) -------------------------- */
+
+.filter-toggle {
+    display: none;
+}
+
+.filter-toggle__count {
+    min-width: 1.25rem;
+    padding: 0 0.3rem;
+
+    border-radius: var(--wd-radius-pill);
+
+    background: var(--wd-primary);
+    color: var(--wd-on-primary);
+
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    text-align: center;
+}
+
+@media (scripting: enabled) and (max-width: 767.98px) {
+    .filter-toggle {
+        display: block;
+    }
+
+    .row > .filter-toggle {
+        width: auto;
+    }
+
+    /* El buscador se queda, al lado del botón. */
+    [data-filter-fold] > .row > :has(> [type="search"]) {
+        flex: 1 1 0;
+
+        width: auto;
+        min-width: 0;
+    }
+
+    [data-filter-fold]:not(.is-open) > .row > :not(.filter-toggle, :has(> [type="search"])),
+    [data-filter-fold]:not(.is-open) > details,
+    [data-filter-fold]:not(.is-open) > .d-flex,
+    .task-filters[data-filter-fold]:not(.is-open) > :not(.filter-toggle, .task-filters__search) {
+        /* `.d-flex` de Bootstrap es `!important`. Con «Buscar» en el teclado basta. */
+        display: none !important;
+    }
+
+    [data-filter-fold].is-open > .row > *,
+    [data-filter-fold].is-open > details,
+    [data-filter-fold].is-open > .d-flex,
+    .task-filters.is-open > * {
+        animation: wd-unfold var(--wd-duration-enter) var(--wd-ease-out);
+    }
+
+    [data-filter-fold].is-open .filter-toggle,
+    [data-filter-fold].is-open :has(> [type="search"]) {
+        animation: none;
+    }
+
+    [data-filter-toggle][aria-expanded="true"] {
+        border-color: var(--wd-primary);
+
+        background: var(--wd-primary-soft);
+        color: var(--wd-primary);
+    }
+}
+
+@keyframes wd-unfold {
+    from {
+        opacity: 0;
+        translate: 0 -8px;
+    }
+}
+
+/* --- En una pantalla angosta ---------------------------------------------- */
+
+@media (max-width: 767.98px) {
+    /* Las pestañas, en una sola línea que se desliza. Los bordes se desvanecen hacia donde hay
+       más (sin `animation-timeline`, solo quedan cortadas, como antes). */
+    .nav-pills {
+        --bs-nav-link-padding-x: 0.8rem;
+
+        flex-wrap: nowrap;
+
+        overflow-x: auto;
+    }
+
+    .nav-pills .nav-link {
+        white-space: nowrap;
+    }
+
+    .nav-pills,
+    .page-tabs,
+    .ticket-tabs__nav {
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    @supports (animation-timeline: scroll()) {
+        .nav-pills,
+        .page-tabs,
+        .ticket-tabs__nav {
+            mask-image: linear-gradient(
+                to right,
+                transparent,
+                var(--wd-text-primary) var(--fade-start),
+                var(--wd-text-primary) calc(100% - var(--fade-end)),
+                transparent
+            );
+
+            animation: wd-edges linear both;
+            animation-timeline: scroll(self inline);
+        }
+    }
+}
+
+@property --fade-start {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@property --fade-end {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@keyframes wd-edges {
+    from {
+        --fade-start: 0px;
+        --fade-end: 32px;
+    }
+
+    12%,
+    88% {
+        --fade-start: 32px;
+        --fade-end: 32px;
+    }
+
+    to {
+        --fade-start: 32px;
+        --fade-end: 0px;
+    }
+}
+
+/* Las ventanas suben desde abajo y quedan al alcance del pulgar; se cierran arrastrando su
+   encabezado (common/swipe.js). */
+@media (max-width: 575.98px) {
+    .confirm-modal,
+    .help-modal {
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100dvh - 32px);
+        margin: auto 0 0;
+
+        border-width: 1px 0 0;
+        border-radius: 16px 16px 0 0;
+
+        overscroll-behavior: contain;
+
+        opacity: 1;
+        scale: 1;
+        translate: 0 100%;
+
+        transition:
+            translate var(--wd-duration-sidebar) var(--wd-ease-standard),
+            overlay var(--wd-duration-sidebar) allow-discrete,
+            display var(--wd-duration-sidebar) allow-discrete;
+    }
+
+    .confirm-modal[open],
+    .help-modal[open] {
+        translate: none;
+
+        animation: wd-sheet-in 320ms var(--wd-ease-out);
+    }
+
+    .confirm-modal .confirm-modal__header,
+    .help-modal .confirm-modal__header {
+        touch-action: none;
+    }
+
+    .confirm-modal .confirm-modal__header::before,
+    .help-modal .confirm-modal__header::before {
+        content: "";
+
+        position: absolute;
+        top: 7px;
+        left: 50%;
+
+        width: 36px;
+        height: 4px;
+
+        border-radius: var(--wd-radius-pill);
+
+        background: var(--wd-border-strong);
+
+        translate: -50% 0;
+    }
+}
+
+@keyframes wd-sheet-in {
+    from {
+        translate: 0 100%;
+    }
+}
+
+@media (max-width: 991.98px) {
+    /* El menú lateral entra con la misma curva que el resto. */
+    .sidebar-panel {
+        --bs-offcanvas-transition: transform var(--wd-duration-enter) var(--wd-ease-out),
+            translate var(--wd-duration-fast) var(--wd-ease-out);
+
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+    }
+}
+
+/* Mientras se arrastra, sigue al dedo sin retraso. */
+.is-dragged {
+    transition: none !important;
+}

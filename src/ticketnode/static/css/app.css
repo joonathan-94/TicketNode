@@ -9,41 +9,41 @@
 :root {
     /* --- Color principal ------------------------------------------------------------ */
 
-    --wd-primary: #1d4ed8;
-    --wd-primary-hover: #1e40af;
-    --wd-primary-active: #1e3a8a;
+    --wd-primary: #2a55b0;
+    --wd-primary-hover: #234894;
+    --wd-primary-active: #1c3a78;
     /* Texto sobre el color principal (botones, avatar y el contador de la campana). */
     --wd-on-primary: #ffffff;
     /* Notificación sin leer (docs/11, sección 30): fondo azul muy suave. */
-    --wd-primary-soft: #eff6ff;
+    --wd-primary-soft: #e9eef7;
 
     /* --- Superficies y texto -------------------------------------------------------- */
 
-    --wd-background: #f1f5f9;
-    /* Las tarjetas, blancas sobre el fondo teñido: la diferencia la marcan su borde y una
-       sombra muy suave, no el color. */
-    --wd-surface: #ffffff;
+    --wd-background: #eef0ed;
+    /* Las tarjetas, más claras que el fondo pero nunca blancas: el blanco puro en áreas grandes
+       deslumbra y cansa la vista (docs/11, 41.1 septendecies). */
+    --wd-surface: #f8f8f5;
 
-    --wd-text-primary: #111827;
-    --wd-text-secondary: #64748b;
+    --wd-text-primary: #262d38;
+    --wd-text-secondary: #586273;
     /* El mismo gris, algo más oscuro, para el texto que va directamente sobre el fondo de
-       la aplicación: #64748b allí no llega al contraste AA (4,34:1). */
-    --wd-text-secondary-on-background: #5b6b80;
+       la aplicación, donde el otro se lee con menos holgura. */
+    --wd-text-secondary-on-background: #515b6b;
     /* El gris secundario del lugar: el de las superficies, salvo en el área de contenido,
        donde theme.css lo cambia por el del fondo. Las hojas usan este, no los dos de arriba. */
     --wd-text-muted: var(--wd-text-secondary);
     /* El texto de ejemplo de un campo vacío. */
-    --wd-text-placeholder: #94a3b8;
+    --wd-text-placeholder: #8a93a1;
 
-    --wd-border: #dde3ea;
+    --wd-border: #d9dcde;
     /* El borde de un control al pasar el ratón. */
-    --wd-border-strong: #c3ccd8;
+    --wd-border-strong: #c2c7cc;
     /* El borde de un campo de formulario o una casilla: tiene que verse (3:1, WCAG 1.4.11),
        porque es lo único que dice dónde está el campo. */
-    --wd-border-control: #7c8aa0;
-    --wd-border-control-hover: #64748b;
+    --wd-border-control: #7a8492;
+    --wd-border-control-hover: #586273;
     /* El borde de una tarjeta enlazada al pasar el ratón (el hub). */
-    --wd-border-hover: #b6c2d2;
+    --wd-border-hover: #b5bcc4;
     /* Los bordes translúcidos de Bootstrap (el separador de un menú desplegable): una línea
        que deja ver lo que hay debajo, sea cual sea la superficie. */
     --wd-border-translucent: rgb(0 0 0 / 17.6%);
@@ -51,98 +51,104 @@
     /* --- Controles ------------------------------------------------------------------ */
 
     /* Campos de formulario y botones secundarios. */
-    --wd-control-bg: #ffffff;
-    --wd-control-hover-bg: #f1f5f9;
-    --wd-control-active-bg: #e2e8f0;
-    --wd-control-focus-bg: #eef2f7;
+    --wd-control-bg: #f8f8f5;
+    --wd-control-hover-bg: #e7eae7;
+    --wd-control-active-bg: #dfe2e3;
+    --wd-control-focus-bg: #eef0ef;
     /* La fila de una tabla bajo el ratón, y el fondo de las cabeceras de tabla y de tarjeta. */
-    --wd-row-hover-bg: #f8fafc;
+    --wd-row-hover-bg: #f1f2ef;
     /* El círculo de los iconos de las tarjetas del hub. */
-    --wd-icon-bg: #e8eefc;
-    --wd-icon-muted-bg: #e9edf2;
+    --wd-icon-bg: #e1e8f4;
+    --wd-icon-muted-bg: #e3e6e8;
 
     /* El foco: un anillo azul sólido, que se ve sobre cualquier superficie clara. */
-    --wd-focus-ring: #1d4ed8;
+    --wd-focus-ring: #2a55b0;
 
     /* --- Colores de estado ---------------------------------------------------------- */
 
-    --wd-success: #16a34a;
-    --wd-warning: #f59e0b;
-    --wd-danger: #ef4444;
+    --wd-success: #2f8f57;
+    --wd-warning: #d9922e;
+    --wd-danger: #d25252;
     /* Los botones destructivo y de confirmación: algo más oscuros que su color de estado,
        para que su texto blanco se lea (AA). El rojo se reserva para lo destructivo. */
-    --wd-danger-strong: #dc2626;
-    --wd-danger-hover: #b91c1c;
-    --wd-danger-active: #991b1b;
-    --wd-success-strong: #15803d;
-    --wd-success-hover: #166534;
-    --wd-success-active: #14532d;
+    --wd-danger-strong: #c03a3a;
+    --wd-danger-hover: #a33030;
+    --wd-danger-active: #852727;
+    --wd-success-strong: #2b7547;
+    --wd-success-hover: #235f3a;
+    --wd-success-active: #1b4a2d;
     /* El mensaje de error de un campo (y el borde rojo de los botones con borde). */
-    --wd-danger-text: #b91c1c;
+    --wd-danger-text: #a53030;
 
     /* Fondos suaves de las tarjetas de indicadores (docs/11, 17.2): el mismo matiz
        que los colores de estado, con el tono suficiente para un icono. */
-    --wd-success-soft: #dcfce7;
-    --wd-warning-soft: #fef3c7;
-    --wd-danger-soft: #fee2e2;
+    --wd-success-soft: #dff0e4;
+    --wd-warning-soft: #f8edcf;
+    --wd-danger-soft: #f7e1df;
 
     /* Notas internas (docs/11, 21.1): acento y fondo morados muy suaves. */
-    --wd-purple: #7c3aed;
-    --wd-purple-soft: #f5f3ff;
+    --wd-purple: #7350c0;
+    --wd-purple-soft: #f1eef7;
 
     /* --- Tonos de las insignias y los avisos ---------------------------------------- */
 
     /* La paleta cerrada de los estados y las prioridades (`models/tone.py`). Cada tono
        tiene un fondo y un texto (la insignia), un color fuerte (las barras de los
        gráficos) y, los que se usan en avisos, un fondo más claro y un borde. */
-    --wd-tone-gray-bg: #e2e8f0;
-    --wd-tone-gray-text: #475569;
-    --wd-tone-gray-strong: #64748b;
-    --wd-tone-gray-subtle: #f8fafc;
-    --wd-tone-gray-border: #e2e8f0;
-    --wd-tone-slate-bg: #d8e3f2;
-    --wd-tone-slate-text: #2f4b72;
-    --wd-tone-slate-strong: #55739b;
-    --wd-tone-blue-bg: #dbeafe;
-    --wd-tone-blue-text: #1e40af;
-    --wd-tone-blue-strong: #1d4ed8;
-    --wd-tone-blue-subtle: #eff6ff;
-    --wd-tone-blue-border: #bfdbfe;
-    --wd-tone-purple-bg: #ede9fe;
-    --wd-tone-purple-text: #5b21b6;
-    --wd-tone-purple-strong: #7c3aed;
-    --wd-tone-amber-bg: #fef3c7;
-    --wd-tone-amber-text: #92400e;
-    --wd-tone-amber-strong: #d97706;
-    --wd-tone-amber-subtle: #fffbeb;
-    --wd-tone-amber-border: #fde68a;
-    --wd-tone-orange-bg: #ffedd5;
-    --wd-tone-orange-text: #9a3412;
-    --wd-tone-orange-strong: #ea580c;
-    --wd-tone-green-bg: #dcfce7;
-    --wd-tone-green-text: #166534;
-    --wd-tone-green-strong: #16a34a;
-    --wd-tone-green-subtle: #f0fdf4;
-    --wd-tone-green-border: #bbf7d0;
-    --wd-tone-red-bg: #fee2e2;
-    --wd-tone-red-text: #991b1b;
-    --wd-tone-red-strong: #ef4444;
-    --wd-tone-red-subtle: #fef2f2;
-    --wd-tone-red-border: #fecaca;
+    --wd-tone-gray-bg: #e0e4e8;
+    --wd-tone-gray-text: #4b5563;
+    --wd-tone-gray-strong: #68727f;
+    --wd-tone-gray-subtle: #f2f3f2;
+    --wd-tone-gray-border: #dde1e4;
+    --wd-tone-slate-bg: #d7e0ec;
+    --wd-tone-slate-text: #36506f;
+    --wd-tone-slate-strong: #5b7697;
+    --wd-tone-blue-bg: #dbe6f6;
+    --wd-tone-blue-text: #274b94;
+    --wd-tone-blue-strong: #2a55b0;
+    --wd-tone-blue-subtle: #e9eef7;
+    --wd-tone-blue-border: #c0d0ea;
+    --wd-tone-purple-bg: #e8e3f5;
+    --wd-tone-purple-text: #553a96;
+    --wd-tone-purple-strong: #7350c0;
+    --wd-tone-amber-bg: #f7ebcb;
+    --wd-tone-amber-text: #7d4c17;
+    --wd-tone-amber-strong: #b3721d;
+    --wd-tone-amber-subtle: #fbf6e6;
+    --wd-tone-amber-border: #ecd9a3;
+    --wd-tone-orange-bg: #f8e4d3;
+    --wd-tone-orange-text: #8a431f;
+    --wd-tone-orange-strong: #cc6228;
+    --wd-tone-green-bg: #dbeee1;
+    --wd-tone-green-text: #27613d;
+    --wd-tone-green-strong: #2f8f57;
+    --wd-tone-green-subtle: #eef6f0;
+    --wd-tone-green-border: #bcdfc8;
+    --wd-tone-red-bg: #f6dedc;
+    --wd-tone-red-text: #8f2f2f;
+    --wd-tone-red-strong: #d25252;
+    --wd-tone-red-subtle: #faf0ef;
+    --wd-tone-red-border: #eec4c1;
+
+    /* --- Gráficos ------------------------------------------------------------------- */
+
+    /* La segunda línea de un gráfico, junto al color principal: las dos se distinguen también
+       con daltonismo (docs/11, 41.1 sexdecies). */
+    --wd-chart-second: #1f857c;
 
     /* --- Barra lateral -------------------------------------------------------------- */
 
-    --wd-sidebar-bg: #111827;
-    --wd-sidebar-text: #cbd5e1;
+    --wd-sidebar-bg: #1c2533;
+    --wd-sidebar-text: #cbd3de;
     /* El texto de la opción activa o bajo el ratón. */
-    --wd-sidebar-text-strong: #ffffff;
+    --wd-sidebar-text-strong: #f8f9fb;
     --wd-sidebar-hover-bg: rgb(255 255 255 / 7%);
-    --wd-sidebar-active-bg: rgb(59 130 246 / 16%);
-    --wd-sidebar-active-accent: #3b82f6;
-    --wd-sidebar-focus: #93c5fd;
+    --wd-sidebar-active-bg: rgb(91 141 239 / 18%);
+    --wd-sidebar-active-accent: #5b8def;
+    --wd-sidebar-focus: #9dc0f5;
     --wd-sidebar-separator: rgb(255 255 255 / 10%);
     /* El texto de un fragmento de código o un comando. */
-    --wd-code-text: #be185d;
+    --wd-code-text: #a52f64;
     /* El velo que oscurece la página tras la barra lateral del móvil (Bootstrap le da la
        transparencia). */
     --wd-backdrop: #000000;
@@ -152,14 +158,14 @@
     /* Bootstrap arma sus transparencias con `rgba(var(--bs-primary-rgb), 0.5)`, así que
        necesita algunos colores como tres números. Cada uno es el de su token, sin el
        «-rgb» (un test comprueba que coinciden). */
-    --wd-primary-rgb: 29, 78, 216;
-    --wd-primary-hover-rgb: 30, 64, 175;
-    --wd-background-rgb: 241, 245, 249;
-    --wd-text-primary-rgb: 17, 24, 39;
-    --wd-text-secondary-rgb: 100, 116, 139;
-    --wd-success-rgb: 22, 163, 74;
-    --wd-warning-rgb: 245, 158, 11;
-    --wd-danger-rgb: 239, 68, 68;
+    --wd-primary-rgb: 42, 85, 176;
+    --wd-primary-hover-rgb: 35, 72, 148;
+    --wd-background-rgb: 238, 240, 237;
+    --wd-text-primary-rgb: 38, 45, 56;
+    --wd-text-secondary-rgb: 88, 98, 115;
+    --wd-success-rgb: 47, 143, 87;
+    --wd-warning-rgb: 217, 146, 46;
+    --wd-danger-rgb: 210, 82, 82;
 
     /* --- Movimiento ------------------------------------------------------------------ */
 
@@ -173,6 +179,11 @@
     /* Lo que aparece (un menú, un aviso, la vista previa): entra rápido y se posa. */
     --wd-duration-enter: 260ms;
     --wd-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    /* El tema nuevo recorre toda la ventana: algo más de tiempo, y sin prisa al arrancar. */
+    --wd-duration-theme: 420ms;
+    --wd-ease-theme: cubic-bezier(0.4, 0, 0.2, 1);
+    /* El cronograma: las barras cambian de lugar y de largo, y la vista las puede seguir. */
+    --wd-duration-gantt: 420ms;
 
     /* --- Forma ---------------------------------------------------------------------- */
 
@@ -324,6 +335,10 @@
     --wd-tone-red-subtle: #450a0a;
     --wd-tone-red-border: #991b1b;
 
+    /* Gráficos. */
+
+    --wd-chart-second: #2dd4bf;
+
     /* Barra lateral: algo más oscura que el fondo, sin llegar al negro. */
 
     --wd-sidebar-bg: #0a101d;
@@ -364,6 +379,111 @@
 }
 }
 
+/* --- Contraste alto -------------------------------------------------------------------
+
+   Para quien necesita distinguir mejor el texto y los bordes. Solo cambia los tokens que lo
+   consiguen: todo texto llega al menos a 7:1 (AAA) y cada borde se ve (tests/test_contrast.py).
+   Lo activa `data-wd-contrast="high"` en <html>, en los dos temas. */
+
+:root[data-wd-contrast="high"]:not([data-wd-theme="dark"]) {
+    --wd-primary: #1b3f8f;
+    --wd-primary-rgb: 27, 63, 143;
+    --wd-primary-hover: #15326f;
+    --wd-primary-hover-rgb: 21, 50, 111;
+    --wd-primary-active: #0f2552;
+    --wd-background: #eceeef;
+    --wd-background-rgb: 236, 238, 239;
+    --wd-surface: #ffffff;
+    --wd-text-primary: #0b0f17;
+    --wd-text-primary-rgb: 11, 15, 23;
+    --wd-text-secondary: #333c4a;
+    --wd-text-secondary-rgb: 51, 60, 74;
+    --wd-text-secondary-on-background: #2c3542;
+    --wd-text-placeholder: #5a6473;
+    --wd-border: #8b939e;
+    --wd-border-strong: #5f6875;
+    --wd-border-control: #444d5a;
+    --wd-border-control-hover: #0b0f17;
+    --wd-border-hover: #5f6875;
+    --wd-control-bg: #ffffff;
+    --wd-focus-ring: #0f2552;
+    --wd-danger-strong: #9b1c1c;
+    --wd-danger-hover: #7f1616;
+    --wd-danger-active: #641010;
+    --wd-success-strong: #1c5731;
+    --wd-success-hover: #154426;
+    --wd-success-active: #0e311b;
+    --wd-danger-text: #8a1717;
+    --wd-tone-gray-text: #323b48;
+    --wd-tone-slate-text: #22384f;
+    --wd-tone-blue-text: #18356f;
+    --wd-tone-purple-text: #402676;
+    --wd-tone-amber-text: #5c350b;
+    --wd-tone-orange-text: #652d11;
+    --wd-tone-green-text: #174428;
+    --wd-tone-red-text: #6d1b1b;
+    --wd-code-text: #7f1d49;
+}
+
+@media screen {
+:root[data-wd-theme="dark"][data-wd-contrast="high"] {
+    --wd-primary: #93c5fd;
+    --wd-primary-rgb: 147, 197, 253;
+    --wd-primary-hover: #bfdbfe;
+    --wd-primary-hover-rgb: 191, 219, 254;
+    --wd-primary-active: #dbeafe;
+    --wd-on-primary: #050a14;
+    --wd-background: #060a12;
+    --wd-background-rgb: 6, 10, 18;
+    --wd-surface: #101826;
+    --wd-text-primary: #ffffff;
+    --wd-text-primary-rgb: 255, 255, 255;
+    --wd-text-secondary: #d5deea;
+    --wd-text-secondary-rgb: 213, 222, 234;
+    --wd-text-secondary-on-background: #d5deea;
+    --wd-text-placeholder: #a3b1c6;
+    --wd-border: #64748b;
+    --wd-border-strong: #94a3b8;
+    --wd-border-control: #a3b1c6;
+    --wd-border-control-hover: #ffffff;
+    --wd-border-hover: #94a3b8;
+    --wd-control-bg: #101826;
+    --wd-control-hover-bg: #26334a;
+    --wd-control-focus-bg: #101826;
+    --wd-row-hover-bg: #1b2638;
+    --wd-focus-ring: #dbeafe;
+    --wd-danger-strong: #fca5a5;
+    --wd-danger-hover: #fecaca;
+    --wd-danger-active: #fee2e2;
+    --wd-danger-text: #fecaca;
+    --wd-sidebar-text: #eef2f7;
+    --wd-tone-gray-text: #f1f5f9;
+    --wd-tone-slate-text: #e6eefa;
+    --wd-tone-blue-text: #e6f0ff;
+    --wd-tone-purple-text: #f1edff;
+    --wd-tone-amber-text: #fff3c4;
+    --wd-tone-orange-text: #ffe9cf;
+    --wd-tone-green-text: #dcfce7;
+    --wd-tone-red-text: #fee2e2;
+}
+}
+
+/* --- Tamaño del texto -----------------------------------------------------------------
+
+   Casi todo mide en `rem`, así que cambiar la letra de la raíz agranda el texto y su aire a la
+   vez, sin tocar ningún componente. Es un porcentaje: respeta el tamaño que la persona tenga
+   puesto en su navegador. En papel no cambia. */
+
+@media screen {
+:root[data-wd-text="large"] {
+    font-size: 112.5%;
+}
+
+:root[data-wd-text="xlarge"] {
+    font-size: 125%;
+}
+}
+
 *,
 *::before,
 *::after {
@@ -400,6 +520,48 @@ html {
     animation-timing-function: var(--wd-ease-standard);
 }
 
+/* Un clic mientras dura llega a la página, no a la imagen que se funde. */
+::view-transition {
+    pointer-events: none;
+}
+
+/* Al cambiar de tema (common/theme-state.js), toda la página cambia a la vez: ni la barra lateral
+   ni la superior van por su lado, y ningún color se anima por su cuenta. */
+:root.is-changing-theme *,
+:root.is-changing-theme *::before,
+:root.is-changing-theme *::after {
+    transition: none !important;
+    view-transition-name: none !important;
+}
+
+/* El tema nuevo se abre en un círculo desde el botón que lo eligió, sobre el anterior quieto. */
+:root.is-revealing-theme::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+:root.is-revealing-theme::view-transition-new(root) {
+    animation: wd-theme-reveal var(--wd-duration-theme) var(--wd-ease-theme) both;
+    mix-blend-mode: normal;
+}
+
+@keyframes wd-theme-reveal {
+    from {
+        clip-path: circle(0 at var(--theme-x) var(--theme-y));
+    }
+
+    to {
+        clip-path: circle(var(--theme-reach) at var(--theme-x) var(--theme-y));
+    }
+}
+
+/* El velo de un modal, al abrirse. */
+@keyframes wd-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
 body {
     margin: 0;
 }
@@ -411,6 +573,7 @@ body {
     *,
     *::before,
     *::after,
+    ::backdrop,
     ::details-content {
         transition: none !important;
         animation: none !important;

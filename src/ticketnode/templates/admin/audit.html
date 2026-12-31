@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% from "_ui_macros.html" import page_header, breadcrumb, pagination_nav, export_buttons, empty_state %}
+{% from "_ui_macros.html" import breadcrumb, empty_state, export_buttons, page_header, pagination_nav, filter_toggle %}
 
 {% block title %}Auditoría{% endblock %}
 
@@ -63,10 +63,28 @@
         method="get"
         action="{{ url_for('admin.audit') }}"
         role="search"
+        data-filter-fold
     >
         <input type="hidden" name="vista" value="{{ view.value }}">
 
         <div class="row g-3 align-items-end">
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="persona">
+                    {{ "Cuenta o lo escrito" if view.value == "accesos" else "Quién" }}
+                </label>
+                <input
+                    class="form-control"
+                    id="persona"
+                    name="persona"
+                    type="search"
+                    maxlength="100"
+                    value="{{ filters.person }}"
+                    placeholder="Nombre o usuario"
+                >
+            </div>
+
+            {{ filter_toggle() }}
+
             <div class="col-sm-6 col-lg-2">
                 <label class="form-label" for="desde">Desde</label>
                 <input
@@ -86,21 +104,6 @@
                     name="hasta"
                     type="date"
                     value="{{ filters.until.isoformat() if filters.until else '' }}"
-                >
-            </div>
-
-            <div class="col-sm-6 col-lg-3">
-                <label class="form-label" for="persona">
-                    {{ "Cuenta o lo escrito" if view.value == "accesos" else "Quién" }}
-                </label>
-                <input
-                    class="form-control"
-                    id="persona"
-                    name="persona"
-                    type="search"
-                    maxlength="100"
-                    value="{{ filters.person }}"
-                    placeholder="Nombre o usuario"
                 >
             </div>
 

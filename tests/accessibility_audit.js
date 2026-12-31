@@ -94,7 +94,10 @@
             const bg = background(el);
             const fg = parse(style.color);
             if (!bg || !fg) continue;
-            fg[3] *= opacity(el);
+            const shown = opacity(el);
+            // Lo que terminó de desvanecerse y está por ocultarse ya no se ve.
+            if (!shown) continue;
+            fg[3] *= shown;
             const size = parseFloat(style.fontSize);
             const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
             const value = ratio(over(fg, bg), bg);
@@ -106,7 +109,8 @@
     // Con un modal abierto, lo que queda detrás no se puede pulsar ni enfocar.
     const modal = [...document.querySelectorAll('dialog:modal')].at(-1);
     const focusables = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
-        .filter((el) => !hidden(el) && !inactive(el) && (!modal || modal.contains(el)));
+        // Lo que quedó inerte detrás de un panel a pantalla completa no se puede pulsar ni enfocar.
+        .filter((el) => !hidden(el) && !inactive(el) && !el.closest('[inert]') && (!modal || modal.contains(el)));
     // El tamaño y la etiqueta no dependen del tema: se miden una vez, antes de mover el foco.
     Object.assign(found, geometry(focusables));
 

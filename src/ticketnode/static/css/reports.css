@@ -1,12 +1,206 @@
 /*
- * Reportes (docs/11, UI-012). Solo tokens `--wd-*`: ningún color escrito a mano.
- * Las barras son HTML y la línea semanal es un SVG; ninguno necesita JavaScript.
+ * Reportes (docs/11, UI-012 y 41.1 sexdecies). Solo tokens `--wd-*`: ningún color escrito a mano.
+ * Los gráficos de líneas son los de `sprint-charts.css`.
  */
 
 /* Una tarjeta puede mostrar un tiempo («12 h 42 min»): que no se parta en dos líneas. */
-.kpi-value {
+.report-kpis .kpi-value {
     font-size: 1.75rem;
     white-space: nowrap;
+}
+
+.report-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* --- El período y los filtros --- */
+
+.report-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+
+    margin-bottom: 12px;
+}
+
+.report-toolbar__period {
+    margin: 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+}
+
+.report-filters,
+.report-table {
+    margin-bottom: 1rem;
+}
+
+.report-filters > summary,
+.report-table > summary {
+    padding: 10px 16px;
+
+    border-radius: inherit;
+
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.report-filters > summary:hover,
+.report-table > summary:hover {
+    background: var(--wd-row-hover-bg);
+}
+
+.report-filters > .card-body {
+    border-top: 1px solid var(--wd-border);
+}
+
+.report-table > .table-responsive {
+    padding: 0 16px 12px;
+}
+
+.report-active {
+    margin: 0 0 1rem;
+    padding: 0;
+
+    list-style: none;
+}
+
+/* --- Las secciones y sus tarjetas --- */
+
+.report-section {
+    margin: 2rem 0 0.75rem;
+
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.report-section__about {
+    margin: -0.5rem 0 0.75rem;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+}
+
+.report-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 1rem;
+}
+
+.report-grid--even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.report-panel--wide {
+    grid-column: span 2;
+}
+
+.report-panel {
+    padding: 1.15rem 1.25rem;
+}
+
+.report-panel__title {
+    margin: 0;
+
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.report-panel__about {
+    margin: 2px 0 0;
+
+    color: var(--wd-text-muted);
+
+    font-size: 0.875rem;
+}
+
+.report-panel > .report-panel__title + :not(.report-panel__about),
+.report-panel > .report-panel__about + * {
+    margin-top: 14px;
+}
+
+.report-more {
+    margin-top: 8px;
+
+    font-size: 0.875rem;
+}
+
+.report-more > summary {
+    display: inline-block;
+
+    padding: 4px 0;
+
+    color: var(--wd-primary);
+
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.report-more > summary:focus-visible,
+.report-filters > summary:focus-visible,
+.report-table > summary:focus-visible {
+    outline: 2px solid var(--wd-focus-ring);
+    outline-offset: 2px;
+}
+
+/* El eje de tiempo («12 h», «1 d 12 h») necesita algo más de lugar que el de cantidades. */
+.report-plot .sprint-chart__scale {
+    width: 46px;
+}
+
+/* --- Lo que conviene mirar --- */
+
+.report-findings {
+    margin-bottom: 1rem;
+    padding: 1.15rem 1.25rem;
+}
+
+.report-findings ul {
+    display: grid;
+    gap: 10px 28px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    margin: 12px 0 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.report-findings li {
+    display: flex;
+    gap: 10px;
+}
+
+.report-findings a {
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.report-findings__icon {
+    flex: none;
+
+    font-size: 1.05rem;
+}
+
+.report-findings__icon--bad {
+    color: var(--wd-danger-strong);
+}
+
+.report-findings__icon--warn {
+    color: var(--wd-tone-amber-strong);
+}
+
+.report-findings__icon--good {
+    color: var(--wd-success-strong);
+}
+
+.report-findings__icon--info {
+    color: var(--wd-primary);
 }
 
 /* --- Las barras: su color es el tono de su estado o prioridad (`wd-fill-<tono>`,
@@ -18,7 +212,7 @@
     border-radius: 4px;
 }
 
-/* --- Barras horizontales (categoría y prioridad) --- */
+/* --- Barras horizontales --- */
 
 .report-hbars {
     margin: 0;
@@ -28,26 +222,41 @@
 
 .report-hbar {
     display: grid;
-    grid-template-columns: minmax(6rem, 30%) 1fr 3rem;
+    grid-template-columns: minmax(5.5rem, 32%) 1fr 2.5rem 2.75rem;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.6rem;
     padding: 0.3rem 0;
 }
 
+.report-hbars--compared .report-hbar {
+    grid-template-columns: minmax(5.5rem, 32%) 1fr 2.5rem 2.75rem 2.25rem;
+}
+
+.report-hbars--sla .report-hbar {
+    grid-template-columns: minmax(5rem, 26%) 1fr 3.25rem 7.5rem;
+}
+
+.report-hbar-share,
+.report-hbar-change {
+    color: var(--wd-text-muted);
+    font-size: 0.8125rem;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
 .report-hbar-label {
-    overflow: hidden;
     color: var(--wd-text-muted);
     font-size: 0.875rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
 }
 
 /* Cada barra corre sobre un riel suave: se ve cuánto le falta para el máximo. */
 .report-hbar-track {
     display: block;
-    height: 0.9rem;
+    height: 0.65rem;
     border-radius: 4px;
-    background: var(--wd-row-hover-bg);
+    background: var(--wd-control-hover-bg);
 }
 
 /* Al cargar, las barras crecen desde su origen (sin cambiar de color). Con «reducir
@@ -70,117 +279,72 @@
     }
 }
 
-@keyframes report-grow-y {
-    from {
-        scale: 1 0;
-    }
-}
+/* --- Las horas de llegada: un solo color, del más suave al más intenso --- */
 
-/* --- Columnas (estado) --- */
-
-.report-columns {
-    display: flex;
-    align-items: stretch;
-    gap: 0.75rem;
-    height: 14rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.report-column {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: center;
-    min-width: 0;
-}
-
-.report-column-value {
-    font-weight: 600;
-}
-
-.report-column-track {
-    display: flex;
-    flex: 1;
-    align-items: flex-end;
+.report-heat {
     width: 100%;
-    max-width: 4rem;
-    margin: 0.25rem 0;
-    border-bottom: 1px solid var(--wd-border);
-}
+    table-layout: fixed;
 
-.report-column-track .report-bar {
-    width: 100%;
-    border-radius: 4px 4px 0 0;
-    transform-origin: center bottom;
-    animation: report-grow-y 700ms var(--wd-ease-out) both;
-}
+    border-collapse: separate;
+    border-spacing: 2px;
 
-.report-column-label {
-    overflow: hidden;
-    max-width: 100%;
-    color: var(--wd-text-muted);
     font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.report-heat th {
+    padding: 2px 8px 2px 0;
+
+    color: var(--wd-text-muted);
+
+    font-weight: 500;
+}
+
+.report-heat thead td {
+    width: 6rem;
+}
+
+.report-heat thead th {
+    padding: 0 0 2px;
+
+    text-align: left;
+}
+
+.report-heat__cell {
+    height: 1.9rem;
+
+    border-radius: 4px;
+
+    background: var(--wd-control-hover-bg);
+
     text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
-/* --- Línea semanal (SVG) --- */
-
-.report-line-chart {
-    display: block;
-    width: 100%;
-    height: auto;
+.report-heat__cell--1 {
+    background: rgba(var(--wd-primary-rgb), 14%);
 }
 
-.report-grid {
-    stroke: var(--wd-border);
-    stroke-width: 1;
+.report-heat__cell--2 {
+    background: rgba(var(--wd-primary-rgb), 28%);
 }
 
-.report-axis {
-    fill: var(--wd-text-muted);
-    font-size: 12px;
+.report-heat__cell--3 {
+    background: rgba(var(--wd-primary-rgb), 42%);
 }
 
-.report-line {
-    fill: none;
-    stroke-width: 2.5;
-    stroke-linejoin: round;
+/* Desde aquí el fondo ya es del color principal: su texto es el que va sobre él. */
+.report-heat__cell--4 {
+    background: rgba(var(--wd-primary-rgb), 85%);
+
+    color: var(--wd-on-primary);
 }
 
-.report-line--mean,
-.report-point--mean {
-    stroke: var(--wd-primary);
-}
+.report-heat__cell--5 {
+    background: var(--wd-primary);
 
-.report-line--median,
-.report-point--median {
-    stroke: var(--wd-purple);
-}
+    color: var(--wd-on-primary);
 
-.report-line--median {
-    stroke-dasharray: 6 4;
-}
-
-.report-point {
-    fill: var(--wd-surface);
-    stroke-width: 2;
-}
-
-.report-legend-line {
-    display: inline-block;
-    width: 1.5rem;
-    margin-right: 0.25rem;
-    vertical-align: middle;
-    border-top: 3px solid var(--wd-primary);
-}
-
-.report-legend-line--median {
-    border-top-style: dashed;
-    border-top-color: var(--wd-purple);
+    font-weight: 700;
 }
 
 /* --- Tabla por técnico --- */
@@ -197,4 +361,108 @@
     color: var(--wd-primary);
     font-size: 0.75rem;
     font-weight: 600;
+}
+
+.report-grid--thirds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 1199.98px) {
+    .report-grid,
+    .report-grid--even,
+    .report-grid--thirds,
+    .report-findings ul {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .report-panel--wide {
+        grid-column: auto;
+    }
+
+    .report-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    /* De a dos, como en el resto (dashboard.css). */
+    .report-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* La cuadrícula entera cabe en la pantalla: es la única forma de ver el patrón. */
+    .report-heat {
+        border-spacing: 1px;
+
+        font-size: 0.6875rem;
+    }
+
+    .report-heat th {
+        padding-right: 2px;
+    }
+
+    .report-heat thead td {
+        width: 3.6rem;
+    }
+
+    /* Con la letra muy grande no caben el nombre, la barra y las cifras en una línea: la barra
+       baja a la suya. */
+    :root[data-wd-text="xlarge"] .report-hbar {
+        grid-template-columns: minmax(0, 1fr) auto auto auto;
+    }
+
+    :root[data-wd-text="xlarge"] .sprint-chart__text {
+        font-size: 0.6875rem;
+    }
+
+    :root[data-wd-text="xlarge"] .report-hbar-track {
+        grid-column: 1 / -1;
+        order: 1;
+    }
+}
+
+/* En papel queda el reporte, sin la navegación, los filtros ni lo que está plegado. */
+@media print {
+    .app-sidebar,
+    .app-topbar,
+    .toast-region,
+    .page-header > .d-flex,
+    .page-tabs,
+    .report-toolbar .chip-group,
+    .report-filters,
+    .report-table,
+    .report-more,
+    .kpi-go {
+        display: none !important;
+    }
+
+    .app-content {
+        padding: 0 !important;
+    }
+
+    .report-bar,
+    .report-heat__cell,
+    .kpi-card::before {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .kpi-card,
+    .report-panel,
+    .report-findings,
+    .report-heat tr {
+        break-inside: avoid;
+    }
+
+    .report-section {
+        break-after: avoid;
+    }
+
+    .report-kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .report-grid--even {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }

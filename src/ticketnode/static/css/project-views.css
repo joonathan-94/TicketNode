@@ -123,28 +123,6 @@
     flex: none;
 }
 
-.shortcuts > div {
-    display: flex;
-    gap: 12px;
-
-    padding: 6px 0;
-}
-
-.shortcuts dt {
-    flex: 0 0 72px;
-}
-
-.shortcuts dd {
-    margin: 0;
-}
-
-.shortcuts kbd {
-    border: 1px solid var(--wd-border-strong);
-
-    background: var(--wd-background);
-    color: var(--wd-text-primary);
-}
-
 /* Siempre a la vista, bajo la barra superior, sin mover lo que se está leyendo. */
 .news-region {
     position: sticky;
@@ -327,8 +305,9 @@ span.task-select {
 
 /* --- Lista ---------------------------------------------------------------- */
 
+/* Si no cabe, se desplaza de lado: recortada, «Avance» quedaba fuera del alcance en una tablet. */
 .task-table-card {
-    overflow: hidden;
+    overflow: auto hidden;
 }
 
 .task-table__more {
@@ -708,6 +687,15 @@ span.task-select {
         grid-auto-columns: min(82vw, 300px);
     }
 
+    /* Al soltarlo, el tablero se detiene en una columna y no entre dos. */
+    .board {
+        scroll-snap-type: x proximity;
+    }
+
+    .board-column {
+        scroll-snap-align: start;
+    }
+
     /* En el celular la fila es una ficha con su propio relleno: se pinta entera. */
     .task-table > tbody > .task-table__row:is(.is-open, :has(.task-select > :checked)) {
         background: var(--wd-primary-soft);
@@ -718,9 +706,14 @@ span.task-select {
         display: none;
     }
 
+    /* El buscador y el botón «Filtros», en una línea. */
     .task-filters__search {
-        flex: 1 1 100%;
+        flex: 1 1 0;
         max-width: none;
+    }
+
+    .task-filters.is-open .task-filters__search {
+        flex-basis: 50%;
     }
 
     /* Sus menús ocupan el ancho de la barra, estén donde estén. */
@@ -964,6 +957,17 @@ span.task-select {
     font-size: 0.875rem;
 
     animation: task-panel-in var(--wd-duration-enter) var(--wd-ease-out);
+    transition:
+        opacity var(--wd-duration-fast) ease,
+        translate var(--wd-duration-fast) ease,
+        display var(--wd-duration-fast) allow-discrete;
+}
+
+/* Se va por donde entró. */
+.task-panel[hidden] {
+    opacity: 0;
+    translate: 24px 0;
+    pointer-events: none;
 }
 
 @keyframes task-panel-in {
@@ -1100,5 +1104,51 @@ span.task-select {
     .has-task-panel .toast-region {
         top: 64px;
         bottom: auto;
+    }
+}
+
+/* --- En una tablet, o en una ventana a medias ------------------------------ */
+
+/* Los filtros, en su propia línea: al lado de los botones quedaban en una columna de uno en uno.
+   Y las fechas en dos líneas, para que «Avance» quepa sin desplazar la tabla. */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    .view-toolbar {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .view-toolbar > .task-filters {
+        flex-basis: 100%;
+        order: 1;
+    }
+
+    .task-table > tbody .task-table__dates {
+        min-width: 6.25rem;
+
+        white-space: normal;
+    }
+
+    .task-table .field-empty {
+        white-space: normal;
+    }
+
+    .task-table__row--2 .task-table__title {
+        padding-left: 12px;
+    }
+
+    .task-table__row--3 .task-table__title {
+        padding-left: 24px;
+    }
+
+    .task-table__link {
+        min-width: 5.5rem;
+    }
+
+    .task-table__progress {
+        width: 6.5rem;
+    }
+
+    .task-table__progress .progress {
+        min-width: 24px;
     }
 }

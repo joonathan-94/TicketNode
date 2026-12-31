@@ -1,0 +1,62 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, empty_state %}
+{% from "main/_help_topic.html" import topic_body %}
+
+{% block title %}Ayuda{% endblock %}
+
+{% block content %}
+    {{ page_header("Ayuda", "Lo esencial de cada pantalla, según lo que puedes hacer en TicketNode.") }}
+
+    {# El tema de la pantalla desde la que se pidió: common/help.js muestra esta misma sección en
+       el panel lateral. #}
+    {% if chosen %}
+        <section class="card help-chosen" aria-labelledby="help-panel-title" data-help-content>
+            <header class="help-chosen__header">
+                <span class="help-chosen__icon"><i class="bi bi-{{ chosen.icon }}" aria-hidden="true"></i></span>
+                <div>
+                    <h2 class="help-chosen__title" id="help-panel-title">{{ chosen.title }}</h2>
+                    <p class="help-chosen__intro">{{ chosen.intro }}</p>
+                </div>
+            </header>
+
+            {{ topic_body(chosen, states) }}
+        </section>
+    {% endif %}
+
+    <div class="help-search" data-help-search hidden>
+        <label class="form-label" for="help-filter">Buscar en la ayuda</label>
+        <input class="form-control" type="search" id="help-filter" placeholder="Por ejemplo, contraseña" autocomplete="off">
+        <p class="visually-hidden" role="status" data-help-count></p>
+    </div>
+
+    <div class="help-topics" data-help-topics>
+        {% for topic in topics %}
+            <details class="card help-topic">
+                <summary class="help-topic__summary">
+                    <i class="bi bi-{{ topic.icon }} help-topic__icon" aria-hidden="true"></i>
+                    <span>
+                        <span class="help-topic__title">{{ topic.title }}</span>
+                        <span class="help-topic__intro">{{ topic.intro }}</span>
+                    </span>
+                    <i class="bi bi-chevron-down help-topic__chevron" aria-hidden="true"></i>
+                </summary>
+                {{ topic_body(topic, states) }}
+            </details>
+        {% endfor %}
+    </div>
+
+    <div data-help-empty hidden>
+        {{ empty_state("No encontramos nada con esas palabras", "Prueba con otra o busca en la base de conocimiento.", icon="search") }}
+    </div>
+
+    <p class="help-more">
+        ¿Buscas cómo resolver un problema?
+        <a href="{{ url_for('knowledge.index') }}">Abre la base de conocimiento</a>
+        o <a href="{{ url_for('tickets.new_ticket') }}">crea un ticket</a>.
+    </p>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script type="module" src="{{ url_for('static', filename='js/common/help-search.js') }}"></script>
+{% endblock %}

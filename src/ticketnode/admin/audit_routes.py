@@ -8,7 +8,7 @@ TicketNode, y nunca llega crudo a la consulta. Las consultas están en `audit/qu
 import ipaddress
 import json
 
-from flask import abort, flash, redirect, render_template, request, url_for
+from flask import abort, render_template, request
 
 from ..audit.export import audit_table
 from ..audit.labels import AUDIT_ACTION_LABELS, action_label, entity_label
@@ -23,18 +23,7 @@ from ..audit.queries import (
     page_context,
 )
 from ..audit.service import AuditAction
-from ..dashboard.requester import local_today
-from ..exports import (
-    EXPORTS_BUSY_MESSAGE,
-    MAX_EXPORT_ROWS,
-    begin_consistent_read,
-    export_response,
-    export_slot,
-    parse_format,
-    record_export,
-    too_many_rows_message,
-)
-from ..extensions import db
+from ..exports import Export, about_export, download
 from ..models import AuthEventType, TicketEvent
 from ..models.admin_audit_log import AuditResult
 from ..models.auth_event import AUTH_EVENT_LABELS
@@ -93,47 +82,30 @@ def audit():
 def export_audit():
     """La pestaña que se ve, con sus filtros, en CSV o XLSX. Exportar la auditoría también
     queda en la auditoría (RN-180)."""
-    fmt = parse_format(request.args.get("formato"))
+    view = _view_arg()
 
-    if fmt is None:
-        abort(404)
+    def build(_fmt, now):
+        _view, _known, filters = _read_audit()
+        facts = [
+            ("Pestaña", VIEW_LABELS[view]),
+            ("Desde", filters.since),
+            ("Hasta", filters.until),
+        ]
 
-    view, _known, filters = _read_audit()
-    params = _params(view, filters)
-
-    with export_slot() as free:
-        if not free:
-            flash(EXPORTS_BUSY_MESSAGE, "warning")
-
-            return redirect(url_for("admin.audit", **params))
-
-        # Contar, auditar y leer las filas por tramos, todo con la misma foto de la base: los
-        # accesos y los eventos llegan sin parar y van primero en el orden.
-        begin_consistent_read()
-        rows = count_audit_rows(view, filters)
-
-        if rows > MAX_EXPORT_ROWS:
-            flash(too_many_rows_message(rows), "warning")
-
-            return redirect(url_for("admin.audit", **params))
-
-        record_export(
-            current_actor(),
-            what="auditoria",
-            label=f"Auditoría, pestaña {VIEW_LABELS[view]}",
-            fmt=fmt,
-            rows=rows,
-            filters=params,
+        return Export(
+            count_audit_rows(view, filters),
+            lambda: [audit_table(view, filters)],
+            lambda: about_export("Auditoría", now, [fact for fact in facts if fact[1]]),
+            _params(view, filters),
         )
-        response = export_response(
-            fmt,
-            [audit_table(view, filters)],
-            f"ticketnode-auditoria-{view.value}-{local_today().isoformat()}",
-        )
-        # La auditoría se confirma con el archivo ya escrito y antes de enviarlo.
-        db.session.commit()
 
-        return response
+    return download(
+        build,
+        back="admin.audit",
+        what="auditoria",
+        label=f"Auditoría, pestaña {VIEW_LABELS[view]}",
+        basename=f"ticketnode-auditoria-{view.value}",
+    )
 
 
 # --- Lectura de la URL --------------------------------------------------------------------
