@@ -523,6 +523,13 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
+Al pasar de `v2.3.0` a `v2.4.0` conviene saber que:
+
+- **Cinco migraciones** (`add_reading_preferences_to_users`, `create_canned_replies`, `add_category_description_guide`, `add_ticket_search` y `allow_saving_ticket_views`): el paso 2 las aplica. Sin ellas la aplicación no funciona. `add_ticket_search` reescribe la tabla de tickets.
+- **Los Supervisores ganan «Respuestas»** y el Administrador, las respuestas predefinidas y la guía de cada categoría. Empiezan vacías.
+- **El buscador de arriba** muestra resultados de tickets, artículos, tareas y activos.
+- **Los atajos de teclado actúan también en los tickets** para el personal que los tenía activados.
+
 Al pasar de `v2.2.0` a `v2.3.0` conviene saber que:
 
 - **Cinco migraciones** (`create_absences`, `create_project_status_updates`, `create_portfolios`, `create_project_documents_and_raid` y `create_automations_and_recurring_tasks`): el paso 2 las aplica. Sin ellas fallan las ausencias, la reasignación y los proyectos.

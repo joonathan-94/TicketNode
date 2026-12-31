@@ -929,6 +929,21 @@ La última parte del módulo de proyectos, en siete entregas: con qué personas 
 
 ---
 
+## Hito completado: v2.4.0
+
+```text
+v2.4.0 — Productividad y reportes de tickets
+```
+
+La vuelta a los tickets, en siete entregas: lo que el equipo hace muchas veces al día cuesta menos. El detalle de cada una está en la sección 5.
+
+- **Entregas 1 y 2:** respuestas predefinidas y guías por categoría, para escribir menos y pedir mejor.
+- **Entregas 3 a 5:** la búsqueda y el buscador global, el aviso de novedades y las vistas guardadas, para encontrar y no pisarse.
+- **Entrega 6:** atajos de teclado y la hoja impresa del ticket.
+- **Entrega 7, el cierre:** las 51 capturas y la imagen de portada rehechas sobre una instalación de demostración desechable, y la versión `2.4.0`. No se ejecutó la suite completa ni se volvió a medir la escala.
+
+---
+
 # 3. Revisión final de la fase de v0.4.0 (entrega 12)
 
 ## Revisión final de la fase (entrega 12 de `v0.4.0`)
@@ -2751,6 +2766,8 @@ Los atajos solo existían en los proyectos y no había estilos de impresión (EV
 - **El tema claro y las pestañas se preparan al imprimir** (`beforeprint`), también desde el menú del navegador.
 
 ### Ramas y Pull Requests de cada versión
+
+`v2.4.0` se construyó en 7 entregas (PR #144 a #150): las respuestas predefinidas (PR #144), la guía por categoría (PR #145), la búsqueda (PR #146), el aviso de novedades (PR #147), las vistas guardadas (PR #148), los atajos y la impresión (PR #149) y el cierre (PR #150). Antes entraron las mejoras de movimiento, ayuda, reportes, lectura y celular (PR #143).
 
 `v2.3.0` se construyó en 7 entregas (PR #134 a #140): las ausencias (PR #134), la carga por semana (PR #135), la salud y los informes (PR #136), los portafolios (PR #137), los documentos y el registro (PR #138), las reglas y las tareas que se repiten (PR #139) y el cierre (PR #140). **Cinco migraciones** (en las entregas 1, 3, 4, 5 y 6) y ninguna dependencia nueva.
 
