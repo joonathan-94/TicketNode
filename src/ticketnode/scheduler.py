@@ -7,7 +7,7 @@ tareas de esta fase son consultas a la base de datos que se pueden repetir sin r
 o en un bucle simple que se deja en un proceso aparte, con el mismo código que la
 aplicación web y la misma base de datos.
 
-Hay diez tareas:
+Hay once tareas:
 
 - **Avisos de SLA** (`run_sla_notices`): cuando un período de SLA en marcha alcanza su
   umbral de aviso o vence, avisa **una sola vez** a quien corresponde
@@ -16,6 +16,8 @@ Hay diez tareas:
   período (`fecha_aviso_umbral_enviado` y `fecha_aviso_vencimiento_enviado`).
 - **Primera respuesta vencida** (`run_response_notices`, RN-286): avisa una sola vez de un
   ticket sin respuesta cuyo plazo pasó, y lo deja en el historial (`RESPUESTA_VENCIDA`).
+- **Carga alta** (`run_overload_notices`, RN-287): avisa a quien acaba de llegar al umbral de
+  tickets activos y a sus Supervisores; no vuelve a avisar hasta que haya bajado.
 - **Cierre automático** (`run_auto_close`): cierra los tickets `Resuelto` que nadie
   validó en `AUTO_CLOSE_HOURS` horas (`tickets/lifecycle.py`, `close_automatically`).
 - **Avisos de activos** (`run_asset_notices`): la vida útil cumplida y la garantía por vencer
@@ -73,6 +75,7 @@ from .notifications.events import (
     notify_assets_life_over,
     notify_assets_warranty_due,
     notify_backup_failed,
+    notify_high_load,
     notify_raid_reviews,
     notify_response_overdue,
     notify_sla_breach,
@@ -93,6 +96,7 @@ from .tickets.lifecycle import close_automatically
 from .tickets.service import record_ticket_event
 from .tickets.storage import remove_stale_temp_files
 from .tickets.versioning import lock_ticket
+from .workload.overload import claim_overloaded
 
 logger = logging.getLogger(__name__)
 
@@ -114,6 +118,8 @@ class SchedulerResult:
     closed: int = 0
     # Tickets avisados porque venció su primera respuesta.
     responses: int = 0
+    # Personas avisadas por su carga alta.
+    overloaded: int = 0
     failures: int = 0
     # Activos avisados por su vida útil o su garantía.
     assets: int = 0
@@ -345,6 +351,26 @@ def run_response_notices(now: datetime | None = None) -> tuple[int, int]:
         sent += done
 
     return sent, failures
+
+
+# --- Carga alta ---------------------------------------------------------------
+
+
+def run_overload_notices(now: datetime | None = None) -> tuple[int, int]:
+    """Avisa de quien acaba de llegar a carga alta. Devuelve a cuántos y si falló."""
+    try:
+        people = claim_overloaded(now or current_time())
+
+        for person, active in people:
+            notify_high_load(person, active)
+
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        logger.exception("No se pudo avisar de la carga alta.")
+        return 0, 1
+
+    return len(people), 0
 
 
 # --- Cierre automático ----------------------------------------------------------
@@ -584,6 +610,7 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
     now = now or current_time()
     notices, notice_failures = run_sla_notices(now)
     responses, response_failures = run_response_notices(now)
+    overloaded, overload_failures = run_overload_notices(now)
     closed, close_failures = run_auto_close(now)
     assets, asset_failures = run_asset_notices(now)
     tasks, task_failures = run_task_notices(now)
@@ -599,10 +626,12 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
         breaches=notices.breaches,
         closed=closed,
         responses=responses,
+        overloaded=overloaded,
         failures=sum(
             (
                 notice_failures,
                 response_failures,
+                overload_failures,
                 close_failures,
                 asset_failures,
                 task_failures,

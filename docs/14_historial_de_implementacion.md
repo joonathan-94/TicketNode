@@ -2849,3 +2849,7 @@ El planificador crea un respaldo al día (`backups/scheduled.py`, RN-285) a la h
 ### `v2.6.0`, entrega 2: primera respuesta vencida
 
 El objetivo de primera respuesta ya se calculaba y se mostraba; ahora el planificador avisa cuando pasa sin respuesta (RN-286), a quienes reciben el SLA vencido, y lo deja en el historial. Una migración añade `fecha_aviso_respuesta_enviado` al período y marca lo ya vencido, para no inundar la campana al actualizar. Cuatro pruebas en `tests/test_scheduler.py`.
+
+### `v2.6.0`, entrega 3: aviso de sobrecarga
+
+La carga alta ya se veía en los dashboards; ahora además se avisa al llegar (RN-287), una sola vez hasta que baje. Una migración añade `usuarios.fecha_aviso_sobrecarga`. Tres pruebas en `tests/test_overload_notices.py`.

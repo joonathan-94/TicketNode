@@ -2905,6 +2905,12 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * La marca se hereda entre períodos de la misma prioridad; un cambio de prioridad es un plazo nuevo. Con el SLA apagado no se avisa.
 * Al actualizar, lo que ya estaba vencido no se avisa.
 
+## RN-287 — Aviso de carga alta (`v2.6.0`)
+
+* Cuando una persona activa llega a «carga alta» (los tickets activos que marca el umbral, RN-28), el planificador se lo avisa a ella y a los Supervisores de sus grupos (o a todos si no hay ninguno).
+* Se avisa **una vez**: no se repite hasta que baje del umbral y vuelva a llegar. Con el umbral en 0 no se avisa.
+* Nunca impide asignar (RN-26). Cada uno de los dos avisos se puede apagar. El aviso abre la carga de trabajo.
+
 ---
 
 # 24. Auditoría administrativa

@@ -160,6 +160,11 @@ class User(UserMixin, ModificationMixin, db.Model):
         server_default=false(),
     )
 
+    # Cuándo se avisó de que está en «carga alta»; sin valor cuando baja (RN-287).
+    fecha_aviso_sobrecarga: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
     # Una preferencia de la propia persona, como el idioma de un programa: no la auditoría ni
     # la fecha de modificación, que son de los datos que administra el Administrador.
     preferencia_tema: Mapped[str] = mapped_column(

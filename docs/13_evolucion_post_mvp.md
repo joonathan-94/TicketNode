@@ -271,6 +271,8 @@ Al llegar `v2.5.0` la ayuda cubre también los activos y los proyectos.
 
 **Dependencias.** Carga de trabajo (`v0.6.0`), notificaciones y planificador (`v0.5.0`). **Esfuerzo:** bajo.
 
+**Estado.** Hecha en la entrega 3 de `v2.6.0` (reglas en `06`, RN-287).
+
 Las tres siguientes se propusieron al planificar el rediseño de `v0.9.0` (entrega 6) y quedaron fuera del MVP porque cada una es una función nueva, con tablas propias.
 
 ### EVO-35 — Menciones en notas internas
