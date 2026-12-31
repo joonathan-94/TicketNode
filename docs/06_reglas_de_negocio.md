@@ -2923,6 +2923,13 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * Quien lo sigue recibe los avisos que reciben los técnicos asignados (con los mismos interruptores), sin contar como asignado.
 * Quien deja de ser personal o está inactivo no recibe nada.
 
+## RN-290 — Tickets programados (`v2.6.0`)
+
+* El Supervisor y el Administrador programan tickets que se repiten cada día laboral, cada N semanas o cada N meses. Lo que cambien vale para los siguientes; quitar uno conserva sus tickets.
+* El planificador crea un solo ticket por programación y fecha. Si la fecha no es laboral, lo crea el siguiente día que lo sea; tras varios días detenido crea uno, no los atrasados. Se crea aunque el anterior siga abierto.
+* En el historial lo crea el **Sistema**; como autor queda quien lo programó. No tiene solicitantes.
+* No falla por un catálogo desactivado después: usa «Sin clasificar» o la prioridad Media, y omite la ubicación y el grupo.
+
 ---
 
 # 24. Auditoría administrativa

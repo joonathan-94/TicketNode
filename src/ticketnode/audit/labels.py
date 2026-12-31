@@ -79,6 +79,8 @@ AUDIT_ACTION_LABELS: dict[AuditAction, str] = {
     AuditAction.DATOS_EXPORTADOS: "Datos exportados",
     AuditAction.IMPORTACION_REALIZADA: "Datos importados",
     AuditAction.RESPALDO_CREADO: "Respaldo creado",
+    AuditAction.TICKET_PROGRAMADO: "Ticket programado",
+    AuditAction.TICKET_PROGRAMADO_MODIFICADO: "Ticket programado modificado",
     AuditAction.RESPALDO_RESTAURADO: "Respaldo restaurado",
     AuditAction.RETENCION_APLICADA: "Retención aplicada",
 }
@@ -92,6 +94,7 @@ ENTITY_LABELS: dict[str, str] = {
     "ubicacion": "Ubicación",
     "motivo_espera": "Motivo de espera",
     "respuesta_predefinida": "Respuesta predefinida",
+    "ticket_programado": "Ticket programado",
     "estado": "Estado",
     "transicion": "Transición",
     "calendario_laboral": "Calendario laboral",

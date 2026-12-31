@@ -412,7 +412,7 @@ Abre esa dirección en el navegador e inicia sesión con el Administrador que cr
 
 ## Ejecutar el planificador
 
-Los avisos de SLA («próximo a vencer», «vencido» y «primera respuesta vencida»), los de carga alta, el cierre automático de los tickets Resueltos que nadie valida, los avisos de los activos (vida útil cumplida y garantía por vencer), los de las tareas de un proyecto (por vencer y vencidas), los de lo que toca revisar en el registro de un proyecto, el recordatorio semanal de contar cómo va cada proyecto de equipo, las tareas que se repiten, las reglas de lo que vence y el respaldo automático los hace un proceso aparte, `run-scheduler`: **la aplicación web no los hace sola**. Es un comando de TicketNode, sin instalar nada más. Ábrelo en **otra terminal**, con el entorno virtual activado y desde la raíz del proyecto, y déjalo abierto mientras uses TicketNode:
+Los avisos de SLA («próximo a vencer», «vencido» y «primera respuesta vencida»), los de carga alta, el cierre automático de los tickets Resueltos que nadie valida, los avisos de los activos (vida útil cumplida y garantía por vencer), los de las tareas de un proyecto (por vencer y vencidas), los de lo que toca revisar en el registro de un proyecto, el recordatorio semanal de contar cómo va cada proyecto de equipo, las tareas que se repiten, los tickets programados, las reglas de lo que vence y el respaldo automático los hace un proceso aparte, `run-scheduler`: **la aplicación web no los hace sola**. Es un comando de TicketNode, sin instalar nada más. Ábrelo en **otra terminal**, con el entorno virtual activado y desde la raíz del proyecto, y déjalo abierto mientras uses TicketNode:
 
 ```bash
 python -m flask --app src.ticketnode run-scheduler
@@ -1032,6 +1032,11 @@ GET       /tickets/<id>/project-tasks/new
 GET POST  /tickets/<id>/bugs/new
 GET POST  /tickets/<id>/project-tasks/<link_id>/remove
 GET POST  /tickets/<id>/lock/revoke
+GET       /recurring-tickets
+GET POST  /recurring-tickets/new
+GET POST  /recurring-tickets/<id>/edit
+POST      /recurring-tickets/<id>/switch
+GET POST  /recurring-tickets/<id>/remove
 GET       /replies
 GET POST  /replies/new
 GET POST  /replies/<id>/edit

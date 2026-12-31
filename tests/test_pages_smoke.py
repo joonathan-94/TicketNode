@@ -117,6 +117,8 @@ GROUP_PAGES = [
     "/reports/projects?periodo=365&grupo=1",
     "/groups",
     "/replies",
+    "/recurring-tickets",
+    "/recurring-tickets/new",
     "/reassign",
     "/projects/overview",
     "/projects/overview?vista=vencidas&grupo=1",

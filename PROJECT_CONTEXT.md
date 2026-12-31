@@ -94,10 +94,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/ticket-mentions-watchers
+feature/recurring-tickets
 ```
 
-La entrega 4 de `v2.6.0`: menciones y observadores. Las entregas 1 a 3 ya están en `main` (PR #155 a #157).
+La entrega 5 de `v2.6.0`: tickets programados. Las entregas 1 a 4 ya están en `main` (PR #155 a #158).
 
 ## Identidad visual
 
@@ -405,6 +405,7 @@ Cada área es un paquete de `src/ticketnode/` con sus rutas, formularios y servi
 | `notifications` | Avisos internos, su catálogo configurable y la campana |
 | `dashboard`, `workload`, `reassignment`, `reports` | Dashboards por rol, carga de trabajo, reasignación masiva y los reportes de tickets, activos y proyectos |
 | `canned_replies` | Respuestas predefinidas: su gestión y sus marcadores (`v2.4.0`) |
+| `recurring_tickets` | Tickets que se programan y que crea el planificador (`v2.6.0`) |
 | `absences` | Ausencias del personal: registrar, corregir y anular, con el motivo reservado (`v2.3.0`) |
 | `assets` | Activos tecnológicos: ficha, asignación con historial, baja y ciclo de vida (`v1.2.0`) |
 | `imports` | El importador CSV común; cada área declara sus columnas (`v1.2.0`) |
@@ -452,6 +453,7 @@ TicketNode/
 │       ├── notifications/
 │       ├── projects/
 │       ├── reassignment/
+│       ├── recurring_tickets/
 │       ├── reports/
 │       ├── security/
 │       ├── seeds/
@@ -496,6 +498,7 @@ TicketNode/
 │       │   ├── main/
 │       │   ├── notifications/
 │       │   ├── projects/
+│       │   ├── recurring_tickets/
 │       │   ├── replies/
 │       │   ├── reports/
 │       │   ├── sla/
@@ -717,7 +720,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente sesenta y tres migraciones:
+Existen actualmente sesenta y cuatro migraciones:
 
 ```text
 create_roles_table
@@ -783,6 +786,7 @@ add_help_articles
 add_first_response_notice_mark
 add_overload_notice_mark
 add_ticket_watchers
+create_recurring_tickets
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -1235,6 +1239,11 @@ GET, POST  /replies/new
 GET, POST  /replies/<id>/edit
 GET, POST  /replies/<id>/deactivate
 GET, POST  /replies/<id>/activate
+GET        /recurring-tickets
+GET, POST  /recurring-tickets/new
+GET, POST  /recurring-tickets/<id>/edit
+POST       /recurring-tickets/<id>/switch
+GET, POST  /recurring-tickets/<id>/remove
 GET        /groups
 GET, POST  /groups/new
 GET        /groups/<id>

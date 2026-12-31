@@ -85,6 +85,7 @@ def create_ticket(
     priority_id: int,
     location_id: int | None = None,
     requester_ids: Iterable[int] = (),
+    system_detail: str | None = None,
 ) -> Ticket:
     """Crea un ticket en estado Nuevo y registra su evento de creación.
 
@@ -96,6 +97,9 @@ def create_ticket(
       mismo; quien llama decide quiénes lo son.
     - `creado_por_usuario_id` queda fijado con el actor y no cambia nunca.
 
+    Con `system_detail` lo crea el sistema (un ticket programado, RN-290): `actor` es quien
+    lo programó, el historial dice «Sistema» y no se exige que siga activo ni la ubicación.
+
     Lanza `TicketRuleError` sin dejar nada pendiente en la sesión. No hace
     commit: el ticket y su historial se confirman juntos, quien llama
     confirma la transacción.
@@ -105,13 +109,13 @@ def create_ticket(
     """
     title, description = clean_title_and_description(title, description)
 
-    if not actor.is_active:
+    if system_detail is None and not actor.is_active:
         raise TicketRuleError("El usuario no está activo.")
 
     category = _get_active(Categoria, category_id, "La categoría")
     priority = _get_active(Prioridad, priority_id, "La prioridad")
 
-    if location_id is None and location_required():
+    if location_id is None and system_detail is None and location_required():
         raise TicketRuleError("Indica la ubicación.")
 
     location = (
@@ -146,8 +150,8 @@ def create_ticket(
     record_ticket_event(
         ticket,
         TicketEvent.TICKET_CREADO,
-        actor=actor,
-        detail="Ticket creado.",
+        actor=None if system_detail else actor,
+        detail=system_detail or "Ticket creado.",
         new_state=state,
         new_value={
             "titulo": ticket.titulo,

@@ -154,6 +154,8 @@ class AuditAction(StrEnum):
     IMPORTACION_REALIZADA = "IMPORTACION_REALIZADA"
     # Un respaldo creado con `backup-create`, o el intento fallido (RN-181).
     RESPALDO_CREADO = "RESPALDO_CREADO"
+    TICKET_PROGRAMADO = "TICKET_PROGRAMADO"
+    TICKET_PROGRAMADO_MODIFICADO = "TICKET_PROGRAMADO_MODIFICADO"
     # Una restauración con `backup-restore`, o el intento fallido (RNF-042, RN-182).
     RESPALDO_RESTAURADO = "RESPALDO_RESTAURADO"
     # Una pasada del planificador que borró algo por las políticas de retención (RN-183).

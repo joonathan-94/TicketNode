@@ -393,6 +393,8 @@ Salieron de revisar el código al planificar la evolución: cada una responde a 
 
 **Dependencias.** EVO-57. **Esfuerzo:** medio. **Versión:** `v2.6.0`.
 
+**Estado.** Hecha en la entrega 5 de `v2.6.0` (RN-290): los programan el Supervisor y el Administrador; usa el cálculo de fechas de las tareas que se repiten.
+
 ### EVO-46 — Acciones masivas en el listado
 
 **Problema.** Tras una caída hay que asignar o cambiar la prioridad de decenas de tickets uno por uno; hoy solo existe la reasignación masiva.

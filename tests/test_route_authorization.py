@@ -222,7 +222,7 @@ def test_the_groups_area_is_only_for_administrators_and_supervisors(
 ):
     login(client, make_user(role, username="persona"))
 
-    assert area_violations(client, app, ("groups.", "replies."), role) == []
+    assert area_violations(client, app, ("groups.", "replies.", "recurring_tickets."), role) == []
 
 
 @pytest.mark.parametrize("role", ["SOLICITANTE", "TECNICO"])

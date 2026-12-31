@@ -1,10 +1,11 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
     Computed,
+    Date,
     DateTime,
     ForeignKey,
     Identity,
@@ -48,6 +49,14 @@ class Ticket(db.Model):
 
     __tablename__ = "tickets"
     __table_args__ = (
+        # Un solo ticket por programación y fecha (RN-290).
+        Index(
+            "uq_tickets_recurrente_ocurrencia",
+            "recurrente_id",
+            "fecha_ocurrencia",
+            unique=True,
+            postgresql_where=text("recurrente_id IS NOT NULL"),
+        ),
         CheckConstraint(
             "version >= 1",
             name="ck_tickets_version_gte_1",
@@ -201,6 +210,14 @@ class Ticket(db.Model):
 
     # Control optimista de concurrencia: sube con cada actualización
     # relevante para detectar ediciones simultáneas.
+    # De qué ticket programado salió, y por qué fecha.
+    recurrente_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("tickets_recurrentes.id", ondelete="RESTRICT", name="fk_tickets_recurrente_id"),
+        nullable=True,
+    )
+    fecha_ocurrencia: Mapped[date | None] = mapped_column(Date, nullable=True)
+
     version: Mapped[int] = mapped_column(
         Integer,
         nullable=False,

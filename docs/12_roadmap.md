@@ -2205,7 +2205,7 @@ Al cerrar hay 7335 pruebas (la suite completa no se ejecutó), 78 tablas y 60 mi
 | 2. Primera respuesta vencida ✓ | El aviso que faltaba del SLA (RF-082) |
 | 3. Aviso de sobrecarga ✓ | Al técnico y a sus Supervisores (EVO-34) |
 | 4. Menciones y observadores ✓ | En los tickets (EVO-35 y EVO-47) |
-| 5. Tickets recurrentes | EVO-45 |
+| 5. Tickets recurrentes ✓ | EVO-45 |
 | 6. Acciones masivas | EVO-46 |
 | 7. Registro de tiempo | EVO-37 |
 | 8. Cierre | Demostración, capturas y la versión `2.6.0` |

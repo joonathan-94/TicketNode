@@ -1,0 +1,65 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb, empty_state %}
+
+{% block title %}Tickets programados{% endblock %}
+
+{% block content %}
+    {% if current_user.rol.codigo == "ADMINISTRADOR" %}
+        {{ breadcrumb([("Administración", url_for('admin.index')), ("Tickets programados", None)]) }}
+    {% endif %}
+
+    {% call page_header("Tickets programados", "Mantenciones que se repiten: el planificador crea el ticket en cada fecha.") %}
+        <a class="btn btn-primary" href="{{ url_for('recurring_tickets.new') }}">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+            Programar un ticket
+        </a>
+    {% endcall %}
+
+    {% if rows %}
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-stack table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Ticket</th>
+                            <th scope="col">Cuándo</th>
+                            <th scope="col">Próximo</th>
+                            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item, cadence, day in rows %}
+                            <tr>
+                                <td>
+                                    <span class="fw-semibold">{{ item.titulo }}</span>
+                                    <div class="small text-secondary">{{ item.categoria.nombre }} · {{ item.prioridad.nombre }}{% if item.grupo %} · {{ item.grupo.nombre }}{% endif %}</div>
+                                </td>
+                                <td>{{ cadence }}</td>
+                                <td>
+                                    {% if not item.en_marcha %}
+                                        <span class="badge badge-soft badge-soft-warning">En pausa</span>
+                                    {% elif day %}
+                                        {{ day.strftime('%d-%m-%Y') }}
+                                    {% else %}
+                                        <span class="text-secondary">Ya terminó</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('recurring_tickets.edit', item_id=item.id) }}">Editar</a>
+                                    <form class="d-inline" method="post" action="{{ url_for('recurring_tickets.switch', item_id=item.id) }}">
+                                        {{ form.csrf_token }}
+                                        <input type="hidden" name="pausar" value="{{ '1' if item.en_marcha else '0' }}">
+                                        <button class="btn btn-sm btn-outline-secondary ms-1" type="submit">{{ 'Pausar' if item.en_marcha else 'Reanudar' }}</button>
+                                    </form>
+                                    <a class="btn btn-sm btn-outline-danger ms-1" href="{{ url_for('recurring_tickets.remove', item_id=item.id) }}" data-confirm-modal>Quitar</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        {{ empty_state("Todavía no hay tickets programados.", icon="arrow-repeat", boxed=True) }}
+    {% endif %}
+{% endblock %}

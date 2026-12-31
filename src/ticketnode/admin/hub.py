@@ -82,6 +82,12 @@ HUB_SECTIONS = (
                 endpoint="replies.list_page",
             ),
             HubCard(
+                title="Tickets programados",
+                description="Mantenciones que se repiten solas.",
+                icon="arrow-repeat",
+                endpoint="recurring_tickets.list_page",
+            ),
+            HubCard(
                 title="Estados y transiciones",
                 description="Nombres y transiciones del flujo.",
                 icon="diagram-2",

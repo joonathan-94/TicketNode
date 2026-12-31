@@ -65,6 +65,7 @@ ROLES_BY_AREA = {
     "groups": {frozenset({ADMIN}), SUPERVISION},
     "reassignment": {SUPERVISION},
     "replies": {SUPERVISION},
+    "recurring_tickets": {SUPERVISION},
     "workload": {STAFF},
     "reports": {STAFF, SUPERVISION},
     "ticket_views": {STAFF},
