@@ -1198,3 +1198,13 @@ a.hub-card:focus-visible {
         overscroll-behavior: contain;
     }
 }
+
+/* --- Guía de la categoría al crear un ticket ------------------------------- */
+
+.category-guide__text {
+    margin-bottom: 0.5rem;
+
+    color: var(--wd-text-muted);
+
+    white-space: pre-line;
+}

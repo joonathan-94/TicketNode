@@ -132,14 +132,25 @@ class TicketForm(_TicketFieldsForm):
         *args,
         priority_choices,
         requester_choices=None,
+        category_guides=None,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
+
+        # La guía de cada categoría que la tiene (RN-269).
+        self.category_guides = dict(category_guides or {})
 
         self.priority_choices = list(priority_choices)
         self.requester_choices = (
             None if requester_choices is None else list(requester_choices)
         )
+
+    def validate_descripcion(self, field):
+        guide = self.category_guides.get(self.categoria.data)
+
+        # La guía sin completar no describe nada (RN-270).
+        if guide and field.data and field.data.split() == guide.split():
+            raise ValidationError("Completa la guía con tus datos o escribe tu propia descripción.")
 
     def validate_prioridad(self, field):
         _require_choice(

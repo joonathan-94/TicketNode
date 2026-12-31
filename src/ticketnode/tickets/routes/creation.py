@@ -55,11 +55,12 @@ def new_ticket():
     choose_requesters = can_choose_requesters(current_user)
     priorities = list_priorities("activo")
 
+    categories = categories_for_selection()
+    guides = [category for category in categories if category.plantilla_descripcion]
+
     form = TicketForm(
-        category_choices=[
-            (category.id, category.nombre)
-            for category in categories_for_selection()
-        ],
+        category_choices=[(category.id, category.nombre) for category in categories],
+        category_guides={category.id: category.plantilla_descripcion for category in guides},
         priority_choices=[
             (priority.id, priority.nombre) for priority in priorities
         ],
@@ -149,6 +150,7 @@ def new_ticket():
         "tickets/new.html",
         form=form,
         task=task,
+        guides=guides,
         choose_requesters=choose_requesters,
         max_title=MAX_TITLE_LENGTH,
         max_description=MAX_DESCRIPTION_LENGTH,

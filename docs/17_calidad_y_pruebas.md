@@ -11,7 +11,7 @@ TicketNode utiliza `pytest`.
 La suite dispone actualmente de:
 
 ```text
-7274 tests
+7282 tests
 ```
 
 Los tests cubren, por área (la tabla de más abajo las lista): autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida (con las carreras entre dos personas probadas con dos hilos); SLA, calendario laboral y planificador; notificaciones internas; los comandos que cargan datos de demostración; y la plataforma.

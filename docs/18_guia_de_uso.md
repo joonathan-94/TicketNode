@@ -136,6 +136,13 @@ El personal tiene la opción **Ausencias** del menú (`/absences`): quién no es
 
 ---
 
+## La guía de cada categoría
+
+- **Al crear un ticket,** algunas categorías escriben unas preguntas en la descripción: respóndelas debajo de cada una. Si ya habías escrito algo, las preguntas aparecen aparte.
+- **Para definirlas** (Administrador): **Administración → Categorías →** editar, campo **Guía para la descripción**.
+
+---
+
 ## Las respuestas predefinidas
 
 - **Para usar una:** en el comentario de un ticket pulsa **Respuestas**, busca por título y elígela. El texto se escribe en el cuadro: revísalo y publica.

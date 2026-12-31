@@ -115,6 +115,20 @@
                     hint="No incluyas contraseñas ni información sensible.",
                 ) }}
 
+                {# Las guías de las categorías. Con JavaScript, la elegida precarga la descripción
+                   (tickets/category-guide.js); sin él, se consultan aquí. #}
+                {% if guides %}
+                    <details class="category-guides mb-3" data-category-guides>
+                        <summary class="small fw-semibold">¿Qué conviene contar?</summary>
+                        {% for category in guides %}
+                            <div class="category-guide" data-guide="{{ category.id }}">
+                                <p class="small fw-semibold mb-1">{{ category.nombre }}</p>
+                                <p class="small category-guide__text">{{ category.plantilla_descripcion }}</p>
+                            </div>
+                        {% endfor %}
+                    </details>
+                {% endif %}
+
                 <div class="mb-3">
                     {{ file_drop(
                         "ticket-files",
@@ -262,6 +276,10 @@
         src="{{ url_for('static', filename='js/common/file-drop.js') }}"
     ></script>
 
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/tickets/category-guide.js') }}"
+    ></script>
     <script
         type="module"
         src="{{ url_for('static', filename='js/tickets/kb-suggest.js') }}"

@@ -2710,6 +2710,14 @@ El técnico escribía una y otra vez lo mismo. Ahora hay una lista común que ge
 - **El detalle del ticket hace una consulta más:** su presupuesto para el personal pasa de 30 a 32.
 - **Los datos de demostración** (cuatro respuestas) los carga `seed-demo-tickets`.
 
+### `v2.4.0`, entrega 2: guía por categoría
+
+Los tickets llegaban sin los datos clave. Cada categoría puede llevar ahora una guía que precarga la descripción (EVO-38; RN-269 y RN-270), con la migración `add_category_description_guide`.
+
+- **Nunca pisa lo escrito:** si ya hay texto, la guía se muestra al lado.
+- **Se rechaza la guía sin completar.** No estaba en el diseño: sin esto, las preguntas solas pasarían por descripción.
+- **Los datos de demostración** (cuatro guías) los carga `seed-demo-tickets`.
+
 ### Ramas y Pull Requests de cada versión
 
 `v2.3.0` se construyó en 7 entregas (PR #134 a #140): las ausencias (PR #134), la carga por semana (PR #135), la salud y los informes (PR #136), los portafolios (PR #137), los documentos y el registro (PR #138), las reglas y las tareas que se repiten (PR #139) y el cierre (PR #140). **Cinco migraciones** (en las entregas 1, 3, 4, 5 y 6) y ninguna dependencia nueva.

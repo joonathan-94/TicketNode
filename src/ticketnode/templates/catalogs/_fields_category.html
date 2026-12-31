@@ -11,6 +11,14 @@
 
 {{ textarea_field(form.descripcion, maxlength=500) }}
 
+{{ textarea_field(
+    form.plantilla_descripcion,
+    maxlength=1000,
+    rows=5,
+    counter=True,
+    hint="Opcional. Al crear un ticket de esta categoría precarga la descripción. Por ejemplo, las preguntas que conviene responder.",
+) }}
+
 {{ number_field(
     form.orden,
     min=0,

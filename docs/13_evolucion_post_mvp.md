@@ -313,6 +313,8 @@ Salieron de revisar el código al planificar la evolución: cada una responde a 
 
 **Dependencias.** Catálogos (`v0.3.0`). **Esfuerzo:** bajo. **Versión:** `v2.4.0`.
 
+**Estado.** Hecha en la entrega 2 de `v2.4.0` (reglas en `06`, RN-269 y RN-270).
+
 ### EVO-39 — Cumplimiento del SLA en porcentaje
 
 **Hecho** antes de `v2.4.0`, con la mejora de los dashboards y los reportes (`06`, RN-258 a RN-263). La primera respuesta se mide para todo el equipo, no por grupo ni por técnico.

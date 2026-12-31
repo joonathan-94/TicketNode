@@ -7,13 +7,21 @@ from wtforms.validators import (
     ValidationError,
 )
 
-from ..cleaning import INTEGER_MAX, is_integer_text, parse_int, strip_text
+from ..cleaning import (
+    INTEGER_MAX,
+    is_integer_text,
+    normalize_newlines,
+    parse_int,
+    strip_text,
+)
 from ..models.tipo_tarea import DEFAULT_TASK_ICON, TASK_ICONS
 from ..models.tone import STATE_TONES, Tone
 from ..models.ubicacion import LocationType
 
 MAX_NAME_LENGTH = 100
 MAX_DESCRIPTION_LENGTH = 500
+# La mitad de la descripción de un ticket: queda espacio para las respuestas.
+MAX_TEMPLATE_LENGTH = 1000
 MAX_ORDER = 9999
 
 # Los estados tienen nombres cortos: se ven en insignias y filtros.
@@ -115,7 +123,14 @@ class _OrderedItemForm(_NamedItemForm):
 
 
 class CategoryForm(_OrderedItemForm):
-    pass
+    plantilla_descripcion = TextAreaField(
+        "Guía para la descripción",
+        filters=[normalize_newlines, strip_text],
+        validators=[
+            Optional(),
+            Length(max=MAX_TEMPLATE_LENGTH, message=f"Máximo {MAX_TEMPLATE_LENGTH} caracteres."),
+        ],
+    )
 
 
 class ProjectTypeForm(_OrderedItemForm):

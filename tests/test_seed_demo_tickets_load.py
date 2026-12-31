@@ -461,6 +461,8 @@ def test_creating_the_missing_catalogs_is_audited_as_a_system_action(app, few):
             db.session.scalars(
                 db.select(AdminAuditLog)
                 .where(AdminAuditLog.accion == "CATALOGO_CREADO")
+                # Las respuestas predefinidas de la demostración se auditan igual.
+                .where(AdminAuditLog.entidad_tipo.in_(("categoria", "ubicacion")))
                 .order_by(AdminAuditLog.id)
             )
         )
@@ -488,7 +490,8 @@ def test_demo_catalogs_are_created_only_once(app, few):
         assert (
             db.session.scalar(
                 db.select(db.func.count(AdminAuditLog.id)).where(
-                    AdminAuditLog.accion == "CATALOGO_CREADO"
+                    AdminAuditLog.accion == "CATALOGO_CREADO",
+                    AdminAuditLog.entidad_tipo.in_(("categoria", "ubicacion")),
                 )
             )
             == 2
