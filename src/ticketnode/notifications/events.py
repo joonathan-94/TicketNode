@@ -321,6 +321,23 @@ def notify_sla_breach(ticket: Ticket) -> None:
         )
 
 
+def notify_response_overdue(ticket: Ticket) -> None:
+    """Avisa de que el ticket sigue sin respuesta pasado su plazo (RN-286): a los mismos que
+    el SLA vencido."""
+    for audience, people in (
+        (Audience.TECNICOS, _technicians(ticket)),
+        (Audience.SUPERVISORES, _supervisors_of(ticket)),
+    ):
+        _send(
+            audience,
+            E.SLA_RESPUESTA_VENCIDA,
+            people,
+            title="Primera respuesta vencida",
+            message=f"El ticket {_label(ticket)} sigue sin respuesta y su plazo venció.",
+            ticket=ticket,
+        )
+
+
 def notify_comment(ticket: Ticket, actor: User, *, internal: bool) -> None:
     """Avisa de un comentario nuevo (RF-068), sin copiar su texto.
 

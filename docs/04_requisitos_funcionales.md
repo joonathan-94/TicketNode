@@ -1255,7 +1255,7 @@ El sistema debe generar notificaciones internas cuando un ticket alcance las con
 
 **Alcance:** MVP.
 
-**Nota de alcance (`v1.0.0`).** El aviso cubre el vencimiento de la resolución. El aviso de la primera respuesta vencida queda fuera del MVP: el objetivo de primera respuesta se calcula y se muestra en la tarjeta «SLA», pero el planificador no lo notifica (decisión 2 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
+**Nota de alcance (`v1.0.0`).** El aviso cubre el vencimiento de la resolución. El aviso de la primera respuesta vencida queda fuera del MVP: el objetivo de primera respuesta se calcula y se muestra en la tarjeta «SLA», pero el planificador no lo notifica (decisión 2 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)). Ese aviso llegó en `v2.6.0` (RN-286).
 
 ---
 

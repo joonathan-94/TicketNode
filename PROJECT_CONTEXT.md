@@ -94,10 +94,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/automatic-backup
+feature/first-response-notice
 ```
 
-La entrega 1 de `v2.6.0`: el respaldo automático.
+La entrega 2 de `v2.6.0`: el aviso de la primera respuesta vencida. La entrega 1, el respaldo automático, ya está en `main` (PR #155).
 
 ## Identidad visual
 
@@ -717,7 +717,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente sesenta migraciones:
+Existen actualmente sesenta y una migraciones:
 
 ```text
 create_roles_table
@@ -780,6 +780,7 @@ allow_saving_ticket_views
 create_article_versions
 add_article_type
 add_help_articles
+add_first_response_notice_mark
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.

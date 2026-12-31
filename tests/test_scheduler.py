@@ -35,6 +35,7 @@ from src.ticketnode.models import (
 )
 from src.ticketnode.sla.periods import list_periods
 from src.ticketnode.tickets.assignment import assign_technician
+from src.ticketnode.tickets.comments import add_comment
 from src.ticketnode.tickets.history import describe_history_changes
 from src.ticketnode.tickets.lifecycle import close_automatically
 from src.ticketnode.tickets.service import list_ticket_history
@@ -1062,3 +1063,76 @@ def test_a_cleaning_failure_does_not_stop_the_scheduler(app, monkeypatch):
         result = scheduler.run_once()
 
     assert result.failures == 0
+
+
+# --- Primera respuesta vencida (RN-286) ---------------------------------------
+
+
+def response_due(app, public_id):
+    with app.app_context():
+        return list_periods(ticket_by_public_id(public_id).id)[-1].fecha_vencimiento_respuesta
+
+
+def run_responses(app, now):
+    with app.app_context():
+        return scheduler.run_response_notices(now)
+
+
+def reply(app, public_id, author_id):
+    with app.app_context():
+        add_comment(
+            ticket_by_public_id(public_id),
+            actor=person(author_id),
+            content="Lo estoy revisando.",
+            kind="PUBLICO",
+        )
+        db.session.commit()
+
+
+def test_an_overdue_first_response_is_announced_once(app, clock, catalog, team):
+    public_id = started_ticket(app, catalog, team)
+    due = response_due(app, public_id)
+
+    assert run_responses(app, due - timedelta(minutes=1)) == (0, 0)
+    assert run_responses(app, due) == (1, 0)
+    assert run_responses(app, due + timedelta(hours=1)) == (0, 0)
+
+    for who in ("tec", "sup"):
+        assert len(notices(app, team, who, E.SLA_RESPUESTA_VENCIDA)) == 1
+
+    assert notices(app, team, "req", E.SLA_RESPUESTA_VENCIDA) == []
+
+
+def test_an_answered_ticket_is_not_announced(app, clock, catalog, team):
+    public_id = started_ticket(app, catalog, team)
+    due = response_due(app, public_id)
+    reply(app, public_id, team["tec"]["id"])
+
+    assert run_responses(app, due) == (0, 0)
+
+
+def test_the_mark_survives_a_pause(app, clock, catalog, team):
+    public_id = started_ticket(app, catalog, team)
+    due = response_due(app, public_id)
+    run_responses(app, due)
+
+    with app.app_context():
+        ticket = ticket_by_public_id(public_id)
+        hold(ticket, team["tec"]["id"])
+        resume(ticket, team["tec"]["id"])
+
+    assert run_responses(app, due + timedelta(days=30)) == (0, 0)
+
+
+def test_the_overdue_response_stays_in_the_history_for_the_staff(app, clock, catalog, team):
+    public_id = started_ticket(app, catalog, team)
+    run_responses(app, response_due(app, public_id))
+
+    with app.app_context():
+        ticket = ticket_by_public_id(public_id)
+        staff = list_ticket_history(ticket, person(team["tec"]["id"]))
+        requester = list_ticket_history(ticket, person(team["req"]["id"]))
+
+        assert "RESPUESTA_VENCIDA" in [entry.tipo_evento for entry in staff]
+        assert "RESPUESTA_VENCIDA" not in [entry.tipo_evento for entry in requester]
+

@@ -42,6 +42,7 @@ class NotificationEvent(StrEnum):
     TICKET_REABIERTO = "TICKET_REABIERTO"
     SLA_PROXIMO_A_VENCER = "SLA_PROXIMO_A_VENCER"
     SLA_VENCIDO = "SLA_VENCIDO"
+    SLA_RESPUESTA_VENCIDA = "SLA_RESPUESTA_VENCIDA"
     SLA_PRIORIDAD_BAJADA = "SLA_PRIORIDAD_BAJADA"
     ACTIVO_VIDA_UTIL_CUMPLIDA = "ACTIVO_VIDA_UTIL_CUMPLIDA"
     ACTIVO_GARANTIA_POR_VENCER = "ACTIVO_GARANTIA_POR_VENCER"
@@ -76,6 +77,7 @@ NOTIFICATION_EVENT_LABELS = {
     NotificationEvent.TICKET_REABIERTO: "Ticket reabierto",
     NotificationEvent.SLA_PROXIMO_A_VENCER: "SLA próximo a vencer",
     NotificationEvent.SLA_VENCIDO: "SLA vencido",
+    NotificationEvent.SLA_RESPUESTA_VENCIDA: "Primera respuesta vencida",
     NotificationEvent.SLA_PRIORIDAD_BAJADA: "Prioridad bajada con el SLA en riesgo",
     NotificationEvent.ACTIVO_VIDA_UTIL_CUMPLIDA: "Vida útil de un activo cumplida",
     NotificationEvent.ACTIVO_GARANTIA_POR_VENCER: "Garantía de un activo por vencer",
@@ -111,6 +113,7 @@ NOTIFICATION_EVENT_ICONS = {
     NotificationEvent.TICKET_REABIERTO: "arrow-counterclockwise",
     NotificationEvent.SLA_PROXIMO_A_VENCER: "hourglass-split",
     NotificationEvent.SLA_VENCIDO: "exclamation-triangle",
+    NotificationEvent.SLA_RESPUESTA_VENCIDA: "reply",
     NotificationEvent.SLA_PRIORIDAD_BAJADA: "arrow-down-circle",
     NotificationEvent.ACTIVO_VIDA_UTIL_CUMPLIDA: "pc-display",
     NotificationEvent.ACTIVO_GARANTIA_POR_VENCER: "shield-exclamation",

@@ -58,6 +58,7 @@ class TicketEvent(StrEnum):
     RELACION_AGREGADA = "RELACION_AGREGADA"
     RELACION_ELIMINADA = "RELACION_ELIMINADA"
     SLA_VENCIDO = "SLA_VENCIDO"
+    RESPUESTA_VENCIDA = "RESPUESTA_VENCIDA"
     ARTICULO_VINCULADO = "ARTICULO_VINCULADO"
     ARTICULO_DESVINCULADO = "ARTICULO_DESVINCULADO"
     ACTIVO_VINCULADO = "ACTIVO_VINCULADO"
@@ -153,6 +154,7 @@ DEFAULT_EVENT_VISIBILITY = {
     # El SLA es solo del personal (docs/06, RN-169): el Solicitante no ve que un
     # ticket venció ni cuándo. Lo registra el planificador (RN-91 y RN-170).
     TicketEvent.SLA_VENCIDO: HistoryVisibility.INTERNO,
+    TicketEvent.RESPUESTA_VENCIDA: HistoryVisibility.INTERNO,
 }
 
 
@@ -194,6 +196,7 @@ TICKET_EVENT_LABELS = {
     TicketEvent.ERROR_ESCALADO: "Error escalado a desarrollo",
     TicketEvent.ERROR_RECHAZADO: "Error rechazado por desarrollo",
     TicketEvent.SLA_VENCIDO: "SLA vencido",
+    TicketEvent.RESPUESTA_VENCIDA: "Primera respuesta vencida",
 }
 
 

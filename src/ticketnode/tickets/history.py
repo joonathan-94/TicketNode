@@ -93,6 +93,7 @@ EVENT_STYLES: dict[TicketEvent, tuple[str, str, str]] = {
     TicketEvent.RELACION_AGREGADA: ("link-45deg", "slate", _CHANGE),
     TicketEvent.RELACION_ELIMINADA: ("link", "gray", _CHANGE),
     TicketEvent.SLA_VENCIDO: ("alarm", "red", _CHANGE),
+    TicketEvent.RESPUESTA_VENCIDA: ("reply", "red", _CHANGE),
     TicketEvent.ARTICULO_VINCULADO: ("journal-plus", "slate", _CHANGE),
     TicketEvent.ARTICULO_DESVINCULADO: ("journal-minus", "gray", _CHANGE),
     TicketEvent.ACTIVO_VINCULADO: ("pc-display", "slate", _CHANGE),
@@ -341,6 +342,16 @@ def _reported_error(old, new, entry):
 
 
 # --- SLA --------------------------------------------------------------------
+
+
+@describes(TicketEvent.RESPUESTA_VENCIDA)
+def _response_overdue(old, new, entry):
+    minutes = (entry.contexto or {}).get("objetivo_minutos")
+
+    if minutes is None:
+        return ["Sin respuesta pasado el plazo"]
+
+    return [f"Sin respuesta pasado el plazo de {format_duration(minutes)}"]
 
 
 @describes(TicketEvent.SLA_VENCIDO)

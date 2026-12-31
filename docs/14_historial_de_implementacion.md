@@ -2845,3 +2845,7 @@ De `v0.8.0` ya están integradas la revisión previa (PR #66), la velocidad de l
 ### `v2.6.0`, entrega 1: respaldo automático
 
 El planificador crea un respaldo al día (`backups/scheduled.py`, RN-285) a la hora que elija el Administrador, antes de la retención. No guarda estado propio: sabe si toca por los nombres de la carpeta de respaldos y por el último intento de la auditoría, y un bloqueo consultivo evita que dos planificadores respalden a la vez. Sin migración: un aviso nuevo (`RESPALDO_FALLIDO`, a los Administradores) y dos ajustes. «Estado del sistema» y «Respaldos» dicen cómo está. Nueve pruebas en `tests/test_automatic_backup.py`.
+
+### `v2.6.0`, entrega 2: primera respuesta vencida
+
+El objetivo de primera respuesta ya se calculaba y se mostraba; ahora el planificador avisa cuando pasa sin respuesta (RN-286), a quienes reciben el SLA vencido, y lo deja en el historial. Una migración añade `fecha_aviso_respuesta_enviado` al período y marca lo ya vencido, para no inundar la campana al actualizar. Cuatro pruebas en `tests/test_scheduler.py`.
