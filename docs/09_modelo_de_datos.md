@@ -291,7 +291,7 @@ El modelo se organiza en los siguientes dominios:
 | SLA | `politicas_sla`, `tickets_sla_periodos`, `sla_excepciones` |
 | Calendario laboral | `calendarios_laborales`, `horarios_laborales`, `feriados` |
 | Comunicación | `notificaciones` |
-| Conocimiento | `articulos_conocimiento`, `tickets_articulos_conocimiento` |
+| Conocimiento | `articulos_conocimiento`, `articulos_conocimiento_versiones`, `tickets_articulos_conocimiento` |
 | Trazabilidad | `historial_ticket`, `auditoria_administrativa` |
 | Administración | `configuracion`, `politicas_retencion` |
 | Concurrencia | `bloqueos_edicion_tickets` |
@@ -2031,6 +2031,10 @@ UNIQUE (ticket_id, articulo_id)
 `tipo_vinculacion` describe la naturaleza de la única asociación vigente entre ese ticket y ese artículo: `REFERENCIA` u `ORIGEN_RESOLUCION`.
 
 **Implementación (`v0.7.0`, entrega 5).** Se crean las dos tablas. `articulos_conocimiento` añade a los campos propuestos `categoria_id` (FK a `categorias`: se reutiliza el catálogo de los tickets), `destacado`, `version` (control de concurrencia) y `vector_busqueda` (columna generada `tsvector`, con índice GIN). Restricciones: visibilidad válida, título y contenido no vacíos, publicación y fecha juntas, destacado solo si publicado y activo, desactivación coherente y versión positiva. `titulo` admite 200 caracteres y el contenido, 20 000 (los comprueba la aplicación). La búsqueda combina el diccionario `spanish` con las palabras sin tildes, sin extensiones de PostgreSQL.
+
+## 23.3 `articulos_conocimiento_versiones` (`v2.5.0`)
+
+De solo añadir. Clave primaria (`articulo_id`, `numero`), con `titulo`, `contenido`, `visibilidad`, `motivo` (opcional), `fecha_hora` y `usuario_id`; sus claves foráneas, a `articulos_conocimiento` y `usuarios`, no borran en cascada. `numero` cuenta las versiones guardadas y no es `articulos_conocimiento.version`, que sube con cualquier cambio. La migración dio a cada artículo existente su versión 1 con lo que decía entonces.
 
 ---
 

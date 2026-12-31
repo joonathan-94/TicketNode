@@ -2849,6 +2849,17 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * La puede imprimir quien ve el ticket y lleva solo lo que esa persona ve: descripción, conversación, archivos, historial y resumen, sin la navegación ni los botones, con el tema claro.
 * La del personal incluye las notas internas y los datos internos.
 
+## RN-278 — Versiones de un artículo (`v2.5.0`)
+
+* Crear un artículo, o cambiar su título, contenido o visibilidad, guarda una versión con quién, cuándo y el motivo, que es opcional. Cambiar solo la categoría, publicar, destacar o desactivar no crea versiones.
+* Una versión no se modifica ni se elimina. Restaurar guarda una versión nueva con el texto y la visibilidad de la elegida; la categoría y la publicación no cambian.
+* Las versiones se conservan mientras exista el artículo, que nunca se borra: la retención no las depura.
+
+## RN-279 — Quién ve el historial de un artículo (`v2.5.0`)
+
+* Ve el historial, y restaura, quien puede editar el artículo: el Técnico en sus borradores, el Supervisor en los activos y el Administrador en todos.
+* Quien solo puede leerlo ve su versión actual: una antigua puede decir algo que ya no le corresponde.
+
 ---
 
 # 24. Auditoría administrativa

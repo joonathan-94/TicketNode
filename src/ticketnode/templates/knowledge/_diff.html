@@ -1,0 +1,12 @@
+{# Qué cambió, línea a línea. Cada marca se lee también sin color. #}
+{% macro diff_list(changes) %}
+    <ul class="article-diff">
+        {% for kind, line in changes %}
+            <li class="article-diff__{{ kind }}">
+                <span class="article-diff__mark" aria-hidden="true">{{ {'added': '+', 'removed': '−'}.get(kind, ' ') }}</span>
+                {% if kind != 'same' %}<span class="visually-hidden">{{ 'Agregado:' if kind == 'added' else 'Quitado:' }}</span>{% endif %}
+                <span>{{ line or ' ' }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+{% endmacro %}

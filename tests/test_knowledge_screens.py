@@ -699,8 +699,10 @@ def test_a_requester_can_only_use_the_reading_routes(app, client, sign_in, make_
         if not rule.endpoint.startswith("knowledge.") or rule.endpoint in reading:
             continue
 
-        url = rule.rule.replace("<int:article_id>", str(article_id)).replace(
-            "<action>", "publish"
+        url = (
+            rule.rule.replace("<int:article_id>", str(article_id))
+            .replace("<int:number>", "1")
+            .replace("<action>", "publish")
         )
 
         for method in sorted(rule.methods - {"HEAD", "OPTIONS"}):

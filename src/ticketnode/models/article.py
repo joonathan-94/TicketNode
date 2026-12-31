@@ -16,6 +16,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    event,
     false,
     func,
     true,
@@ -207,3 +208,46 @@ class TicketArticle(db.Model):
 
     articulo = relationship("Article")
     ticket = relationship("Ticket")
+
+
+class ArticleVersionImmutableError(Exception):
+    """Se intentó modificar o eliminar una versión guardada de un artículo."""
+
+
+class ArticleVersion(db.Model):
+    """Cómo quedó un artículo cada vez que cambió su texto, su título o su visibilidad, también
+    la primera (RN-278). De solo añadir.
+
+    `numero` cuenta las versiones guardadas; no es `Article.version`, que sube con cualquier
+    cambio (publicar, destacar...) y solo sirve para no pisar el de otra persona.
+    """
+
+    __tablename__ = "articulos_conocimiento_versiones"
+    __table_args__ = (CheckConstraint("numero >= 1", name="ck_articulos_versiones_numero"),)
+
+    articulo_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("articulos_conocimiento.id", ondelete="RESTRICT"),
+        primary_key=True,
+    )
+    numero: Mapped[int] = mapped_column(Integer, primary_key=True)
+    titulo: Mapped[str] = mapped_column(String(MAX_ARTICLE_TITLE_LENGTH), nullable=False)
+    contenido: Mapped[str] = mapped_column(Text, nullable=False)
+    visibilidad: Mapped[str] = mapped_column(String(10), nullable=False)
+    motivo: Mapped[str | None] = mapped_column(Text, nullable=True)
+    fecha_hora: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    usuario_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("usuarios.id", ondelete="RESTRICT"), nullable=False
+    )
+
+    usuario = relationship("User")
+
+
+@event.listens_for(ArticleVersion, "before_update")
+@event.listens_for(ArticleVersion, "before_delete")
+def _reject_version_changes(mapper, connection, target):
+    raise ArticleVersionImmutableError(
+        "Las versiones de un artículo no pueden modificarse ni eliminarse."
+    )

@@ -2765,6 +2765,15 @@ Los atajos solo existían en los proyectos y no había estilos de impresión (EV
 - **La preferencia es la misma** que la de los proyectos.
 - **El tema claro y las pestañas se preparan al imprimir** (`beforeprint`), también desde el menú del navegador.
 
+### `v2.5.0`, entrega 1: versiones de los artículos
+
+Editar un artículo pisaba lo anterior: la auditoría decía que el contenido había cambiado, pero no qué decía antes (EVO-04; RN-278 y RN-279). Migración `a9d3f6b1c752`.
+
+- **Tabla propia de solo añadir**, como las versiones de los documentos de proyecto, con su número aparte del control de concurrencia.
+- **Los artículos que ya existían** reciben su versión 1 en la migración.
+- **Restaurar pasa por `update_article`:** mismos permisos, validaciones, control de cambios ajenos y auditoría.
+- **El historial es de quien puede editar.** Las diferencias se calculan al vuelo con `difflib`.
+
 ### Ramas y Pull Requests de cada versión
 
 `v2.4.0` se construyó en 7 entregas (PR #144 a #150): las respuestas predefinidas (PR #144), la guía por categoría (PR #145), la búsqueda (PR #146), el aviso de novedades (PR #147), las vistas guardadas (PR #148), los atajos y la impresión (PR #149) y el cierre (PR #150). Antes entraron las mejoras de movimiento, ayuda, reportes, lectura y celular (PR #143).

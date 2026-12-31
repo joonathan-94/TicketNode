@@ -92,10 +92,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/v240-closing
+feature/article-versions
 ```
 
-El cierre de `v2.4.0`: la versión, las 51 capturas y la documentación. Las seis entregas anteriores ya están en `main` (PR #144 a #149).
+`v2.5.0`, entrega 1: el historial de versiones de los artículos, con sus diferencias y restauración.
 
 ## Identidad visual
 
@@ -701,7 +701,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente cincuenta y siete migraciones:
+Existen actualmente cincuenta y ocho migraciones:
 
 ```text
 create_roles_table
@@ -761,6 +761,7 @@ create_canned_replies
 add_category_description_guide
 add_ticket_search
 allow_saving_ticket_views
+create_article_versions
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -1183,6 +1184,9 @@ GET        /knowledge/suggest
 GET, POST  /knowledge/new
 GET, POST  /knowledge/<id>/edit
 GET, POST  /knowledge/<id>/actions/<accion>
+GET        /knowledge/<id>/versions
+GET        /knowledge/<id>/versions/<version>
+GET, POST  /knowledge/<id>/versions/<version>/restore
 GET        /tickets/<public_id>/knowledge
 POST       /tickets/<public_id>/knowledge/add
 GET, POST  /tickets/<public_id>/knowledge/<link_id>/remove
@@ -1491,7 +1495,7 @@ Detalle y comandos en `docs/17_calidad_y_pruebas.md`. Resumen de las decisiones,
 ## Estado actual de la suite
 
 ```text
-7305 tests (la última pasada entera con `-n 6` fue el 2026-12-31, con 7172 y el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los veinticuatro módulos `test_browser*`; varía con la carga del equipo)
+7313 tests (la última pasada entera con `-n 6` fue el 2026-12-31, con 7172 y el equipo ocupado en otras tareas: 9 min 19 s; en Windows se salta uno, el de los permisos de POSIX; sin Playwright o sin el navegador se saltan también los de los veinticuatro módulos `test_browser*`; varía con la carga del equipo)
 ```
 
 Los tests cubren, por área: autenticación y sesiones; usuarios y autorización; catálogos; el núcleo de tickets y todo su ciclo de vida; SLA, calendario y planificador; notificaciones; seeds de demostración; y la plataforma (rutas, cabeceras, migraciones y coherencia con los documentos).

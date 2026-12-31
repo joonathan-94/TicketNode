@@ -1,0 +1,34 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "knowledge/_diff.html" import diff_list %}
+
+{% block title %}Versión {{ version.numero }} · {{ article.titulo }}{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/knowledge.css') }}">
+{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ("Base de conocimiento", url_for('knowledge.index')),
+        (article.titulo, url_for('knowledge.detail', article_id=article.id)),
+        ("Historial", url_for('knowledge.versions', article_id=article.id)),
+        ("Versión " ~ version.numero, None),
+    ]) }}
+
+    {{ page_header("Versión " ~ version.numero, version.titulo) }}
+
+    <div class="card mb-3">
+        <div class="card-body">
+            {% if changes %}
+                <h2 class="h6">Cambios respecto de la versión {{ previous.numero }}</h2>
+                {{ diff_list(changes) }}
+            {% else %}
+                <h2 class="h6">La primera versión</h2>
+                <p class="ticket-text mb-0">{{ version.contenido }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <a class="btn btn-outline-secondary" href="{{ url_for('knowledge.versions', article_id=article.id) }}">Volver al historial</a>
+{% endblock %}

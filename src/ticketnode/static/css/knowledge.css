@@ -420,3 +420,39 @@
         width: 100%;
     }
 }
+
+/* --- Diferencias entre versiones de un artículo (RN-278) ------------------- */
+
+.article-diff {
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.article-diff li {
+    display: flex;
+    gap: 8px;
+    padding: 2px 8px;
+
+    border-radius: var(--wd-radius-sm);
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.article-diff__mark {
+    flex: 0 0 1ch;
+
+    font-weight: 700;
+}
+
+.article-diff__added {
+    background: var(--wd-success-soft);
+}
+
+.article-diff__removed {
+    background: var(--wd-danger-soft);
+
+    text-decoration: line-through;
+}

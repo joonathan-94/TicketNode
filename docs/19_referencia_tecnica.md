@@ -1403,6 +1403,12 @@ Se define en `src/ticketnode/navigation.py` (`MAIN_NAVIGATION` y `ACCOUNT_NAVIGA
 
 ---
 
+## Versiones de los artículos
+
+`knowledge/service.py` guarda una `ArticleVersion` al crear un artículo y en cada `update_article` que cambie título, contenido o visibilidad, con la fila del artículo ya bloqueada por su `UPDATE`. `restore_version` pasa por `update_article`. `knowledge/diff.py` compara dos textos línea a línea con `difflib`, al vuelo. Las rutas `/knowledge/<id>/versions...` exigen `can_edit_article` (RN-278 y RN-279).
+
+---
+
 ## Respuestas JSON y cabeceras de seguridad
 
 TicketNode no tiene API pública. Las cuatro rutas JSON (`GET /health`, `GET /notifications/unread-count`, `POST /tickets/<n>/lock/renew` y `POST /tickets/<n>/lock/release`) y el `401` de la sesión expirada son consultas que hace su propio JavaScript. `docs/10` (secciones 33 y 34) preveía un prefijo `/api/v1/` para cuando formen una interfaz reutilizable; hoy no lo usan y no se renombraron.

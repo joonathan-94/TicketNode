@@ -1000,6 +1000,9 @@ GET       /knowledge/suggest
 GET POST  /knowledge/new
 GET POST  /knowledge/<id>/edit
 GET POST  /knowledge/<id>/actions/<accion>
+GET       /knowledge/<id>/versions
+GET       /knowledge/<id>/versions/<version>
+GET POST  /knowledge/<id>/versions/<version>/restore
 GET       /tickets/<id>/knowledge
 POST      /tickets/<id>/knowledge/add
 GET POST  /tickets/<id>/knowledge/<link_id>/remove
