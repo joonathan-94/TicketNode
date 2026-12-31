@@ -414,6 +414,7 @@ Representa las cuentas de usuario de TicketNode.
 | `bloqueado_hasta` | TIMESTAMPTZ | Sí | Fin de bloqueo temporal de autenticación. |
 | `debe_cambiar_password` | BOOLEAN | No | TRUE cuando el usuario tiene una contraseña temporal y debe cambiarla antes de usar el sistema. Default FALSE. |
 | `preferencia_tema` | VARCHAR(10) | No | El tema que eligió la persona (`v1.1.0`): `SISTEMA` (sigue al equipo), `CLARO` u `OSCURO`. Default `SISTEMA`. |
+| `fecha_aviso_sobrecarga` | TIMESTAMPTZ | Sí | Cuándo se avisó de que tiene carga alta (`v2.6.0`, RN-287). Sin valor cuando baja del umbral. |
 | `tamano_texto` | VARCHAR(10) | No | `NORMAL`, `GRANDE` o `MUY_GRANDE` (RN-264). Default `NORMAL`. |
 | `contraste` | VARCHAR(10) | No | `NORMAL` o `ALTO` (RN-264). Default `NORMAL`. |
 | `atajos_teclado` | BOOLEAN | No | Si usa los atajos de teclado de los proyectos (`v2.0.0`). Default `true`. |

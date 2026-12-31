@@ -78,6 +78,9 @@ def _report(result: SchedulerResult) -> None:
     if result.responses:
         click.echo(f"Primeras respuestas vencidas: {result.responses}.")
 
+    if result.overloaded:
+        click.echo(f"Avisos de carga alta: {result.overloaded}.")
+
     if result.assets:
         click.echo(f"Avisos de activos: {result.assets}.")
 

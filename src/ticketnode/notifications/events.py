@@ -38,6 +38,7 @@ from ..models import (
     Tarea,
     Ticket,
     User,
+    UsuarioGrupo,
 )
 from ..security import (
     CLOSED_STATE,
@@ -374,6 +375,40 @@ def notify_comment(ticket: Ticket, actor: User, *, internal: bool) -> None:
             message=f"{_name(actor)} comentó en el ticket {label}.",
             ticket=ticket,
         )
+
+
+# --- Carga alta (RN-287) ------------------------------------------------------
+
+
+def notify_high_load(person: User, active: int) -> None:
+    """A la persona y a los Supervisores de sus grupos (o a todos si no hay ninguno)."""
+    supervisors = [
+        designation.supervisor
+        for membership in db.session.scalars(
+            db.select(UsuarioGrupo).where(
+                UsuarioGrupo.usuario_id == person.id, UsuarioGrupo.fecha_fin.is_(None)
+            )
+        )
+        if membership.grupo.activo
+        for designation in membership.grupo.supervisores_vigentes
+        if designation.supervisor.is_active
+    ] or _active_people(RoleCode.SUPERVISOR)
+    tickets = "ticket activo" if active == 1 else "tickets activos"
+
+    _send(
+        Audience.TECNICOS,
+        E.CARGA_ALTA,
+        [person],
+        title="Tienes carga alta",
+        message=f"Tienes {active} {tickets}.",
+    )
+    _send(
+        Audience.SUPERVISORES,
+        E.CARGA_ALTA,
+        [supervisor for supervisor in supervisors if supervisor.id != person.id],
+        title="Carga alta en el equipo",
+        message=f"{_name(person)} tiene {active} {tickets}.",
+    )
 
 
 # --- Respaldos (RN-285) -------------------------------------------------------

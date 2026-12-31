@@ -164,6 +164,7 @@ AREAS: dict[str, tuple[str, ...]] = {
     # Los dashboards por rol y la carga de trabajo (v0.6.0).
     "dashboards": (
         "test_dashboard_requester",
+        "test_overload_notices",
         "test_workload_queries",
         "test_workload_screen",
         "test_workload_weekly",
