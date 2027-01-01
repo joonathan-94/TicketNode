@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -9,6 +10,7 @@ from sqlalchemy import (
     Index,
     String,
     Text,
+    false,
     func,
     text,
 )
@@ -51,6 +53,11 @@ class Grupo(CatalogAuditMixin, db.Model):
     descripcion: Mapped[str | None] = mapped_column(
         Text,
         nullable=True,
+    )
+
+    # Los tickets que entran al grupo sin técnico se reparten solos (docs/06, RN-295).
+    reparto_automatico: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
     )
 
     fecha_desactivacion: Mapped[datetime | None] = mapped_column(

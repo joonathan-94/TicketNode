@@ -127,12 +127,14 @@ def create_group(
     actor: User,
     nombre: str,
     descripcion: str | None = None,
+    reparto_automatico: bool = False,
 ) -> Grupo:
     """Crea un grupo activo. Lanza `DuplicateGroupNameError` si el nombre
     existe (sin distinguir mayúsculas). Audita `GRUPO_CREADO`."""
     values = {
         "nombre": _clean_name(nombre),
         "descripcion": blank_to_none(descripcion),
+        "reparto_automatico": reparto_automatico,
     }
     _ensure_name_available(values["nombre"])
 
@@ -163,6 +165,7 @@ def update_group(
     actor: User,
     nombre: str,
     descripcion: str | None,
+    reparto_automatico: bool | None = None,
 ) -> bool:
     """Edita nombre y descripción. Devuelve False, sin auditar, si nada
     cambió. Audita `GRUPO_MODIFICADO` con los valores anterior y nuevo solo
@@ -171,6 +174,10 @@ def update_group(
         "nombre": _clean_name(nombre),
         "descripcion": blank_to_none(descripcion),
     }
+
+    if reparto_automatico is not None:
+        new_values["reparto_automatico"] = reparto_automatico
+
     changed = {
         field: value
         for field, value in new_values.items()

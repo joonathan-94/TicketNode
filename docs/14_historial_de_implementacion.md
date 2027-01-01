@@ -978,6 +978,10 @@ El Administrador define reglas (`/admin/rules`) que, al entrar un ticket, asigna
 
 Una regla puede recordar un ticket que lleva demasiadas horas laborales en un estado (RN-294). La revisa el planificador (`ticket_rules/timed.py`), una vez por estancia y sin avisar de lo que ya estaba atrasado al encenderla. Una migración amplía `reglas_ticket`.
 
+### `v2.7.0`, entrega 3: balanceo por carga
+
+Un grupo puede repartir solo los tickets que le entran (RN-295): al disponible con menos activos, saltando a quien falta (`workload/balancing.py`). Su detalle muestra a quién le tocaría. Una migración añade `grupos.reparto_automatico`. Seis pruebas en `tests/test_balancing.py`.
+
 ---
 
 # 3. Revisión final de la fase de v0.4.0 (entrega 12)

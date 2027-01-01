@@ -2958,6 +2958,16 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * No avisan de lo que ya había pasado su plazo al encenderse. Cambiar sus condiciones o su plazo vale como volver a encenderla.
 * Al Solicitante no se le nombra la regla. En el historial queda como evento interno del Sistema.
 * Las revisa el planificador (`run-scheduler`).
+
+## RN-295 — Reparto automático de un grupo (`v2.7.0`)
+
+* Lo enciende el Administrador en cada grupo; apagado, nada cambia.
+* Actúa al crearse un ticket que queda con ese grupo y sin técnico, después de las reglas (RN-293). Cambiar el grupo de un ticket más tarde no lo reparte.
+* Elige, entre los técnicos vigentes y activos del grupo, al que menos tickets activos tiene (la definición de la carga de trabajo); a igualdad, al que lleva más tiempo sin recibir uno.
+* Quien tiene hoy una ausencia, aunque sea de media jornada, no recibe.
+* Si no hay nadie disponible, el ticket queda sin técnico y se avisa a los Supervisores del grupo, sin decir quién falta ni por qué.
+* El autor es «Sistema». Cualquier persona autorizada puede reasignar después.
+* Los tickets que entran a la vez se reparten de uno en uno.
 * Los reportes lo muestran bajo cada técnico, por apellido y sin ranking; un Técnico solo ve el suyo. La exportación del listado incluye los minutos de cada ticket.
 
 ---
