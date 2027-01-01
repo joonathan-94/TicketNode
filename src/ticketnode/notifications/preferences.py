@@ -154,6 +154,7 @@ RULES: tuple[NotificationRule, ...] = (
         NotificationRule(E.TICKET_RECORDATORIO, audience, "Una regla recuerda un ticket detenido.")
         for audience in (S, T, V)
     ),
+    NotificationRule(E.TICKET_SIN_REPARTO, V, "Un grupo que reparte no tiene a quién asignar."),
     NotificationRule(E.CARGA_ALTA, T, "Llega a «carga alta» de tickets."),
     NotificationRule(E.CARGA_ALTA, V, "Alguien de su grupo llega a «carga alta»."),
     NotificationRule(E.RESPALDO_FALLIDO, A, "El respaldo automático no se pudo crear."),

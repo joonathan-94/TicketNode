@@ -188,6 +188,10 @@ Para que lo que entra llegue solo a quien corresponde. El Administrador las defi
 
 **Nueva regla por tiempo** recuerda lo que se detiene; por ejemplo, «En espera durante 27 horas laborales: avisar a los solicitantes». Avisa una vez por estancia en ese estado y necesita el planificador en marcha. No avisa de lo que ya estaba atrasado al encenderla.
 
+## El reparto automático
+
+En **Grupos → Editar**, el Administrador marca **Repartir solos los tickets que entran**. Desde entonces, un ticket que llega a ese grupo sin técnico va al disponible con menos tickets activos. El detalle del grupo muestra a quién le tocaría el próximo. Para que los tickets lleguen al grupo, usa una regla de tickets («categoría → grupo»).
+
 ## Cambiar varios tickets a la vez
 
 El Supervisor y el Administrador marcan las casillas del listado (la de la cabecera marca la página) y pulsan **Cambiar los marcados**: grupo, técnico que se añade y prioridad, con motivo si cambia. Al final se ve qué se cambió y qué no, y por qué.

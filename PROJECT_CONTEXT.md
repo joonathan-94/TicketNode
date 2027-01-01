@@ -96,10 +96,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/ticket-time-rules
+feature/ticket-balancing
 ```
 
-La entrega 2 de `v2.7.0`: las reglas por tiempo (RN-294). La entrega 1, las reglas al crear un ticket, está en `main` (PR #163).
+La entrega 3 de `v2.7.0`: el reparto automático por grupo (RN-295). Las reglas al crear y por tiempo están en `main` (PR #163 y #164).
 
 ## Identidad visual
 
@@ -741,7 +741,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente sesenta y siete migraciones:
+Existen actualmente sesenta y ocho migraciones:
 
 ```text
 create_roles_table
@@ -811,6 +811,7 @@ create_recurring_tickets
 create_time_entries
 create_ticket_rules
 add_time_ticket_rules
+add_group_balancing
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.

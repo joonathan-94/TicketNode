@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField
+from wtforms import BooleanField, StringField, TextAreaField
 from wtforms.validators import DataRequired, Length, Optional, ValidationError
 
 from ..catalogs.forms import (
@@ -37,6 +37,8 @@ class GroupForm(FlaskForm):
             ),
         ],
     )
+
+    reparto_automatico = BooleanField("Repartir solos los tickets que entran")
 
 
 class UserPickForm(FlaskForm):

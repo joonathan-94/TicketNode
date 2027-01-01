@@ -2,6 +2,7 @@ from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from ..extensions import db
+from ..formatting import local_day
 from ..security import (
     RoleCode,
     admin_only,
@@ -11,6 +12,7 @@ from ..security import (
     current_actor,
     roles_required,
 )
+from ..sla.periods import current_time
 from ..status_filter import VALID_STATUSES
 from ..users.forms import ReasonForm
 from . import bp
@@ -62,9 +64,20 @@ def detail(group_id: int):
     is_admin = can_manage_groups(current_user)
     can_members = can_manage_group_members(current_user, group) and group.activo
 
+    # Import local: la carga de trabajo importa paquetes que importan este.
+    from ..workload.balancing import candidates
+
+    # A quién le tocaría el próximo, para que el reparto no sea una caja cerrada.
+    turn = (
+        candidates(group.id, local_day(current_time()))
+        if group.activo and group.reparto_automatico
+        else None
+    )
+
     return render_template(
         "groups/detail.html",
         group=group,
+        turn=turn,
         crumbs=_crumbs(group),
         is_admin=is_admin,
         can_members=can_members,
@@ -104,6 +117,7 @@ def new_group():
                 actor=current_actor(),
                 nombre=form.nombre.data,
                 descripcion=form.descripcion.data,
+                reparto_automatico=form.reparto_automatico.data,
             )
             db.session.commit()
         except GroupRuleError as error:
@@ -137,6 +151,7 @@ def edit_group(group_id: int):
                 actor=current_actor(),
                 nombre=form.nombre.data,
                 descripcion=form.descripcion.data,
+                reparto_automatico=form.reparto_automatico.data,
             )
             db.session.commit()
         except GroupRuleError as error:

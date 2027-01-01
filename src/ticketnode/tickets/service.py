@@ -175,8 +175,11 @@ def create_ticket(
     # Aquí y no en cada pantalla: un ticket entra por varios caminos. El import es local porque
     # las reglas usan la asignación, que usa este módulo.
     from ..ticket_rules.engine import apply_ticket_rules
+    from ..workload.balancing import balance_ticket
 
     apply_ticket_rules(ticket)
+    # Después de las reglas: pueden poner el grupo o ya haber asignado.
+    balance_ticket(ticket)
 
     return ticket
 

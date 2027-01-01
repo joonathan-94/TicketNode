@@ -170,6 +170,7 @@ AREAS: dict[str, tuple[str, ...]] = {
         "test_bulk_tickets",
         "test_time_entries",
         "test_ticket_rules",
+        "test_balancing",
         "test_workload_queries",
         "test_workload_screen",
         "test_workload_weekly",

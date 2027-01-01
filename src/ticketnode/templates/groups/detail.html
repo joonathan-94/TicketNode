@@ -62,6 +62,30 @@
         </div>
     {% endif %}
 
+    {% if turn is not none %}
+        <section class="card mb-4" aria-labelledby="turn-title">
+            <div class="card-body">
+                <h2 class="h6 mb-1" id="turn-title">Reparto automático</h2>
+                <p class="small text-secondary">
+                    Un ticket que entra sin técnico va al primero disponible de esta lista.
+                </p>
+                {% if turn %}
+                    <ol class="mb-0">
+                        {% for each in turn %}
+                            <li>
+                                {{ each.technician.nombre }} {{ each.technician.apellido }}
+                                <span class="text-secondary">· {{ each.active }} {{ 'ticket activo' if each.active == 1 else 'tickets activos' }}</span>
+                                {% if each.away %}<span class="badge badge-soft badge-soft-warning">Ausente hoy</span>{% endif %}
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p class="mb-0">El grupo no tiene técnicos: no hay a quién repartir.</p>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
     <div class="row g-4">
         <div class="col-lg-6">
             <section

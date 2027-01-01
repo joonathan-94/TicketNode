@@ -2329,3 +2329,22 @@ def test_the_screens_of_the_ticket_rules_pass_the_checks(
 
     assert results == {name: {} for name in results}
     assert problems.errors == []
+
+
+@pytest.mark.parametrize("width", [1280, 390])
+def test_the_screens_of_a_group_that_shares_out_pass_the_checks(
+    seeded, live_server, browser, make_user, width
+):
+    page, problems = open_page(browser, live_server)
+    page.set_viewport_size({"width": width, "height": 900})
+    sign_in_as(page, "ADMINISTRADOR", make_user)
+    page.goto("/groups/new")
+    page.get_by_label("Nombre").fill(f"Reparto {width}")
+    page.get_by_label("Repartir solos los tickets que entran").check()
+    results = {"nuevo": inspect(page)}
+    page.get_by_role("button", name="Crear grupo").click()
+    expect(page.get_by_role("heading", name="Reparto automático")).to_be_visible()
+    results["detalle"] = inspect(page)
+
+    assert results == {name: {} for name in results}
+    assert problems.errors == []

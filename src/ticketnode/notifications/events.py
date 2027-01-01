@@ -315,6 +315,18 @@ def notify_ticket_rule(ticket: Ticket, rule: str) -> None:
     )
 
 
+def notify_unbalanced_ticket(ticket: Ticket) -> None:
+    """El grupo reparte solo y no había a quién (RN-295). No se dice quién falta ni por qué."""
+    _send(
+        Audience.SUPERVISORES,
+        E.TICKET_SIN_REPARTO,
+        _supervisors_of(ticket),
+        title="Ticket sin repartir",
+        message=f"Nadie estaba disponible para el ticket {_label(ticket)}.",
+        ticket=ticket,
+    )
+
+
 def notify_rule_reminder(ticket: Ticket, rule) -> None:
     """El recordatorio de una regla por tiempo (RN-294). Al Solicitante no se le nombra la
     regla, que es del personal."""

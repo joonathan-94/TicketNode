@@ -531,6 +531,8 @@ Representa grupos o colas de atención.
 - Solo Técnicos participan operacionalmente en grupos en el MVP.
 - El escalamiento a un “nivel superior” se representa funcionalmente mediante cambios de grupo/técnico e historial; no se incorpora `nivel_atencion` hasta que exista una jerarquía formal definida.
 
+**Reparto automático (`v2.7.0`, RN-295).** `grupos.reparto_automatico` (falso por defecto).
+
 ## 10.2 `usuarios_grupos`
 
 Tabla temporal N:M entre técnicos y grupos.

@@ -235,6 +235,8 @@ Al llegar `v2.5.0` la ayuda cubre también los activos y los proyectos.
 
 **Dependencias.** EVO-07 y EVO-08. **Esfuerzo:** medio. La reasignación basada en carga figuraba fuera del MVP.
 
+**Estado.** Hecha en `v2.7.0` (RN-295), por menor carga. La rotación llega con los turnos (EVO-11).
+
 ### EVO-10 — Tareas internas de un ticket
 
 **Qué es.** Dividir un ticket complejo en tareas asignables a distintas personas o grupos (por ejemplo, preparar un puesto de trabajo: una tarea de hardware y otra de cuentas), sin perder el control del ticket padre.
