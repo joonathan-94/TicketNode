@@ -1,0 +1,10 @@
+{# Impacto y urgencia con la prioridad que sugieren (docs/06, RN-298). Sin JavaScript los dos
+   campos funcionan igual y la sugerencia se ve después, en el detalle. #}
+<div class="row">
+    <div class="col-md-6">
+        {{ select_field(form.impacto, impacts, placeholder="Sin indicar") }}
+    </div>
+    <div class="col-md-6">
+        {{ select_field(form.urgencia, urgencies, placeholder="Sin indicar") }}
+    </div>
+</div>

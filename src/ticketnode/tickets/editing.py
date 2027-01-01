@@ -20,6 +20,7 @@ from ..models import (
     Ubicacion,
     User,
 )
+from ..models.ticket import IMPACT_LABELS, URGENCY_LABELS
 from ..notifications.events import notify_priority_lowered
 from ..sla.evaluation import SLA_STATUS_LABELS, SlaStatus, evaluate_ticket_sla
 from ..sla.periods import reconcile_sla
@@ -27,6 +28,7 @@ from .service import (
     CLOSED_STATE_CODE,
     TicketRuleError,
     clean_kind,
+    clean_level,
     clean_title_and_description,
     location_required,
     record_ticket_event,
@@ -44,9 +46,11 @@ def update_ticket(
     category_id: int,
     location_id: int | None,
     kind: str | None = None,
+    levels: tuple[int | None, int | None] | None = None,
 ) -> bool:
     """Edita título, descripción, tipo, categoría y ubicación del ticket (sin `kind`, el
-    tipo no cambia).
+    tipo no cambia; `levels` es
+    (impacto, urgencia) y sin él tampoco cambian).
 
     `expected_version` es la versión del ticket que tenía quien abrió el
     formulario: si otra persona lo modificó entretanto, se lanza
@@ -106,6 +110,11 @@ def update_ticket(
         old_data["tipo"] = ticket.tipo_nombre
         new_data["tipo"] = new_kind.label
 
+    for field, before, after in _level_changes(ticket, levels):
+        changes[field] = after
+        labels = IMPACT_LABELS if field == "impacto" else URGENCY_LABELS
+        old_data[field], new_data[field] = labels.get(before), labels.get(after)
+
     new_location_id = None if location is None else location.id
 
     if new_location_id != ticket.ubicacion_id:
@@ -150,6 +159,21 @@ def update_ticket(
         )
 
     return True
+
+
+def _level_changes(ticket, levels):
+    """El impacto y la urgencia que cambian: (campo, antes, después)."""
+    if levels is None:
+        return
+
+    for field, value, labels, name in (
+        ("impacto", levels[0], IMPACT_LABELS, "el impacto"),
+        ("urgencia", levels[1], URGENCY_LABELS, "la urgencia"),
+    ):
+        value = clean_level(value, labels, name)
+
+        if value != getattr(ticket, field):
+            yield field, getattr(ticket, field), value
 
 
 # Los estados del SLA en que bajar la prioridad se avisa a los Supervisores.

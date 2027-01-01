@@ -208,7 +208,7 @@ Al llegar `v2.5.0` la ayuda cubre también los activos y los proyectos.
 
 **Motor compartido (2026-12-05).** El motor de catálogo cerrado se construye primero para los proyectos (EVO-57, `v2.3.0`); EVO-07 lo extiende a los tickets con sus condiciones y acciones.
 
-**Estado.** En `v2.7.0` se hace en dos partes: al crear un ticket (hecha, RN-293; sugerir la prioridad queda para `v2.8.0`) y por tiempo (hecha, RN-294).
+**Estado.** En `v2.7.0` se hace en dos partes: al crear un ticket (hecha, RN-293; sugerir la prioridad se resolvió en `v2.8.0` con la matriz de impacto y urgencia, RN-298, no como acción de regla) y por tiempo (hecha, RN-294).
 
 ### EVO-08 — Disponibilidad y ausencias del personal
 
@@ -462,7 +462,7 @@ Todos los tipos comparten los seis estados estructurales (P2).
 
 **Dependencias.** EVO-12, relaciones entre tickets (`v0.4.0`), notificaciones (`v0.5.0`), búsqueda de EVO-01. **Esfuerzo:** medio a alto.
 
-**Dos partes (2026-12-05).** La prioridad sugerida está comprometida. El **incidente masivo** era opcional; **se aprobó el 2026-12-31**, con su propia entrega en `v2.8.0`.
+**Dos partes (2026-12-05).** La prioridad sugerida está comprometida (hecha en `v2.8.0`, entrega 2, RN-298). El **incidente masivo** era opcional; **se aprobó el 2026-12-31**, con su propia entrega en `v2.8.0`.
 
 ### EVO-14 — Catálogo de requerimientos de servicio
 

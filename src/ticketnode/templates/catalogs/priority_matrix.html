@@ -1,0 +1,42 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+
+{% block title %}Prioridad sugerida{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([('Administración', url_for('admin.index')), ('Prioridad sugerida', None)]) }}
+
+    {{ page_header('Prioridad sugerida', 'Qué prioridad proponer según el impacto y la urgencia. Solo se sugiere: la elige una persona.') }}
+
+    <form class="card form-card" method="post" action="{{ url_for('catalogs.priority_matrix') }}">
+        <div class="card-body">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            {% for impact, impact_label in impacts.items() %}
+                <fieldset class="mb-4">
+                    <legend class="h6">Impacto {{ impact_label|lower }}</legend>
+                    <div class="row g-3">
+                        {% for urgency, urgency_label in urgencies.items() %}
+                            <div class="col-sm-4">
+                                <label class="form-label" for="celda-{{ impact }}-{{ urgency }}">Urgencia {{ urgency_label.split(':')[0]|lower }}</label>
+                                <select class="form-select" id="celda-{{ impact }}-{{ urgency }}" name="celda-{{ impact }}-{{ urgency }}" required>
+                                    {% if (impact, urgency) not in cells %}
+                                        <option value="">Elige una</option>
+                                    {% endif %}
+                                    {% for priority in priorities %}
+                                        <option value="{{ priority.id }}" {% if cells.get((impact, urgency)) == priority.id %}selected{% endif %}>{{ priority.nombre }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            {% endfor %}
+
+            <div class="d-flex justify-content-end gap-2">
+                <a class="btn btn-outline-secondary" href="{{ url_for('admin.index') }}">Volver</a>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+        </div>
+    </form>
+{% endblock %}

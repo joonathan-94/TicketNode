@@ -54,6 +54,7 @@ from .historial_proyecto import ProjectEvent as ProjectEvent
 from .historial_proyecto import ProjectHistory as ProjectHistory
 from .linea_base import LineaBase as LineaBase
 from .linea_base import LineaBaseTarea as LineaBaseTarea
+from .matriz_prioridad import CeldaPrioridad as CeldaPrioridad
 from .motivo_cierre import MotivoCierre as MotivoCierre
 from .motivo_espera import MotivoEspera as MotivoEspera
 from .notificacion import Notificacion as Notificacion

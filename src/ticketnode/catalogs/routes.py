@@ -1,5 +1,6 @@
 from flask import abort, flash, redirect, render_template, request, url_for
 
+from ..cleaning import parse_int
 from ..extensions import db
 from ..models import (
     Categoria,
@@ -9,11 +10,14 @@ from ..models import (
     TipoTarea,
     Ubicacion,
 )
+from ..models.ticket import IMPACT_LABELS, URGENCY_LABELS
 from ..models.tipo_tarea import TASK_ICONS
 from ..models.tone import STATE_TONES, TONE_LABELS
 from ..models.ubicacion import LOCATION_TYPE_LABELS, LocationType
 from ..security import admin_only, current_actor
 from ..status_filter import VALID_STATUSES
+from ..tickets.priority_matrix import matrix, save_matrix
+from ..tickets.service import TicketRuleError
 from ..users.forms import ReasonForm
 from . import bp
 from .forms import (
@@ -549,3 +553,36 @@ def _get_or_404(model, item_id: int):
         abort(404)
 
     return item
+
+
+# --- Matriz de prioridad sugerida (docs/06, RN-298) --------------------------------------
+
+
+@bp.route("/priority-matrix", methods=["GET", "POST"])
+@admin_only
+def priority_matrix():
+    if request.method == "POST":
+        chosen = {
+            (impact, urgency): parse_int(request.form.get(f"celda-{impact}-{urgency}"))
+            for impact in IMPACT_LABELS
+            for urgency in URGENCY_LABELS
+        }
+
+        try:
+            changed = save_matrix(chosen, actor=current_actor())
+        except TicketRuleError as error:
+            db.session.rollback()
+            flash(str(error), "error")
+        else:
+            db.session.commit()
+            flash("Matriz guardada." if changed else "No había cambios.", "success" if changed else "info")
+
+        return redirect(url_for("catalogs.priority_matrix"))
+
+    return render_template(
+        "catalogs/priority_matrix.html",
+        impacts=IMPACT_LABELS,
+        urgencies=URGENCY_LABELS,
+        cells={key: priority.id for key, priority in matrix().items()},
+        priorities=list_priorities("activo"),
+    )

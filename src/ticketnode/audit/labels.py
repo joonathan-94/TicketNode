@@ -98,6 +98,7 @@ ENTITY_LABELS: dict[str, str] = {
     "prioridad": "Prioridad",
     "ubicacion": "Ubicación",
     "motivo_espera": "Motivo de espera",
+    "matriz_prioridad": "Prioridad sugerida",
     "respuesta_predefinida": "Respuesta predefinida",
     "ticket_programado": "Ticket programado",
     "regla_ticket": "Regla de tickets",
