@@ -2,7 +2,10 @@ from flask import abort, flash, redirect, render_template, request, url_for
 
 from ..extensions import db
 from ..models import Categoria, Estado, Grupo, Prioridad, ReglaTicket, Ticket, Ubicacion
+from ..models.regla_ticket import RuleTrigger
 from ..security import RoleCode, current_actor, roles_required
+from ..sla.periods import current_time
+from ..sla.work_calendar import resolve_work_calendar
 from ..tickets.assignment import list_escalation_technicians
 from ..tickets.queries import active_state_condition
 from . import bp
@@ -15,7 +18,9 @@ from .service import (
     remove_rule,
     save_rule,
     switch_rule,
+    waiting_states,
 )
+from .timed import due_at, waiting
 
 admin_only = roles_required(RoleCode.ADMINISTRADOR)
 # Cuántos tickets se muestran al probar una regla.
@@ -38,7 +43,11 @@ def new():
     if request.method == "GET":
         form.orden.data = "10"
 
-    return _form_page(form, None)
+    timed = request.args.get("tipo") == "tiempo"
+
+    return _form_page(
+        form, None, RuleTrigger.TIEMPO_EN_ESTADO if timed else RuleTrigger.AL_CREAR
+    )
 
 
 @bp.route("/<int:rule_id>/edit", methods=["GET", "POST"])
@@ -46,7 +55,7 @@ def new():
 def edit(rule_id: int):
     rule = _get_or_404(rule_id)
 
-    return _form_page(TicketRuleForm(obj=rule), rule)
+    return _form_page(TicketRuleForm(obj=rule), rule, RuleTrigger(rule.disparador))
 
 
 @bp.get("/<int:rule_id>")
@@ -54,6 +63,10 @@ def edit(rule_id: int):
 def detail(rule_id: int):
     """Qué haría: los tickets en trabajo que cumplen sus condiciones, sin cambiar nada."""
     rule = _get_or_404(rule_id)
+
+    if rule.disparador == RuleTrigger.TIEMPO_EN_ESTADO:
+        return _timed_detail(rule)
+
     query = (
         db.select(Ticket)
         .join(Estado, Estado.id == Ticket.estado_id)
@@ -68,6 +81,30 @@ def detail(rule_id: int):
         broken=broken(rule),
         tickets=tickets,
         total=total,
+        form=ConfirmForm(),
+    )
+
+
+def _timed_detail(rule: ReglaTicket):
+    """Los que están en ese estado, separados según si ya pasaron el plazo."""
+    clock = resolve_work_calendar().clock
+    now = current_time()
+    late, pending = [], []
+
+    for ticket_id, entered in db.session.execute(waiting(rule)):
+        (late if due_at(clock, entered, rule.horas) <= now else pending).append(ticket_id)
+
+    tickets = db.session.scalars(
+        db.select(Ticket).where(Ticket.id.in_(late)).order_by(Ticket.id.desc()).limit(PREVIEW)
+    )
+
+    return render_template(
+        "ticket_rules/detail.html",
+        rule=rule,
+        broken=False,
+        tickets=list(tickets),
+        total=len(late),
+        pending=len(pending),
         form=ConfirmForm(),
     )
 
@@ -111,10 +148,10 @@ def _get_or_404(rule_id: int) -> ReglaTicket:
     return rule
 
 
-def _form_page(form, rule):
+def _form_page(form, rule, trigger):
     if form.validate_on_submit():
         try:
-            saved = save_rule(rule, form.raw(), actor=current_actor())
+            saved = save_rule(rule, form.raw(), actor=current_actor(), trigger=trigger)
             db.session.commit()
         except TicketRuleInvalid as error:
             db.session.rollback()
@@ -130,6 +167,8 @@ def _form_page(form, rule):
         "ticket_rules/form.html",
         form=form,
         rule=rule,
+        timed=trigger == RuleTrigger.TIEMPO_EN_ESTADO,
+        states=[(str(state.id), state.nombre_visible) for state in waiting_states()],
         categories=_choices(Categoria, Categoria.orden, rule and rule.categoria_id),
         priorities=_choices(Prioridad, Prioridad.nivel, rule and rule.prioridad_id),
         locations=_choices(Ubicacion, Ubicacion.nombre, rule and rule.ubicacion_id),

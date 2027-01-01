@@ -2324,5 +2324,8 @@ def test_the_screens_of_the_ticket_rules_pass_the_checks(
     page.goto("/admin/rules")
     results["lista"] = inspect(page)
 
+    page.goto("/admin/rules/new?tipo=tiempo")
+    results["nueva por tiempo"] = inspect(page)
+
     assert results == {name: {} for name in results}
     assert problems.errors == []

@@ -7,10 +7,14 @@
 {% block content %}
     {{ breadcrumb([("Administración", url_for('admin.index')), ("Reglas de tickets", None)]) }}
 
-    {% call page_header("Reglas de tickets", "Lo que TicketNode hace solo cuando entra un ticket. Asigna la primera que cumple, en este orden.") %}
+    {% call page_header("Reglas de tickets", "Lo que TicketNode hace solo cuando entra un ticket o cuando uno se detiene.") %}
         <a class="btn btn-primary" href="{{ url_for('ticket_rules.new') }}">
             <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-            Nueva regla
+            Nueva regla al crear
+        </a>
+        <a class="btn btn-outline-secondary" href="{{ url_for('ticket_rules.new', tipo='tiempo') }}">
+            <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>
+            Nueva regla por tiempo
         </a>
     {% endcall %}
 

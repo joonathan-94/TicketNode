@@ -1,4 +1,5 @@
 from datetime import datetime
+from enum import StrEnum
 
 from sqlalchemy import (
     BigInteger,
@@ -22,6 +23,13 @@ from ._modification import ModificationMixin
 
 MAX_TICKET_RULE_NAME_LENGTH = 80
 MAX_TICKET_RULE_ORDER = 999
+MAX_TICKET_RULE_HOURS = 2000
+
+
+class RuleTrigger(StrEnum):
+    AL_CREAR = "AL_CREAR"
+    # Lleva tantas horas laborales en un estado (RN-294).
+    TIEMPO_EN_ESTADO = "TIEMPO_EN_ESTADO"
 
 
 def _key(table: str, *, nullable: bool = True):
@@ -41,8 +49,23 @@ class ReglaTicket(ModificationMixin, db.Model):
             f"orden BETWEEN 1 AND {MAX_TICKET_RULE_ORDER}", name="ck_reglas_ticket_orden"
         ),
         CheckConstraint(
-            "num_nonnulls(grupo_id, tecnico_id) >= 1 OR avisar_supervisores",
+            "num_nonnulls(grupo_id, tecnico_id) >= 1 OR avisar_supervisores "
+            "OR avisar_solicitantes OR avisar_tecnicos",
             name="ck_reglas_ticket_alguna_accion",
+        ),
+        CheckConstraint(
+            "disparador IN ('AL_CREAR', 'TIEMPO_EN_ESTADO')", name="ck_reglas_ticket_disparador"
+        ),
+        # Por tiempo: con estado y horas, y solo avisa. Al crear: nada de eso.
+        CheckConstraint(
+            "CASE WHEN disparador = 'TIEMPO_EN_ESTADO' "
+            "THEN num_nonnulls(estado_id, horas) = 2 AND num_nonnulls(grupo_id, tecnico_id) = 0 "
+            "ELSE num_nonnulls(estado_id, horas) = 0 "
+            "AND NOT (avisar_solicitantes OR avisar_tecnicos) END",
+            name="ck_reglas_ticket_segun_disparador",
+        ),
+        CheckConstraint(
+            f"horas BETWEEN 1 AND {MAX_TICKET_RULE_HOURS}", name="ck_reglas_ticket_horas"
         ),
         CheckConstraint("activo OR NOT encendida", name="ck_reglas_ticket_encendida"),
         Index(
@@ -58,6 +81,15 @@ class ReglaTicket(ModificationMixin, db.Model):
     # Se evalúan de menor a mayor.
     orden: Mapped[int] = mapped_column(SmallInteger, nullable=False)
 
+    disparador: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default=RuleTrigger.AL_CREAR.value,
+        server_default=RuleTrigger.AL_CREAR.value,
+    )
+    estado_id: Mapped[int | None] = _key("estados")
+    horas: Mapped[int | None] = mapped_column(SmallInteger)
+
     categoria_id: Mapped[int | None] = _key("categorias")
     prioridad_id: Mapped[int | None] = _key("prioridades")
     ubicacion_id: Mapped[int | None] = _key("ubicaciones")
@@ -68,6 +100,15 @@ class ReglaTicket(ModificationMixin, db.Model):
         Boolean, nullable=False, default=False, server_default=false()
     )
 
+    avisar_solicitantes: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
+    avisar_tecnicos: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
+
+    # Desde cuándo vale: lo que ya había pasado su plazo entonces no se avisa.
+    encendida_desde: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     encendida: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=false()
     )
@@ -83,6 +124,7 @@ class ReglaTicket(ModificationMixin, db.Model):
     fecha_modificacion: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     usuario_modificacion_id: Mapped[int | None] = _key("usuarios")
 
+    estado = relationship("Estado")
     categoria = relationship("Categoria")
     prioridad = relationship("Prioridad")
     ubicacion = relationship("Ubicacion")

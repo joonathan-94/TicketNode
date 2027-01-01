@@ -4,13 +4,19 @@
     {%- if rule.categoria %}{% set _ = parts.append("categoría " ~ rule.categoria.nombre) %}{% endif -%}
     {%- if rule.prioridad %}{% set _ = parts.append("prioridad " ~ rule.prioridad.nombre) %}{% endif -%}
     {%- if rule.ubicacion %}{% set _ = parts.append("ubicación " ~ rule.ubicacion.nombre) %}{% endif -%}
-    {{ "Entra un ticket con " ~ parts|join(" y ") if parts else "Entra cualquier ticket" }}
+    {%- if rule.estado -%}
+        Un ticket{{ " con " ~ parts|join(" y ") if parts }} lleva {{ rule.horas }} horas laborales en «{{ rule.estado.nombre_visible }}»
+    {%- else -%}
+        {{ "Entra un ticket con " ~ parts|join(" y ") if parts else "Entra cualquier ticket" }}
+    {%- endif %}
 {%- endmacro %}
 
 {% macro then(rule) %}
     {%- set parts = [] -%}
     {%- if rule.grupo %}{% set _ = parts.append("asignar al grupo " ~ rule.grupo.nombre) %}{% endif -%}
     {%- if rule.tecnico %}{% set _ = parts.append("asignar a " ~ rule.tecnico.nombre ~ " " ~ rule.tecnico.apellido) %}{% endif -%}
+    {%- if rule.avisar_solicitantes %}{% set _ = parts.append("avisar a los solicitantes") %}{% endif -%}
+    {%- if rule.avisar_tecnicos %}{% set _ = parts.append("avisar a los técnicos") %}{% endif -%}
     {%- if rule.avisar_supervisores %}{% set _ = parts.append("avisar a los supervisores") %}{% endif -%}
     {{ parts|join(", ") }}
 {%- endmacro %}

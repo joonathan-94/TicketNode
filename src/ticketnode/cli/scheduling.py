@@ -75,32 +75,20 @@ def _report(result: SchedulerResult) -> None:
         f"Errores: {result.failures}."
     )
 
-    if result.responses:
-        click.echo(f"Primeras respuestas vencidas: {result.responses}.")
-
-    if result.scheduled_tickets:
-        click.echo(f"Tickets programados creados: {result.scheduled_tickets}.")
-
-    if result.overloaded:
-        click.echo(f"Avisos de carga alta: {result.overloaded}.")
-
-    if result.assets:
-        click.echo(f"Avisos de activos: {result.assets}.")
-
-    if result.tasks:
-        click.echo(f"Avisos de tareas: {result.tasks}.")
-
-    if result.projects:
-        click.echo(f"Proyectos por contar cómo van: {result.projects}.")
-
-    if result.reviews:
-        click.echo(f"Riesgos y decisiones por revisar: {result.reviews}.")
-
-    if result.created:
-        click.echo(f"Tareas creadas porque se repiten: {result.created}.")
-
-    if result.rules:
-        click.echo(f"Reglas aplicadas a tareas vencidas: {result.rules}.")
+    for count, label in (
+        (result.responses, "Primeras respuestas vencidas"),
+        (result.reminders, "Recordatorios de reglas"),
+        (result.scheduled_tickets, "Tickets programados creados"),
+        (result.overloaded, "Avisos de carga alta"),
+        (result.assets, "Avisos de activos"),
+        (result.tasks, "Avisos de tareas"),
+        (result.projects, "Proyectos por contar cómo van"),
+        (result.reviews, "Riesgos y decisiones por revisar"),
+        (result.created, "Tareas creadas porque se repiten"),
+        (result.rules, "Reglas aplicadas a tareas vencidas"),
+    ):
+        if count:
+            click.echo(f"{label}: {count}.")
 
     if result.backups:
         click.echo("Respaldo automático creado.")

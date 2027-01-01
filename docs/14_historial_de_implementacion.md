@@ -974,6 +974,10 @@ Ocho entregas para el día a día del equipo: que las cosas pasen solas y que no
 
 El Administrador define reglas (`/admin/rules`) que, al entrar un ticket, asignan grupo o técnico o avisan (RN-293), en `ticket_rules/`. El motor se llama desde `create_ticket`, así que vale para los tickets escritos y los programados. EVO-07 se parte en dos: las reglas por tiempo van en la entrega 2. Una migración crea `reglas_ticket`. Ocho pruebas en `tests/test_ticket_rules.py`.
 
+### `v2.7.0`, entrega 2: reglas por tiempo
+
+Una regla puede recordar un ticket que lleva demasiadas horas laborales en un estado (RN-294). La revisa el planificador (`ticket_rules/timed.py`), una vez por estancia y sin avisar de lo que ya estaba atrasado al encenderla. Una migración amplía `reglas_ticket`.
+
 ---
 
 # 3. Revisión final de la fase de v0.4.0 (entrega 12)

@@ -8,6 +8,7 @@ import logging
 
 from ..extensions import db
 from ..models import ReglaTicket, Ticket, TicketEvent
+from ..models.regla_ticket import RuleTrigger
 from ..models.transicion_estado import StateAction
 from ..notifications.events import notify_assignment, notify_ticket_rule
 from ..security import RoleCode, has_any_role
@@ -45,7 +46,7 @@ def can_be_assigned(technician) -> bool:
 def apply_ticket_rules(ticket: Ticket) -> None:
     rules = db.session.scalars(
         db.select(ReglaTicket)
-        .where(ReglaTicket.encendida)
+        .where(ReglaTicket.encendida, ReglaTicket.disparador == RuleTrigger.AL_CREAR.value)
         .order_by(ReglaTicket.orden, ReglaTicket.id)
     )
     assigned = False

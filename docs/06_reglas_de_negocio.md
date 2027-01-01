@@ -2950,6 +2950,14 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * Un grupo o un técnico que ya no está disponible se omite: una regla nunca impide crear un ticket.
 * En el historial, el autor es «Sistema» y el detalle nombra la regla. Quitarla no deshace nada.
 * Editar el ticket no las vuelve a evaluar.
+
+## RN-294 — Reglas de tickets por tiempo (`v2.7.0`)
+
+* Avisan de un ticket que lleva cierto número de horas laborales (1 a 2000) en un estado que no sea Cerrado, con las mismas condiciones y orden que las de RN-293. Avisan a los solicitantes, a los técnicos o a los Supervisores; no asignan ni cambian nada del ticket.
+* El tiempo se cuenta con el calendario laboral desde que el ticket entró en ese estado. Cada regla avisa una sola vez por estancia; si sale y vuelve, cuenta de nuevo.
+* No avisan de lo que ya había pasado su plazo al encenderse. Cambiar sus condiciones o su plazo vale como volver a encenderla.
+* Al Solicitante no se le nombra la regla. En el historial queda como evento interno del Sistema.
+* Las revisa el planificador (`run-scheduler`).
 * Los reportes lo muestran bajo cada técnico, por apellido y sin ranking; un Técnico solo ve el suyo. La exportación del listado incluye los minutos de cada ticket.
 
 ---
@@ -3109,7 +3117,7 @@ No serán obligatorias en el MVP:
 * Reglas de negocio arbitrariamente creadas por usuarios.
 * Inteligencia artificial para clasificación o gestión.
 
-Estas capacidades podrán incorporarse posteriormente. Los proyectos tienen reglas propias desde `v2.3.0`, con un catálogo cerrado (RN-250 a RN-254), y los tickets desde `v2.7.0`, al crearse (RN-293).
+Estas capacidades podrán incorporarse posteriormente. Los proyectos tienen reglas propias desde `v2.3.0`, con un catálogo cerrado (RN-250 a RN-254), y los tickets desde `v2.7.0`, al crearse (RN-293) y por tiempo (RN-294).
 
 ---
 
