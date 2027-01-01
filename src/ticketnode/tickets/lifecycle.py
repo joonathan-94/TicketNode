@@ -58,6 +58,7 @@ from .lifecycle_history import (
     record_derived_change,
     resolution_cycle,
 )
+from .major_incidents import retire
 from .service import CLOSED_STATE_CODE, TicketRuleError
 from .state_actions import (
     AUTO_CLOSE_REASON,
@@ -265,6 +266,10 @@ def change_state(
     # El reloj del SLA sigue al estado: se pausa en espera, se detiene al
     # resolver o cerrar y se reanuda al volver al trabajo (RN-89 y RN-166).
     reconcile_sla(ticket, actor)
+
+    # Un incidente resuelto o cerrado deja de avisarse a todos (RN-299).
+    if new_state.codigo in (RESOLVED_STATE, CLOSED_STATE_CODE):
+        retire(ticket, actor=actor)
 
     # Los solicitantes y los técnicos asignados se enteran (RN-95 y RN-96).
     notify_state_change(ticket, actor, action)

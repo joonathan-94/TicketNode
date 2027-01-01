@@ -95,6 +95,8 @@ EVENT_STYLES: dict[TicketEvent, tuple[str, str, str]] = {
     TicketEvent.SLA_VENCIDO: ("alarm", "red", _CHANGE),
     TicketEvent.RESPUESTA_VENCIDA: ("reply", "red", _CHANGE),
     TicketEvent.REGLA_APLICADA: ("signpost-split", "slate", _CHANGE),
+    TicketEvent.INCIDENTE_MASIVO_DECLARADO: ("broadcast", "red", _CHANGE),
+    TicketEvent.INCIDENTE_MASIVO_RETIRADO: ("broadcast-pin", "gray", _CHANGE),
     TicketEvent.ARTICULO_VINCULADO: ("journal-plus", "slate", _CHANGE),
     TicketEvent.ARTICULO_DESVINCULADO: ("journal-minus", "gray", _CHANGE),
     TicketEvent.ACTIVO_VINCULADO: ("pc-display", "slate", _CHANGE),
@@ -360,6 +362,16 @@ def _response_overdue(old, new, entry):
         return ["Sin respuesta pasado el plazo"]
 
     return [f"Sin respuesta pasado el plazo de {format_duration(minutes)}"]
+
+
+@describes(TicketEvent.INCIDENTE_MASIVO_DECLARADO)
+def _major_incident(old, new, entry):
+    return [f"Aviso: «{(entry.contexto or {}).get('aviso', '')}»"]
+
+
+@describes(TicketEvent.INCIDENTE_MASIVO_RETIRADO)
+def _major_incident_retired(old, new, entry):
+    return ["Ya no se muestra el aviso."]
 
 
 @describes(TicketEvent.REGLA_APLICADA)

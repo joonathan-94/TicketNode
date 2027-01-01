@@ -17,6 +17,7 @@ from . import detail as detail
 from . import editing as editing
 from . import knowledge as knowledge
 from . import listing as listing
+from . import major_incident as major_incident
 from . import relations as relations
 from . import requesters as requesters
 from . import states as states

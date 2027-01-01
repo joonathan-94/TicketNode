@@ -52,6 +52,7 @@ from .grupo import GrupoSupervisor as GrupoSupervisor
 from .grupo import UsuarioGrupo as UsuarioGrupo
 from .historial_proyecto import ProjectEvent as ProjectEvent
 from .historial_proyecto import ProjectHistory as ProjectHistory
+from .incidente_masivo import IncidenteMasivo as IncidenteMasivo
 from .linea_base import LineaBase as LineaBase
 from .linea_base import LineaBaseTarea as LineaBaseTarea
 from .matriz_prioridad import CeldaPrioridad as CeldaPrioridad

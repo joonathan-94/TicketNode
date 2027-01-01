@@ -462,6 +462,8 @@ Todos los tipos comparten los seis estados estructurales (P2).
 
 **Dependencias.** EVO-12, relaciones entre tickets (`v0.4.0`), notificaciones (`v0.5.0`), búsqueda de EVO-01. **Esfuerzo:** medio a alto.
 
+**Estado del incidente masivo.** Hecho en `v2.8.0`, entrega 3 (RN-299). Al crear un ticket se ofrecen todos los avisos vigentes (son pocos), en lugar de comparar textos.
+
 **Dos partes (2026-12-05).** La prioridad sugerida está comprometida (hecha en `v2.8.0`, entrega 2, RN-298). El **incidente masivo** era opcional; **se aprobó el 2026-12-31**, con su propia entrega en `v2.8.0`.
 
 ### EVO-14 — Catálogo de requerimientos de servicio

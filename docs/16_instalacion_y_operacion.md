@@ -1091,6 +1091,9 @@ POST      /tickets/<public_id>/assignment/technicians/add
 POST      /tickets/<public_id>/assignment/technicians/<assignment_id>/remove
 POST      /tickets/<public_id>/assignment/group
 GET POST  /tickets/<public_id>/escalate
+GET POST  /tickets/<public_id>/major-incident
+POST      /tickets/<public_id>/major-incident/retire
+POST      /tickets/<public_id>/major-incident/resolve
 POST      /tickets/<public_id>/follow
 POST      /tickets/bulk
 POST      /tickets/bulk/apply

@@ -47,10 +47,11 @@ ROLE_USERS = {
 }
 
 # Techos de consultas por petición (ver el docstring del módulo).
-BUDGET_PAGE = 20
+# Desde `v2.8.0`, una más en todas: los avisos de incidentes masivos.
+BUDGET_PAGE = 21
 # Desde `v2.6.0`, una más: quién sigue el ticket y a quién se puede mencionar.
 # Desde `v2.8.0`, otra: la prioridad sugerida, solo si el ticket tiene impacto y urgencia.
-BUDGET_DETAIL_STAFF = 35
+BUDGET_DETAIL_STAFF = 36
 BUDGET_DETAIL_REQUESTER = 18
 BUDGET_SCREEN = 30
 # El reporte de tickets junta las cifras, los desgloses y las tendencias: una consulta por bloque.

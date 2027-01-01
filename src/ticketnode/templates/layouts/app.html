@@ -519,6 +519,8 @@
                 tabindex="-1"
             >
                 <div class="app-container">
+                    {% include "layouts/major_incidents.html" %}
+
                     {# Las categorías de flash se traducen a las de Bootstrap. #}
                     {% set alert_levels = {
                         'success': 'success',

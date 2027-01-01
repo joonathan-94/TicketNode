@@ -3395,6 +3395,10 @@ De solo añadir: `ticket_id`, `usuario_id` (de quién es el tiempo), `registrado
 
 Las casillas que el Administrador cambió: `impacto` y `urgencia` (1 a 3, únicas juntas), `prioridad_id`, quién y cuándo. Las que no están usan el valor inicial. Sustituye al diseño de los catálogos `impactos` y `urgencias` (11.3 y 11.4): los niveles son fijos.
 
+## `incidentes_masivos` (`v2.8.0`, RN-299)
+
+`ticket_id`, `aviso` (hasta 300 caracteres), quién lo declaró y cuándo, y `fecha_fin` y quién lo retiró (vacío si fue el sistema). Un índice único parcial deja un solo aviso vigente por ticket. Los tickets afectados no tienen tabla propia: son sus relacionados.
+
 ## `reglas_ticket` (`v2.7.0`, RN-293)
 
 `nombre` (único entre las no quitadas), `orden` (1 a 999), las condiciones `categoria_id`, `prioridad_id` y `ubicacion_id`, las acciones `grupo_id`, `tecnico_id` y `avisar_supervisores` (al menos una), `encendida`, `activo` (quitada) y quién la creó y la cambió. Claves foráneas con `RESTRICT`. El historial del ticket la nombra con `contexto.regla_id`.

@@ -47,6 +47,7 @@ class NotificationEvent(StrEnum):
     TICKET_POR_REGLA = "TICKET_POR_REGLA"
     TICKET_RECORDATORIO = "TICKET_RECORDATORIO"
     TICKET_SIN_REPARTO = "TICKET_SIN_REPARTO"
+    INCIDENTE_MASIVO = "INCIDENTE_MASIVO"
     SLA_RESPUESTA_VENCIDA = "SLA_RESPUESTA_VENCIDA"
     SLA_PRIORIDAD_BAJADA = "SLA_PRIORIDAD_BAJADA"
     ACTIVO_VIDA_UTIL_CUMPLIDA = "ACTIVO_VIDA_UTIL_CUMPLIDA"
@@ -87,6 +88,7 @@ NOTIFICATION_EVENT_LABELS = {
     NotificationEvent.TICKET_POR_REGLA: "Aviso de una regla de tickets",
     NotificationEvent.TICKET_RECORDATORIO: "Recordatorio de un ticket",
     NotificationEvent.TICKET_SIN_REPARTO: "Ticket sin repartir",
+    NotificationEvent.INCIDENTE_MASIVO: "Incidente masivo",
     NotificationEvent.SLA_RESPUESTA_VENCIDA: "Primera respuesta vencida",
     NotificationEvent.SLA_PRIORIDAD_BAJADA: "Prioridad bajada con el SLA en riesgo",
     NotificationEvent.ACTIVO_VIDA_UTIL_CUMPLIDA: "Vida útil de un activo cumplida",
@@ -128,6 +130,7 @@ NOTIFICATION_EVENT_ICONS = {
     NotificationEvent.TICKET_POR_REGLA: "signpost-split",
     NotificationEvent.TICKET_RECORDATORIO: "hourglass-split",
     NotificationEvent.TICKET_SIN_REPARTO: "person-exclamation",
+    NotificationEvent.INCIDENTE_MASIVO: "broadcast",
     NotificationEvent.SLA_RESPUESTA_VENCIDA: "reply",
     NotificationEvent.SLA_PRIORIDAD_BAJADA: "arrow-down-circle",
     NotificationEvent.ACTIVO_VIDA_UTIL_CUMPLIDA: "pc-display",

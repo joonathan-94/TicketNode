@@ -158,6 +158,15 @@
                             </li>
                         {% endif %}
 
+                        {% if show_major_incident %}
+                            <li>
+                                <a class="action-menu__item" href="{{ url_for('tickets.major_incident', public_id=ticket.public_id) }}">
+                                    <i class="bi bi-broadcast" aria-hidden="true"></i>
+                                    Incidente masivo
+                                </a>
+                            </li>
+                        {% endif %}
+
                         {% if can_report_error %}
                             <li>
                                 <a

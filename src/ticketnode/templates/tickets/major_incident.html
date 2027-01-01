@@ -1,0 +1,70 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb, state_badge %}
+
+{% block title %}Incidente masivo #{{ ticket.public_id }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([
+        ('Tickets', url_for('tickets.list_tickets_page')),
+        ('#' ~ ticket.public_id, url_for('tickets.detail', public_id=ticket.public_id)),
+        ('Incidente masivo', None),
+    ]) }}
+
+    {{ page_header('Incidente masivo', '#' ~ ticket.public_id ~ ' · ' ~ ticket.titulo) }}
+
+    <form class="card form-card mb-3" method="post" action="{{ url_for('tickets.declare_major_incident', public_id=ticket.public_id) }}">
+        <div class="card-body">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="form-label" for="aviso">Aviso para todas las personas</label>
+            <textarea class="form-control" id="aviso" name="aviso" rows="2" maxlength="{{ max_notice }}" required aria-describedby="aviso-ayuda">{{ incident.aviso if incident else '' }}</textarea>
+            <p class="form-text" id="aviso-ayuda">
+                Lo ve cualquiera que entre, también quien no puede ver este ticket: no incluyas nombres ni datos privados.
+            </p>
+            <div class="d-flex flex-wrap justify-content-end gap-2">
+                <button type="submit" class="btn btn-primary">{{ 'Actualizar el aviso' if incident else 'Declarar incidente masivo' }}</button>
+            </div>
+        </div>
+    </form>
+
+    {% if incident %}
+        <form class="mb-3" method="post" action="{{ url_for('tickets.retire_major_incident', public_id=ticket.public_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-secondary">Retirar el aviso sin resolver</button>
+        </form>
+
+        <form class="card form-card" method="post" action="{{ url_for('tickets.resolve_major_incident', public_id=ticket.public_id) }}">
+            <div class="card-body">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <h2 class="h5">Resolver juntos</h2>
+                <p class="form-text">
+                    Aparecen este incidente y sus tickets relacionados sin resolver.
+                    <a href="{{ url_for('tickets.relations_page', public_id=ticket.public_id) }}">Relacionar otro ticket</a>.
+                </p>
+
+                <ul class="list-unstyled">
+                    {% for item in pending %}
+                        <li class="form-check">
+                            <input class="form-check-input" type="checkbox" id="ticket-{{ item.id }}" name="ticket" value="{{ item.id }}" checked>
+                            <input type="hidden" name="version-{{ item.id }}" value="{{ item.version }}">
+                            <label class="form-check-label text-break" for="ticket-{{ item.id }}">
+                                #{{ item.public_id }} {{ item.titulo }} {{ state_badge(item.estado) }}
+                            </label>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <label class="form-label" for="solucion">Explicación de la solución (la misma para todos)</label>
+                <textarea class="form-control mb-3" id="solucion" name="solucion" rows="3" required></textarea>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="confirmo" name="confirmo" value="1" required>
+                    <label class="form-check-label" for="confirmo">Revisé la lista y quiero resolver los marcados.</label>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary">Resolver los marcados</button>
+                </div>
+            </div>
+        </form>
+    {% endif %}
+{% endblock %}
