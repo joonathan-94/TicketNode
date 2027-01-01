@@ -1,0 +1,33 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+
+{% block title %}Formularios de requerimientos{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([('Administración', url_for('admin.index')), ('Formularios de requerimientos', None)]) }}
+
+    {{ page_header('Formularios de requerimientos', 'Solicitudes habituales con sus preguntas. Se ofrecen al crear un ticket.') }}
+
+    <p><a class="btn btn-primary" href="{{ url_for('catalogs.request_form_new') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo formulario</a></p>
+
+    <ul class="list-group">
+        {% for item in forms %}
+            <li class="list-group-item d-flex flex-wrap gap-2 align-items-center justify-content-between">
+                <div class="text-break">
+                    <a class="fw-semibold" href="{{ url_for('catalogs.request_form_edit', form_id=item.id) }}">{{ item.nombre }}</a>
+                    <div class="small text-secondary">
+                        {{ item.categoria.nombre }} · {{ item.campos|length }} pregunta{{ 's' if item.campos|length != 1 }}
+                        {% if not item.activo %}· Desactivado{% elif not item.categoria.activo %}· No se ofrece: su categoría está inactiva{% endif %}
+                    </div>
+                </div>
+                <form method="post" action="{{ url_for('catalogs.request_form_switch', form_id=item.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="activo" value="{{ '0' if item.activo else '1' }}">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'Desactivar' if item.activo else 'Activar' }}<span class="visually-hidden"> {{ item.nombre }}</span></button>
+                </form>
+            </li>
+        {% else %}
+            <li class="list-group-item text-secondary">Todavía no hay formularios.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

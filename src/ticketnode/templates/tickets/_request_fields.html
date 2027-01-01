@@ -1,0 +1,23 @@
+{# Las preguntas de un formulario de requerimiento (docs/06, RN-300). #}
+{% for field in request_form.campos %}
+    {% set name = 'dato-' ~ field.clave %}
+    {% set value = request.form.get(name, '') %}
+    {% set error = answer_errors.get(field.clave) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ name }}">
+            {{ field.etiqueta }}
+            {% if field.obligatorio %}<span class="text-danger" aria-hidden="true">*</span>{% else %}<span class="text-secondary small">(opcional)</span>{% endif %}
+        </label>
+        {% if field.tipo in ('LISTA', 'SI_NO') %}
+            <select class="form-select{{ ' is-invalid' if error }}" id="{{ name }}" name="{{ name }}" {% if field.obligatorio %}required{% endif %} {% if error %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+                <option value="">Elige una</option>
+                {% for option in (field.opciones if field.tipo == 'LISTA' else ['Sí', 'No']) %}
+                    <option value="{{ option }}" {% if value == option %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+            </select>
+        {% else %}
+            <input class="form-control{{ ' is-invalid' if error }}" id="{{ name }}" name="{{ name }}" type="{{ 'date' if field.tipo == 'FECHA' else 'text' }}" {% if field.tipo == 'TEXTO' %}maxlength="300"{% endif %} value="{{ value }}" {% if field.obligatorio %}required{% endif %} {% if error %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+        {% endif %}
+        {% if error %}<div class="invalid-feedback d-block" id="{{ name }}-error">{{ error }}</div>{% endif %}
+    </div>
+{% endfor %}

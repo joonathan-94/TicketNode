@@ -18,6 +18,7 @@ from ...models.ticket import (
     MAX_DESCRIPTION_LENGTH,
     MAX_TITLE_LENGTH,
     URGENCY_LABELS,
+    TicketKind,
 )
 from ...projects.access import require_module_on
 from ...projects.base import ProjectRuleError
@@ -35,6 +36,7 @@ from ..attachments import add_attachments
 from ..forms import TicketForm
 from ..major_incidents import link_to_incident
 from ..priority_matrix import matrix_for_script
+from ..request_forms import attach_answers, available_forms, clean_answers
 from ..service import (
     TicketRuleError,
     categories_for_selection,
@@ -61,6 +63,9 @@ def new_ticket():
         abort(403)
 
     task = _task_or_404()
+    offered = available_forms()
+    chosen = _request_form_or_404(offered)
+    answers, answer_errors = [], {}
     choose_requesters = can_choose_requesters(current_user)
     priorities = list_priorities("activo")
 
@@ -85,7 +90,7 @@ def new_ticket():
         ),
         # Solo al abrir el formulario: un envío sin prioridad debe fallar en
         # lugar de quedar en Media sin que nadie la haya elegido.
-        **_initial_values(priorities, task, is_new_form=request.method == "GET"),
+        **_initial_values(priorities, task, chosen, is_new_form=request.method == "GET"),
     )
 
     similar = []
@@ -94,10 +99,16 @@ def new_ticket():
     if form.validate_on_submit():
         signature = _signature(form.titulo.data, form.categoria.data)
 
+        if chosen is not None:
+            answers, answer_errors = clean_answers(chosen, request.form)
+
         # Solo se avisa si la persona no confirmó ya esta misma combinación de título y
         # categoría: si los cambia, se vuelve a comprobar. Nunca impide crear.
         # Quien dice que es un incidente en curso ya sabe que hay otros como el suyo.
-        if request.form.get(CONFIRMATION_FIELD) != signature and not request.form.get("incidente"):
+        if request.form.get(CONFIRMATION_FIELD) != signature and not (
+            # Las solicitudes de un mismo formulario se parecen entre sí a propósito.
+            request.form.get("incidente") or chosen
+        ):
             similar = find_similar_tickets(
                 current_user,
                 title=form.titulo.data,
@@ -105,7 +116,7 @@ def new_ticket():
             )
 
     # `signature` solo existe si el formulario es válido: se crea si no hay nada que advertir.
-    if signature and not similar:
+    if signature and not similar and not answer_errors:
         # El Solicitante siempre es su propio solicitante; el personal
         # elige a quién (puede ser nadie).
         requester_ids = (
@@ -119,9 +130,9 @@ def new_ticket():
                 actor=current_actor(),
                 title=form.titulo.data,
                 description=form.descripcion.data,
-                category_id=form.categoria.data,
+                category_id=chosen.categoria_id if chosen else form.categoria.data,
                 priority_id=form.prioridad.data,
-                kind=form.tipo.data,
+                kind=TicketKind.REQUERIMIENTO if chosen else form.tipo.data,
                 impact=form.impacto.data,
                 urgency=form.urgencia.data,
                 location_id=form.ubicacion.data,
@@ -134,6 +145,9 @@ def new_ticket():
                 uploads=request.files.getlist("archivos"),
             )
             paths = [attachment.ruta_archivo for attachment in attachments]
+
+            if chosen is not None:
+                attach_answers(ticket, chosen, answers)
 
             link_to_incident(ticket, parse_int(request.form.get("incidente")), current_actor())
 
@@ -164,6 +178,9 @@ def new_ticket():
     return render_template(
         "tickets/new.html",
         form=form,
+        request_forms=offered,
+        request_form=chosen,
+        answer_errors=answer_errors,
         kinds=KIND_CHOICES,
         impacts=tuple(IMPACT_LABELS.items()),
         urgencies=tuple(URGENCY_LABELS.items()),
@@ -208,7 +225,21 @@ def _task_or_404():
     return task
 
 
-def _initial_values(priorities, task, *, is_new_form: bool) -> dict:
+def _request_form_or_404(offered):
+    """El formulario de requerimiento elegido (`?formulario=3`), o None."""
+    if not request.args.get("formulario"):
+        return None
+
+    number = int_arg("formulario")
+    chosen = next((item for item in offered if item.id == number), None)
+
+    if chosen is None:
+        abort(404)
+
+    return chosen
+
+
+def _initial_values(priorities, task, chosen, *, is_new_form: bool) -> dict:
     """Valores con los que arranca el formulario recién abierto."""
     if not is_new_form:
         return {}
@@ -219,6 +250,14 @@ def _initial_values(priorities, task, *, is_new_form: bool) -> dict:
     )
 
     values = {} if default is None else {"prioridad": default.id}
+
+    if chosen is not None:
+        values |= {
+            "titulo": chosen.nombre,
+            "descripcion": f"Solicitud: {chosen.nombre}.",
+            "categoria": chosen.categoria_id,
+            "tipo": TicketKind.REQUERIMIENTO.value,
+        }
 
     if task is not None:
         values |= {

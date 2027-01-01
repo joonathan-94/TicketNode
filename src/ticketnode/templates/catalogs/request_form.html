@@ -1,0 +1,76 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+
+{% set title = 'Editar formulario' if item else 'Nuevo formulario' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([('Administración', url_for('admin.index')), ('Formularios de requerimientos', url_for('catalogs.request_forms')), (title, None)]) }}
+
+    {{ page_header(title, 'Hasta ' ~ max_fields ~ ' preguntas. Los tickets ya creados conservan lo que respondieron.') }}
+
+    <form class="card form-card form-card--wide" method="post">
+        <div class="card-body">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label" for="nombre">Nombre</label>
+                    <input class="form-control" id="nombre" name="nombre" maxlength="80" required value="{{ values.get('nombre', '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="categoria">Categoría de sus tickets</label>
+                    <select class="form-select" id="categoria" name="categoria" required>
+                        <option value="">Elige una</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}" {% if values.get('categoria') == category.id|string %}selected{% endif %}>{{ category.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="descripcion">Descripción breve (opcional)</label>
+                    <input class="form-control" id="descripcion" name="descripcion" maxlength="200" value="{{ values.get('descripcion', '') }}">
+                </div>
+            </div>
+
+            <p class="form-text">Para quitar una pregunta, borra su texto. Guarda para tener más filas en blanco.</p>
+
+            {% for row in rows %}
+                {% set n = loop.index0 %}
+                <fieldset class="border rounded p-3 mb-3">
+                    <legend class="float-none w-auto px-1 h6">Pregunta {{ loop.index }}</legend>
+                    <input type="hidden" name="campo-{{ n }}-clave" value="{{ row.get('clave', '') }}">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label" for="campo-{{ n }}-etiqueta">Texto</label>
+                            <input class="form-control" id="campo-{{ n }}-etiqueta" name="campo-{{ n }}-etiqueta" maxlength="80" value="{{ row.get('etiqueta', '') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="campo-{{ n }}-tipo">Tipo</label>
+                            <select class="form-select" id="campo-{{ n }}-tipo" name="campo-{{ n }}-tipo">
+                                {% for value, label in types.items() %}
+                                    <option value="{{ value }}" {% if row.get('tipo') == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="campo-{{ n }}-opciones">Opciones, una por línea (solo listas)</label>
+                            <textarea class="form-control" id="campo-{{ n }}-opciones" name="campo-{{ n }}-opciones" rows="2">{{ row.get('opciones', '') }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="campo-{{ n }}-obligatorio" name="campo-{{ n }}-obligatorio" value="1" {% if row.get('obligatorio') %}checked{% endif %}>
+                                <label class="form-check-label" for="campo-{{ n }}-obligatorio">Obligatoria</label>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+            {% endfor %}
+
+            <div class="d-flex justify-content-end gap-2">
+                <a class="btn btn-outline-secondary" href="{{ url_for('catalogs.request_forms') }}">Cancelar</a>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+        </div>
+    </form>
+{% endblock %}

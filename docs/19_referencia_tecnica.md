@@ -422,6 +422,10 @@ Tres pasos, sin modales; el servicio es el de «Reasignación masiva (servicio)�
 
 ---
 
+### Formularios de requerimientos (`v2.8.0`)
+
+`tickets/request_forms.py` define, guarda y valida (RN-300); las pantallas del Administrador están en `catalogs/routes.py`. La creación de siempre recibe `?formulario=<id>`, y las respuestas van en `tickets.datos_formulario`.
+
 ### Incidentes masivos (`v2.8.0`)
 
 `tickets/major_incidents.py` (reglas) y `tickets/routes/major_incident.py` (RN-299). El aviso llega a todas las pantallas por `layout_context` (una consulta) y `layouts/major_incidents.html`. `change_state` lo retira al resolver o cerrar. La resolución conjunta llama a `change_state` para cada ticket en su propio punto de guardado.

@@ -3000,6 +3000,14 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * Los afectados son los tickets relacionados. El personal puede resolverlos junto con el incidente, con una misma explicación, tras marcar que revisó la lista. Cada uno pasa por las reglas de resolución: el que no cumpla queda sin resolver, con el motivo.
 * El aviso se retira al resolver o cerrar el incidente, o a mano.
 
+## RN-300 — Formularios de requerimientos (`v2.8.0`)
+
+* El Administrador define solicitudes habituales: nombre, categoría y hasta 10 preguntas de cuatro tipos (texto, lista, fecha, sí o no), obligatorias u opcionales. Se desactivan, no se borran, y los cambios quedan en la auditoría.
+* Se ofrecen al crear un ticket mientras estén activos y su categoría también. El ticket creado con uno es un requerimiento de esa categoría; el resto del flujo no cambia.
+* Las respuestas se validan en el servidor y se copian en el ticket: cambiar el formulario no altera los ya creados, y no se editan después.
+* Las ve quien ve el ticket. No se advierte de duplicados al usar un formulario.
+* Este paso no incluye aprobaciones: requieren antes una propuesta de arquitectura (EVO-14, paso 2).
+
 ---
 
 # 24. Auditoría administrativa

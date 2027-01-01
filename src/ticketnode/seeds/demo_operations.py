@@ -8,6 +8,7 @@ from ..formatting import local_day
 from ..models import (
     Categoria,
     Estado,
+    FormularioRequerimiento,
     Grupo,
     Prioridad,
     RegistroTiempo,
@@ -22,6 +23,7 @@ from ..models.regla_ticket import RuleTrigger
 from ..recurring_tickets.service import save_recurring
 from ..security import RoleCode
 from ..ticket_rules.service import save_rule, switch_rule
+from ..tickets.request_forms import save_form
 from ..tickets.time_entries import log_time
 
 # Título, descripción y cadencia.
@@ -159,3 +161,73 @@ def seed_demo_rules() -> int:
     db.session.commit()
 
     return len(rules)
+
+
+# Nombre, categoría, descripción y preguntas (texto, tipo, obligatoria, opciones).
+DEMO_FORMS = (
+    (
+        "Cuenta para una persona nueva",
+        "Accesos",
+        "Para que pueda trabajar desde su primer día.",
+        (
+            ("Nombre de la persona", "TEXTO", True, ""),
+            ("Fecha de ingreso", "FECHA", True, ""),
+            ("Área", "LISTA", True, "Administración\nOperaciones\nVentas"),
+            ("¿Necesita correo?", "SI_NO", True, ""),
+        ),
+    ),
+    (
+        "Solicitud de un periférico",
+        "Hardware",
+        "Teclado, mouse, monitor u otro accesorio.",
+        (
+            ("Qué necesitas", "LISTA", True, "Teclado\nMouse\nMonitor\nAudífonos\nOtro"),
+            ("¿Reemplaza a uno que falla?", "SI_NO", False, ""),
+            ("Para qué lo usarás", "TEXTO", False, ""),
+        ),
+    ),
+)
+
+
+def seed_demo_forms() -> int:
+    """Los formularios de requerimientos. Si ya hay alguno no hace nada. Hace commit."""
+    if db.session.scalar(db.select(FormularioRequerimiento.id).limit(1)) is not None:
+        return 0
+
+    actor = db.session.scalar(
+        db.select(User)
+        .join(Role)
+        .where(Role.codigo == RoleCode.ADMINISTRADOR, User.activo)
+        .order_by(User.username)
+        .limit(1)
+    )
+    categories = {
+        category.nombre: category
+        for category in db.session.scalars(db.select(Categoria).where(Categoria.activo))
+    }
+    # Si falta la categoría de un formulario, cualquier otra activa sirve para verlo.
+    fallback = min(categories.values(), key=lambda item: item.id, default=None)
+    created = 0
+
+    if actor is None or fallback is None:
+        return 0
+
+    for name, category, description, questions in DEMO_FORMS:
+        rows = [
+            {"etiqueta": label, "tipo": kind, "obligatorio": required, "opciones": options}
+            for label, kind, required, options in questions
+        ]
+        save_form(
+            None,
+            name=name,
+            description=description,
+            category_id=categories.get(category, fallback).id,
+            rows=rows,
+            actor=actor,
+        )
+        created += 1
+
+    db.session.commit()
+
+    return created
+

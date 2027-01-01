@@ -21,7 +21,7 @@ from sqlalchemy import (
     text,
     true,
 )
-from sqlalchemy.dialects.postgresql import TSVECTOR
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..extensions import db
@@ -169,6 +169,16 @@ class Ticket(db.Model):
     # Opcionales: solo sirven para sugerir una prioridad.
     impacto: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
     urgencia: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+
+    # Del formulario de requerimiento con que se creó, y lo respondido (RN-300).
+    formulario_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey(
+            "formularios_requerimiento.id", ondelete="RESTRICT", name="fk_tickets_formulario_id"
+        ),
+        nullable=True,
+    )
+    datos_formulario: Mapped[list | None] = mapped_column(JSONB, nullable=True)
 
     estado_id: Mapped[int] = mapped_column(
         BigInteger,

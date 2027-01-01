@@ -137,6 +137,8 @@ ADMIN_PAGES = [
     "/admin/categories",
     "/admin/priorities",
     "/admin/priority-matrix",
+    "/admin/request-forms",
+    "/admin/request-forms/new",
     "/admin/locations",
     "/admin/wait-reasons",
     "/admin/project-types",

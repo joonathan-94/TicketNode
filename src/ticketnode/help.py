@@ -150,6 +150,7 @@ TOPICS = (
             Tip("signpost-split", "¿Incidente o requerimiento?", "Algo dejó de funcionar, o necesitas algo nuevo."),
             Tip("grid-3x3", "Una prioridad sugerida", "Indica a cuántos afecta y la urgencia. Tú decides si la usas."),
             Tip("list-check", "Cuenta qué hacías", "Qué esperabas, qué ocurrió y el mensaje exacto, si apareció uno."),
+            Tip("ui-checks", "Solicitudes habituales", "Si lo que pides está arriba, elígela: pregunta justo lo necesario."),
             Tip("card-text", "Una guía según la categoría", "Algunas traen preguntas en la descripción: respóndelas."),
             Tip("paperclip", "Agrega una captura", "Arrastra los archivos a la zona punteada. En el celular puedes tomar una foto."),
             Tip("question-circle", "¿No sabes la categoría?", "Elige la última de la lista: el equipo la corrige."),

@@ -3399,6 +3399,10 @@ Las casillas que el Administrador cambió: `impacto` y `urgencia` (1 a 3, única
 
 `ticket_id`, `aviso` (hasta 300 caracteres), quién lo declaró y cuándo, y `fecha_fin` y quién lo retiró (vacío si fue el sistema). Un índice único parcial deja un solo aviso vigente por ticket. Los tickets afectados no tienen tabla propia: son sus relacionados.
 
+## `formularios_requerimiento` (`v2.8.0`, RN-300)
+
+`nombre` (único sin distinguir mayúsculas), `descripcion`, `categoria_id`, `campos` (JSONB: clave, etiqueta, tipo, obligatorio y opciones), `activo`, quién lo cambió y cuándo. El ticket creado con uno guarda `formulario_id` y `datos_formulario` (JSONB: pregunta y respuesta, copiadas).
+
 ## `reglas_ticket` (`v2.7.0`, RN-293)
 
 `nombre` (único entre las no quitadas), `orden` (1 a 999), las condiciones `categoria_id`, `prioridad_id` y `ubicacion_id`, las acciones `grupo_id`, `tecnico_id` y `avisar_supervisores` (al menos una), `encendida`, `activo` (quitada) y quién la creó y la cambió. Claves foráneas con `RESTRICT`. El historial del ticket la nombra con `contexto.regla_id`.
