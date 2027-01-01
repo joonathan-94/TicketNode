@@ -254,7 +254,7 @@ def _initial_values(priorities, task, chosen, *, is_new_form: bool) -> dict:
     if chosen is not None:
         values |= {
             "titulo": chosen.nombre,
-            "descripcion": f"Solicitud: {chosen.nombre}.",
+            "descripcion": f"{chosen.nombre}.",
             "categoria": chosen.categoria_id,
             "tipo": TicketKind.REQUERIMIENTO.value,
         }

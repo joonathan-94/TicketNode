@@ -957,6 +957,21 @@ La base de conocimiento, en cuatro entregas: saber qué decía antes cada artíc
 - **Entrega 3:** los textos de la ayuda, editables por el Administrador.
 - **Entrega 4, el cierre:** la demostración, las capturas y la versión `2.5.0`. No se ejecutó la suite completa ni se volvió a medir la escala.
 
+## Hito completado: v2.8.0
+
+```text
+v2.8.0 — ITSM
+```
+
+Cinco entregas, las últimas del plan posterior al MVP: distinguir qué se rompió de qué se pide y avisar cuando algo afecta a muchos. El detalle de cada una está en la sección 5.
+
+- **Entregas 1 y 2:** tipo de ticket y prioridad sugerida.
+- **Entrega 3:** incidente masivo, aprobado como entrega adicional.
+- **Entrega 4:** formularios de requerimientos.
+- **Entrega 5, el cierre:** la suite completa, las capturas y la versión `2.8.0`. La escala no se volvió a medir.
+
+---
+
 ## Hito completado: v2.7.0
 
 ```text
@@ -1005,6 +1020,29 @@ Opcionales y apagados por defecto (RN-296). Cada grupo define turnos, rotaciones
 - **Demostración:** `seed-demo-tickets` suma dos reglas y enciende el reparto de «Soporte Redes». Los turnos quedan apagados.
 - **Capturas:** regeneradas, con tres nuevas (reglas, reparto y turnos). El tope de su peso sube de 7 a 8 MB.
 - **Sin suite completa ni medición de escala:** quedan para el final de `v2.8.0`.
+
+### `v2.8.0`, entrega 1: tipo de ticket
+
+Cada ticket es un incidente o un requerimiento (RN-297), con filtro en el listado, columna al exportar y un reporte por tipo. Los tickets programados crean requerimientos. Una migración añade la columna. Pruebas en `tests/test_ticket_kinds.py`.
+
+### `v2.8.0`, entrega 2: prioridad sugerida
+
+Impacto y urgencia proponen una prioridad según una matriz que edita el Administrador (RN-298). Solo se sugiere: la prioridad la elige una persona. Pruebas en `tests/test_priority_suggestion.py`.
+
+### `v2.8.0`, entrega 3: incidente masivo
+
+El personal declara un incidente como masivo y su aviso aparece en todas las pantallas (RN-299). Los relacionados se resuelven juntos, cada uno con las reglas de siempre, y resolver o cerrar retira el aviso. Pruebas en `tests/test_major_incidents.py`.
+
+### `v2.8.0`, entrega 4: formularios de requerimientos
+
+El Administrador define solicitudes habituales con hasta diez preguntas (RN-300). Quien crea el ticket las responde y quedan en su detalle. Pruebas en `tests/test_request_forms.py`.
+
+### `v2.8.0`, entrega 5: el cierre
+
+- **Suite completa:** la primera desde `v2.3.0`, con 7439 correctas, 5 fallos y 1 omitida. Los cinco eran pruebas atrasadas y no errores de la aplicación: había dos pantallas de confirmación más, y cada página paga ahora los avisos de incidente masivo y, para el personal, sus vistas guardadas.
+- **Coste por petición:** una pantalla mínima hace cuatro consultas para un Solicitante y cinco para el personal; `tests/test_request_cost.py` las nombra una a una.
+- **Capturas:** regeneradas, con tres nuevas (aviso, formulario y matriz). El incidente se declara solo durante la captura.
+- **Un texto repetido:** la descripción precargada de un formulario ya no antepone «Solicitud:» al nombre.
 
 ---
 

@@ -503,6 +503,37 @@ def capture_automation(cap: Capture, username: str, password: str, shots: dict[s
     switch_shifts(False)
 
 
+def capture_itsm(cap: Capture, args, shots: dict[str, Path]) -> None:
+    """ITSM (`v2.8.0`): un formulario de requerimiento, la matriz de prioridad y el aviso de un
+    incidente masivo. El aviso se ve en todas las pantallas: se declara al final y se retira."""
+    base = cap.base
+    admin = cap.login(args.admin, args.admin_password)
+    admin.goto(f"{base}/admin/priority-matrix")
+    shots["matrix"] = cap.take(admin, "matrix")
+
+    requester = cap.login(REQUESTER, args.demo_password)
+    requester.goto(f"{base}/tickets/new")
+    requester.get_by_role("link", name="Solicitud de un periférico").click()
+    shots["request_form"] = cap.take(requester, "request_form")
+
+    supervisor = cap.login(SUPERVISOR, args.demo_password)
+    incident_url = f"{base}/tickets/{EXAMPLE_TICKET}/major-incident"
+    supervisor.goto(incident_url)
+    supervisor.locator("#aviso").fill(
+        "El sistema de contabilidad no responde. Estamos trabajando en ello."
+    )
+    supervisor.get_by_role("button", name="Declarar incidente masivo").click()
+    supervisor.wait_for_load_state("networkidle")
+
+    requester.goto(f"{base}/dashboard")
+    requester.get_by_text("Incidente en curso:").wait_for()
+    shots["major_incident"] = cap.take(requester, "major_incident")
+
+    supervisor.goto(incident_url)
+    supervisor.get_by_role("button", name="Retirar el aviso sin resolver").click()
+    supervisor.wait_for_load_state("networkidle")
+
+
 def capture_runbook(cap: Capture, password: str, shots: dict[str, Path]) -> None:
     technician = cap.login(TECHNICIAN, password)
     technician.goto(f"{cap.base}/knowledge?q=acceso+a+la+red")
@@ -747,6 +778,7 @@ def capture(cap: Capture, args) -> dict[str, Path]:
     capture_admin(cap, args.admin, args.admin_password, shots)
     capture_phone(cap, args.demo_password, shots)
     capture_dark(cap, args.demo_password, shots)
+    capture_itsm(cap, args, shots)
 
     return shots
 
@@ -805,6 +837,9 @@ FRAMED = (
     ("57-reglas-de-tickets", "rules", "/admin/rules"),
     ("58-reparto-automatico", "balancing", "/groups/1"),
     ("59-turnos-de-soporte", "shifts", "/groups/1/shifts"),
+    ("60-incidente-masivo", "major_incident", "/dashboard"),
+    ("61-formulario-de-requerimiento", "request_form", "/tickets/new?formulario=2"),
+    ("62-matriz-de-prioridad", "matrix", "/admin/priority-matrix"),
 )
 
 

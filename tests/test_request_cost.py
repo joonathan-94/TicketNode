@@ -9,8 +9,12 @@ rol se cargaba aparte, de forma perezosa, en el primer lugar que lo miraba.
 de datos (`v0.7.0`, entrega 2) cada petición autenticada lee además la tabla `configuracion`
 (los límites de sesión se comprueban en todas): **una** consulta, la primera vez que algo la
 necesita, sea cual sea el número de parámetros que la petición lea. El coste actual es: el
-usuario con su rol, la configuración y el contador de la campana. Si alguien añade otra
-consulta por petición (o deshace una de estas), esto falla.
+usuario con su rol, la configuración y el contador de la campana.
+
+Dos pantallas añadieron lo suyo a toda página: las vistas guardadas de la barra lateral, solo del
+personal (`v2.4.0`), y los avisos de incidentes masivos, de todas las personas (`v2.8.0`). Son
+cuatro consultas para un Solicitante y cinco para el personal. Si alguien añade otra consulta por
+petición (o deshace una de estas), esto falla.
 """
 
 import pytest
@@ -45,15 +49,21 @@ MINIMAL_PAGE = "/account/password"
 
 
 @pytest.mark.parametrize("role", ROLES)
-def test_a_minimal_page_costs_three_queries(client, make_user, role):
+def test_a_minimal_page_pays_only_what_the_layout_needs(client, make_user, role):
     login(client, make_user(role))
 
     response, statements = _statements(client, MINIMAL_PAGE)
 
     assert response.status_code == 200
-    # El usuario con su rol, la configuración y el contador de la campana.
-    assert len(statements) == 3, statements
-    assert "FROM configuracion" in statements[1], statements[1]
+    # El usuario con su rol, la configuración, las vistas guardadas (solo el personal), los
+    # incidentes masivos y el contador de la campana.
+    views = [] if role == "SOLICITANTE" else ["FROM vistas_guardadas"]
+    expected = ["FROM usuarios", "FROM configuracion", *views, "FROM incidentes_masivos", "FROM notificaciones"]
+
+    assert len(statements) == len(expected), statements
+
+    for table, statement in zip(expected, statements, strict=True):
+        assert table in statement, statement
 
 
 @pytest.mark.parametrize("role", ROLES)

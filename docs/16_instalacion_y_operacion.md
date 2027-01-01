@@ -525,6 +525,12 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
+Al pasar de `v2.7.0` a `v2.8.0` conviene saber que:
+
+- **Cuatro migraciones:** el paso 2 las aplica. Sin ellas la aplicación no funciona.
+- **Sin variables nuevas** y sin cambios en el planificador.
+- **Los tickets anteriores quedan como incidentes**, sin impacto ni urgencia. No hay avisos ni formularios hasta que alguien los cree.
+
 Al pasar de `v2.6.0` a `v2.7.0` conviene saber que:
 
 - **Cuatro migraciones:** el paso 2 las aplica. Sin ellas la aplicación no funciona.

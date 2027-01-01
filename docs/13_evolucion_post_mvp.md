@@ -1022,6 +1022,8 @@ Todas existen desde `v2.3.0` y están en `09_modelo_de_datos.md`, sección 13 te
 | 2026-12-31 | `v2.6.0` cerrada en ocho entregas. |
 | 2026-12-31 | Los turnos de soporte (EVO-11) entran como función opcional, apagada por defecto. |
 | 2026-12-31 | `v2.7.0` cerrada en cinco entregas. |
+| 2026-12-31 | El incidente masivo (EVO-13) se aprueba y suma una entrega a `v2.8.0`. |
+| 2026-12-31 | `v2.8.0` cerrada en cinco entregas. Con ella termina la hoja de ruta de la sección 3. |
 
 ---
 
