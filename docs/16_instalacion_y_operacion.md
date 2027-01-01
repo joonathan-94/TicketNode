@@ -525,6 +525,12 @@ Si vienes de una versión anterior a la que incluye el planificador, la migraci�
 
 Para comprobarlo, `db current` debe terminar en `(head)` y `db check` no debe encontrar cambios pendientes.
 
+Al pasar de `v2.6.0` a `v2.7.0` conviene saber que:
+
+- **Cuatro migraciones:** el paso 2 las aplica. Sin ellas la aplicación no funciona.
+- **El planificador hace más:** los recordatorios de las reglas por tiempo necesitan `run-scheduler` corriendo.
+- **Nada cambia solo:** no hay reglas, el reparto de cada grupo y los turnos vienen apagados. `SHIFTS_ENABLED` es la única variable nueva.
+
 Al pasar de `v2.5.0` a `v2.6.0` conviene saber que:
 
 - **Cinco migraciones:** el paso 2 las aplica. Sin ellas la aplicación no funciona.

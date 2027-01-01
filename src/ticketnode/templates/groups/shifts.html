@@ -31,7 +31,7 @@
                                 {% for number in shift.dias %}{{ weekdays[number - 1] }}{{ ", " if not loop.last }}{% endfor %},
                                 de {{ shift.hora_inicio.strftime('%H:%M') }} a {{ shift.hora_fin.strftime('%H:%M') }}{% if shift.hora_fin <= shift.hora_inicio %} (del día siguiente){% endif %}.
                                 {% if shift.cubre_feriados %}También en feriados.{% endif %}
-                                {% if shift.rota_cada %}Rota cada {{ shift.rota_cada }} {{ 'semana' if shift.rota_cada == 1 else 'semanas' }}:{% else %}Trabajan:{% endif %}
+                                {% if shift.rota_cada == 1 %}Rota cada semana:{% elif shift.rota_cada %}Rota cada {{ shift.rota_cada }} semanas:{% else %}Trabajan:{% endif %}
                                 {% for each in shift.personas %}{{ each.usuario.nombre }} {{ each.usuario.apellido }}{{ ", " if not loop.last }}{% endfor %}.
                             </div>
                         </div>

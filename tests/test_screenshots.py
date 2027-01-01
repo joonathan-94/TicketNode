@@ -34,7 +34,7 @@ JPEG = b"\xff\xd8\xff"
 # siempre es una foto o un degradado que conviene guardar como JPEG). El total subió de 3 a 4 MB
 # con las tres capturas del tema oscuro (`v1.1.0`), a 5 con las seis de la planificación (`v2.1.0`),
 # a 6 con las seis del trabajo ágil (`v2.2.0`) y a 7 con las nueve de los portafolios (`v2.3.0`).
-MAX_TOTAL_BYTES = 7 * 1024 * 1024
+MAX_TOTAL_BYTES = 8 * 1024 * 1024
 MAX_EACH_BYTES = 1024 * 1024
 
 

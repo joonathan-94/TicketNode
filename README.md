@@ -8,7 +8,7 @@
 <p align="center">
   <strong>Gestión de tickets de soporte TI en tu propia red: cada solicitud con responsable, plazo e historial, sin nube ni pago por usuario.</strong><br>
   Con activos y proyectos como módulos que completan el trabajo del equipo.<br>
-  Versión 2.6.0 · Python, Flask y PostgreSQL · 7381 pruebas automáticas · Licencia MIT
+  Versión 2.7.0 · Python, Flask y PostgreSQL · 7423 pruebas automáticas · Licencia MIT
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
   <tr>
     <td align="center" width="33%"><h3>100 % local</h3><strong>Tus datos no salen de tu red</strong><br>Sin nube, sin servicios externos y sin pago por usuario</td>
     <td align="center" width="33%"><h3>&lt; 0,5 s</h3><strong>Ágil aun con mucho historial</strong><br>El servidor responde el 95 % de las veces en menos, con 20 000 tickets</td>
-    <td align="center" width="33%"><h3>7381</h3><strong>Pruebas automáticas</strong><br>Avisan si un cambio rompe algo que ya funcionaba</td>
+    <td align="center" width="33%"><h3>7423</h3><strong>Pruebas automáticas</strong><br>Avisan si un cambio rompe algo que ya funcionaba</td>
   </tr>
   <tr>
     <td align="center"><h3>237</h3><strong>Requisitos documentados</strong><br>Seguidos uno a uno hasta su código y sus pruebas</td>
@@ -306,7 +306,7 @@ Si el plazo hubiera estado por vencer, Diego habría recibido un aviso y el dash
   </tr>
 </table>
 
-Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [inicio de sesión](docs/assets/screenshots/02-inicio-de-sesion.jpg), los [tickets programados](docs/assets/screenshots/54-tickets-programados.jpg), el [cambio de varios a la vez](docs/assets/screenshots/55-cambiar-varios.jpg), el [tiempo dedicado](docs/assets/screenshots/56-tiempo-dedicado.jpg), la [base de conocimiento](docs/assets/screenshots/11-base-de-conocimiento.jpg), la [administración](docs/assets/screenshots/14-administracion.jpg), el [celular en oscuro](docs/assets/screenshots/20-movil-oscuro.jpg), un [tablero Scrum](docs/assets/screenshots/29-tablero-oscuro.jpg) y una [hoja de ruta](docs/assets/screenshots/50-hoja-de-ruta-oscuro.jpg) en oscuro, y en el celular, los [proyectos](docs/assets/screenshots/30-proyectos-en-el-celular.jpg), la [planificación](docs/assets/screenshots/36-planificacion-en-el-celular.jpg), el [trabajo ágil](docs/assets/screenshots/42-agil-en-el-celular.jpg) y el [seguimiento](docs/assets/screenshots/51-seguimiento-en-el-celular.jpg). De la base de conocimiento, un [runbook](docs/assets/screenshots/52-runbook.jpg) y los [textos de la ayuda](docs/assets/screenshots/53-textos-de-la-ayuda.jpg). Se generan con [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py) contra una instalación de demostración, así que se pueden repetir cuando la interfaz cambie.
+Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [inicio de sesión](docs/assets/screenshots/02-inicio-de-sesion.jpg), los [tickets programados](docs/assets/screenshots/54-tickets-programados.jpg), el [cambio de varios a la vez](docs/assets/screenshots/55-cambiar-varios.jpg), el [tiempo dedicado](docs/assets/screenshots/56-tiempo-dedicado.jpg), las [reglas de tickets](docs/assets/screenshots/57-reglas-de-tickets.jpg), el [reparto automático](docs/assets/screenshots/58-reparto-automatico.jpg), los [turnos de soporte](docs/assets/screenshots/59-turnos-de-soporte.jpg), la [base de conocimiento](docs/assets/screenshots/11-base-de-conocimiento.jpg), la [administración](docs/assets/screenshots/14-administracion.jpg), el [celular en oscuro](docs/assets/screenshots/20-movil-oscuro.jpg), un [tablero Scrum](docs/assets/screenshots/29-tablero-oscuro.jpg) y una [hoja de ruta](docs/assets/screenshots/50-hoja-de-ruta-oscuro.jpg) en oscuro, y en el celular, los [proyectos](docs/assets/screenshots/30-proyectos-en-el-celular.jpg), la [planificación](docs/assets/screenshots/36-planificacion-en-el-celular.jpg), el [trabajo ágil](docs/assets/screenshots/42-agil-en-el-celular.jpg) y el [seguimiento](docs/assets/screenshots/51-seguimiento-en-el-celular.jpg). De la base de conocimiento, un [runbook](docs/assets/screenshots/52-runbook.jpg) y los [textos de la ayuda](docs/assets/screenshots/53-textos-de-la-ayuda.jpg). Se generan con [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py) contra una instalación de demostración, así que se pueden repetir cuando la interfaz cambie.
 
 ---
 
@@ -320,7 +320,7 @@ Más pantallas en [`docs/assets/screenshots/`](docs/assets/screenshots/): el [in
 | **Concurrencia y consistencia** | Control optimista por versión, bloqueo de filas en orden para evitar bloqueos mutuos, un único camino que escribe el estado y pruebas con dos hilos. | [`docs/10`](docs/10_arquitectura.md) |
 | **Seguridad** | Argon2id, inicio de sesión sin filtrar qué cuentas existen, CSRF, política de contenido sin nada en línea, adjuntos validados por su firma y autorización comprobada en cada ruta. | [`SECURITY.md`](SECURITY.md) |
 | **Diseño de software** | Monolito modular con `create_app()`, un paquete por área, reglas de visibilidad que son a la vez condición SQL y política Python, comparadas por una prueba. | [`docs/19`](docs/19_referencia_tecnica.md) |
-| **Pruebas** | 7381 pruebas contra PostgreSQL real, mutaciones, siete redes de seguridad y un navegador de verdad que recorre cada pantalla con cada rol. | [`docs/17`](docs/17_calidad_y_pruebas.md) |
+| **Pruebas** | 7423 pruebas contra PostgreSQL real, mutaciones, siete redes de seguridad y un navegador de verdad que recorre cada pantalla con cada rol. | [`docs/17`](docs/17_calidad_y_pruebas.md) |
 | **Interfaz y accesibilidad** | Design System con tokens, tema claro y oscuro con contraste AA, auditoría propia de contraste, foco y tamaño de controles, responsive. | [`docs/11`](docs/11_diseno_de_pantallas.md) |
 | **Operación** | Respaldos firmados con restauración atómica, planificador de avisos y cierre automático, configuración desde la web y logs con petición y cuenta. | [`docs/16`](docs/16_instalacion_y_operacion.md) |
 | **Método y documentación** | Requisitos antes que código, cada requisito con su estado y su prueba, y el relato de cada entrega con sus errores. | [`docs/15`](docs/15_trazabilidad_del_mvp.md) y [`docs/14`](docs/14_historial_de_implementacion.md) |
@@ -448,7 +448,7 @@ En una prueba de carga con 25 personas a la vez y sin pausas entre clics, el ser
 
 ### Calidad
 
-- **7381 pruebas automáticas** contra un PostgreSQL real, que se ejecutan en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA en el tema claro y en el oscuro, sin desplazamiento lateral en el celular.
+- **7423 pruebas automáticas** contra un PostgreSQL real, que se ejecutan en paralelo, incluidas pruebas en un navegador de verdad que recorren cada pantalla con cada rol: sin errores de JavaScript, con contraste AA en el tema claro y en el oscuro, sin desplazamiento lateral en el celular.
 - **Pruebas con mutaciones:** cada protección importante se rompió a propósito para comprobar que su prueba falla.
 - **Siete redes de seguridad** que cubren solas lo nuevo: toda ruta exige sesión y CSRF; toda ruta comprueba el rol y la propiedad del ticket; toda pantalla carga con los datos de demostración y dentro de un presupuesto de consultas; las migraciones coinciden con los modelos; ninguna clave foránea borra en cascada y ninguna tabla de eventos acepta cambios; los documentos coinciden con el código; y un navegador recorre cada pantalla con cada rol.
 - **Accesibilidad propia:** una auditoría escrita para el proyecto mide en el navegador el contraste real de cada texto, el foco y el tamaño de los controles. La primera pasada encontró 670 textos por debajo de AA; hoy no queda ninguno.
@@ -601,7 +601,7 @@ TicketNode es **100 % local o de intranet**, por decisión del proyecto: no env�
 
 Tampoco hace, por ahora: vista previa de PDF, actualizaciones en tiempo real (la campana consulta cada 30 segundos), excepciones manuales de SLA ni impacto y urgencia como campos separados de la prioridad.
 
-Los proyectos están completos: su núcleo (2.0), la planificación (2.1), el trabajo ágil (2.2) y los portafolios, las personas y las reglas (2.3). `v2.4.0` volvió a los tickets con respuestas predefinidas, guías por categoría, búsqueda y buscador global, aviso de novedades, vistas guardadas, atajos e impresión. `v2.5.0` completó la base de conocimiento: versiones de los artículos, guías y runbooks, y los textos de la ayuda editables. `v2.6.0` sumó la operación: respaldo automático, avisos de primera respuesta vencida y de sobrecarga, menciones y observadores, tickets programados, acciones masivas y registro de tiempo. Lo que sigue es la operación diaria y la automatización: [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
+Los proyectos están completos: su núcleo (2.0), la planificación (2.1), el trabajo ágil (2.2) y los portafolios, las personas y las reglas (2.3). `v2.4.0` volvió a los tickets con respuestas predefinidas, guías por categoría, búsqueda y buscador global, aviso de novedades, vistas guardadas, atajos e impresión. `v2.5.0` completó la base de conocimiento: versiones de los artículos, guías y runbooks, y los textos de la ayuda editables. `v2.6.0` sumó la operación: respaldo automático, avisos de primera respuesta vencida y de sobrecarga, menciones y observadores, tickets programados, acciones masivas y registro de tiempo. `v2.7.0` automatizó los tickets: reglas al crear y por tiempo, reparto por carga y turnos de soporte opcionales. Lo que sigue es ITSM (`v2.8.0`): [`docs/13_evolucion_post_mvp.md`](docs/13_evolucion_post_mvp.md).
 
 ---
 

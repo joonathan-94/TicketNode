@@ -1014,6 +1014,8 @@ Todas existen desde `v2.3.0` y están en `09_modelo_de_datos.md`, sección 13 te
 | 2026-12-31 | `v2.4.0` cerrada en siete entregas. |
 | 2026-12-31 | `v2.5.0` cerrada en cuatro entregas. |
 | 2026-12-31 | `v2.6.0` cerrada en ocho entregas. |
+| 2026-12-31 | Los turnos de soporte (EVO-11) entran como función opcional, apagada por defecto. |
+| 2026-12-31 | `v2.7.0` cerrada en cinco entregas. |
 
 ---
 

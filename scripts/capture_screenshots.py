@@ -38,6 +38,7 @@ import getpass
 import re
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -459,6 +460,49 @@ def capture_operations(cap: Capture, password: str, shots: dict[str, Path]) -> N
     shots["time"] = cap.take(technician, "time")
 
 
+def capture_automation(cap: Capture, username: str, password: str, shots: dict[str, Path]) -> None:
+    """La automatización (`v2.7.0`): las reglas, el reparto de un grupo y los turnos."""
+    base = cap.base
+    admin = cap.login(username, password)
+    admin.goto(f"{base}/admin/rules")
+    shots["rules"] = cap.take(admin, "rules")
+
+    def switch_shifts(on: bool) -> None:
+        admin.goto(f"{base}/admin/settings/operacion")
+        admin.get_by_role("checkbox", name="Usar turnos de soporte").set_checked(on)
+        admin.get_by_role("button", name="Guardar cambios").click()
+        admin.wait_for_load_state("networkidle")
+
+    # «Soporte Redes», el primer grupo de la demostración.
+    group_url = f"{base}/groups/1"
+    admin.goto(group_url)
+    shots["balancing"] = cap.take(admin, "balancing")
+
+    # Los turnos vienen apagados: se encienden para la captura y se vuelven a apagar.
+    switch_shifts(True)
+    admin.goto(f"{group_url}/shifts")
+
+    if admin.get_by_text("Este grupo no tiene turnos.").count():
+        admin.goto(f"{group_url}/shifts/new")
+        admin.locator("#nombre").fill("Tarde")
+
+        for day in ("lunes", "martes", "miércoles", "jueves", "viernes"):
+            admin.get_by_label(day).check()
+
+        admin.get_by_label("Desde las").fill("18:00")
+        admin.get_by_label("Hasta las").fill("00:00")
+
+        for box in admin.locator("input[name=personas]").all():
+            box.check()
+
+        admin.locator("#rota_cada").fill("1")
+        admin.locator("#fecha_inicio").fill(date.today().isoformat())
+        admin.get_by_role("button", name="Guardar").click()
+
+    shots["shifts"] = cap.take(admin, "shifts")
+    switch_shifts(False)
+
+
 def capture_runbook(cap: Capture, password: str, shots: dict[str, Path]) -> None:
     technician = cap.login(TECHNICIAN, password)
     technician.goto(f"{cap.base}/knowledge?q=acceso+a+la+red")
@@ -695,6 +739,7 @@ def capture(cap: Capture, args) -> dict[str, Path]:
     capture_assets(cap, args.demo_password, shots)
     capture_runbook(cap, args.demo_password, shots)
     capture_operations(cap, args.demo_password, shots)
+    capture_automation(cap, args.admin, args.admin_password, shots)
     capture_projects(cap, args.demo_password, shots)
     capture_planning(cap, args.demo_password, shots)
     capture_agile(cap, args.demo_password, shots)
@@ -757,6 +802,9 @@ FRAMED = (
     ("54-tickets-programados", "recurring", "/recurring-tickets"),
     ("55-cambiar-varios", "bulk", "/tickets/bulk"),
     ("56-tiempo-dedicado", "time", "/tickets/64/time"),
+    ("57-reglas-de-tickets", "rules", "/admin/rules"),
+    ("58-reparto-automatico", "balancing", "/groups/1"),
+    ("59-turnos-de-soporte", "shifts", "/groups/1/shifts"),
 )
 
 

@@ -957,6 +957,20 @@ La base de conocimiento, en cuatro entregas: saber qué decía antes cada artíc
 - **Entrega 3:** los textos de la ayuda, editables por el Administrador.
 - **Entrega 4, el cierre:** la demostración, las capturas y la versión `2.5.0`. No se ejecutó la suite completa ni se volvió a medir la escala.
 
+## Hito completado: v2.7.0
+
+```text
+v2.7.0 — Automatización de tickets
+```
+
+Cinco entregas para que los tickets lleguen solos a quien corresponde y no se queden detenidos. El detalle de cada una está en la sección 5.
+
+- **Entregas 1 y 2:** reglas al crear un ticket y reglas por tiempo.
+- **Entregas 3 y 4:** reparto automático por grupo y turnos de soporte opcionales.
+- **Entrega 5, el cierre:** la demostración, las capturas y la versión `2.7.0`. No se ejecutó la suite completa ni se volvió a medir la escala.
+
+---
+
 ## Hito completado: v2.6.0
 
 ```text
@@ -985,6 +999,12 @@ Un grupo puede repartir solo los tickets que le entran (RN-295): al disponible c
 ### `v2.7.0`, entrega 4: turnos de soporte
 
 Opcionales y apagados por defecto (RN-296). Cada grupo define turnos, rotaciones y reemplazos, y su reparto puede limitarse a quienes están de turno (`groups/shifts.py`). Una migración crea tres tablas. Pruebas en `tests/test_shifts.py`. De paso, las reglas de tickets y los tickets programados recibieron su ayuda «?», que faltaba.
+
+### `v2.7.0`, entrega 5: el cierre
+
+- **Demostración:** `seed-demo-tickets` suma dos reglas y enciende el reparto de «Soporte Redes». Los turnos quedan apagados.
+- **Capturas:** regeneradas, con tres nuevas (reglas, reparto y turnos). El tope de su peso sube de 7 a 8 MB.
+- **Sin suite completa ni medición de escala:** quedan para el final de `v2.8.0`.
 
 ---
 
