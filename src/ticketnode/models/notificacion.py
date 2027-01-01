@@ -44,6 +44,7 @@ class NotificationEvent(StrEnum):
     SLA_VENCIDO = "SLA_VENCIDO"
     TICKET_MENCION = "TICKET_MENCION"
     CARGA_ALTA = "CARGA_ALTA"
+    TICKET_POR_REGLA = "TICKET_POR_REGLA"
     SLA_RESPUESTA_VENCIDA = "SLA_RESPUESTA_VENCIDA"
     SLA_PRIORIDAD_BAJADA = "SLA_PRIORIDAD_BAJADA"
     ACTIVO_VIDA_UTIL_CUMPLIDA = "ACTIVO_VIDA_UTIL_CUMPLIDA"
@@ -81,6 +82,7 @@ NOTIFICATION_EVENT_LABELS = {
     NotificationEvent.SLA_VENCIDO: "SLA vencido",
     NotificationEvent.TICKET_MENCION: "Mención en un ticket",
     NotificationEvent.CARGA_ALTA: "Carga alta",
+    NotificationEvent.TICKET_POR_REGLA: "Aviso de una regla de tickets",
     NotificationEvent.SLA_RESPUESTA_VENCIDA: "Primera respuesta vencida",
     NotificationEvent.SLA_PRIORIDAD_BAJADA: "Prioridad bajada con el SLA en riesgo",
     NotificationEvent.ACTIVO_VIDA_UTIL_CUMPLIDA: "Vida útil de un activo cumplida",
@@ -119,6 +121,7 @@ NOTIFICATION_EVENT_ICONS = {
     NotificationEvent.SLA_VENCIDO: "exclamation-triangle",
     NotificationEvent.TICKET_MENCION: "at",
     NotificationEvent.CARGA_ALTA: "speedometer2",
+    NotificationEvent.TICKET_POR_REGLA: "signpost-split",
     NotificationEvent.SLA_RESPUESTA_VENCIDA: "reply",
     NotificationEvent.SLA_PRIORIDAD_BAJADA: "arrow-down-circle",
     NotificationEvent.ACTIVO_VIDA_UTIL_CUMPLIDA: "pc-display",

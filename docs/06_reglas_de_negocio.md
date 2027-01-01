@@ -2941,6 +2941,15 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * El personal anota en un ticket los minutos que le dedicó, el día (entre su creación y hoy) y una nota opcional. El Solicitante no lo ve.
 * Los registros no se borran: corregir o anular crea otro que reemplaza al anterior. Cada persona puede con los suyos dentro del plazo de edición de comentarios; el Supervisor y el Administrador, con cualquiera. En un ticket cerrado no se anota ni se corrige.
 * No cambia el ticket, su historial ni el SLA.
+
+## RN-293 — Reglas de tickets al crearse (`v2.7.0`)
+
+* Solo el Administrador las gestiona, con un catálogo cerrado. Condiciones: categoría, prioridad y ubicación (las vacías no cuentan). Acciones: asignar un grupo, asignar un técnico y avisar a los Supervisores del grupo (o a todos, si no tiene).
+* Nacen apagadas. Su página muestra qué tickets en trabajo cumplen sus condiciones, sin cambiarlos, y solo actúan sobre los que entren desde que se encienden.
+* Se evalúan por su orden. La asignación la hace solo la primera que cumple y puede asignar; los avisos, todas las que cumplen. No reemplazan el grupo que el ticket ya traiga (uno programado).
+* Un grupo o un técnico que ya no está disponible se omite: una regla nunca impide crear un ticket.
+* En el historial, el autor es «Sistema» y el detalle nombra la regla. Quitarla no deshace nada.
+* Editar el ticket no las vuelve a evaluar.
 * Los reportes lo muestran bajo cada técnico, por apellido y sin ranking; un Técnico solo ve el suyo. La exportación del listado incluye los minutos de cada ticket.
 
 ---
@@ -3100,7 +3109,7 @@ No serán obligatorias en el MVP:
 * Reglas de negocio arbitrariamente creadas por usuarios.
 * Inteligencia artificial para clasificación o gestión.
 
-Estas capacidades podrán incorporarse posteriormente. Los proyectos tienen reglas propias desde `v2.3.0`, con un catálogo cerrado (RN-250 a RN-254); los tickets, todavía no.
+Estas capacidades podrán incorporarse posteriormente. Los proyectos tienen reglas propias desde `v2.3.0`, con un catálogo cerrado (RN-250 a RN-254), y los tickets desde `v2.7.0`, al crearse (RN-293).
 
 ---
 

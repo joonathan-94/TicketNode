@@ -1043,6 +1043,12 @@ GET POST  /recurring-tickets/new
 GET POST  /recurring-tickets/<id>/edit
 POST      /recurring-tickets/<id>/switch
 GET POST  /recurring-tickets/<id>/remove
+GET       /admin/rules
+GET POST  /admin/rules/new
+GET       /admin/rules/<id>
+GET POST  /admin/rules/<id>/edit
+POST      /admin/rules/<id>/switch
+GET POST  /admin/rules/<id>/remove
 GET       /replies
 GET POST  /replies/new
 GET POST  /replies/<id>/edit

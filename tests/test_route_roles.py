@@ -62,6 +62,7 @@ ROLES_BY_AREA = {
     "catalogs": {frozenset({ADMIN})},
     "admin": {frozenset({ADMIN})},
     "sla": {frozenset({ADMIN})},
+    "ticket_rules": {frozenset({ADMIN})},
     "groups": {frozenset({ADMIN}), SUPERVISION},
     "reassignment": {SUPERVISION},
     "replies": {SUPERVISION},

@@ -2305,3 +2305,24 @@ def test_without_javascript_my_account_saves_the_theme_and_the_page_comes_dark(
     assert page.is_checked("#tema-oscuro")
     assert _preference(app, ROLE_USERS["SUPERVISOR"]) == "OSCURO"
     context.close()
+
+
+@pytest.mark.parametrize("width", [1280, 390])
+def test_the_screens_of_the_ticket_rules_pass_the_checks(
+    seeded, live_server, browser, make_user, width
+):
+    page, problems = open_page(browser, live_server)
+    page.set_viewport_size({"width": width, "height": 900})
+    sign_in_as(page, "ADMINISTRADOR", make_user)
+    page.goto("/admin/rules/new")
+    results = {"nueva": inspect(page)}
+    page.get_by_label("Nombre").fill("Todo a los supervisores")
+    page.get_by_label("Avisar a los supervisores").check()
+    page.get_by_role("button", name="Guardar").click()
+    expect(page.get_by_role("heading", name="Qué habría cumplido")).to_be_visible()
+    results["detalle"] = inspect(page)
+    page.goto("/admin/rules")
+    results["lista"] = inspect(page)
+
+    assert results == {name: {} for name in results}
+    assert problems.errors == []

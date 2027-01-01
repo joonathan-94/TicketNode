@@ -1,0 +1,21 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+
+{% block title %}Quitar regla{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([("Reglas de tickets", url_for('ticket_rules.list_page')), ("Quitar", None)]) }}
+
+    {{ page_header("Quitar regla", rule.nombre) }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}">
+        <div class="card-body">
+            {{ form.csrf_token }}
+            <p>Dejará de actuar. Lo que ya hizo se conserva en el historial de cada ticket.</p>
+            <div class="d-flex gap-2">
+                <button class="btn btn-danger" type="submit">Quitar</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('ticket_rules.list_page') }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

@@ -970,6 +970,10 @@ Ocho entregas para el día a día del equipo: que las cosas pasen solas y que no
 - **Entregas 5 a 7:** tickets programados, acciones masivas y registro de tiempo.
 - **Entrega 8, el cierre:** la demostración, las capturas y la versión `2.6.0`. No se ejecutó la suite completa ni se volvió a medir la escala.
 
+### `v2.7.0`, entrega 1: reglas al crear un ticket
+
+El Administrador define reglas (`/admin/rules`) que, al entrar un ticket, asignan grupo o técnico o avisan (RN-293), en `ticket_rules/`. El motor se llama desde `create_ticket`, así que vale para los tickets escritos y los programados. EVO-07 se parte en dos: las reglas por tiempo van en la entrega 2. Una migración crea `reglas_ticket`. Ocho pruebas en `tests/test_ticket_rules.py`.
+
 ---
 
 # 3. Revisión final de la fase de v0.4.0 (entrega 12)

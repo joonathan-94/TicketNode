@@ -64,6 +64,7 @@ from .system import bp as system_bp
 from .tasks.calendar_routes import bp as calendar_bp
 from .tasks.dependency_routes import bp as tasks_bp
 from .tasks.mine_routes import bp as my_tasks_bp
+from .ticket_rules import bp as ticket_rules_bp
 from .tickets import bp as tickets_bp
 from .tickets.storage import MAX_FILES_PER_REQUEST
 from .tickets.view_routes import bp as ticket_views_bp
@@ -143,6 +144,7 @@ def create_app(
         groups_bp,
         replies_bp,
         recurring_tickets_bp,
+        ticket_rules_bp,
         knowledge_bp,
         workload_bp,
         reassignment_bp,

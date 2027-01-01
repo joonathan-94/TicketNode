@@ -303,6 +303,18 @@ def notify_priority_lowered(
     )
 
 
+def notify_ticket_rule(ticket: Ticket, rule: str) -> None:
+    """El aviso que pide una regla (RN-293), a los Supervisores del grupo o a todos."""
+    _send(
+        Audience.SUPERVISORES,
+        E.TICKET_POR_REGLA,
+        _supervisors_of(ticket),
+        title="Ticket que avisa una regla",
+        message=f"Entró el ticket {_label(ticket)}. {rule}.",
+        ticket=ticket,
+    )
+
+
 def notify_sla_warning(ticket: Ticket) -> None:
     """Avisa de que el ticket está próximo a vencer su SLA (RN-91): a los técnicos
     asignados y, si no tiene ninguno, a los Supervisores responsables del grupo (o a

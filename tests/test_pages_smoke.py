@@ -125,6 +125,8 @@ GROUP_PAGES = [
 ]
 ADMIN_PAGES = [
     "/admin",
+    "/admin/rules",
+    "/admin/rules/new",
     "/users",
     "/users/import",
     "/admin/sla",

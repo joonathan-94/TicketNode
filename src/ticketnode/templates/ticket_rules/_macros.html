@@ -1,0 +1,16 @@
+{# Una regla dicha en una frase. #}
+{% macro when(rule) %}
+    {%- set parts = [] -%}
+    {%- if rule.categoria %}{% set _ = parts.append("categoría " ~ rule.categoria.nombre) %}{% endif -%}
+    {%- if rule.prioridad %}{% set _ = parts.append("prioridad " ~ rule.prioridad.nombre) %}{% endif -%}
+    {%- if rule.ubicacion %}{% set _ = parts.append("ubicación " ~ rule.ubicacion.nombre) %}{% endif -%}
+    {{ "Entra un ticket con " ~ parts|join(" y ") if parts else "Entra cualquier ticket" }}
+{%- endmacro %}
+
+{% macro then(rule) %}
+    {%- set parts = [] -%}
+    {%- if rule.grupo %}{% set _ = parts.append("asignar al grupo " ~ rule.grupo.nombre) %}{% endif -%}
+    {%- if rule.tecnico %}{% set _ = parts.append("asignar a " ~ rule.tecnico.nombre ~ " " ~ rule.tecnico.apellido) %}{% endif -%}
+    {%- if rule.avisar_supervisores %}{% set _ = parts.append("avisar a los supervisores") %}{% endif -%}
+    {{ parts|join(", ") }}
+{%- endmacro %}

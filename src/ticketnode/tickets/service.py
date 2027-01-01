@@ -86,6 +86,7 @@ def create_ticket(
     location_id: int | None = None,
     requester_ids: Iterable[int] = (),
     system_detail: str | None = None,
+    group_id: int | None = None,
 ) -> Ticket:
     """Crea un ticket en estado Nuevo y registra su evento de creación.
 
@@ -134,6 +135,7 @@ def create_ticket(
         prioridad_id=priority.id,
         estado_id=state.id,
         ubicacion_id=None if location is None else location.id,
+        grupo_id=group_id,
     )
     db.session.add(ticket)
     db.session.flush()
@@ -169,6 +171,12 @@ def create_ticket(
     # Abre el primer período de SLA con la política de la prioridad (si la tiene).
     # Sin usuario de cambio: ese campo es de quien cambia algo después de crearlo.
     reconcile_sla(ticket, None)
+
+    # Aquí y no en cada pantalla: un ticket entra por varios caminos. El import es local porque
+    # las reglas usan la asignación, que usa este módulo.
+    from ..ticket_rules.engine import apply_ticket_rules
+
+    apply_ticket_rules(ticket)
 
     return ticket
 
