@@ -210,7 +210,7 @@ Como información obligatoria de creación se consideran:
 
 `Impacto` y `Urgencia` serán atributos opcionales en el MVP. Podrán utilizarse cuando aporten valor para análisis, métricas o clasificación, pero su ausencia no impedirá crear ni gestionar un ticket.
 
-**Nota de alcance (`v1.0.0`).** El MVP no los utiliza: no existen ni las columnas de `tickets` ni los catálogos `impactos` y `urgencias`. Quedan fuera del MVP (decisión 3 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)).
+**Nota de alcance (`v1.0.0`).** El MVP no los utiliza: no existen ni las columnas de `tickets` ni los catálogos `impactos` y `urgencias`. Quedan fuera del MVP (decisión 3 de [`15_trazabilidad_del_mvp.md`](15_trazabilidad_del_mvp.md)). Llegaron en `v2.8.0`, como opcionales (RN-298).
 
 La ubicación física podrá ser obligatoria u opcional según la configuración.
 
@@ -2984,6 +2984,13 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * Lo elige quien crea el ticket; si no elige, es un incidente. Lo puede corregir quien edita el ticket, y el cambio queda en el historial.
 * Los tickets anteriores quedaron como incidentes. Los que crea un ticket programado son requerimientos.
 * Se filtra en el listado, en las vistas guardadas, en los reportes y en las exportaciones. No cambia los estados, el SLA ni quién atiende.
+
+## RN-298 — Prioridad sugerida (`v2.8.0`)
+
+* El impacto (a cuántos afecta) y la urgencia tienen tres niveles fijos y son opcionales. Los indica quien crea el ticket y los puede corregir quien lo edita, con historial.
+* Con los dos, una matriz de nueve casillas sugiere una prioridad. El Administrador cambia cada casilla y queda en la auditoría. Una prioridad desactivada no se sugiere.
+* La sugerencia nunca cambia la prioridad por sí sola (RN-19). Al crear hay que pulsar «Usar esta prioridad»; después, quien puede cambiar la prioridad la ve en el detalle cuando difiere y la aplica indicando el motivo.
+* La exportación del personal incluye el impacto y la urgencia.
 
 ---
 

@@ -13,6 +13,7 @@ from sqlalchemy import (
     Index,
     Integer,
     Sequence,
+    SmallInteger,
     String,
     Text,
     false,
@@ -53,11 +54,23 @@ class TicketKind(StrEnum):
 KIND_CHOICES = tuple((kind.value, kind.label) for kind in TicketKind)
 
 
+# Los niveles de impacto y urgencia (docs/06, RN-298): fijos, de menor a mayor.
+IMPACT_LABELS = {
+    1: "Bajo: una persona",
+    2: "Medio: un equipo o área",
+    3: "Alto: gran parte de la organización",
+}
+URGENCY_LABELS = {
+    1: "Baja: puede esperar",
+    2: "Media: dificulta el trabajo",
+    3: "Alta: impide trabajar",
+}
+
+
 class Ticket(db.Model):
     """Entidad central del dominio (docs/09, sección 13).
 
-    Todavía no incluye impacto ni urgencia: sus catálogos llegan en fases
-    posteriores. Los solicitantes y los técnicos no son columnas de esta
+    El impacto y la urgencia son opcionales. Los solicitantes y los técnicos no son columnas de esta
     tabla sino asociaciones temporales (`tickets_solicitantes` y
     `tickets_tecnicos`).
     """
@@ -76,6 +89,8 @@ class Ticket(db.Model):
             "tipo IN ('INCIDENTE', 'REQUERIMIENTO')",
             name="ck_tickets_tipo",
         ),
+        CheckConstraint("impacto BETWEEN 1 AND 3", name="ck_tickets_impacto"),
+        CheckConstraint("urgencia BETWEEN 1 AND 3", name="ck_tickets_urgencia"),
         CheckConstraint(
             "version >= 1",
             name="ck_tickets_version_gte_1",
@@ -150,6 +165,10 @@ class Ticket(db.Model):
         ForeignKey("prioridades.id", ondelete="RESTRICT"),
         nullable=False,
     )
+
+    # Opcionales: solo sirven para sugerir una prioridad.
+    impacto: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    urgencia: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
 
     estado_id: Mapped[int] = mapped_column(
         BigInteger,
@@ -278,6 +297,14 @@ class Ticket(db.Model):
     @property
     def tipo_nombre(self) -> str:
         return TicketKind(self.tipo).label
+
+    @property
+    def impacto_nombre(self) -> str | None:
+        return IMPACT_LABELS.get(self.impacto)
+
+    @property
+    def urgencia_nombre(self) -> str | None:
+        return URGENCY_LABELS.get(self.urgencia)
 
     creado_por = relationship("User", foreign_keys=[creado_por_usuario_id])
     categoria = relationship("Categoria")

@@ -22,7 +22,13 @@ from ...catalogs.service import list_locations, list_priorities
 from ...cleaning import MAX_REASON_LENGTH
 from ...configuration import value_of
 from ...extensions import db
-from ...models.ticket import KIND_CHOICES, MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH
+from ...models.ticket import (
+    IMPACT_LABELS,
+    KIND_CHOICES,
+    MAX_DESCRIPTION_LENGTH,
+    MAX_TITLE_LENGTH,
+    URGENCY_LABELS,
+)
 from ...responses import json_error
 from ...security import (
     can_change_priority,
@@ -43,6 +49,7 @@ from ..locking import (
     renew_edit_lock,
     revoke_edit_lock,
 )
+from ..priority_matrix import matrix_for_script, suggested_priority
 from ..service import TicketRuleError, categories_for_selection, location_required
 from ..versioning import TicketClosedError, TicketConflictError
 from .common import (
@@ -117,6 +124,7 @@ def edit_ticket(public_id: str):
                 category_id=form.categoria.data,
                 location_id=form.ubicacion.data,
                 kind=form.tipo.data,
+                levels=(form.impacto.data, form.urgencia.data),
             )
             # Terminó de editar: otra persona ya puede hacerlo.
             release_edit_lock(ticket, current_actor())
@@ -147,6 +155,9 @@ def edit_ticket(public_id: str):
     return render_template(
         "tickets/edit.html",
         kinds=KIND_CHOICES,
+        impacts=tuple(IMPACT_LABELS.items()),
+        urgencies=tuple(URGENCY_LABELS.items()),
+        priority_matrix=matrix_for_script(),
         ticket=ticket,
         form=form,
         max_title=MAX_TITLE_LENGTH,
@@ -178,6 +189,11 @@ def change_ticket_priority(public_id: str):
         )
 
     initial = {"version": ticket.version} if request.method == "GET" else {}
+    suggested = suggested_priority(ticket.impacto, ticket.urgencia)
+
+    # «Usar la sugerida» desde el detalle: llega elegida y el motivo se pide igual.
+    if initial and suggested is not None and request.args.get("sugerida"):
+        initial["prioridad"] = suggested.id
 
     form = PriorityChangeForm(
         priority_choices=[
@@ -385,6 +401,8 @@ def _edit_initial_values(ticket) -> dict:
     """Valores con los que arranca el formulario de edición."""
     return {
         "tipo": ticket.tipo,
+        "impacto": ticket.impacto,
+        "urgencia": ticket.urgencia,
         "titulo": ticket.titulo,
         "descripcion": ticket.descripcion,
         "categoria": ticket.categoria_id,

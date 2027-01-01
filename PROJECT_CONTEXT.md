@@ -98,10 +98,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/ticket-types
+feature/priority-suggestion
 ```
 
-La primera entrega de `v2.8.0`: cada ticket es un incidente o un requerimiento (RN-297). `v2.7.0` ya está en `main` (PR #163 a #167) y etiquetada.
+La segunda entrega de `v2.8.0`: la prioridad sugerida por impacto y urgencia (RN-298). La primera, el tipo de ticket, ya está en `main` (PR #168).
 
 ## Identidad visual
 
@@ -315,7 +315,7 @@ La automatización. El relato está en `docs/14` (hito `v2.7.0`) y las reglas, e
 v2.8.0 — ITSM
 ```
 
-`v2.7.0` está cerrada. Sigue `v2.8.0`, la última del plan, en cinco entregas: tipo de ticket (hecho), prioridad sugerida, incidente masivo (aprobado el 2026-12-31), formularios de requerimientos y el cierre (`docs/12_roadmap.md`, sección 32; alcance en `docs/13`). Al cerrarla se ejecuta la suite completa. De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
+`v2.7.0` está cerrada. Sigue `v2.8.0`, la última del plan, en cinco entregas: tipo de ticket (hecho), prioridad sugerida (hecha), incidente masivo (aprobado el 2026-12-31), formularios de requerimientos y el cierre (`docs/12_roadmap.md`, sección 32; alcance en `docs/13`). Al cerrarla se ejecuta la suite completa. De los activos quedan para evaluar con un caso real las licencias de software y la etiqueta con código QR (`docs/13`, sección 7).
 
 `v1.0.0` cierra el MVP: cumple el criterio de salida de la fase 10 (`docs/12_roadmap.md`, sección 23), comprobado en dos instalaciones limpias reales siguiendo el README. Lo siguiente es la evolución posterior al MVP, con su hoja de ruta aprobada el 2026-12-05 (`docs/12_roadmap.md`, sección 32, y `docs/13_evolucion_post_mvp.md`, sección 3): primero las tres prioridades, `v1.1.0` el tema oscuro (hecho, en siete entregas), `v1.2.0` los activos (hecho, en cinco) y `v2.0.0` a `v2.3.0` el módulo de proyectos (hecho: `v2.0.0` en ocho, `v2.1.0` en nueve, `v2.2.0` en cinco y `v2.3.0` en siete); después, de `v2.4.0` a `v2.8.0`, las mejoras de los tickets. El tiempo real sigue pospuesto: lo sustituye un aviso de novedades por polling. Cada versión empieza como las fases del MVP: medir, cerrar por escrito lo que los documentos no decidan y trabajar en entregas pequeñas.
 
@@ -758,7 +758,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente setenta migraciones:
+Existen actualmente setenta y una migraciones:
 
 ```text
 create_roles_table
@@ -831,6 +831,7 @@ add_time_ticket_rules
 add_group_balancing
 create_shifts
 add_ticket_kind
+add_priority_suggestion
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -1043,6 +1044,7 @@ GET, POST  /admin/categories/<id>/edit
 GET, POST  /admin/categories/<id>/deactivate
 GET, POST  /admin/categories/<id>/activate
 GET        /admin/priorities
+GET, POST  /admin/priority-matrix
 GET, POST  /admin/priorities/<id>/edit
 GET, POST  /admin/priorities/<id>/deactivate
 GET, POST  /admin/priorities/<id>/activate

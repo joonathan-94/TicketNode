@@ -57,6 +57,7 @@ from ..history import describe_history_changes, event_style
 from ..knowledge_links import list_links
 from ..lifecycle import available_actions
 from ..locking import current_edit_lock
+from ..priority_matrix import suggested_priority
 from ..queries import requester_ticket_counts
 from ..relations import KIND_DUPLICATE_OF, KIND_PRINCIPAL_OF, list_relations
 from ..service import list_ticket_history
@@ -68,6 +69,15 @@ from ..storage import (
 from ..tasks import list_ticket_tasks
 from ..time_entries import can_log_time, total_minutes
 from .common import my_assignment, ticket_is_closed, visible_ticket_or_404
+
+
+def _suggestion(ticket):
+    if not can_change_priority(current_user) or ticket_is_closed(ticket):
+        return None
+
+    suggested = suggested_priority(ticket.impacto, ticket.urgencia)
+
+    return None if suggested is None or suggested.id == ticket.prioridad_id else suggested
 
 
 @bp.get("/<public_id>")
@@ -152,6 +162,8 @@ def render_detail(ticket, comment_form, chosen_reply=""):
 
     return render_template(
         "tickets/detail.html",
+        # Solo al personal, y solo si no es la que ya tiene (RN-298).
+        suggested_priority=_suggestion(ticket),
         ticket=ticket,
         history=history,
         # El último evento que se ve: si aparece otro, «Hay novedades» (RN-274).

@@ -205,6 +205,16 @@ def planned_times(
 _REQUEST_STARTS = ("solicit", "necesito", "quiero", "crear", "falta", "instal", "migrar", "mantención")
 
 
+def _demo_levels(demo: DemoTicket) -> dict:
+    """Impacto y urgencia de uno de cada tres; en algunos no coinciden con su prioridad."""
+    if len(demo.titulo) % 3:
+        return {}
+
+    impact, urgency = ((1, 1), (2, 2), (2, 3), (3, 3))[len(demo.descripcion) % 4]
+
+    return {"impact": impact, "urgency": urgency}
+
+
 def _demo_kind(title: str) -> TicketKind:
     requested = title.lower().startswith(_REQUEST_STARTS)
 
@@ -239,6 +249,7 @@ def create_demo_ticket(
         location_id=None if location is None else location.id,
         requester_ids=[requester.id for requester in requesters],
         kind=_demo_kind(demo.titulo),
+        **_demo_levels(demo),
     )
 
     steps: list[tuple[int, list[int]]] = []

@@ -7,9 +7,11 @@ from ..cleaning import MAX_REASON_LENGTH, normalize_newlines, parse_int, strip_t
 from ..models import CommentType
 from ..models.comment import MAX_COMMENT_LENGTH
 from ..models.ticket import (
+    IMPACT_LABELS,
     KIND_CHOICES,
     MAX_DESCRIPTION_LENGTH,
     MAX_TITLE_LENGTH,
+    URGENCY_LABELS,
     TicketKind,
 )
 from ..projects.forms import RuledForm
@@ -62,6 +64,8 @@ class _TicketFieldsForm(FlaskForm):
     """
 
     tipo = StringField("Tipo", default=TicketKind.INCIDENTE.value)
+    impacto = OptionalIntegerField("¿A cuántos afecta?")
+    urgencia = OptionalIntegerField("¿Qué tan urgente es?")
 
     titulo = StringField(
         "Título",
@@ -89,6 +93,14 @@ class _TicketFieldsForm(FlaskForm):
 
     categoria = OptionalIntegerField("Categoría")
     ubicacion = OptionalIntegerField("Ubicación")
+
+    def validate_impacto(self, field):
+        if field.data is not None and field.data not in IMPACT_LABELS:
+            raise ValidationError("Elige el impacto de la lista.")
+
+    def validate_urgencia(self, field):
+        if field.data is not None and field.data not in URGENCY_LABELS:
+            raise ValidationError("Elige la urgencia de la lista.")
 
     def validate_tipo(self, field):
         if field.data not in dict(KIND_CHOICES):

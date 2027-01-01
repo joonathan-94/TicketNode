@@ -49,6 +49,8 @@ _ANALYSIS_HEADERS = (
     "Días abierto",
     "Equipos",
     "Minutos registrados",
+    "Impacto",
+    "Urgencia",
 )
 
 COLUMN_NOTES = (
@@ -119,7 +121,7 @@ def _rows(statement, staff: bool, show_sla: bool, slas: dict[int, str], now):
 
             if staff:
                 row += _analysis(ticket, responses.get(ticket.id), assets.get(ticket.id), now)
-                row.append(minutes.get(ticket.id))
+                row += [minutes.get(ticket.id), ticket.impacto_nombre, ticket.urgencia_nombre]
 
             yield row
 

@@ -201,6 +201,17 @@
                     </div>
                 </div>
 
+                {% include "tickets/_priority_suggestion.html" %}
+                <div
+                    class="alert alert-info d-flex flex-wrap align-items-center gap-2"
+                    data-priority-matrix="{{ priority_matrix|tojson|forceescape }}"
+                    role="status"
+                    hidden
+                >
+                    <span>Prioridad sugerida: <strong data-priority-name></strong></span>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-priority-apply>Usar esta prioridad</button>
+                </div>
+
                 <div class="row">
                     <div class="col-md-6">
                         {{ select_field(
@@ -294,5 +305,9 @@
     <script
         type="module"
         src="{{ url_for('static', filename='js/tickets/kb-suggest.js') }}"
+    ></script>
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/tickets/priority-suggestion.js') }}"
     ></script>
 {% endblock %}

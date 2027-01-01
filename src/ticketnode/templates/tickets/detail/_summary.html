@@ -120,6 +120,22 @@
             <dt>Tipo</dt>
             <dd>{{ ticket.tipo_nombre }}</dd>
 
+            {% if ticket.impacto %}
+                <dt>Impacto</dt>
+                <dd>{{ ticket.impacto_nombre }}</dd>
+            {% endif %}
+            {% if ticket.urgencia %}
+                <dt>Urgencia</dt>
+                <dd>{{ ticket.urgencia_nombre }}</dd>
+            {% endif %}
+            {% if suggested_priority %}
+                <dt>Prioridad sugerida</dt>
+                <dd>
+                    {{ suggested_priority.nombre }}
+                    <a class="d-block" href="{{ url_for('tickets.change_ticket_priority', public_id=ticket.public_id, sugerida=1) }}">Cambiar a la sugerida</a>
+                </dd>
+            {% endif %}
+
             <dt>Categoría</dt>
             <dd>{{ ticket.categoria.nombre }}</dd>
 

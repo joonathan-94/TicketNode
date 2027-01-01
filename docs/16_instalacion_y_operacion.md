@@ -810,6 +810,7 @@ GET POST  /admin/categories/<id>/edit
 GET POST  /admin/categories/<id>/deactivate
 GET POST  /admin/categories/<id>/activate
 GET       /admin/priorities
+GET POST  /admin/priority-matrix
 GET POST  /admin/priorities/<id>/edit
 GET POST  /admin/priorities/<id>/deactivate
 GET POST  /admin/priorities/<id>/activate

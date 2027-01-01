@@ -982,8 +982,8 @@ usuario_modificacion_id
 | `creado_por_usuario_id` | BIGINT | No | FK a `usuarios`; creador original permanente. |
 | `tipo` | VARCHAR(20) | No | `INCIDENTE` (por defecto) o `REQUERIMIENTO`, con `CHECK` (`v2.8.0`, RN-297). |
 | `categoria_id` | BIGINT | No | FK a `categorias`. |
-| `impacto_id` | BIGINT | Sí | FK a `impactos`. |
-| `urgencia_id` | BIGINT | Sí | FK a `urgencias`. |
+| `impacto` | SMALLINT | Sí | 1 a 3, con `CHECK` (`v2.8.0`, RN-298). |
+| `urgencia` | SMALLINT | Sí | 1 a 3, con `CHECK`. |
 | `prioridad_id` | BIGINT | No | FK a `prioridades`. |
 | `estado_id` | BIGINT | No | FK a `estados`. |
 | `ubicacion_id` | BIGINT | Sí | FK a `ubicaciones`. |
@@ -3390,6 +3390,10 @@ Un ticket programado: `titulo`, `descripcion`, `categoria_id`, `prioridad_id`, `
 ## `registros_tiempo` (`v2.6.0`, RN-292)
 
 De solo añadir: `ticket_id`, `usuario_id` (de quién es el tiempo), `registrado_por_usuario_id`, `minutos` (0 a 1440; 0 solo para anular), `fecha`, `nota`, `reemplaza_id` (único: un registro se reemplaza una sola vez) y `fecha_registro`. Vale lo que nadie reemplazó.
+
+## `matriz_prioridad` (`v2.8.0`, RN-298)
+
+Las casillas que el Administrador cambió: `impacto` y `urgencia` (1 a 3, únicas juntas), `prioridad_id`, quién y cuándo. Las que no están usan el valor inicial. Sustituye al diseño de los catálogos `impactos` y `urgencias` (11.3 y 11.4): los niveles son fijos.
 
 ## `reglas_ticket` (`v2.7.0`, RN-293)
 

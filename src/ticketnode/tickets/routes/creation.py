@@ -11,7 +11,13 @@ from ...attached_files import discard_files
 from ...catalogs.service import list_locations, list_priorities
 from ...configuration import value_of
 from ...extensions import db
-from ...models.ticket import KIND_CHOICES, MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH
+from ...models.ticket import (
+    IMPACT_LABELS,
+    KIND_CHOICES,
+    MAX_DESCRIPTION_LENGTH,
+    MAX_TITLE_LENGTH,
+    URGENCY_LABELS,
+)
 from ...projects.access import require_module_on
 from ...projects.base import ProjectRuleError
 from ...query_params import int_arg
@@ -26,6 +32,7 @@ from ...tasks.queries import get_task
 from .. import bp
 from ..attachments import add_attachments
 from ..forms import TicketForm
+from ..priority_matrix import matrix_for_script
 from ..service import (
     TicketRuleError,
     categories_for_selection,
@@ -112,6 +119,8 @@ def new_ticket():
                 category_id=form.categoria.data,
                 priority_id=form.prioridad.data,
                 kind=form.tipo.data,
+                impact=form.impacto.data,
+                urgency=form.urgencia.data,
                 location_id=form.ubicacion.data,
                 requester_ids=requester_ids,
             )
@@ -151,6 +160,9 @@ def new_ticket():
         "tickets/new.html",
         form=form,
         kinds=KIND_CHOICES,
+        impacts=tuple(IMPACT_LABELS.items()),
+        urgencies=tuple(URGENCY_LABELS.items()),
+        priority_matrix=matrix_for_script(),
         task=task,
         guides=guides,
         choose_requesters=choose_requesters,

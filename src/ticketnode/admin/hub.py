@@ -64,6 +64,12 @@ HUB_SECTIONS = (
                 endpoint="catalogs.priorities_list",
             ),
             HubCard(
+                title="Prioridad sugerida",
+                description="Qué prioridad proponer según impacto y urgencia.",
+                icon="grid-3x3",
+                endpoint="catalogs.priority_matrix",
+            ),
+            HubCard(
                 title="Ubicaciones",
                 description="Sedes, oficinas y áreas.",
                 icon="geo-alt",

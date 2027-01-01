@@ -148,6 +148,10 @@ def _modified(old, new, entry):
     if "tipo" in new:
         lines.append(f"Tipo: {_shown(old.get('tipo'))} → {_shown(new['tipo'])}")
 
+    for key, label in (("impacto", "Impacto"), ("urgencia", "Urgencia")):
+        if key in new:
+            lines.append(f"{label}: {_shown(old.get(key))} → {_shown(new[key])}")
+
     if "descripcion" in new:
         # El texto completo no se repite en el historial.
         lines.append("Descripción modificada.")
