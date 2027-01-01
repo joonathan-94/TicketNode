@@ -96,6 +96,7 @@ from .tarea_recurrente import TareaRecurrente as TareaRecurrente
 from .tarea_recurrente import TareaRecurrenteEtiqueta as TareaRecurrenteEtiqueta
 from .tarea_recurrente import TareaRecurrenteResponsable as TareaRecurrenteResponsable
 from .ticket import Ticket as Ticket
+from .ticket import TicketKind as TicketKind
 from .ticket_history import HistoryVisibility as HistoryVisibility
 from .ticket_history import TicketEvent as TicketEvent
 from .ticket_history import TicketHistory as TicketHistory

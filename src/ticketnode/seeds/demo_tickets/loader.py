@@ -16,6 +16,7 @@ from ...models import (
     Ticket,
     TicketEvent,
     TicketHistory,
+    TicketKind,
 )
 from ...sla.rebuild import rebuild_ticket_periods
 from ...sla.work_calendar import resolve_work_calendar
@@ -200,6 +201,15 @@ def planned_times(
 
 # --- Crear ----------------------------------------------------------------
 
+# Así empiezan los títulos de la demostración que piden algo y no informan una falla.
+_REQUEST_STARTS = ("solicit", "necesito", "quiero", "crear", "falta", "instal", "migrar", "mantención")
+
+
+def _demo_kind(title: str) -> TicketKind:
+    requested = title.lower().startswith(_REQUEST_STARTS)
+
+    return TicketKind.REQUERIMIENTO if requested else TicketKind.INCIDENTE
+
 
 def create_demo_ticket(
     demo: DemoTicket, catalogs: Catalogs, times: list[datetime]
@@ -228,6 +238,7 @@ def create_demo_ticket(
         priority_id=catalogs.priorities[demo.prioridad].id,
         location_id=None if location is None else location.id,
         requester_ids=[requester.id for requester in requesters],
+        kind=_demo_kind(demo.titulo),
     )
 
     steps: list[tuple[int, list[int]]] = []

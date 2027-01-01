@@ -19,10 +19,11 @@ from ..configuration import value_of
 from ..dashboard.requester import local_today
 from ..exports import Export, ExportFormat, about_export, download
 from ..models.activo import ASSET_TYPE_LABELS
+from ..models.ticket import KIND_CHOICES, TicketKind
 from ..projects.access import leads_only
 from ..projects.export import HEALTH_MARKS
 from ..projects.queries import list_groups
-from ..query_params import choice_arg
+from ..query_params import choice_arg, value_arg
 from ..security import (
     STAFF_ROLES,
     can_view_every_technician_report,
@@ -96,11 +97,13 @@ class _ReportRequest:
             "tecnico": filters.technician_id,
             "categoria": filters.category_id,
             "prioridad": filters.priority_id,
+            "tipo": filters.kind,
         }
 
     def active_filters(self) -> list[tuple[str, dict]]:
         """Cada filtro aplicado, con los parámetros de la pantalla sin él (para quitarlo)."""
-        keys = {"Grupo": "grupo", "Técnico": "tecnico", "Categoría": "categoria", "Prioridad": "prioridad"}
+        keys = {"Grupo": "grupo", "Técnico": "tecnico", "Categoría": "categoria", "Prioridad": "prioridad",
+                "Tipo": "tipo"}
 
         return [
             (f"{label}: {name}", {**self.params, keys[label]: None})
@@ -124,6 +127,9 @@ class _ReportRequest:
                     names[label] = (
                         f"{item.nombre} {item.apellido}" if label == "Técnico" else item.nombre
                     )
+
+        if filters.kind:
+            names["Tipo"] = TicketKind(filters.kind).label
 
         return names
 
@@ -152,6 +158,7 @@ def _read_report() -> _ReportRequest:
             technician_id=choice_arg("tecnico", options["technicians"]),
             category_id=choice_arg("categoria", options["categories"]),
             priority_id=choice_arg("prioridad", options["priorities"]),
+            kind=value_arg("tipo", dict(KIND_CHOICES)),
         ),
     )
 
@@ -227,6 +234,8 @@ def reports_page():
         state_bars=bars(report.by_state),
         category_bars=bars(report.by_category),
         priority_bars=bars(report.by_priority),
+        kind_bars=bars(report.by_kind),
+        kinds=KIND_CHOICES,
         group_bars=bars(report.by_group),
         location_bars=bars(report.by_location),
         age_bars=bars(trends.ages),

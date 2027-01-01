@@ -980,6 +980,7 @@ usuario_modificacion_id
 | `descripcion` | TEXT | No | Descripción principal. |
 | `vector_busqueda` | TSVECTOR | No | Generada: título, descripción y resolución, para buscar (`v2.4.0`, RN-271). Sin índice. |
 | `creado_por_usuario_id` | BIGINT | No | FK a `usuarios`; creador original permanente. |
+| `tipo` | VARCHAR(20) | No | `INCIDENTE` (por defecto) o `REQUERIMIENTO`, con `CHECK` (`v2.8.0`, RN-297). |
 | `categoria_id` | BIGINT | No | FK a `categorias`. |
 | `impacto_id` | BIGINT | Sí | FK a `impactos`. |
 | `urgencia_id` | BIGINT | Sí | FK a `urgencias`. |
@@ -2130,7 +2131,7 @@ Una corrección posterior se representa mediante un nuevo evento compensatorio; 
 
 **Qué dice cada evento (`v0.4.0`, entrega 12).** Un evento nuevo obliga a decidir tres cosas, y un test comprueba que no falte ninguna: su nombre (`TICKET_EVENT_LABELS`), quién lo ve (`DEFAULT_EVENT_VISIBILITY`) y qué cuenta su línea del historial. Esto último vive en `tickets/history.py`, donde cada evento tiene una función pequeña registrada con `@describes(...)` en lugar de una cadena de condiciones que crecía con cada fase. Esas líneas nunca incluyen un motivo: quién puede ver un motivo lo decide la ruta del detalle (RN-155).
 
-**Contenido de los eventos de edición (`v0.3.0`, RN-155).** `TICKET_MODIFICADO` guarda en `valor_anterior` y `valor_nuevo` solo las claves que cambiaron entre `titulo`, `descripcion` y `ubicacion` (esta última con el nombre de la ubicación, o `null`). `CATEGORIA_CAMBIADA` guarda `{"categoria_id", "nombre"}` en ambos valores. `PRIORIDAD_CAMBIADA` guarda `{"prioridad_id", "codigo", "nombre"}` y el motivo en `contexto` como `{"motivo": "..."}`. Se guardan los nombres de ese momento para que el historial siga siendo legible aunque después se renombre el elemento.
+**Contenido de los eventos de edición (`v0.3.0`, RN-155).** `TICKET_MODIFICADO` guarda en `valor_anterior` y `valor_nuevo` solo las claves que cambiaron entre `titulo`, `descripcion`, `tipo` (desde `v2.8.0`, con su nombre) y `ubicacion` (esta última con el nombre de la ubicación, o `null`). `CATEGORIA_CAMBIADA` guarda `{"categoria_id", "nombre"}` en ambos valores. `PRIORIDAD_CAMBIADA` guarda `{"prioridad_id", "codigo", "nombre"}` y el motivo en `contexto` como `{"motivo": "..."}`. Se guardan los nombres de ese momento para que el historial siga siendo legible aunque después se renombre el elemento.
 
 ---
 

@@ -16,7 +16,8 @@ from ...catalogs.service import (
 )
 from ...configuration import value_of
 from ...exports import Export, about_export, download
-from ...query_params import choice_arg, date_arg, int_arg, page_arg
+from ...models.ticket import KIND_CHOICES, TicketKind
+from ...query_params import choice_arg, date_arg, int_arg, page_arg, value_arg
 from ...security import (
     STAFF_ROLES,
     can_manage_assignments,
@@ -117,6 +118,7 @@ def list_tickets_page():
         more_filters_open=any(
             value is not None
             for value in (
+                filters.kind,
                 filters.category_id,
                 filters.location_id,
                 filters.created_from,
@@ -134,6 +136,7 @@ def list_tickets_page():
         ),
         saved_views=saved,
         saved_view_urls={view.id: saved_view_url(view) for view in saved.views} if saved else {},
+        kinds=KIND_CHOICES,
         states=options["states"],
         priorities=options["priorities"],
         categories=options["categories"],
@@ -256,6 +259,7 @@ def _listing_facts(listing: _ListingRequest) -> list[tuple[str, str]]:
     )
     facts = [("Tickets", {TAB_OPEN: "Abiertos", TAB_CLOSED: "Cerrados"}.get(listing.tab, "Todos"))]
     facts += [("Búsqueda", filters.query_text)] if filters.query_text else []
+    facts += [("Tipo", TicketKind(filters.kind).label)] if filters.kind else []
 
     def name(key, item) -> str:
         if key == "technicians":
@@ -311,6 +315,7 @@ def read_listing_filters(
         query_text=request.args.get("q", "").strip()[:MAX_SEARCH_LENGTH],
         state_id=choice_arg("estado", states),
         priority_id=choice_arg("prioridad", priorities),
+        kind=value_arg("tipo", dict(KIND_CHOICES)),
         category_id=choice_arg("categoria", categories),
         location_id=choice_arg("ubicacion", locations),
         created_from=date_arg("desde"),

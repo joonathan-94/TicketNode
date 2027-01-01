@@ -38,7 +38,7 @@ from .time_entries import minutes_by_ticket
 
 CHUNK = 500
 
-_COMMON_HEADERS = ("Número", "Título", "Estado", "Prioridad", "Categoría", "Ubicación")
+_COMMON_HEADERS = ("Número", "Título", "Estado", "Prioridad", "Categoría", "Ubicación", "Tipo")
 _STAFF_HEADERS = ("Solicitantes", "Técnicos", "Grupo")
 _DATE_HEADERS = ("Creado", "Actualizado", "Resuelto", "Cerrado", "Motivo de cierre")
 # Lo que sirve para analizar, ya calculado: con las fechas solas habría que hacerlo a mano.
@@ -197,6 +197,7 @@ def _row(ticket: Ticket, staff: bool, show_sla: bool, slas: dict) -> list:
         ticket.prioridad.nombre,
         ticket.categoria.nombre,
         ticket.ubicacion.nombre if ticket.ubicacion else None,
+        ticket.tipo_nombre,
     ]
 
     if staff:

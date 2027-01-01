@@ -209,6 +209,7 @@ def ticket_tables(report: Report, trends: Trends) -> list[Table]:
         _breakdown("Por estado", "Estado", report.by_state),
         _breakdown("Por categoría", "Categoría", report.by_category),
         _breakdown("Por prioridad", "Prioridad", report.by_priority),
+        _breakdown("Por tipo", "Tipo", report.by_kind),
         _breakdown("Por grupo", "Grupo", report.by_group),
         _breakdown("Por ubicación", "Ubicación", report.by_location),
         Table(

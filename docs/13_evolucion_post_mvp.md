@@ -48,7 +48,7 @@ Las **olas** agrupan las ideas por tema y por dependencias. La **hoja de ruta**,
 | --- | --- | --- | --- |
 | 1 | Autoservicio y base de conocimiento | EVO-03, EVO-04 y EVO-06 (EVO-01 ya está en el MVP, `v0.9.0`; EVO-02 y EVO-05 se descartaron el 2026-12-05) | Base de conocimiento (`v0.7.0`) |
 | 2 | Automatización operativa y productividad | EVO-07 a EVO-11, EVO-33 a EVO-47 y EVO-49 (EVO-08 se adelanta a la ola 5) | Grupos y asignación (`v0.4.0`), scheduler y calendario laboral (`v0.5.0`), carga de trabajo (`v0.6.0`), configuración (`v0.7.0`), reportes y respaldos (`v0.8.0`) |
-| 3 | Flujos ITSM sobre el mismo flujo de tickets | EVO-12 a EVO-14 (el incidente masivo de EVO-13 es opcional; a evaluar: EVO-15 y EVO-16) | Relaciones entre tickets (`v0.4.0`), notificaciones (`v0.5.0`), búsqueda de texto (EVO-40) |
+| 3 | Flujos ITSM sobre el mismo flujo de tickets | EVO-12 a EVO-14 (con el incidente masivo de EVO-13; a evaluar: EVO-15 y EVO-16) | Relaciones entre tickets (`v0.4.0`), notificaciones (`v0.5.0`), búsqueda de texto (EVO-40) |
 | 4 | Activos tecnológicos (CMDB local mínima) | EVO-17 a EVO-19 y EVO-48 (a evaluar: EVO-20 y EVO-21) | Usuarios, ubicaciones, exportación (`v0.8.0`), notificaciones (`v0.5.0`) |
 | 5 | Gestión de proyectos y tareas (módulo de primer nivel, solo para el personal) | EVO-22 a EVO-29 y EVO-50 a EVO-57, con EVO-08 y EVO-10 (a evaluar: EVO-30) | Grupos, comentarios y adjuntos (`v0.4.0`), calendario laboral, notificaciones y scheduler (`v0.5.0`), carga de trabajo (`v0.6.0`), configuración (`v0.7.0`), exportación (`v0.8.0`) y los activos de la ola 4 |
 
@@ -66,7 +66,7 @@ Las **olas** agrupan las ideas por tema y por dependencias. La **hoja de ruta**,
 | 5 | `v2.5.0` | Base de conocimiento | EVO-04, EVO-03 y EVO-06 | 4 |
 | 6 | `v2.6.0` | Operación y colaboración | EVO-44, el aviso de la primera respuesta vencida (RF-082), EVO-34, EVO-35, EVO-47, EVO-45, EVO-46 y EVO-37 | 8 |
 | 7 | `v2.7.0` | Automatización de tickets | EVO-07, EVO-09 y, solo si hay guardias reales, EVO-11 | 4 o 5 |
-| 8 | `v2.8.0` | ITSM | EVO-12, EVO-13 (el incidente masivo, opcional) y EVO-14 (paso 1) | 4 o 5 |
+| 8 | `v2.8.0` | ITSM | EVO-12, EVO-13 (con el incidente masivo) y EVO-14 (paso 1) | 5 |
 
 La última entrega de cada versión es su cierre: revisión total, documentación, capturas y etiqueta. El detalle de las entregas de los proyectos está en la sección 8 y el del tema oscuro, en `12_roadmap.md` (sección 32).
 
@@ -445,6 +445,8 @@ Todos los tipos comparten los seis estados estructurales (P2).
 
 **Reglas.** No crea estados nuevos. Los tickets existentes pasan a un tipo por defecto. El catálogo de tipos es controlado, no creado por usuarios.
 
+**Estado.** Hecho en `v2.8.0`, entrega 1 (`06_reglas_de_negocio.md`, RN-297).
+
 **Esfuerzo:** bajo a medio. Es el cimiento de EVO-13 y EVO-14.
 
 ### EVO-13 — Incidentes e incidente masivo
@@ -460,7 +462,7 @@ Todos los tipos comparten los seis estados estructurales (P2).
 
 **Dependencias.** EVO-12, relaciones entre tickets (`v0.4.0`), notificaciones (`v0.5.0`), búsqueda de EVO-01. **Esfuerzo:** medio a alto.
 
-**Dos partes (2026-12-05).** La prioridad sugerida está comprometida. El **incidente masivo es opcional**: se decide al llegar a `v2.8.0` y nada depende de él.
+**Dos partes (2026-12-05).** La prioridad sugerida está comprometida. El **incidente masivo** era opcional; **se aprobó el 2026-12-31**, con su propia entrega en `v2.8.0`.
 
 ### EVO-14 — Catálogo de requerimientos de servicio
 

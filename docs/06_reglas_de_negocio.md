@@ -2978,6 +2978,13 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * Los gestiona quien puede cambiar los técnicos del grupo. No afectan a proyectos, activos ni a la asignación manual, no reasignan al cambiar el turno y no cambian el SLA, que sigue el calendario laboral.
 * Los reportes lo muestran bajo cada técnico, por apellido y sin ranking; un Técnico solo ve el suyo. La exportación del listado incluye los minutos de cada ticket.
 
+## RN-297 — Incidente o requerimiento (`v2.8.0`)
+
+* Todo ticket es un incidente (algo dejó de funcionar) o un requerimiento (se pide algo nuevo). Son dos valores fijos, no un catálogo.
+* Lo elige quien crea el ticket; si no elige, es un incidente. Lo puede corregir quien edita el ticket, y el cambio queda en el historial.
+* Los tickets anteriores quedaron como incidentes. Los que crea un ticket programado son requerimientos.
+* Se filtra en el listado, en las vistas guardadas, en los reportes y en las exportaciones. No cambia los estados, el SLA ni quién atiende.
+
 ---
 
 # 24. Auditoría administrativa

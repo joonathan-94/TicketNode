@@ -22,7 +22,7 @@ from ...catalogs.service import list_locations, list_priorities
 from ...cleaning import MAX_REASON_LENGTH
 from ...configuration import value_of
 from ...extensions import db
-from ...models.ticket import MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH
+from ...models.ticket import KIND_CHOICES, MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH
 from ...responses import json_error
 from ...security import (
     can_change_priority,
@@ -116,6 +116,7 @@ def edit_ticket(public_id: str):
                 description=form.descripcion.data,
                 category_id=form.categoria.data,
                 location_id=form.ubicacion.data,
+                kind=form.tipo.data,
             )
             # Terminó de editar: otra persona ya puede hacerlo.
             release_edit_lock(ticket, current_actor())
@@ -145,6 +146,7 @@ def edit_ticket(public_id: str):
 
     return render_template(
         "tickets/edit.html",
+        kinds=KIND_CHOICES,
         ticket=ticket,
         form=form,
         max_title=MAX_TITLE_LENGTH,
@@ -382,6 +384,7 @@ def release_ticket_lock(public_id: str):
 def _edit_initial_values(ticket) -> dict:
     """Valores con los que arranca el formulario de edición."""
     return {
+        "tipo": ticket.tipo,
         "titulo": ticket.titulo,
         "descripcion": ticket.descripcion,
         "categoria": ticket.categoria_id,

@@ -55,6 +55,8 @@ Para probar los distintos roles sin crear usuarios a mano, carga el equipo de de
 
 ---
 
+Cada ticket es un **incidente** (algo dejó de funcionar, lo habitual) o un **requerimiento** (se pide algo nuevo). Se elige al crearlo, el equipo puede corregirlo al editar y se filtra en el listado («Más filtros») y en los reportes.
+
 ## El dashboard del Solicitante
 
 Al iniciar sesión como **Solicitante** se abre un resumen de tus solicitudes:

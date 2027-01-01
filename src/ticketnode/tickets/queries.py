@@ -95,6 +95,7 @@ class TicketFilters:
     query_text: str = ""
     state_id: int | None = None
     priority_id: int | None = None
+    kind: str | None = None
     category_id: int | None = None
     location_id: int | None = None
     created_from: date | None = None
@@ -343,6 +344,9 @@ def listing_conditions(user, filters: TicketFilters, now=None) -> list:
     if filters.priority_id is not None:
         conditions.append(Ticket.prioridad_id == filters.priority_id)
 
+    if filters.kind is not None:
+        conditions.append(Ticket.tipo == filters.kind)
+
     if filters.category_id is not None:
         conditions.append(Ticket.categoria_id == filters.category_id)
 
@@ -397,6 +401,7 @@ def listing_params(filters: TicketFilters) -> dict:
         "q": filters.query_text or None,
         "estado": filters.state_id,
         "prioridad": filters.priority_id,
+        "tipo": filters.kind,
         "categoria": filters.category_id,
         "ubicacion": filters.location_id,
         "desde": _iso(filters.created_from),

@@ -11,7 +11,7 @@ from ...attached_files import discard_files
 from ...catalogs.service import list_locations, list_priorities
 from ...configuration import value_of
 from ...extensions import db
-from ...models.ticket import MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH
+from ...models.ticket import KIND_CHOICES, MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH
 from ...projects.access import require_module_on
 from ...projects.base import ProjectRuleError
 from ...query_params import int_arg
@@ -111,6 +111,7 @@ def new_ticket():
                 description=form.descripcion.data,
                 category_id=form.categoria.data,
                 priority_id=form.prioridad.data,
+                kind=form.tipo.data,
                 location_id=form.ubicacion.data,
                 requester_ids=requester_ids,
             )
@@ -149,6 +150,7 @@ def new_ticket():
     return render_template(
         "tickets/new.html",
         form=form,
+        kinds=KIND_CHOICES,
         task=task,
         guides=guides,
         choose_requesters=choose_requesters,

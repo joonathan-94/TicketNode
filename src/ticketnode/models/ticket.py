@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from enum import StrEnum
 
 from sqlalchemy import (
     BigInteger,
@@ -38,6 +39,20 @@ MAX_TITLE_LENGTH = 200
 MAX_DESCRIPTION_LENGTH = 2000
 
 
+class TicketKind(StrEnum):
+    """Qué pide el ticket (docs/06, RN-297). Son dos y fijos: no es un catálogo."""
+
+    INCIDENTE = "INCIDENTE"
+    REQUERIMIENTO = "REQUERIMIENTO"
+
+    @property
+    def label(self) -> str:
+        return self.value.capitalize()
+
+
+KIND_CHOICES = tuple((kind.value, kind.label) for kind in TicketKind)
+
+
 class Ticket(db.Model):
     """Entidad central del dominio (docs/09, sección 13).
 
@@ -56,6 +71,10 @@ class Ticket(db.Model):
             "fecha_ocurrencia",
             unique=True,
             postgresql_where=text("recurrente_id IS NOT NULL"),
+        ),
+        CheckConstraint(
+            "tipo IN ('INCIDENTE', 'REQUERIMIENTO')",
+            name="ck_tickets_tipo",
         ),
         CheckConstraint(
             "version >= 1",
@@ -111,6 +130,13 @@ class Ticket(db.Model):
         BigInteger,
         ForeignKey("usuarios.id", ondelete="RESTRICT"),
         nullable=False,
+    )
+
+    tipo: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default=TicketKind.INCIDENTE.value,
+        server_default=TicketKind.INCIDENTE.value,
     )
 
     categoria_id: Mapped[int] = mapped_column(
@@ -248,6 +274,10 @@ class Ticket(db.Model):
     def fecha_actualizacion(self) -> datetime:
         """Última modificación; la fecha de creación si nunca se modificó."""
         return self.fecha_modificacion or self.fecha_creacion
+
+    @property
+    def tipo_nombre(self) -> str:
+        return TicketKind(self.tipo).label
 
     creado_por = relationship("User", foreign_keys=[creado_por_usuario_id])
     categoria = relationship("Categoria")

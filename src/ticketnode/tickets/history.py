@@ -145,6 +145,9 @@ def _modified(old, new, entry):
     if "titulo" in new:
         lines.append(f"Título: {_shown(old.get('titulo'))} → {_shown(new['titulo'])}")
 
+    if "tipo" in new:
+        lines.append(f"Tipo: {_shown(old.get('tipo'))} → {_shown(new['tipo'])}")
+
     if "descripcion" in new:
         # El texto completo no se repite en el historial.
         lines.append("Descripción modificada.")
