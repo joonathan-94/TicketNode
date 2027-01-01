@@ -7,7 +7,7 @@ tareas de esta fase son consultas a la base de datos que se pueden repetir sin r
 o en un bucle simple que se deja en un proceso aparte, con el mismo código que la
 aplicación web y la misma base de datos.
 
-Hay doce tareas:
+Hay trece tareas:
 
 - **Avisos de SLA** (`run_sla_notices`): cuando un período de SLA en marcha alcanza su
   umbral de aviso o vence, avisa **una sola vez** a quien corresponde
@@ -16,6 +16,8 @@ Hay doce tareas:
   período (`fecha_aviso_umbral_enviado` y `fecha_aviso_vencimiento_enviado`).
 - **Primera respuesta vencida** (`run_response_notices`, RN-286): avisa una sola vez de un
   ticket sin respuesta cuyo plazo pasó, y lo deja en el historial (`RESPUESTA_VENCIDA`).
+- **Recordatorios de reglas** (`run_ticket_reminders`, RN-294): los tickets que llevan demasiado
+  en un estado (`ticket_rules/timed.py`).
 - **Tickets programados** (`run_recurring_tickets`, RN-290): crea los que tocan hoy, cada uno
   en su transacción.
 - **Carga alta** (`run_overload_notices`, RN-287): avisa a quien acaba de llegar al umbral de
@@ -95,6 +97,7 @@ from .system.heartbeat import record_heartbeat
 from .tasks import automation
 from .tasks.due import claim_due_soon, claim_overdue
 from .tasks.recurring import create_due, due_recurring
+from .ticket_rules.timed import due_reminders, send_reminder
 from .tickets.lifecycle import close_automatically
 from .tickets.service import record_ticket_event
 from .tickets.storage import remove_stale_temp_files
@@ -126,6 +129,8 @@ class SchedulerResult:
     # Personas avisadas por su carga alta.
     overloaded: int = 0
     failures: int = 0
+    # Recordatorios enviados por las reglas de tickets.
+    reminders: int = 0
     # Activos avisados por su vida útil o su garantía.
     assets: int = 0
     # Tareas avisadas porque vencen o vencieron.
@@ -351,6 +356,29 @@ def run_response_notices(now: datetime | None = None) -> tuple[int, int]:
             db.session.rollback()
             failures += 1
             logger.exception("No se pudo avisar de la primera respuesta del período %s.", period_id)
+            continue
+
+        sent += done
+
+    return sent, failures
+
+
+# --- Recordatorios de las reglas ----------------------------------------------
+
+
+def run_ticket_reminders(now: datetime | None = None) -> tuple[int, int]:
+    """Envía los recordatorios que piden las reglas. Devuelve cuántos y cuántos fallaron."""
+    now = now or current_time()
+    sent = failures = 0
+
+    for rule_id, ticket_id in due_reminders(now):
+        try:
+            done = send_reminder(rule_id, ticket_id, now)
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            failures += 1
+            logger.exception("No se pudo recordar el ticket %s (regla %s).", ticket_id, rule_id)
             continue
 
         sent += done
@@ -638,6 +666,7 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
     now = now or current_time()
     notices, notice_failures = run_sla_notices(now)
     responses, response_failures = run_response_notices(now)
+    reminders, reminder_failures = run_ticket_reminders(now)
     # Antes de los avisos: un ticket nuevo ya cuenta en la carga.
     scheduled_tickets, ticket_failures = run_recurring_tickets(now)
     overloaded, overload_failures = run_overload_notices(now)
@@ -656,12 +685,14 @@ def run_once(now: datetime | None = None) -> SchedulerResult:
         breaches=notices.breaches,
         closed=closed,
         responses=responses,
+        reminders=reminders,
         overloaded=overloaded,
         scheduled_tickets=scheduled_tickets,
         failures=sum(
             (
                 notice_failures,
                 response_failures,
+                reminder_failures,
                 overload_failures,
                 ticket_failures,
                 close_failures,

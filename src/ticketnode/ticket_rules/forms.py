@@ -8,6 +8,10 @@ class TicketRuleForm(FlaskForm):
     """Sin validadores propios: las reglas están en el servicio."""
 
     nombre = StringField("Nombre")
+    estado_id = ChoiceTextField("Estado")
+    horas = ChoiceTextField("Horas laborales")
+    avisar_solicitantes = BooleanField("Avisar a los solicitantes")
+    avisar_tecnicos = BooleanField("Avisar a los técnicos")
     orden = ChoiceTextField("Orden")
     categoria_id = ChoiceTextField("Categoría")
     prioridad_id = ChoiceTextField("Prioridad")

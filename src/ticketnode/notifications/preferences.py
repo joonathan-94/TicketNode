@@ -150,6 +150,10 @@ RULES: tuple[NotificationRule, ...] = (
     ),
     NotificationRule(E.AVISO_DE_REGLA, P, "Una regla de un proyecto pide avisarle."),
     NotificationRule(E.TICKET_POR_REGLA, V, "Entra un ticket que una regla avisa."),
+    *(
+        NotificationRule(E.TICKET_RECORDATORIO, audience, "Una regla recuerda un ticket detenido.")
+        for audience in (S, T, V)
+    ),
     NotificationRule(E.CARGA_ALTA, T, "Llega a «carga alta» de tickets."),
     NotificationRule(E.CARGA_ALTA, V, "Alguien de su grupo llega a «carga alta»."),
     NotificationRule(E.RESPALDO_FALLIDO, A, "El respaldo automático no se pudo crear."),

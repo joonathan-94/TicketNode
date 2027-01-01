@@ -24,8 +24,13 @@
         <div class="card-body">
             <h2 class="h6">Qué habría cumplido</h2>
             <p class="small text-secondary">
-                {{ total }} {{ 'ticket en trabajo cumple' if total == 1 else 'tickets en trabajo cumplen' }} sus condiciones.
-                No se les cambia nada: la regla actúa sobre los que entren desde que está encendida.
+                {% if rule.estado %}
+                    {{ total }} {{ 'ticket ya pasó' if total == 1 else 'tickets ya pasaron' }} el plazo y {{ pending }} todavía no.
+                    De los que ya lo habían pasado al encenderla no se avisa.
+                {% else %}
+                    {{ total }} {{ 'ticket en trabajo cumple' if total == 1 else 'tickets en trabajo cumplen' }} sus condiciones.
+                    No se les cambia nada: la regla actúa sobre los que entren desde que está encendida.
+                {% endif %}
             </p>
             <ul class="list-unstyled mb-0">
                 {% for ticket in tickets %}

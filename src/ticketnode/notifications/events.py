@@ -315,6 +315,28 @@ def notify_ticket_rule(ticket: Ticket, rule: str) -> None:
     )
 
 
+def notify_rule_reminder(ticket: Ticket, rule) -> None:
+    """El recordatorio de una regla por tiempo (RN-294). Al Solicitante no se le nombra la
+    regla, que es del personal."""
+    stayed = f"El ticket {_label(ticket)} sigue en «{ticket.estado.nombre_visible}»"
+    staff = f"{stayed} pasadas {rule.horas} horas laborales. La regla «{rule.nombre}»."
+
+    for wanted, audience, people, message in (
+        (rule.avisar_solicitantes, Audience.SOLICITANTES, _requesters(ticket), f"{stayed}."),
+        (rule.avisar_tecnicos, Audience.TECNICOS, _followers(ticket), staff),
+        (rule.avisar_supervisores, Audience.SUPERVISORES, _supervisors_of(ticket), staff),
+    ):
+        if wanted:
+            _send(
+                audience,
+                E.TICKET_RECORDATORIO,
+                people,
+                title="Recordatorio de un ticket",
+                message=message,
+                ticket=ticket,
+            )
+
+
 def notify_sla_warning(ticket: Ticket) -> None:
     """Avisa de que el ticket está próximo a vencer su SLA (RN-91): a los técnicos
     asignados y, si no tiene ninguno, a los Supervisores responsables del grupo (o a

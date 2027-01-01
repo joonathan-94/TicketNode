@@ -2,7 +2,7 @@
 {% from "_ui_macros.html" import breadcrumb, page_header %}
 {% from "_form_macros.html" import field_errors, select_field, text_field %}
 
-{% set heading = "Editar regla" if rule else "Nueva regla" %}
+{% set heading = "Editar regla" if rule else ("Nueva regla por tiempo" if timed else "Nueva regla al crear") %}
 {% block title %}{{ heading }}{% endblock %}
 
 {% block content %}
@@ -10,7 +10,7 @@
 
     {{ page_header(heading, None if rule else "Nace apagada: antes de encenderla verás qué habría cumplido.") }}
 
-    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+    <form class="card form-card" method="post" action="{{ request.full_path if request.args else request.path }}" novalidate>
         <div class="card-body">
             {{ form.csrf_token }}
 
@@ -22,15 +22,37 @@
                 {{ field_errors(form.orden) }}
             </div>
 
-            <h2 class="h6 border-top pt-3 mb-1">Cuando entra un ticket con</h2>
-            <p class="small text-secondary">Lo que dejes vacío no cuenta.</p>
+            {% if timed %}
+                <h2 class="h6 border-top pt-3 mb-3">Cuando un ticket lleva</h2>
+                <div class="mb-3">
+                    <label class="form-label" for="horas">Horas laborales</label>
+                    <input class="form-control{% if form.horas.errors %} is-invalid{% endif %}" id="horas" name="horas" type="number" inputmode="numeric" min="1" max="2000" value="{{ form.horas.data or '' }}" aria-describedby="horas-hint">
+                    <div class="form-text" id="horas-hint">Según el calendario laboral, desde que entró en el estado.</div>
+                    {{ field_errors(form.horas) }}
+                </div>
+                {{ select_field(form.estado_id, states, placeholder="Elige un estado", label="En el estado") }}
+                <p class="small text-secondary">Y además tiene (lo vacío no cuenta):</p>
+            {% else %}
+                <h2 class="h6 border-top pt-3 mb-1">Cuando entra un ticket con</h2>
+                <p class="small text-secondary">Lo que dejes vacío no cuenta.</p>
+            {% endif %}
             {{ select_field(form.categoria_id, categories, placeholder="Cualquier categoría") }}
             {{ select_field(form.prioridad_id, priorities, placeholder="Cualquier prioridad") }}
             {{ select_field(form.ubicacion_id, locations, placeholder="Cualquier ubicación") }}
 
             <h2 class="h6 border-top pt-3 mb-3">Entonces</h2>
-            {{ select_field(form.grupo_id, groups, placeholder="No asignar grupo") }}
-            {{ select_field(form.tecnico_id, technicians, placeholder="No asignar técnico") }}
+            {% if timed %}
+                {% for field in (form.avisar_solicitantes, form.avisar_tecnicos) %}
+                    <div class="form-check mb-2">
+                        <input class="form-check-input{% if field.errors %} is-invalid{% endif %}" type="checkbox" id="{{ field.name }}" name="{{ field.name }}" value="y" {% if field.data %}checked{% endif %}>
+                        <label class="form-check-label" for="{{ field.name }}">{{ field.label.text }}</label>
+                        {{ field_errors(field) }}
+                    </div>
+                {% endfor %}
+            {% else %}
+                {{ select_field(form.grupo_id, groups, placeholder="No asignar grupo") }}
+                {{ select_field(form.tecnico_id, technicians, placeholder="No asignar técnico") }}
+            {% endif %}
             <div class="form-check mb-3">
                 <input class="form-check-input" type="checkbox" id="avisar_supervisores" name="avisar_supervisores" value="y" {% if form.avisar_supervisores.data %}checked{% endif %}>
                 <label class="form-check-label" for="avisar_supervisores">Avisar a los supervisores del grupo</label>

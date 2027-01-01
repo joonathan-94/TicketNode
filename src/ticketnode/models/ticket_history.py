@@ -59,6 +59,7 @@ class TicketEvent(StrEnum):
     RELACION_ELIMINADA = "RELACION_ELIMINADA"
     SLA_VENCIDO = "SLA_VENCIDO"
     RESPUESTA_VENCIDA = "RESPUESTA_VENCIDA"
+    REGLA_APLICADA = "REGLA_APLICADA"
     ARTICULO_VINCULADO = "ARTICULO_VINCULADO"
     ARTICULO_DESVINCULADO = "ARTICULO_DESVINCULADO"
     ACTIVO_VINCULADO = "ACTIVO_VINCULADO"
@@ -155,6 +156,7 @@ DEFAULT_EVENT_VISIBILITY = {
     # ticket venció ni cuándo. Lo registra el planificador (RN-91 y RN-170).
     TicketEvent.SLA_VENCIDO: HistoryVisibility.INTERNO,
     TicketEvent.RESPUESTA_VENCIDA: HistoryVisibility.INTERNO,
+    TicketEvent.REGLA_APLICADA: HistoryVisibility.INTERNO,
 }
 
 
@@ -197,6 +199,7 @@ TICKET_EVENT_LABELS = {
     TicketEvent.ERROR_RECHAZADO: "Error rechazado por desarrollo",
     TicketEvent.SLA_VENCIDO: "SLA vencido",
     TicketEvent.RESPUESTA_VENCIDA: "Primera respuesta vencida",
+    TicketEvent.REGLA_APLICADA: "Recordatorio de una regla",
 }
 
 

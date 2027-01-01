@@ -3388,3 +3388,5 @@ De solo añadir: `ticket_id`, `usuario_id` (de quién es el tiempo), `registrado
 ## `reglas_ticket` (`v2.7.0`, RN-293)
 
 `nombre` (único entre las no quitadas), `orden` (1 a 999), las condiciones `categoria_id`, `prioridad_id` y `ubicacion_id`, las acciones `grupo_id`, `tecnico_id` y `avisar_supervisores` (al menos una), `encendida`, `activo` (quitada) y quién la creó y la cambió. Claves foráneas con `RESTRICT`. El historial del ticket la nombra con `contexto.regla_id`.
+
+Para las de tiempo (RN-294): `disparador` (`AL_CREAR` o `TIEMPO_EN_ESTADO`), `estado_id`, `horas`, `avisar_solicitantes`, `avisar_tecnicos` y `encendida_desde`. No hay tabla de ejecuciones: el evento `REGLA_APLICADA` del historial, posterior a la entrada en el estado, dice que ya se avisó.
