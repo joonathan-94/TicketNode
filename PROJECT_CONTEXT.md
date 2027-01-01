@@ -96,10 +96,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-feature/ticket-balancing
+feature/ticket-shifts
 ```
 
-La entrega 3 de `v2.7.0`: el reparto automático por grupo (RN-295). Las reglas al crear y por tiempo están en `main` (PR #163 y #164).
+La entrega 4 de `v2.7.0`: los turnos de soporte, opcionales (RN-296). Las reglas y el reparto automático están en `main` (PR #163 a #165).
 
 ## Identidad visual
 
@@ -592,7 +592,7 @@ No deben versionarse:
 
 La configuración utiliza variables de entorno cargadas mediante `python-dotenv`.
 
-Los 32 parámetros numéricos (sesión, autenticación, comentarios, reapertura, cierre automático, bloqueo de edición, planificador, carga de trabajo, adjuntos, duplicados, activos, proyectos, retención y respaldos) y los 10 interruptores (SLA, cierre automático, ubicación obligatoria, proyectos, las cinco políticas de retención y el respaldo automático) se definen una sola vez en `src/ticketnode/settings.py` (nombre, clave de la tabla `configuracion`, valor por defecto y rango) y `create_app` los valida todos al iniciar. Las variables de entorno son su valor inicial: rigen mientras el Administrador no elija otro valor en la tabla `configuracion` (`v0.7.0`, entrega 2), y el código siempre lee con `value_of` (ver «Configuración administrable» en `docs/14_historial_de_implementacion.md`, sección 5).
+Los 32 parámetros numéricos (sesión, autenticación, comentarios, reapertura, cierre automático, bloqueo de edición, planificador, carga de trabajo, adjuntos, duplicados, activos, proyectos, retención y respaldos) y los 11 interruptores (SLA, cierre automático, ubicación obligatoria, proyectos, turnos, las cinco políticas de retención y el respaldo automático) se definen una sola vez en `src/ticketnode/settings.py` (nombre, clave de la tabla `configuracion`, valor por defecto y rango) y `create_app` los valida todos al iniciar. Las variables de entorno son su valor inicial: rigen mientras el Administrador no elija otro valor en la tabla `configuracion` (`v0.7.0`, entrega 2), y el código siempre lee con `value_of` (ver «Configuración administrable» en `docs/14_historial_de_implementacion.md`, sección 5).
 
 Variables principales:
 
@@ -623,6 +623,7 @@ AUTO_CLOSE_ENABLED
 SLA_ENABLED
 LOCATION_REQUIRED
 PROJECTS_ENABLED
+SHIFTS_ENABLED
 RETENTION_NOTIFICATIONS_ENABLED
 RETENTION_NOTIFICATIONS_DAYS
 RETENTION_AUTH_EVENTS_ENABLED
@@ -684,6 +685,7 @@ AUTO_CLOSE_ENABLED=true
 SLA_ENABLED=true
 LOCATION_REQUIRED=false
 PROJECTS_ENABLED=true
+SHIFTS_ENABLED=false
 DUPLICATE_WINDOW_DAYS=30
 DUPLICATE_MIN_WORDS=2
 ASSET_REVIEW_TICKETS=3
@@ -741,7 +743,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente sesenta y ocho migraciones:
+Existen actualmente sesenta y nueve migraciones:
 
 ```text
 create_roles_table
@@ -812,6 +814,7 @@ create_time_entries
 create_ticket_rules
 add_time_ticket_rules
 add_group_balancing
+create_shifts
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -1278,6 +1281,12 @@ GET, POST  /admin/rules/<id>/remove
 GET        /groups
 GET, POST  /groups/new
 GET        /groups/<id>
+GET        /groups/<id>/shifts
+GET, POST  /groups/<id>/shifts/new
+GET, POST  /groups/<id>/shifts/<id>/edit
+GET, POST  /groups/<id>/shifts/<id>/remove
+POST       /groups/<id>/shifts/<id>/replacements/add
+POST       /groups/<id>/shifts/<id>/replacements/<id>/remove
 GET, POST  /groups/<id>/edit
 GET, POST  /groups/<id>/deactivate
 GET, POST  /groups/<id>/activate

@@ -257,6 +257,8 @@ Al llegar `v2.5.0` la ayuda cubre también los activos y los proyectos.
 
 **Dependencias.** EVO-08. **Esfuerzo:** medio.
 
+**Estado.** En `v2.7.0` se hicieron los turnos de cada grupo y su reparto, opcionales y apagados por defecto (RN-296). La capa de guardias en el calendario queda pendiente.
+
 ### EVO-33 — Excepciones manuales de SLA
 
 **Qué es.** Que el Supervisor y el Administrador pausen, reanuden o ajusten el SLA de un ticket concreto con un motivo obligatorio (RF-083, `sla_excepciones` en `09_modelo_de_datos.md`, sección 20.4). Se decidió al planificar `v0.8.0` dejarlo para después del MVP (`12_roadmap.md`, fase 8).

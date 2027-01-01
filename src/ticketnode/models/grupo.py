@@ -60,6 +60,11 @@ class Grupo(CatalogAuditMixin, db.Model):
         Boolean, nullable=False, default=False, server_default=false()
     )
 
+    # El reparto solo elige entre quienes están de turno (docs/06, RN-296).
+    reparto_por_turnos: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
+
     fecha_desactivacion: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,

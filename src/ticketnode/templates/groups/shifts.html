@@ -1,0 +1,103 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb, empty_state %}
+{% from "_form_macros.html" import select_field %}
+
+{% block title %}Turnos de {{ group.nombre }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([("Grupos", url_for('groups.list_groups_page')), (group.nombre, url_for('groups.detail', group_id=group.id)), ("Turnos", None)]) }}
+
+    {% call page_header("Turnos", group.nombre) %}
+        <a class="btn btn-primary" href="{{ url_for('groups.new_shift', group_id=group.id) }}">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+            Nuevo turno
+        </a>
+    {% endcall %}
+
+    {% if not group.reparto_automatico or not group.reparto_por_turnos %}
+        <div class="alert alert-info">
+            Estos turnos todavía no cambian el reparto: en «Editar» el grupo hay que marcar el reparto automático y «solo entre quienes están de turno».
+        </div>
+    {% endif %}
+
+    {% if shifts %}
+        {% for shift in shifts %}
+            <section class="card mb-3" aria-labelledby="turno-{{ shift.id }}">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <div>
+                            <h2 class="h6 mb-1" id="turno-{{ shift.id }}">{{ shift.nombre }}</h2>
+                            <div class="small text-secondary">
+                                {% for number in shift.dias %}{{ weekdays[number - 1] }}{{ ", " if not loop.last }}{% endfor %},
+                                de {{ shift.hora_inicio.strftime('%H:%M') }} a {{ shift.hora_fin.strftime('%H:%M') }}{% if shift.hora_fin <= shift.hora_inicio %} (del día siguiente){% endif %}.
+                                {% if shift.cubre_feriados %}También en feriados.{% endif %}
+                                {% if shift.rota_cada %}Rota cada {{ shift.rota_cada }} {{ 'semana' if shift.rota_cada == 1 else 'semanas' }}:{% else %}Trabajan:{% endif %}
+                                {% for each in shift.personas %}{{ each.usuario.nombre }} {{ each.usuario.apellido }}{{ ", " if not loop.last }}{% endfor %}.
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 align-items-start">
+                            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('groups.edit_shift', group_id=group.id, shift_id=shift.id) }}">Editar</a>
+                            <a class="btn btn-sm btn-outline-danger" href="{{ url_for('groups.delete_shift', group_id=group.id, shift_id=shift.id) }}" data-confirm-modal>Quitar</a>
+                        </div>
+                    </div>
+
+                    {% if replacements[shift.id] %}
+                        <ul class="list-unstyled small mt-2 mb-0">
+                            {% for each in replacements[shift.id] %}
+                                <li class="d-flex flex-wrap align-items-center gap-2">
+                                    <span>El {{ each.fecha.strftime('%d-%m-%Y') }}, {{ each.reemplazo.nombre }} {{ each.reemplazo.apellido }} cubre a {{ each.titular.nombre }} {{ each.titular.apellido }}.</span>
+                                    <form method="post" action="{{ url_for('groups.delete_shift_replacement', group_id=group.id, shift_id=shift.id, replacement_id=each.id) }}">
+                                        {{ form.csrf_token }}
+                                        <button class="btn btn-sm btn-link" type="submit">Quitar reemplazo</button>
+                                    </form>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    <details class="mt-2">
+                        <summary class="py-1">Añadir un reemplazo</summary>
+                        <form class="row g-2 align-items-end mt-1" method="post" action="{{ url_for('groups.add_shift_replacement', group_id=group.id, shift_id=shift.id) }}">
+                            {{ replacement_form.csrf_token }}
+                            <div class="col-sm-3">
+                                <label class="form-label" for="fecha-{{ shift.id }}">Día</label>
+                                <input class="form-control" type="date" id="fecha-{{ shift.id }}" name="fecha" required>
+                            </div>
+                            {% for name, label in (("titular_id", "En lugar de"), ("reemplazo_id", "Cubre")) %}
+                                <div class="col-sm-3">
+                                    <label class="form-label" for="{{ name }}-{{ shift.id }}">{{ label }}</label>
+                                    <select class="form-select" id="{{ name }}-{{ shift.id }}" name="{{ name }}" required>
+                                        <option value="">Elige</option>
+                                        {% for value, text in technicians %}<option value="{{ value }}">{{ text }}</option>{% endfor %}
+                                    </select>
+                                </div>
+                            {% endfor %}
+                            <div class="col-sm-3"><button class="btn btn-outline-primary" type="submit">Añadir</button></div>
+                        </form>
+                    </details>
+                </div>
+            </section>
+        {% endfor %}
+
+        <section class="card" aria-labelledby="proximos">
+            <div class="card-body">
+                <h2 class="h6" id="proximos">Próximos siete días</h2>
+                {% if slots %}
+                    <ul class="list-unstyled mb-0">
+                        {% for slot, people in slots %}
+                            <li>
+                                <span class="fw-semibold">{{ weekdays[slot.day.weekday()]|capitalize }} {{ slot.day.strftime('%d-%m') }}</span>
+                                · {{ slot.shift.nombre }}:
+                                {% for person, is_away in people %}{{ person.nombre }} {{ person.apellido }}{% if is_away %} <span class="badge badge-soft badge-soft-warning">Ausente</span>{% endif %}{{ ", " if not loop.last }}{% endfor %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="mb-0">Ningún turno funciona en los próximos siete días.</p>
+                {% endif %}
+            </div>
+        </section>
+    {% else %}
+        {{ empty_state("Este grupo no tiene turnos.", icon="clock-history", boxed=True) }}
+    {% endif %}
+{% endblock %}

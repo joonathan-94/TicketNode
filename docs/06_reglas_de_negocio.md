@@ -2968,6 +2968,14 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * Si no hay nadie disponible, el ticket queda sin técnico y se avisa a los Supervisores del grupo, sin decir quién falta ni por qué.
 * El autor es «Sistema». Cualquier persona autorizada puede reasignar después.
 * Los tickets que entran a la vez se reparten de uno en uno.
+
+## RN-296 — Turnos de soporte (`v2.7.0`)
+
+* Opcionales: apagados en una instalación nueva. Solo cambian algo si están encendidos en Configuración, el grupo tiene marcado «repartir solo entre quienes están de turno» (con el reparto automático, RN-295) y tiene algún turno con personas.
+* Un turno tiene días, hora de inicio y de fin en la zona del calendario laboral (si el fin no es posterior, termina al día siguiente), si cubre feriados y sus personas, fijas o en rotación cada 1 a 12 semanas.
+* Un reemplazo cambia a una persona por otra del grupo un día concreto, desde hoy en adelante.
+* De quienes están de turno se descarta a los ausentes e inactivos y se elige como en RN-295. Si no queda nadie, el ticket queda sin técnico y se avisa a los Supervisores.
+* Los gestiona quien puede cambiar los técnicos del grupo. No afectan a proyectos, activos ni a la asignación manual, no reasignan al cambiar el turno y no cambian el SLA, que sigue el calendario laboral.
 * Los reportes lo muestran bajo cada técnico, por apellido y sin ranking; un Técnico solo ve el suyo. La exportación del listado incluye los minutos de cada ticket.
 
 ---

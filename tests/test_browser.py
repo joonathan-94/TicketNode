@@ -2348,3 +2348,34 @@ def test_the_screens_of_a_group_that_shares_out_pass_the_checks(
 
     assert results == {name: {} for name in results}
     assert problems.errors == []
+
+
+@pytest.mark.parametrize("width", [1280, 390])
+def test_the_screens_of_the_shifts_pass_the_checks(
+    seeded, app, live_server, browser, make_user, monkeypatch, width
+):
+    monkeypatch.setitem(app.config, "SHIFTS_ENABLED", True)
+    page, problems = open_page(browser, live_server)
+    page.set_viewport_size({"width": width, "height": 900})
+    sign_in_as(page, "ADMINISTRADOR", make_user)
+    page.goto("/groups")
+    page.locator("main a[href^='/groups/']").filter(has_not_text="Nuevo").first.click()
+    results = {}
+    page.get_by_role("link", name="Turnos").click()
+    results["sin turnos"] = inspect(page)
+    page.get_by_role("link", name="Nuevo turno").click()
+    results["formulario"] = inspect(page)
+    page.locator("#nombre").fill(f"Tarde {width}")
+
+    for day in ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"):
+        page.get_by_label(day).check()
+
+    page.get_by_label("Desde las").fill("18:00")
+    page.get_by_label("Hasta las").fill("00:00")
+    page.locator("input[name='personas']").first.check()
+    page.get_by_role("button", name="Guardar").click()
+    page.get_by_text("Añadir un reemplazo").first.click()
+    results["lista"] = inspect(page)
+
+    assert results == {name: {} for name in results}
+    assert problems.errors == []

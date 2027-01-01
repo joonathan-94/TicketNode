@@ -99,6 +99,7 @@ class Config:
     AUTO_CLOSE_ENABLED = settings.AUTO_CLOSE_ENABLED.from_environment()
     LOCATION_REQUIRED = settings.LOCATION_REQUIRED.from_environment()
     PROJECTS_ENABLED = settings.PROJECTS_ENABLED.from_environment()
+    SHIFTS_ENABLED = settings.SHIFTS_ENABLED.from_environment()
     # Retención (también en `settings.py`): cada política, apagada salvo que se encienda, y
     # su plazo (días, o cuántos respaldos se conservan).
     RETENTION_NOTIFICATIONS_ENABLED = settings.RETENTION_NOTIFICATIONS_ENABLED.from_environment()

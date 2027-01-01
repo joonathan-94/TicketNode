@@ -394,6 +394,18 @@ TOPICS = (
         SUPERVISION,
     ),
     Topic(
+        "programados",
+        "Tickets programados",
+        "calendar-event",
+        "Los tickets que TicketNode crea solo cada cierto tiempo.",
+        ("recurring_tickets.",),
+        (
+            Tip("clock-history", "Los crea el planificador", "Tiene que estar en marcha; si la fecha no es laboral, crea el siguiente día."),
+            Tip("pause-circle", "Pausar no borra", "Los tickets ya creados se conservan."),
+        ),
+        SUPERVISION,
+    ),
+    Topic(
         "respuestas",
         "Respuestas predefinidas",
         "chat-square-text",
@@ -411,7 +423,7 @@ TOPICS = (
         "Administración",
         "gear",
         "Las personas, los catálogos y las reglas de TicketNode.",
-        ("admin.", "users.", "catalogs.", "sla."),
+        ("admin.", "users.", "catalogs.", "sla.", "ticket_rules."),
         (
             Tip("person-slash", "Nada se borra", "Una cuenta o una categoría se desactiva, y su historia se conserva."),
             Tip("arrow-counterclockwise", "Vuelve al valor inicial", "Lo que cambiaste dice «Valor propio» y se puede restablecer."),

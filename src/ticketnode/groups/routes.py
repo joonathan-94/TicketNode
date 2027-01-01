@@ -32,6 +32,7 @@ from .service import (
     remove_supervisor,
     update_group,
 )
+from .shifts import on_duty, shifts_enabled
 
 # El área de grupos es del Administrador y de los Supervisores; el resto de
 # roles recibe 403. Dentro del área, cada acción se vuelve a comprobar aquí,
@@ -78,6 +79,8 @@ def detail(group_id: int):
         "groups/detail.html",
         group=group,
         turn=turn,
+        duty=None if turn is None else on_duty(group.id, current_time()),
+        shifts=shifts_enabled(),
         crumbs=_crumbs(group),
         is_admin=is_admin,
         can_members=can_members,
@@ -118,6 +121,7 @@ def new_group():
                 nombre=form.nombre.data,
                 descripcion=form.descripcion.data,
                 reparto_automatico=form.reparto_automatico.data,
+                reparto_por_turnos=shifts_enabled() and form.reparto_por_turnos.data,
             )
             db.session.commit()
         except GroupRuleError as error:
@@ -132,6 +136,7 @@ def new_group():
         "groups/form.html",
         form=form,
         group=None,
+        shifts=shifts_enabled(),
         crumbs=_crumbs(last="Nuevo grupo"),
     )
 
@@ -152,6 +157,7 @@ def edit_group(group_id: int):
                 nombre=form.nombre.data,
                 descripcion=form.descripcion.data,
                 reparto_automatico=form.reparto_automatico.data,
+                reparto_por_turnos=form.reparto_por_turnos.data if shifts_enabled() else None,
             )
             db.session.commit()
         except GroupRuleError as error:
@@ -169,6 +175,7 @@ def edit_group(group_id: int):
         "groups/form.html",
         form=form,
         group=group,
+        shifts=shifts_enabled(),
         crumbs=_crumbs(group, "Editar"),
     )
 

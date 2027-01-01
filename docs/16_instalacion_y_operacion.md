@@ -224,6 +224,7 @@ Solo `SECRET_KEY` y `DATABASE_URL` son obligatorias para arrancar la aplicación
 | `AUTO_CLOSE_ENABLED` | `true` | Si el planificador cierra solo los tickets resueltos que nadie valida. Se puede cambiar desde Administración → Cierre y reapertura. |
 | `LOCATION_REQUIRED` | `false` | Si la ubicación es obligatoria al crear un ticket. Solo se exige mientras haya alguna ubicación activa. Se puede cambiar desde Administración → Creación de tickets. |
 | `PROJECTS_ENABLED` | `true` | Si el módulo de proyectos está encendido. Apagado desaparece del menú y nadie abre sus pantallas; los datos se conservan. Se puede cambiar desde Administración → Proyectos. |
+| `SHIFTS_ENABLED` | `false` | Turnos de soporte. Apagados no cambian nada. Se pueden encender desde Administración → Carga y planificador. |
 | `SCHEDULER_INTERVAL_SECONDS` | `60` | Cada cuántos segundos revisa el planificador (`run-scheduler`) los avisos de SLA y los cierres automáticos cuando se deja en marcha. Debe ser mayor que cero. |
 | `INACTIVE_TICKET_DAYS` | `7` | Días sin ninguna acción del personal para contar un ticket en trabajo como «sin actividad reciente» en la carga de trabajo (los comentarios del solicitante no cuentan). Solo informa. `0` lo desactiva. |
 | `WORKLOAD_HIGH_ACTIVE_TICKETS` | `10` | A partir de cuántos tickets activos (ni Resueltos ni Cerrados) se marca a un técnico con «carga alta» en la carga de trabajo. Solo informa: nunca bloquea una asignación. `0` desactiva la marca. Debe ser un entero mayor o igual que cero. |
@@ -1057,6 +1058,12 @@ GET POST  /replies/<id>/activate
 GET       /groups
 GET POST  /groups/new
 GET       /groups/<id>
+GET       /groups/<id>/shifts
+GET POST  /groups/<id>/shifts/new
+GET POST  /groups/<id>/shifts/<id>/edit
+GET POST  /groups/<id>/shifts/<id>/remove
+POST      /groups/<id>/shifts/<id>/replacements/add
+POST      /groups/<id>/shifts/<id>/replacements/<id>/remove
 GET POST  /groups/<id>/edit
 GET POST  /groups/<id>/deactivate
 GET POST  /groups/<id>/activate

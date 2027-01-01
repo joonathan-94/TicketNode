@@ -533,6 +533,8 @@ Representa grupos o colas de atención.
 
 **Reparto automático (`v2.7.0`, RN-295).** `grupos.reparto_automatico` (falso por defecto).
 
+**Turnos (`v2.7.0`, RN-296).** `grupos.reparto_por_turnos` y tres tablas: `turnos` (`grupo_id`, `nombre`, `dias` de 1 a 7, `hora_inicio`, `hora_fin`, `cubre_feriados`, `rota_cada` y `fecha_inicio`, `activo`), `turnos_personas` (`turno_id`, `usuario_id`, `posicion`) y `reemplazos_turno` (`turno_id`, `fecha`, `titular_id`, `reemplazo_id`, `activo`; uno vigente por turno, día y titular). Claves foráneas con `RESTRICT`.
+
 ## 10.2 `usuarios_grupos`
 
 Tabla temporal N:M entre técnicos y grupos.
@@ -2274,6 +2276,7 @@ La definición de cada parámetro numérico (su clave, su variable de entorno, s
 | `cierre.auto_cierre_habilitado` | `AUTO_CLOSE_ENABLED` | `true` | `true` o `false` |
 | `ubicaciones.obligatoria` | `LOCATION_REQUIRED` | `false` | `true` o `false` (solo rige con alguna ubicación activa) |
 | `proyectos.habilitado` | `PROJECTS_ENABLED` | `true` | `true` o `false` (apagado, el módulo desaparece y conserva sus datos) |
+| `turnos.habilitados` | `SHIFTS_ENABLED` | `false` | `true` o `false` (apagado, no cambia nada y los turnos se conservan) |
 | `retencion.notificaciones_habilitada` | `RETENTION_NOTIFICATIONS_ENABLED` | `false` | `true` o `false` |
 | `retencion.notificaciones_dias` | `RETENTION_NOTIFICATIONS_DAYS` | 90 | 1 a 3650 |
 | `retencion.accesos_habilitada` | `RETENTION_AUTH_EVENTS_ENABLED` | `false` | `true` o `false` |

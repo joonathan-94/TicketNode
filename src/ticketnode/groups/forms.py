@@ -39,6 +39,7 @@ class GroupForm(FlaskForm):
     )
 
     reparto_automatico = BooleanField("Repartir solos los tickets que entran")
+    reparto_por_turnos = BooleanField("Repartir solo entre quienes están de turno")
 
 
 class UserPickForm(FlaskForm):
