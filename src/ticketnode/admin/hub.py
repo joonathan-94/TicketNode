@@ -88,6 +88,12 @@ HUB_SECTIONS = (
                 endpoint="recurring_tickets.list_page",
             ),
             HubCard(
+                title="Reglas de tickets",
+                description="Asignar y avisar solo, según lo que entra.",
+                icon="signpost-split",
+                endpoint="ticket_rules.list_page",
+            ),
+            HubCard(
                 title="Estados y transiciones",
                 description="Nombres y transiciones del flujo.",
                 icon="diagram-2",

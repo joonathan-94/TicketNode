@@ -3384,3 +3384,7 @@ Un ticket programado: `titulo`, `descripcion`, `categoria_id`, `prioridad_id`, `
 ## `registros_tiempo` (`v2.6.0`, RN-292)
 
 De solo añadir: `ticket_id`, `usuario_id` (de quién es el tiempo), `registrado_por_usuario_id`, `minutos` (0 a 1440; 0 solo para anular), `fecha`, `nota`, `reemplaza_id` (único: un registro se reemplaza una sola vez) y `fecha_registro`. Vale lo que nadie reemplazó.
+
+## `reglas_ticket` (`v2.7.0`, RN-293)
+
+`nombre` (único entre las no quitadas), `orden` (1 a 999), las condiciones `categoria_id`, `prioridad_id` y `ubicacion_id`, las acciones `grupo_id`, `tecnico_id` y `avisar_supervisores` (al menos una), `encendida`, `activo` (quitada) y quién la creó y la cambió. Claves foráneas con `RESTRICT`. El historial del ticket la nombra con `contexto.regla_id`.

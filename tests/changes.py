@@ -44,6 +44,7 @@ FOLDERS: dict[str, tuple[str, ...]] = {
     "notifications": ("notifications",),
     "projects": ("projects",),
     "recurring_tickets": ("tickets", "sla"),
+    "ticket_rules": ("tickets", "notifications"),
     "reassignment": ("tickets",),
     "replies": ("catalogs",),
     "reports": ("reports",),

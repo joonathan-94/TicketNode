@@ -78,6 +78,7 @@ from .registro_raid import RaidState as RaidState
 from .registro_raid import RaidType as RaidType
 from .registro_raid import RegistroRaid as RegistroRaid
 from .registro_tiempo import RegistroTiempo as RegistroTiempo
+from .regla_ticket import ReglaTicket as ReglaTicket
 from .respuesta_predefinida import RespuestaPredefinida as RespuestaPredefinida
 from .role import Role as Role
 from .sprint import Sprint as Sprint

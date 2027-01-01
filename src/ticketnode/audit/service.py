@@ -155,6 +155,8 @@ class AuditAction(StrEnum):
     # Un respaldo creado con `backup-create`, o el intento fallido (RN-181).
     RESPALDO_CREADO = "RESPALDO_CREADO"
     TICKETS_CAMBIADOS_EN_LOTE = "TICKETS_CAMBIADOS_EN_LOTE"
+    REGLA_TICKET_CREADA = "REGLA_TICKET_CREADA"
+    REGLA_TICKET_MODIFICADA = "REGLA_TICKET_MODIFICADA"
     TICKET_PROGRAMADO = "TICKET_PROGRAMADO"
     TICKET_PROGRAMADO_MODIFICADO = "TICKET_PROGRAMADO_MODIFICADO"
     # Una restauración con `backup-restore`, o el intento fallido (RNF-042, RN-182).

@@ -455,6 +455,7 @@ def test_hub_links_only_the_implemented_sections(
         "Motivos de espera",
         "Respuestas predefinidas",
         "Tickets programados",
+        "Reglas de tickets",
         "Estados y transiciones",
         "Comentarios y edición",
         "Creación de tickets",

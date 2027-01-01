@@ -96,10 +96,10 @@ main
 ## Rama de trabajo actual
 
 ```text
-chore/release-v2.6.0
+feature/ticket-rules
 ```
 
-El cierre de `v2.6.0`: la versión, las 56 capturas y la documentación. Las siete entregas anteriores ya están en `main` (PR #155 a #161).
+La entrega 1 de `v2.7.0`: las reglas al crear un ticket (RN-293). `v2.6.0` está en `main` (PR #155 a #162) y etiquetada.
 
 ## Identidad visual
 
@@ -424,6 +424,7 @@ Cada área es un paquete de `src/ticketnode/` con sus rutas, formularios y servi
 | `dashboard`, `workload`, `reassignment`, `reports` | Dashboards por rol, carga de trabajo, reasignación masiva y los reportes de tickets, activos y proyectos |
 | `canned_replies` | Respuestas predefinidas: su gestión y sus marcadores (`v2.4.0`) |
 | `recurring_tickets` | Tickets que se programan y que crea el planificador (`v2.6.0`) |
+| `ticket_rules` | Reglas que asignan y avisan al crear un ticket (`v2.7.0`) |
 | `absences` | Ausencias del personal: registrar, corregir y anular, con el motivo reservado (`v2.3.0`) |
 | `assets` | Activos tecnológicos: ficha, asignación con historial, baja y ciclo de vida (`v1.2.0`) |
 | `imports` | El importador CSV común; cada área declara sus columnas (`v1.2.0`) |
@@ -477,6 +478,7 @@ TicketNode/
 │       ├── seeds/
 │       ├── sla/
 │       ├── tasks/
+│       ├── ticket_rules/
 │       ├── tickets/
 │       │   └── routes/
 │       ├── users/
@@ -521,6 +523,7 @@ TicketNode/
 │       │   ├── reports/
 │       │   ├── sla/
 │       │   ├── tasks/
+│       │   ├── ticket_rules/
 │       │   ├── tickets/
 │       │   └── users/
 │       ├── __init__.py
@@ -738,7 +741,7 @@ Las credenciales reales no deben quedar documentadas ni versionadas.
 
 # 9. Migraciones
 
-Existen actualmente sesenta y cinco migraciones:
+Existen actualmente sesenta y seis migraciones:
 
 ```text
 create_roles_table
@@ -806,6 +809,7 @@ add_overload_notice_mark
 add_ticket_watchers
 create_recurring_tickets
 create_time_entries
+create_ticket_rules
 ```
 
 Alembic no detecta las secuencias de PostgreSQL: `create_tickets_tables` crea a mano `tickets_public_id_seq` (identificador público de los tickets) `create_projects_tables`, `proyectos_public_id_seq`, y `create_tasks_tables`, `tareas_public_id_seq`, antes de la tabla que la usa, y las eliminan en el `downgrade`. Cualquier migración autogenerada que dependa de una secuencia nueva debe completarse igual.
@@ -1263,6 +1267,12 @@ GET, POST  /recurring-tickets/new
 GET, POST  /recurring-tickets/<id>/edit
 POST       /recurring-tickets/<id>/switch
 GET, POST  /recurring-tickets/<id>/remove
+GET        /admin/rules
+GET, POST  /admin/rules/new
+GET        /admin/rules/<id>
+GET, POST  /admin/rules/<id>/edit
+POST       /admin/rules/<id>/switch
+GET, POST  /admin/rules/<id>/remove
 GET        /groups
 GET, POST  /groups/new
 GET        /groups/<id>

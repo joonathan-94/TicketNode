@@ -277,10 +277,8 @@ def create_due_ticket(item_id: int, today: date) -> Ticket | None:
         priority_id=priority.id,
         location_id=location.id if location is not None and location.activo else None,
         system_detail=f"Creado por el ticket programado «{item.titulo}».",
+        group_id=item.grupo_id if item.grupo is not None and item.grupo.activo else None,
     )
-
-    if item.grupo is not None and item.grupo.activo:
-        ticket.grupo_id = item.grupo_id
 
     ticket.recurrente_id = item.id
     ticket.fecha_ocurrencia = today

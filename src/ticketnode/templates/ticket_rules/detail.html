@@ -1,0 +1,37 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import page_header, breadcrumb %}
+{% from "ticket_rules/_macros.html" import when, then %}
+
+{% block title %}{{ rule.nombre }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([("Reglas de tickets", url_for('ticket_rules.list_page')), (rule.nombre, None)]) }}
+
+    {% call page_header(rule.nombre, when(rule) ~ ": " ~ then(rule) ~ ".") %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('ticket_rules.edit', rule_id=rule.id) }}">Editar</a>
+        <form method="post" action="{{ url_for('ticket_rules.switch', rule_id=rule.id) }}">
+            {{ form.csrf_token }}
+            <input type="hidden" name="encender" value="{{ '0' if rule.encendida else '1' }}">
+            <button class="btn btn-primary" type="submit">{{ 'Apagar' if rule.encendida else 'Encender' }}</button>
+        </form>
+    {% endcall %}
+
+    {% if broken %}
+        <div class="alert alert-warning" role="alert">El grupo o el técnico ya no está disponible: esa asignación no se hará.</div>
+    {% endif %}
+
+    <div class="card">
+        <div class="card-body">
+            <h2 class="h6">Qué habría cumplido</h2>
+            <p class="small text-secondary">
+                {{ total }} {{ 'ticket en trabajo cumple' if total == 1 else 'tickets en trabajo cumplen' }} sus condiciones.
+                No se les cambia nada: la regla actúa sobre los que entren desde que está encendida.
+            </p>
+            <ul class="list-unstyled mb-0">
+                {% for ticket in tickets %}
+                    <li><a href="{{ url_for('tickets.detail', public_id=ticket.public_id) }}">#{{ ticket.public_id }} {{ ticket.titulo }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+{% endblock %}

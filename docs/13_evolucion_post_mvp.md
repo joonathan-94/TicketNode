@@ -208,6 +208,8 @@ Al llegar `v2.5.0` la ayuda cubre también los activos y los proyectos.
 
 **Motor compartido (2026-12-05).** El motor de catálogo cerrado se construye primero para los proyectos (EVO-57, `v2.3.0`); EVO-07 lo extiende a los tickets con sus condiciones y acciones.
 
+**Estado.** En `v2.7.0` se hace en dos partes: al crear un ticket (hecha, RN-293; sugerir la prioridad queda para `v2.8.0`) y por tiempo (pendiente).
+
 ### EVO-08 — Disponibilidad y ausencias del personal
 
 **Qué es.** Registrar las ausencias del personal técnico (vacaciones, licencias, permisos) con fechas y motivo, y que el sistema las considere al asignar. Hoy la continuidad ante la ausencia de un técnico se resuelve manualmente (`06_reglas_de_negocio.md`, RN-137).

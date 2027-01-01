@@ -149,6 +149,7 @@ RULES: tuple[NotificationRule, ...] = (
         E.RAID_POR_REVISAR, P, "Llega el día de revisar un riesgo o una decisión a su cargo."
     ),
     NotificationRule(E.AVISO_DE_REGLA, P, "Una regla de un proyecto pide avisarle."),
+    NotificationRule(E.TICKET_POR_REGLA, V, "Entra un ticket que una regla avisa."),
     NotificationRule(E.CARGA_ALTA, T, "Llega a «carga alta» de tickets."),
     NotificationRule(E.CARGA_ALTA, V, "Alguien de su grupo llega a «carga alta»."),
     NotificationRule(E.RESPALDO_FALLIDO, A, "El respaldo automático no se pudo crear."),

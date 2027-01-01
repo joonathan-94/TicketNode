@@ -1,0 +1,45 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import field_errors, select_field, text_field %}
+
+{% set heading = "Editar regla" if rule else "Nueva regla" %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([("Reglas de tickets", url_for('ticket_rules.list_page')), (heading, None)]) }}
+
+    {{ page_header(heading, None if rule else "Nace apagada: antes de encenderla verás qué habría cumplido.") }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+
+            {{ text_field(form.nombre, required=True, maxlength=80, autofocus=True) }}
+            <div class="mb-3">
+                <label class="form-label" for="orden">Orden</label>
+                <input class="form-control{% if form.orden.errors %} is-invalid{% endif %}" id="orden" name="orden" type="number" inputmode="numeric" min="1" max="999" value="{{ form.orden.data or '' }}" aria-describedby="orden-hint">
+                <div class="form-text" id="orden-hint">Se evalúan de menor a mayor.</div>
+                {{ field_errors(form.orden) }}
+            </div>
+
+            <h2 class="h6 border-top pt-3 mb-1">Cuando entra un ticket con</h2>
+            <p class="small text-secondary">Lo que dejes vacío no cuenta.</p>
+            {{ select_field(form.categoria_id, categories, placeholder="Cualquier categoría") }}
+            {{ select_field(form.prioridad_id, priorities, placeholder="Cualquier prioridad") }}
+            {{ select_field(form.ubicacion_id, locations, placeholder="Cualquier ubicación") }}
+
+            <h2 class="h6 border-top pt-3 mb-3">Entonces</h2>
+            {{ select_field(form.grupo_id, groups, placeholder="No asignar grupo") }}
+            {{ select_field(form.tecnico_id, technicians, placeholder="No asignar técnico") }}
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="avisar_supervisores" name="avisar_supervisores" value="y" {% if form.avisar_supervisores.data %}checked{% endif %}>
+                <label class="form-check-label" for="avisar_supervisores">Avisar a los supervisores del grupo</label>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit">Guardar</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('ticket_rules.list_page') }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

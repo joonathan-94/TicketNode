@@ -223,7 +223,7 @@ MAIN_NAVIGATION = (
         endpoint="admin.index",
         icon="gear",
         roles=(RoleCode.ADMINISTRADOR,),
-        active_prefixes=("admin.", "users.", "catalogs.", "groups.", "sla.", "replies.", "recurring_tickets."),
+        active_prefixes=("admin.", "users.", "catalogs.", "groups.", "sla.", "replies.", "recurring_tickets.", "ticket_rules."),
     ),
 )
 
