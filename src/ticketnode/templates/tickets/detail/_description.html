@@ -17,6 +17,22 @@
     </div>
 </section>
 
+{% if ticket.datos_formulario %}
+    <section class="card mb-4" aria-labelledby="request-data-title">
+        <div class="card-header">
+            <h2 class="section-title" id="request-data-title">Datos de la solicitud</h2>
+        </div>
+        <div class="card-body">
+            <dl class="detail-list">
+                {% for item in ticket.datos_formulario %}
+                    <dt>{{ item.pregunta }}</dt>
+                    <dd class="text-break">{{ item.respuesta }}</dd>
+                {% endfor %}
+            </dl>
+        </div>
+    </section>
+{% endif %}
+
 {# La explicación de la solución, si quien resolvió la escribió. La
    ve quien ve el ticket: es lo que el solicitante revisa. #}
 {% if ticket.resolucion %}

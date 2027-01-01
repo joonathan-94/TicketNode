@@ -59,6 +59,10 @@ Cada ticket es un **incidente** (algo dejó de funcionar, lo habitual) o un **re
 
 Si además indicas **a cuántos afecta** y **qué tan urgente es** (opcionales), TicketNode propone una prioridad: **Usar esta prioridad** la elige. Nunca la cambia solo. El equipo la ve en el detalle cuando no coincide y el Administrador ajusta la matriz en **Administración → Prioridad sugerida**.
 
+### Las solicitudes habituales
+
+Arriba del formulario pueden aparecer **Solicitudes habituales** (una cuenta nueva, un periférico). Al elegir una, TicketNode pregunta solo lo necesario, y el ticket queda como requerimiento con sus «Datos de la solicitud». El Administrador las arma en **Administración → Formularios de requerimientos**.
+
 ## El dashboard del Solicitante
 
 Al iniciar sesión como **Solicitante** se abre un resumen de tus solicitudes:

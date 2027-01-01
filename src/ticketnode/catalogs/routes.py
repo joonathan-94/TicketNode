@@ -4,12 +4,14 @@ from ..cleaning import parse_int
 from ..extensions import db
 from ..models import (
     Categoria,
+    FormularioRequerimiento,
     MotivoEspera,
     Prioridad,
     TipoProyecto,
     TipoTarea,
     Ubicacion,
 )
+from ..models.formulario_requerimiento import REQUEST_FIELD_LABELS
 from ..models.ticket import IMPACT_LABELS, URGENCY_LABELS
 from ..models.tipo_tarea import TASK_ICONS
 from ..models.tone import STATE_TONES, TONE_LABELS
@@ -17,6 +19,7 @@ from ..models.ubicacion import LOCATION_TYPE_LABELS, LocationType
 from ..security import admin_only, current_actor
 from ..status_filter import VALID_STATUSES
 from ..tickets.priority_matrix import matrix, save_matrix
+from ..tickets.request_forms import MAX_FIELDS, list_forms, save_form, switch_form
 from ..tickets.service import TicketRuleError
 from ..users.forms import ReasonForm
 from . import bp
@@ -586,3 +589,94 @@ def priority_matrix():
         cells={key: priority.id for key, priority in matrix().items()},
         priorities=list_priorities("activo"),
     )
+
+
+# --- Formularios de requerimientos (docs/06, RN-300) -------------------------------------
+
+
+@bp.get("/request-forms")
+@admin_only
+def request_forms():
+    return render_template("catalogs/request_forms.html", forms=list_forms())
+
+
+@bp.route("/request-forms/new", methods=["GET", "POST"])
+@admin_only
+def request_form_new():
+    return _request_form_page(None)
+
+
+@bp.route("/request-forms/<int:form_id>/edit", methods=["GET", "POST"])
+@admin_only
+def request_form_edit(form_id: int):
+    return _request_form_page(db.get_or_404(FormularioRequerimiento, form_id))
+
+
+@bp.post("/request-forms/<int:form_id>/switch")
+@admin_only
+def request_form_switch(form_id: int):
+    item = db.get_or_404(FormularioRequerimiento, form_id)
+
+    if switch_form(item, request.form.get("activo") == "1", actor=current_actor()):
+        db.session.commit()
+        flash("Formulario actualizado.", "success")
+
+    return redirect(url_for("catalogs.request_forms"))
+
+
+def _request_form_page(item):
+    # Las filas que se muestran: lo enviado, o lo guardado y tres en blanco.
+    if request.method == "POST":
+        rows = [
+            {
+                name: request.form.get(f"campo-{number}-{name}", "")
+                for name in ("clave", "etiqueta", "tipo", "opciones", "obligatorio")
+            }
+            for number in range(MAX_FIELDS)
+        ]
+
+        try:
+            save_form(
+                item,
+                name=request.form.get("nombre", ""),
+                description=request.form.get("descripcion", ""),
+                category_id=parse_int(request.form.get("categoria")),
+                rows=rows,
+                actor=current_actor(),
+            )
+        except TicketRuleError as error:
+            db.session.rollback()
+            flash(str(error), "error")
+        else:
+            db.session.commit()
+            flash("Formulario guardado.", "success")
+
+            return redirect(url_for("catalogs.request_forms"))
+
+        values = request.form
+    else:
+        rows = [field | {"opciones": "\n".join(field["opciones"])} for field in item.campos] if item else []
+        values = {
+            "nombre": item.nombre if item else "",
+            "descripcion": (item.descripcion if item else "") or "",
+            "categoria": str(item.categoria_id) if item else "",
+        }
+
+    filled = sum(1 for row in rows if row.get("etiqueta"))
+    shown = min(MAX_FIELDS, max(len(rows) if request.method == "GET" else filled, filled) + 3)
+    rows = (rows + [{}] * MAX_FIELDS)[:shown]
+
+    return render_template(
+        "catalogs/request_form.html",
+        item=item,
+        values=values,
+        rows=rows,
+        types=REQUEST_FIELD_LABELS,
+        categories=[
+            category
+            for category in list_categories("")
+            if category.activo or (item and category.id == item.categoria_id)
+        ],
+        max_fields=MAX_FIELDS,
+    )
+

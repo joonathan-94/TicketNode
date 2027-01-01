@@ -47,6 +47,8 @@ from .error_escalado import ReportState as ReportState
 from .estado import Estado as Estado
 from .etiqueta import Etiqueta as Etiqueta
 from .etiqueta import TareaEtiqueta as TareaEtiqueta
+from .formulario_requerimiento import FormularioRequerimiento as FormularioRequerimiento
+from .formulario_requerimiento import RequestFieldType as RequestFieldType
 from .grupo import Grupo as Grupo
 from .grupo import GrupoSupervisor as GrupoSupervisor
 from .grupo import UsuarioGrupo as UsuarioGrupo

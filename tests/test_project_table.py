@@ -459,4 +459,5 @@ def test_the_number_of_queries_does_not_grow_with_the_tasks(client, app, team, d
 
     after = count(), count(agrupar=data["boss"])
     assert after == before
-    assert max(after) <= 24, after
+    # Y dos de la barra lateral: las vistas guardadas (`v2.4.0`) y los incidentes masivos (`v2.8.0`).
+    assert max(after) <= 26, after

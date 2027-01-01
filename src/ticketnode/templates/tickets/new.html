@@ -24,10 +24,22 @@
         else "Describe tu solicitud para que podamos ayudarte.",
     ) }}
 
+    {% if request_forms and not task %}
+        <nav class="mb-3 d-flex flex-wrap gap-2 align-items-center" aria-label="Solicitudes habituales">
+            <span class="small fw-semibold">Solicitudes habituales:</span>
+            {% for item in request_forms %}
+                <a class="btn btn-sm {{ 'btn-primary' if request_form and request_form.id == item.id else 'btn-outline-secondary' }}" href="{{ url_for('tickets.new_ticket', formulario=item.id) }}" {% if request_form and request_form.id == item.id %}aria-current="page"{% endif %}>{{ item.nombre }}</a>
+            {% endfor %}
+            {% if request_form %}
+                <a class="small" href="{{ url_for('tickets.new_ticket') }}">Crear un ticket normal</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+
     <form
         class="card form-card form-card--wide"
         method="post"
-        action="{{ url_for('tickets.new_ticket', tarea=task.public_id if task else none) }}"
+        action="{{ url_for('tickets.new_ticket', tarea=task.public_id if task else none, formulario=request_form.id if request_form else none) }}"
         enctype="multipart/form-data"
         novalidate
     >
@@ -131,6 +143,11 @@
                     hint="No incluyas contraseñas ni información sensible.",
                 ) }}
 
+                {% if request_form %}
+                    {% if request_form.descripcion %}<p class="form-text">{{ request_form.descripcion }}</p>{% endif %}
+                    {% include "tickets/_request_fields.html" %}
+                {% endif %}
+
                 {# Las guías de las categorías. Con JavaScript, la elegida precarga la descripción
                    (tickets/category-guide.js); sin él, se consultan aquí. #}
                 {% if guides %}
@@ -186,6 +203,11 @@
                     </div>
                 </div>
 
+                {% if request_form %}
+                    {# El formulario fija el tipo y la categoría. #}
+                    <input type="hidden" name="tipo" value="REQUERIMIENTO">
+                    <input type="hidden" name="categoria" value="{{ request_form.categoria_id }}">
+                {% else %}
                 <div class="row">
                     <div class="col-md-6">
                         {{ select_field(
@@ -196,8 +218,10 @@
                         ) }}
                     </div>
                 </div>
+                {% endif %}
 
                 <div class="row">
+                    {% if not request_form %}
                     <div class="col-md-6">
                         {{ select_field(
                             form.categoria,
@@ -206,6 +230,7 @@
                             required=True,
                         ) }}
                     </div>
+                    {% endif %}
 
                     <div class="col-md-6">
                         {{ select_field(

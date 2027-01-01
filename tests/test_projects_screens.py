@@ -245,9 +245,10 @@ def test_the_number_of_queries_does_not_grow_with_the_projects(client, app, team
 
     for path, budget in (
         # Una es el término de sus líneas base, para la salud de todos a la vez (RN-235).
-        ("/projects", 15),
+        # Y dos de la barra lateral: las vistas guardadas (`v2.4.0`) y los incidentes masivos (`v2.8.0`).
+        ("/projects", 17),
         (f"/projects/{numbers[0]}", 20),
-        (f"/projects/{numbers[0]}/settings", 14),
+        (f"/projects/{numbers[0]}/settings", 16),
     ):
         with app.app_context(), QueryCounter() as counter:
             assert client.get(path).status_code == 200

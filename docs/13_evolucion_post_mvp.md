@@ -474,6 +474,8 @@ Todos los tipos comparten los seis estados estructurales (P2).
 1. Plantillas con campos de un conjunto controlado (texto, lista, fecha, sí o no), guardados como datos validados dentro del ticket, y administrables por el Administrador.
 2. Aprobación interna por un Supervisor antes de pasar a la cola técnica.
 
+**Estado.** El paso 1 está hecho en `v2.8.0`, entrega 4 (RN-300). El paso 2 no se hizo.
+
 **Decisión previa obligatoria.** La aprobación afecta a los estados y las transiciones, y los workflows creados por usuarios están fuera del alcance (P2). Antes de implementarla se presentará una propuesta arquitectónica formal (limitación, alternativa, impacto y documentos a actualizar) y se decidirá cómo representar «pendiente de aprobación» sin añadir estados estructurales (por ejemplo, un atributo con una regla de entrada a la cola).
 
 **Dependencias.** EVO-12. **Esfuerzo:** alto.

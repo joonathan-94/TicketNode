@@ -64,6 +64,12 @@ HUB_SECTIONS = (
                 endpoint="catalogs.priorities_list",
             ),
             HubCard(
+                title="Formularios de requerimientos",
+                description="Solicitudes habituales con sus preguntas.",
+                icon="ui-checks",
+                endpoint="catalogs.request_forms",
+            ),
+            HubCard(
                 title="Prioridad sugerida",
                 description="Qué prioridad proponer según impacto y urgencia.",
                 icon="grid-3x3",

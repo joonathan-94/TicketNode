@@ -451,6 +451,7 @@ def test_hub_links_only_the_implemented_sections(
         "Grupos",
         "Categorías",
         "Prioridades",
+        "Formularios de requerimientos",
         "Prioridad sugerida",
         "Ubicaciones",
         "Motivos de espera",
