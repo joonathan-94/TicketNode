@@ -2061,7 +2061,7 @@ La hoja de ruta posterior al MVP se aprobó el 2026-12-05. Primero van las tres 
 | `v2.5.0` | Base de conocimiento | 4 | Versiones de artículos, guías y runbooks, y ayuda contextual por rol |
 | `v2.6.0` | Operación y colaboración | 8 | Respaldo automático, aviso de la primera respuesta vencida, aviso de sobrecarga, menciones y observadores, tickets recurrentes, acciones masivas y registro de tiempo |
 | `v2.7.0` | Automatización de tickets | 4 o 5 | Reglas por evento y por tiempo, balanceo por carga y, si hay guardias reales, turnos |
-| `v2.8.0` | ITSM | 5 | Tipo de ticket (hecho), prioridad sugerida, incidente masivo, formularios de requerimientos y el cierre |
+| `v2.8.0` | ITSM | 5 | Tipo de ticket, prioridad sugerida, incidente masivo, formularios de requerimientos y el cierre (hecho) |
 
 Cada versión se trabaja como las fases del MVP (sección 33): entregas pequeñas, cada una con su rama, sus pruebas y su Pull Request, y una última entrega de cierre con la revisión total y la etiqueta. Ninguna tiene fecha.
 
@@ -2224,6 +2224,18 @@ Al cerrar hay 7381 pruebas (la suite completa no se ejecutó), 81 tablas y 65 mi
 
 Al cerrar hay 7423 pruebas (la suite completa no se ejecutó), 85 tablas y 69 migraciones; la escala no se volvió a medir.
 
+### ITSM (`v2.8.0`)
+
+| Entrega | Qué deja |
+| --- | --- |
+| 1. Tipo de ticket ✓ | Incidente o requerimiento (EVO-12) |
+| 2. Prioridad sugerida ✓ | La matriz de impacto y urgencia (EVO-13) |
+| 3. Incidente masivo ✓ | El aviso para todas las personas (EVO-13) |
+| 4. Formularios de requerimientos ✓ | El paso 1 de EVO-14 |
+| 5. Cierre ✓ | Suite completa, demostración, capturas y la versión `2.8.0` |
+
+Al cerrar hay 7445 pruebas (la suite completa ejecutada), 88 tablas y 73 migraciones; la escala no se volvió a medir.
+
 ### Tiempo real: evaluación posterior al MVP
 
 El MVP no utiliza WebSockets (RNF-095 y ARQ-022): las notificaciones se actualizan por polling cada 30 segundos y al navegar entre páginas. Después de `v1.0.0` conviene evaluar si hace falta empujar eventos al navegador (comentarios, cambios de estado, avisos) y con qué mecanismo:
@@ -2267,7 +2279,7 @@ La regla para el desarrollo de interfaz sigue siendo usar siempre tokens (`docs/
 
 # 33. Próximo paso inmediato
 
-`v0.1.0` a `v2.6.0` están integradas en `main` y etiquetadas; `v2.7.0` está cerrada y se etiqueta al integrar su cierre:
+`v0.1.0` a `v2.7.0` están integradas en `main` y etiquetadas; `v2.8.0` está cerrada y se etiqueta al integrar su cierre:
 
 ```text
 main
@@ -2292,7 +2304,8 @@ main
 → v2.4.0 integrado (PR #143 a #150) y etiquetado: la productividad de los tickets
 → v2.5.0 integrado (PR #151 a #154) y etiquetado: la base de conocimiento
 → v2.6.0 integrado (PR #155 a #162) y etiquetado: operación y colaboración
-→ v2.7.0: automatización de tickets (PR #163 a #166 y su cierre)
+→ v2.7.0 integrado (PR #163 a #167) y etiquetado: automatización de tickets
+→ v2.8.0: ITSM (PR #168 a #171 y su cierre)
 ```
 
 El MVP está terminado y `v1.1.0`, el tema oscuro, también: se hizo en siete entregas, de aligerar los archivos de marca (`chore/v110-brand-assets`, PR #98) al cierre (`chore/v110-closing`, PR #104), pasando por el cimiento, la paleta, la marca y las pantallas propias, la auditoría en los dos temas y el selector (PR #99 a #103). `v1.2.0`, los activos, se hizo en cinco: la ficha y su asignación (`feature/v120-assets`, PR #107), el importador CSV (`feature/v120-csv-import`, PR #108), los equipos de un ticket (`feature/v120-ticket-assets`, PR #109), el ciclo de vida (`feature/v120-asset-lifecycle`, PR #110) y el cierre (`chore/v120-closing`, PR #111). `v2.0.0`, el núcleo de los proyectos, se hizo en ocho: el análisis y las maquetas (`docs/v200-projects-design`, PR #112), los proyectos con sus personas (`feature/v200-projects`, PR #113), las tareas (`feature/v200-tasks`, PR #114), las vistas Lista y Tablero (`feature/v200-views`, PR #115), «Mis tareas» con los vínculos (`feature/v200-my-tasks`, PR #116), las etiquetas, los campos y la vista Tabla (`feature/v200-fields`, PR #117) y las vistas guardadas, la búsqueda y las acciones masivas (`feature/v200-productivity`, PR #118) y el cierre (`chore/v200-closing`, PR #119). `v2.1.0`, la planificación de los proyectos, empezó con su diseño y un prototipo del Gantt (`docs/v210-gantt-design`, PR #120; sección 32). En cada versión se repite lo que funcionó en las diez fases del MVP:
