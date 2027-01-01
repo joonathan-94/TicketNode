@@ -2992,6 +2992,14 @@ Una regla hace algo sola cuando pasa algo con una tarea. Se arma eligiendo de li
 * La sugerencia nunca cambia la prioridad por sí sola (RN-19). Al crear hay que pulsar «Usar esta prioridad»; después, quien puede cambiar la prioridad la ve en el detalle cuando difiere y la aplica indicando el motivo.
 * La exportación del personal incluye el impacto y la urgencia.
 
+## RN-299 — Incidente masivo (`v2.8.0`)
+
+* El personal declara masivo un incidente sin resolver y escribe el aviso. Todas las personas con sesión lo ven en cada pantalla; el aviso no muestra nada del ticket, y el enlace a él es solo para el personal.
+* Los Técnicos y Supervisores reciben además una notificación. Declarar, cambiar el texto y retirar queda en el historial.
+* Al crear un ticket, cualquiera puede indicar que su problema es ese: el ticket queda relacionado con el incidente (RN-162) y no se le advierte de duplicados.
+* Los afectados son los tickets relacionados. El personal puede resolverlos junto con el incidente, con una misma explicación, tras marcar que revisó la lista. Cada uno pasa por las reglas de resolución: el que no cumpla queda sin resolver, con el motivo.
+* El aviso se retira al resolver o cerrar el incidente, o a mano.
+
 ---
 
 # 24. Auditoría administrativa

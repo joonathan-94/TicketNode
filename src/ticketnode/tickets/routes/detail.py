@@ -17,7 +17,7 @@ from ...catalogs.service import list_priorities
 from ...configuration import value_of
 from ...extensions import db
 from ...formatting import local_day
-from ...models import Role, StateAction, TicketObservador, User
+from ...models import Role, StateAction, TicketKind, TicketObservador, User
 from ...models.comment import MAX_COMMENT_LENGTH
 from ...security import (
     CLOSED_STATE,
@@ -175,6 +175,9 @@ def render_detail(ticket, comment_form, chosen_reply=""):
         # comprueban la autorización por sí mismas.
         show_edit=can_edit_ticket(current_user) and not is_closed,
         show_priority=can_change_priority(current_user) and not is_closed,
+        show_major_incident=(
+            can_edit_ticket(current_user) and not is_closed and ticket.tipo == TicketKind.INCIDENTE
+        ),
         state_actions=header_actions,
         validation_actions=validation_actions,
         # Asignación: lo que se ofrece según el rol (cada ruta lo comprueba).

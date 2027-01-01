@@ -1,0 +1,12 @@
+{# El aviso de los incidentes masivos vigentes, en todas las pantallas (docs/06, RN-299). #}
+{% for incident in major_incidents %}
+    <div class="alert alert-warning d-flex gap-2 align-items-start major-incident" role="status">
+        <i class="bi bi-broadcast" aria-hidden="true"></i>
+        <div class="text-break">
+            <strong>Incidente en curso:</strong> {{ incident.aviso }}
+            {% if is_staff_user %}
+                <a class="alert-link" href="{{ url_for('tickets.detail', public_id=incident.ticket.public_id) }}">Ver el ticket #{{ incident.ticket.public_id }}</a>
+            {% endif %}
+        </div>
+    </div>
+{% endfor %}

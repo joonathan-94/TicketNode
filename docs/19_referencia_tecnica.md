@@ -422,6 +422,10 @@ Tres pasos, sin modales; el servicio es el de «Reasignación masiva (servicio)�
 
 ---
 
+### Incidentes masivos (`v2.8.0`)
+
+`tickets/major_incidents.py` (reglas) y `tickets/routes/major_incident.py` (RN-299). El aviso llega a todas las pantallas por `layout_context` (una consulta) y `layouts/major_incidents.html`. `change_state` lo retira al resolver o cerrar. La resolución conjunta llama a `change_state` para cada ticket en su propio punto de guardado.
+
 ### Edición de tickets (entrega 6 de `v0.3.0`)
 
 Reglas completas en `docs/06` (RN-155). Las reglas están en `tickets/editing.py`; las rutas (`tickets/routes/editing.py`) solo orquestan.

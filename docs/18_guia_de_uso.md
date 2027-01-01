@@ -186,6 +186,10 @@ Con un ticket abierto aparece **Hay novedades** cuando otra persona lo comenta o
 
 Para las mantenciones que se repiten (probar una restauración, revisar el tóner). El Supervisor entra por **Programados** en el menú y el Administrador, por **Administración → Tickets programados**: título, descripción, categoría, prioridad y cada cuánto. El planificador crea el ticket en cada fecha (tiene que estar corriendo, `run-scheduler`). **Pausar** lo detiene; **Quitar** lo borra de la lista y conserva sus tickets.
 
+## Los incidentes masivos
+
+Cuando algo afecta a muchos (se cayó el correo), el personal abre el incidente y elige **Más acciones → Incidente masivo**. El aviso que escribe lo ven todas las personas en cada pantalla, y quien crea un ticket puede indicar que el suyo es por lo mismo, para que quede relacionado. Desde la misma pantalla se **resuelven juntos** con una sola explicación; al resolver el incidente, el aviso desaparece.
+
 ## Las reglas de tickets
 
 Para que lo que entra llegue solo a quien corresponde. El Administrador las define en **Administración → Reglas de tickets**: qué categoría, prioridad o ubicación, y si se asigna a un grupo, a un técnico o se avisa a los supervisores. Nacen apagadas: al guardar se ve qué tickets en trabajo habrían cumplido, y se **enciende** cuando convenza. Si dos asignan, gana la de orden menor.

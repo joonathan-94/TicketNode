@@ -189,6 +189,12 @@ TOPICS = (
                 STAFF_ROLES,
             ),
             Tip(
+                "broadcast",
+                "Si le pasa a muchos",
+                "En «Más acciones», declara el incidente masivo: todos ven el aviso.",
+                STAFF_ROLES,
+            ),
+            Tip(
                 "book",
                 "Lo que aprendiste, sirve otra vez",
                 "Al resolverlo puedes crear un artículo con la solución.",

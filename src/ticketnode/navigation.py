@@ -19,6 +19,7 @@ from .configuration import value_of
 from .help import topic_key
 from .notifications.service import count_unread
 from .security import STAFF_ROLES, RoleCode, current_actor, has_any_role
+from .tickets.major_incidents import active_incidents
 from .tickets.saved_views import own_views, saved_view_url
 
 
@@ -301,6 +302,9 @@ def layout_context() -> dict:
         "ticket_views": _ticket_views(),
         # Los atajos de teclado, para el personal que no los desactivó (RN-276).
         "app_shortcuts": current_user.atajos_teclado and has_any_role(current_user, *STAFF_ROLES),
+        # Los avisos de incidentes masivos; el enlace al ticket es solo del personal.
+        "major_incidents": active_incidents(),
+        "is_staff_user": has_any_role(current_user, *STAFF_ROLES),
         # El contador de la campana: se vuelve a calcular en cada página.
         "unread_notifications": count_unread(current_actor()),
     }

@@ -303,6 +303,22 @@ def notify_priority_lowered(
     )
 
 
+def notify_major_incident(ticket: Ticket, actor: User, notice: str) -> None:
+    """Avisa a los Técnicos y Supervisores de que hay un incidente masivo (RN-299)."""
+    for audience, role in (
+        (Audience.TECNICOS, RoleCode.TECNICO),
+        (Audience.SUPERVISORES, RoleCode.SUPERVISOR),
+    ):
+        _send(
+            audience,
+            E.INCIDENTE_MASIVO,
+            _others(_active_people(role), actor),
+            title="Incidente masivo",
+            message=f"{_name(actor)} declaró masivo el ticket {_label(ticket)}.",
+            ticket=ticket,
+        )
+
+
 def notify_ticket_rule(ticket: Ticket, rule: str) -> None:
     """El aviso que pide una regla (RN-293), a los Supervisores del grupo o a todos."""
     _send(

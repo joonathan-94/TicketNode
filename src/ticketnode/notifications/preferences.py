@@ -90,6 +90,8 @@ RULES: tuple[NotificationRule, ...] = (
         locked="Deben poder revisar la solución (RN-95).",
     ),
     NotificationRule(E.TICKET_RESUELTO, T, "El ticket se resolvió."),
+    NotificationRule(E.INCIDENTE_MASIVO, T, "Se declara un incidente masivo."),
+    NotificationRule(E.INCIDENTE_MASIVO, V, "Se declara un incidente masivo."),
     NotificationRule(E.TICKET_CERRADO, S, "El ticket se cierra."),
     NotificationRule(E.TICKET_CERRADO, T, "El ticket se cierra."),
     NotificationRule(E.TICKET_REABIERTO, S, "El ticket se reabre."),

@@ -9,6 +9,7 @@ from flask_login import current_user, login_required
 from ... import settings
 from ...attached_files import discard_files
 from ...catalogs.service import list_locations, list_priorities
+from ...cleaning import parse_int
 from ...configuration import value_of
 from ...extensions import db
 from ...models.ticket import (
@@ -32,6 +33,7 @@ from ...tasks.queries import get_task
 from .. import bp
 from ..attachments import add_attachments
 from ..forms import TicketForm
+from ..major_incidents import link_to_incident
 from ..priority_matrix import matrix_for_script
 from ..service import (
     TicketRuleError,
@@ -94,7 +96,8 @@ def new_ticket():
 
         # Solo se avisa si la persona no confirmó ya esta misma combinación de título y
         # categoría: si los cambia, se vuelve a comprobar. Nunca impide crear.
-        if request.form.get(CONFIRMATION_FIELD) != signature:
+        # Quien dice que es un incidente en curso ya sabe que hay otros como el suyo.
+        if request.form.get(CONFIRMATION_FIELD) != signature and not request.form.get("incidente"):
             similar = find_similar_tickets(
                 current_user,
                 title=form.titulo.data,
@@ -131,6 +134,8 @@ def new_ticket():
                 uploads=request.files.getlist("archivos"),
             )
             paths = [attachment.ruta_archivo for attachment in attachments]
+
+            link_to_incident(ticket, parse_int(request.form.get("incidente")), current_actor())
 
             if task is not None:
                 link_ticket(task, ticket, actor=current_actor())
