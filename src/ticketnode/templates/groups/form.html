@@ -35,6 +35,14 @@
                 <div class="form-text" id="reparto-hint">Un ticket que entra al grupo sin técnico va al disponible con menos tickets activos.</div>
             </div>
 
+            {% if shifts %}
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" id="reparto_por_turnos" name="reparto_por_turnos" value="y" aria-describedby="turnos-hint" {% if form.reparto_por_turnos.data %}checked{% endif %}>
+                    <label class="form-check-label" for="reparto_por_turnos">{{ form.reparto_por_turnos.label.text }}</label>
+                    <div class="form-text" id="turnos-hint">Necesita el reparto de arriba y al menos un turno con personas, que se define en el grupo.</div>
+                </div>
+            {% endif %}
+
             <div class="d-flex gap-2 mt-4">
                 <button
                     class="btn btn-primary"

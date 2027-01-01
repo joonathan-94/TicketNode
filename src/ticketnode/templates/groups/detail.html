@@ -21,6 +21,13 @@
 
         {# Solo se ofrecen al Administrador; cada ruta comprueba la
            autorización por su cuenta. #}
+        {% if shifts and can_members %}
+            <a class="btn btn-outline-secondary ms-auto" href="{{ url_for('groups.shift_list', group_id=group.id) }}">
+                <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
+                Turnos
+            </a>
+        {% endif %}
+
         {% if is_admin %}
             <div class="d-flex flex-wrap gap-2">
                 <a
@@ -76,6 +83,7 @@
                                 {{ each.technician.nombre }} {{ each.technician.apellido }}
                                 <span class="text-secondary">· {{ each.active }} {{ 'ticket activo' if each.active == 1 else 'tickets activos' }}</span>
                                 {% if each.away %}<span class="badge badge-soft badge-soft-warning">Ausente hoy</span>{% endif %}
+                                {% if duty is not none and each.technician.id not in duty %}<span class="badge badge-soft badge-soft-neutral">Fuera de turno</span>{% endif %}
                             </li>
                         {% endfor %}
                     </ol>

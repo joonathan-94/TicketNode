@@ -110,6 +110,9 @@ from .tipo_relacion import TipoRelacionTicket as TipoRelacionTicket
 from .tipo_tarea import TipoTarea as TipoTarea
 from .transicion_estado import StateAction as StateAction
 from .transicion_estado import TransicionEstado as TransicionEstado
+from .turno import ReemplazoTurno as ReemplazoTurno
+from .turno import Turno as Turno
+from .turno import TurnoPersona as TurnoPersona
 from .ubicacion import Ubicacion as Ubicacion
 from .user import ContrastPreference as ContrastPreference
 from .user import TextSize as TextSize

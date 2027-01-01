@@ -1,0 +1,84 @@
+{% extends "layouts/app.html" %}
+{% from "_ui_macros.html" import breadcrumb, page_header %}
+{% from "_form_macros.html" import field_errors, text_field, date_field %}
+
+{% set heading = "Editar turno" if shift else "Nuevo turno" %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ breadcrumb([(group.nombre, url_for('groups.detail', group_id=group.id)), ("Turnos", url_for('groups.shift_list', group_id=group.id)), (heading, None)]) }}
+
+    {{ page_header(heading, group.nombre) }}
+
+    <form class="card form-card" method="post" action="{{ request.path }}" novalidate>
+        <div class="card-body">
+            {{ form.csrf_token }}
+
+            {{ text_field(form.nombre, required=True, maxlength=80, autofocus=True) }}
+
+            <fieldset class="mb-3">
+                <legend class="form-label fs-6">{{ form.dias_semana.label.text }}</legend>
+                <div class="d-flex flex-wrap gap-3">
+                    {% for number, name in weekdays %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="dias_semana-{{ number }}" name="dias_semana" value="{{ number }}" {% if number in (form.dias_semana.data or []) %}checked{% endif %}>
+                            <label class="form-check-label" for="dias_semana-{{ number }}">{{ name }}</label>
+                        </div>
+                    {% endfor %}
+                </div>
+                {{ field_errors(form.dias_semana) }}
+            </fieldset>
+
+            <div class="row">
+                {% for field in (form.hora_inicio, form.hora_fin) %}
+                    <div class="col-sm-6 mb-3">
+                        <label class="form-label" for="{{ field.id }}">{{ field.label.text }}</label>
+                        <input class="form-control{% if field.errors %} is-invalid{% endif %}" type="time" id="{{ field.id }}" name="{{ field.name }}" value="{{ field.data or '' }}">
+                        {{ field_errors(field) }}
+                    </div>
+                {% endfor %}
+            </div>
+            <p class="small text-secondary">Si termina a la misma hora o antes de la que empieza, sigue hasta el día siguiente.</p>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="cubre_feriados" name="cubre_feriados" value="y" {% if form.cubre_feriados.data %}checked{% endif %}>
+                <label class="form-check-label" for="cubre_feriados">{{ form.cubre_feriados.label.text }}</label>
+            </div>
+
+            <fieldset class="mb-3">
+                <legend class="form-label fs-6">Personas</legend>
+                {% for person in members %}
+                    <div class="row g-2 align-items-center mb-1">
+                        <div class="col-8">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="persona-{{ person.id }}" name="personas" value="{{ person.id }}" {% if person.id in (form.personas.data or []) %}checked{% endif %}>
+                                <label class="form-check-label" for="persona-{{ person.id }}">{{ person.nombre }} {{ person.apellido }}</label>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <input class="form-control form-control-sm" type="number" min="1" max="999" name="orden_{{ person.id }}" value="{{ order.get(person.id) or '' }}" aria-label="Orden de {{ person.nombre }} {{ person.apellido }} en la rotación" placeholder="Orden">
+                        </div>
+                    </div>
+                {% else %}
+                    <p>El grupo no tiene técnicos.</p>
+                {% endfor %}
+                {{ field_errors(form.personas) }}
+            </fieldset>
+
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label class="form-label" for="rota_cada">{{ form.rota_cada.label.text }}</label>
+                    <input class="form-control{% if form.rota_cada.errors %} is-invalid{% endif %}" type="number" min="1" max="12" id="rota_cada" name="rota_cada" value="{{ form.rota_cada.data or '' }}" aria-describedby="rota-hint">
+                    <div class="form-text" id="rota-hint">Vacío: trabajan todas a la vez. Con un número, una cada vez, según el orden.</div>
+                    {{ field_errors(form.rota_cada) }}
+                </div>
+                <div class="col-sm-6">{{ date_field(form.fecha_inicio, hint="Solo si rota: la semana de la primera persona.") }}</div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit">Guardar</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('groups.shift_list', group_id=group.id) }}">Cancelar</a>
+            </div>
+        </div>
+    </form>
+{% endblock %}

@@ -245,6 +245,8 @@ LOCATION_REQUIRED = BoolSetting("LOCATION_REQUIRED", "ubicaciones.obligatoria", 
 # El módulo de proyectos (RN-190). Apagado desaparece del menú y sus rutas responden 404; los
 # datos se conservan.
 PROJECTS_ENABLED = BoolSetting("PROJECTS_ENABLED", "proyectos.habilitado", True)
+# Los turnos de soporte (RN-296). Apagados no cambian nada: es lo que trae una instalación.
+SHIFTS_ENABLED = BoolSetting("SHIFTS_ENABLED", "turnos.habilitados", False)
 
 # Retención (RF-110, RN-105 a RN-110): cuánto se conserva de lo que no forma parte de la
 # historia de un ticket. Cada política está apagada hasta que el Administrador la enciende
@@ -331,6 +333,7 @@ BOOL_SETTINGS: tuple[BoolSetting, ...] = (
     AUTO_CLOSE_ENABLED,
     LOCATION_REQUIRED,
     PROJECTS_ENABLED,
+    SHIFTS_ENABLED,
     RETENTION_NOTIFICATIONS_ENABLED,
     RETENTION_AUTH_EVENTS_ENABLED,
     RETENTION_DELETED_FILES_ENABLED,

@@ -229,6 +229,12 @@ GROUPS = (
                 unit="días",
             ),
             SettingField(
+                settings.SHIFTS_ENABLED,
+                "Usar turnos de soporte",
+                "Permite definir turnos en cada grupo y repartir solo entre quienes están de "
+                "turno. Apagado no cambia nada y los turnos se conservan.",
+            ),
+            SettingField(
                 settings.SCHEDULER_INTERVAL_SECONDS,
                 "Frecuencia del planificador",
                 "Cada cuánto revisa avisos de SLA y cierres automáticos cuando está en marcha "

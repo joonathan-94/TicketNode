@@ -128,6 +128,7 @@ def create_group(
     nombre: str,
     descripcion: str | None = None,
     reparto_automatico: bool = False,
+    reparto_por_turnos: bool = False,
 ) -> Grupo:
     """Crea un grupo activo. Lanza `DuplicateGroupNameError` si el nombre
     existe (sin distinguir mayúsculas). Audita `GRUPO_CREADO`."""
@@ -135,6 +136,7 @@ def create_group(
         "nombre": _clean_name(nombre),
         "descripcion": blank_to_none(descripcion),
         "reparto_automatico": reparto_automatico,
+        "reparto_por_turnos": reparto_por_turnos,
     }
     _ensure_name_available(values["nombre"])
 
@@ -166,6 +168,7 @@ def update_group(
     nombre: str,
     descripcion: str | None,
     reparto_automatico: bool | None = None,
+    reparto_por_turnos: bool | None = None,
 ) -> bool:
     """Edita nombre y descripción. Devuelve False, sin auditar, si nada
     cambió. Audita `GRUPO_MODIFICADO` con los valores anterior y nuevo solo
@@ -177,6 +180,9 @@ def update_group(
 
     if reparto_automatico is not None:
         new_values["reparto_automatico"] = reparto_automatico
+
+    if reparto_por_turnos is not None:
+        new_values["reparto_por_turnos"] = reparto_por_turnos
 
     changed = {
         field: value

@@ -192,6 +192,10 @@ Para que lo que entra llegue solo a quien corresponde. El Administrador las defi
 
 En **Grupos → Editar**, el Administrador marca **Repartir solos los tickets que entran**. Desde entonces, un ticket que llega a ese grupo sin técnico va al disponible con menos tickets activos. El detalle del grupo muestra a quién le tocaría el próximo. Para que los tickets lleguen al grupo, usa una regla de tickets («categoría → grupo»).
 
+## Los turnos de soporte
+
+Solo si la organización atiende por turnos. El Administrador enciende **Usar turnos de soporte** en **Administración → Carga y planificador**. Después, en cada grupo, **Turnos** permite definir días y horas, las personas (fijas o en rotación) y reemplazos de un día. Para que el reparto los respete, en **Editar** el grupo marca el reparto automático y **Repartir solo entre quienes están de turno**.
+
 ## Cambiar varios tickets a la vez
 
 El Supervisor y el Administrador marcan las casillas del listado (la de la cabecera marca la página) y pulsan **Cambiar los marcados**: grupo, técnico que se añade y prioridad, con motivo si cambia. Al final se ve qué se cambió y qué no, y por qué.

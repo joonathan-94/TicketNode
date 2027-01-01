@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from ..absences.queries import periods_between
 from ..extensions import db
 from ..formatting import local_day
+from ..groups.shifts import on_duty
 from ..models import (
     Estado,
     Grupo,
@@ -130,7 +131,14 @@ def balance_ticket(ticket: Ticket) -> None:
     if assigned:
         return
 
-    available = [c for c in candidates(group.id, local_day(current_time())) if not c.away]
+    now = current_time()
+    # None: los turnos no influyen en este grupo.
+    duty = on_duty(group.id, now)
+    available = [
+        c
+        for c in candidates(group.id, local_day(now))
+        if not c.away and (duty is None or c.technician.id in duty)
+    ]
 
     if not available:
         notify_unbalanced_ticket(ticket)

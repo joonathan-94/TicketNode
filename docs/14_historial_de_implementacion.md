@@ -982,6 +982,10 @@ Una regla puede recordar un ticket que lleva demasiadas horas laborales en un es
 
 Un grupo puede repartir solo los tickets que le entran (RN-295): al disponible con menos activos, saltando a quien falta (`workload/balancing.py`). Su detalle muestra a quién le tocaría. Una migración añade `grupos.reparto_automatico`. Seis pruebas en `tests/test_balancing.py`.
 
+### `v2.7.0`, entrega 4: turnos de soporte
+
+Opcionales y apagados por defecto (RN-296). Cada grupo define turnos, rotaciones y reemplazos, y su reparto puede limitarse a quienes están de turno (`groups/shifts.py`). Una migración crea tres tablas. Pruebas en `tests/test_shifts.py`. De paso, las reglas de tickets y los tickets programados recibieron su ayuda «?», que faltaba.
+
 ---
 
 # 3. Revisión final de la fase de v0.4.0 (entrega 12)
