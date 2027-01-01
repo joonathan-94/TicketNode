@@ -47,6 +47,7 @@ El cumplimiento del SLA, la primera respuesta, lo pendiente y las horas de llega
 
 from dataclasses import dataclass, field, fields, replace
 from datetime import date, datetime, timedelta
+from types import SimpleNamespace
 
 from sqlalchemy import Date, and_, cast, func, or_, select
 
@@ -61,6 +62,7 @@ from ..models import (
     RegistroTiempo,
     Role,
     Ticket,
+    TicketKind,
     TicketTechnician,
     Ubicacion,
     User,
@@ -134,6 +136,7 @@ class ReportFilters:
     technician_id: int | None = None
     category_id: int | None = None
     priority_id: int | None = None
+    kind: str | None = None
 
     def listing(self, **extra) -> TicketFilters:
         """Los filtros del listado con los de este reporte; `extra` añade otros o
@@ -143,6 +146,7 @@ class ReportFilters:
             "technician_id": self.technician_id,
             "category_id": self.category_id,
             "priority_id": self.priority_id,
+            "kind": self.kind,
         }
 
         return TicketFilters(**(values | extra))
@@ -298,6 +302,7 @@ class Report:
     by_state: list[BreakdownRow]
     by_category: list[BreakdownRow]
     by_priority: list[BreakdownRow]
+    by_kind: list[BreakdownRow]
     by_group: list[BreakdownRow]
     by_location: list[BreakdownRow]
     weeks: list[WeekRow]
@@ -530,6 +535,7 @@ _DIMENSIONS = {
     "estado": Ticket.estado_id,
     "categoria": Ticket.categoria_id,
     "prioridad": Ticket.prioridad_id,
+    "tipo": Ticket.tipo,
     "grupo": Ticket.grupo_id,
     "ubicacion": Ticket.ubicacion_id,
 }
@@ -613,6 +619,16 @@ def _breakdowns(user, filters: ReportFilters, now) -> dict:
             most_frequent(Categoria, "categoria"), "categoria", "category_id", name
         ),
         "by_priority": rows(priorities, "prioridad", "priority_id", name),
+        "by_kind": rows(
+            [
+                SimpleNamespace(id=kind.value, nombre=kind.label)
+                for kind in TicketKind
+                if filters.kind in (None, kind.value)
+            ],
+            "tipo",
+            "kind",
+            name,
+        ),
         "by_group": with_none(
             rows(most_frequent(Grupo, "grupo"), "grupo", "group_id", name), "grupo", "Sin grupo"
         ),

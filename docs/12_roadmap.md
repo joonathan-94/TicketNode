@@ -2061,7 +2061,7 @@ La hoja de ruta posterior al MVP se aprobó el 2026-12-05. Primero van las tres 
 | `v2.5.0` | Base de conocimiento | 4 | Versiones de artículos, guías y runbooks, y ayuda contextual por rol |
 | `v2.6.0` | Operación y colaboración | 8 | Respaldo automático, aviso de la primera respuesta vencida, aviso de sobrecarga, menciones y observadores, tickets recurrentes, acciones masivas y registro de tiempo |
 | `v2.7.0` | Automatización de tickets | 4 o 5 | Reglas por evento y por tiempo, balanceo por carga y, si hay guardias reales, turnos |
-| `v2.8.0` | ITSM | 4 o 5 | Tipo de ticket, prioridad sugerida, formularios de requerimientos y, si se decide, el incidente masivo |
+| `v2.8.0` | ITSM | 5 | Tipo de ticket (hecho), prioridad sugerida, incidente masivo, formularios de requerimientos y el cierre |
 
 Cada versión se trabaja como las fases del MVP (sección 33): entregas pequeñas, cada una con su rama, sus pruebas y su Pull Request, y una última entrega de cierre con la revisión total y la etiqueta. Ninguna tiene fecha.
 

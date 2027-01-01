@@ -45,6 +45,7 @@
         {{ report_select('tecnico', 'Técnico', ns.technicians, report.filters.technician_id, 'Todos los técnicos') }}
         {{ report_select('categoria', 'Categoría', ns.categories, report.filters.category_id, 'Todas las categorías') }}
         {{ report_select('prioridad', 'Prioridad', ns.priorities, report.filters.priority_id, 'Todas las prioridades') }}
+        {{ report_select('tipo', 'Tipo', kinds, report.filters.kind, 'Incidentes y requerimientos') }}
     {% endcall %}
 
     <section class="kpi-grid report-kpis" aria-label="Cifras del período">
@@ -185,6 +186,7 @@
         {% call panel('por-ubicacion', 'Tickets por ubicación', none) %}{{ hbars(location_bars, 'creados en', nothing, visible_bars, True) }}{% endcall %}
         {% call panel('por-grupo', 'Tickets por grupo', none) %}{{ hbars(group_bars, 'creados del grupo', nothing, visible_bars, True) }}{% endcall %}
         {% call panel('por-prioridad', 'Tickets por prioridad', none) %}{{ hbars(priority_bars, 'creados con prioridad', nothing, visible_bars, True) }}{% endcall %}
+        {% call panel('por-tipo', 'Tickets por tipo', none) %}{{ hbars(kind_bars, 'creados de tipo', nothing, visible_bars, True) }}{% endcall %}
         {% call panel('por-estado', 'Tickets por estado', 'En qué estado están hoy los creados en el período.') %}{{ hbars(state_bars, 'creados en estado', nothing) }}{% endcall %}
         {% call panel('antiguedad', 'Antigüedad de lo que sigue sin resolver', 'Hace cuánto se crearon los que hoy están en trabajo, sin importar el período.') %}{{ hbars(age_bars, 'en trabajo desde hace', 'No queda nada sin resolver.') }}{% endcall %}
     </div>

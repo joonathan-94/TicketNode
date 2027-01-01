@@ -77,3 +77,10 @@ class IdConverter(IntegerConverter):
     # máximo por defecto.
     def __init__(self, map, fixed_digits=0, min=None, max=BIGINT_MAX, signed=False):
         super().__init__(map, fixed_digits=fixed_digits, min=min, max=max, signed=signed)
+
+
+def value_arg(name: str, allowed) -> str | None:
+    """El texto recibido en `name` si es uno de `allowed`; si no, None."""
+    value = request.args.get(name)
+
+    return value if value in allowed else None

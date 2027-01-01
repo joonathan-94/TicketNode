@@ -6,7 +6,12 @@ from ..catalogs.forms import OptionalIntegerField
 from ..cleaning import MAX_REASON_LENGTH, normalize_newlines, parse_int, strip_text
 from ..models import CommentType
 from ..models.comment import MAX_COMMENT_LENGTH
-from ..models.ticket import MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH
+from ..models.ticket import (
+    KIND_CHOICES,
+    MAX_DESCRIPTION_LENGTH,
+    MAX_TITLE_LENGTH,
+    TicketKind,
+)
 from ..projects.forms import RuledForm
 from .relations import MAX_RELATION_COMMENT_LENGTH
 from .state_actions import MAX_WAIT_TEXT_LENGTH
@@ -56,6 +61,8 @@ class _TicketFieldsForm(FlaskForm):
     Las reglas de negocio las aplica `tickets.service` y `tickets.editing`.
     """
 
+    tipo = StringField("Tipo", default=TicketKind.INCIDENTE.value)
+
     titulo = StringField(
         "Título",
         filters=[strip_text],
@@ -82,6 +89,10 @@ class _TicketFieldsForm(FlaskForm):
 
     categoria = OptionalIntegerField("Categoría")
     ubicacion = OptionalIntegerField("Ubicación")
+
+    def validate_tipo(self, field):
+        if field.data not in dict(KIND_CHOICES):
+            raise ValidationError("Elige si es un incidente o un requerimiento.")
 
     def __init__(
         self, *args, category_choices, location_choices, location_required=False, **kwargs

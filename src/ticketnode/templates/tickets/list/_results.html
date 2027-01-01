@@ -49,7 +49,7 @@
                             </a>
                             <span class="ticket-row__meta">
                                 <i class="bi bi-folder2" aria-hidden="true"></i>
-                                {{ ticket.categoria.nombre }}
+                                {{ ticket.tipo_nombre }} · {{ ticket.categoria.nombre }}
                             </span>
                         </td>
                         <td>{{ state_badge(ticket.estado) }}</td>

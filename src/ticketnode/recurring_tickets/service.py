@@ -15,6 +15,7 @@ from ..models import (
     Grupo,
     Prioridad,
     Ticket,
+    TicketKind,
     TicketRecurrente,
     Ubicacion,
     User,
@@ -275,6 +276,8 @@ def create_due_ticket(item_id: int, today: date) -> Ticket | None:
         description=item.descripcion,
         category_id=category.id,
         priority_id=priority.id,
+        # Un trabajo programado es algo planificado, no una falla.
+        kind=TicketKind.REQUERIMIENTO,
         location_id=location.id if location is not None and location.activo else None,
         system_detail=f"Creado por el ticket programado «{item.titulo}».",
         group_id=item.grupo_id if item.grupo is not None and item.grupo.activo else None,

@@ -24,7 +24,7 @@ from ..models import (
 )
 from ..models.admin_audit_log import ActorType
 from ..models.categoria import FALLBACK_CATEGORY_CODE
-from ..models.ticket import MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH
+from ..models.ticket import MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH, TicketKind
 from ..models.ticket_history import DEFAULT_EVENT_VISIBILITY
 from ..security import (
     RoleCode,
@@ -87,6 +87,7 @@ def create_ticket(
     requester_ids: Iterable[int] = (),
     system_detail: str | None = None,
     group_id: int | None = None,
+    kind: str = TicketKind.INCIDENTE,
 ) -> Ticket:
     """Crea un ticket en estado Nuevo y registra su evento de creación.
 
@@ -113,6 +114,7 @@ def create_ticket(
     if system_detail is None and not actor.is_active:
         raise TicketRuleError("El usuario no está activo.")
 
+    kind = clean_kind(kind)
     category = _get_active(Categoria, category_id, "La categoría")
     priority = _get_active(Prioridad, priority_id, "La prioridad")
 
@@ -136,6 +138,7 @@ def create_ticket(
         estado_id=state.id,
         ubicacion_id=None if location is None else location.id,
         grupo_id=group_id,
+        tipo=kind.value,
     )
     db.session.add(ticket)
     db.session.flush()
@@ -157,6 +160,7 @@ def create_ticket(
         new_state=state,
         new_value={
             "titulo": ticket.titulo,
+            "tipo": kind.label,
             "categoria": category.nombre,
             "prioridad": priority.nombre,
             "ubicacion": None if location is None else location.nombre,
@@ -182,6 +186,13 @@ def create_ticket(
     balance_ticket(ticket)
 
     return ticket
+
+
+def clean_kind(value) -> TicketKind:
+    try:
+        return TicketKind(value)
+    except ValueError:
+        raise TicketRuleError("Elige si es un incidente o un requerimiento.") from None
 
 
 def get_ticket_by_public_id(public_id: str) -> Ticket | None:

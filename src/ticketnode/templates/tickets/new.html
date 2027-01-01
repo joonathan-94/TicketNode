@@ -173,6 +173,17 @@
                 <div class="row">
                     <div class="col-md-6">
                         {{ select_field(
+                            form.tipo,
+                            kinds,
+                            required=True,
+                            hint="Incidente: algo dejó de funcionar. Requerimiento: necesitas algo nuevo.",
+                        ) }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ select_field(
                             form.categoria,
                             form.category_choices,
                             placeholder="Selecciona una categoría",

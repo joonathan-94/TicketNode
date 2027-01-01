@@ -26,6 +26,7 @@ from ..sla.periods import reconcile_sla
 from .service import (
     CLOSED_STATE_CODE,
     TicketRuleError,
+    clean_kind,
     clean_title_and_description,
     location_required,
     record_ticket_event,
@@ -42,8 +43,10 @@ def update_ticket(
     description: str,
     category_id: int,
     location_id: int | None,
+    kind: str | None = None,
 ) -> bool:
-    """Edita título, descripción, categoría y ubicación del ticket.
+    """Edita título, descripción, tipo, categoría y ubicación del ticket (sin `kind`, el
+    tipo no cambia).
 
     `expected_version` es la versión del ticket que tenía quien abrió el
     formulario: si otra persona lo modificó entretanto, se lanza
@@ -95,6 +98,13 @@ def update_ticket(
         changes["descripcion"] = description
         old_data["descripcion"] = ticket.descripcion
         new_data["descripcion"] = description
+
+    new_kind = None if kind is None else clean_kind(kind)
+
+    if new_kind is not None and new_kind.value != ticket.tipo:
+        changes["tipo"] = new_kind.value
+        old_data["tipo"] = ticket.tipo_nombre
+        new_data["tipo"] = new_kind.label
 
     new_location_id = None if location is None else location.id
 

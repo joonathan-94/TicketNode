@@ -243,8 +243,8 @@ def test_the_staff_export_has_the_internal_columns(seeded, client):
     sign_in(client, "diego.soto")
     headers = read_csv(client.get("/tickets/export?formato=csv&vista=todos"))[0]
 
-    assert headers[:10] == [
-        "Número", "Título", "Estado", "Prioridad", "Categoría", "Ubicación",
+    assert headers[:11] == [
+        "Número", "Título", "Estado", "Prioridad", "Categoría", "Ubicación", "Tipo",
         "Solicitantes", "Técnicos", "Grupo", "SLA",
     ]
 
@@ -428,7 +428,7 @@ def test_the_report_export_has_the_figures_of_the_screen(seeded, app, client):
 
     assert workbook.sheetnames == [
         "Portada", "Resumen", "Flujo", "Por semana", "Cumplimiento del SLA", "Antigüedad", "Por estado",
-        "Por categoría", "Por prioridad", "Por grupo", "Por ubicación", "Horas de llegada", "Por técnico",
+        "Por categoría", "Por prioridad", "Por tipo", "Por grupo", "Por ubicación", "Horas de llegada", "Por técnico",
     ]
     assert summary["Tickets creados"] == report.created.current.value
     assert summary["Tickets resueltos"] == report.resolved.current.value
@@ -445,7 +445,7 @@ def test_the_report_csv_is_one_long_table(seeded, client):
     assert rows[0] == ["Sección", "Elemento", "Medida", "Valor", "Período anterior"]
     assert {row[0] for row in rows[1:]} == {
         "Resumen", "Flujo", "Por semana", "Cumplimiento del SLA", "Antigüedad", "Por estado",
-        "Por categoría", "Por prioridad", "Por grupo", "Por ubicación", "Horas de llegada", "Por técnico",
+        "Por categoría", "Por prioridad", "Por tipo", "Por grupo", "Por ubicación", "Horas de llegada", "Por técnico",
     }
 
 

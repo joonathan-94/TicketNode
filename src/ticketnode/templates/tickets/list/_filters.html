@@ -175,6 +175,27 @@
             <div class="col-sm-6 col-lg-3">
                 <label
                     class="form-label"
+                    for="tipo"
+                >
+                    Tipo
+                </label>
+
+                <select
+                    class="form-select"
+                    id="tipo"
+                    name="tipo"
+                >
+                    <option value="">Todos</option>
+
+                    {% for value, label in kinds %}
+                        <option value="{{ value }}" {% if value == filters.kind %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <label
+                    class="form-label"
                     for="categoria"
                 >
                     Categoría
