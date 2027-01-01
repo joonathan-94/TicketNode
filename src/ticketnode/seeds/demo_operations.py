@@ -1,5 +1,5 @@
-"""Tickets programados y tiempo anotado de la demostración (`v2.6.0`). Los carga
-`seed-demo-tickets`."""
+"""Tickets programados, tiempo anotado (`v2.6.0`), reglas y reparto (`v2.7.0`) de la
+demostración. Los carga `seed-demo-tickets`."""
 
 from datetime import UTC, datetime
 
@@ -8,16 +8,20 @@ from ..formatting import local_day
 from ..models import (
     Categoria,
     Estado,
+    Grupo,
     Prioridad,
     RegistroTiempo,
+    ReglaTicket,
     Role,
     Ticket,
     TicketRecurrente,
     TicketTechnician,
     User,
 )
+from ..models.regla_ticket import RuleTrigger
 from ..recurring_tickets.service import save_recurring
 from ..security import RoleCode
+from ..ticket_rules.service import save_rule, switch_rule
 from ..tickets.time_entries import log_time
 
 # Título, descripción y cadencia.
@@ -108,3 +112,50 @@ def seed_demo_time() -> int:
     db.session.commit()
 
     return len(rows)
+
+
+def seed_demo_rules() -> int:
+    """Dos reglas encendidas y el reparto automático de «Soporte Redes». Si ya hay alguna regla
+    no hace nada. Hace commit."""
+    if db.session.scalar(db.select(ReglaTicket.id).limit(1)) is not None:
+        return 0
+
+    actor = db.session.scalar(
+        db.select(User)
+        .join(Role)
+        .where(Role.codigo == RoleCode.SUPERVISOR, User.activo)
+        .order_by(User.username)
+        .limit(1)
+    )
+    network = db.session.scalar(
+        db.select(Categoria).where(Categoria.nombre == "Redes", Categoria.activo)
+    )
+    group = db.session.scalar(
+        db.select(Grupo).where(Grupo.nombre == "Soporte Redes", Grupo.activo)
+    )
+    waiting = db.session.scalar(db.select(Estado).where(Estado.codigo == "EN_ESPERA"))
+
+    if actor is None or network is None or group is None:
+        return 0
+
+    group.reparto_automatico = True
+    rules = (
+        (
+            RuleTrigger.AL_CREAR,
+            {"nombre": "Redes a Soporte Redes", "categoria_id": str(network.id),
+             "grupo_id": str(group.id)},
+        ),
+        (
+            RuleTrigger.TIEMPO_EN_ESTADO,
+            {"nombre": "En espera hace tres días", "estado_id": str(waiting.id), "horas": "27",
+             "avisar_solicitantes": "y"},
+        ),
+    )
+
+    for number, (trigger, raw) in enumerate(rules, start=1):
+        rule = save_rule(None, raw | {"orden": str(number * 10)}, actor=actor, trigger=trigger)
+        switch_rule(rule, True, actor=actor)
+
+    db.session.commit()
+
+    return len(rules)
